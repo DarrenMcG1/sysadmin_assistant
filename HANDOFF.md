@@ -1,4 +1,4 @@
-# Handoff — 2026-11-27 (Session 470)
+# Handoff — 2026-11-27 (Session 471)
 
 ## Next action
 
@@ -12,6 +12,29 @@ Nothing here is startable until Sunday's WAL re-measure, listed under Scheduled 
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
   manifest's `freeze.until` carries the same date.
+
+## Session 471: the shared publisher role is gone from the broker, read and closed
+
+Opened on estate message `9f16af98-f465-4593-9864-b7ebd5f5ab57`
+(estate-manager): on 2026-11-27 the owner detached and deleted the
+shared `estate-publisher` role, so `sysadmin-publisher` holds
+`sysadmin-alerts-publisher` alone and writes `estate/alerts/#` only.
+
+- **Measured here as the daemon's identity**, with the delivered
+  credential and `mosquitto_pub -V 5 -q 1 -n`: `estate/alerts/m15-probe`
+  got PUBACK 16 (accepted, no subscriber), `estate/messages/m15-probe`
+  got 135 (not authorised). The configured `estate/alerts/raised` is
+  inside the grant.
+- **Two docstrings corrected** (`791e652`): Session 458's clause
+  *"until the owner reprovisions"* in `mqtt_alerts.py`'s module
+  docstring and `MqttNotificationsConfig` now says the shared role was
+  deleted on 2026-11-27.
+- **Left as history**: ADR-0003's Context, as Session 458 left it.
+- **Sessions 455 to 458 moved to `HANDOFF-archive.md`**, unedited, to
+  bring this file back under estate rule 2's 500-line bound (it was
+  511 at start-up).
+- Acted on as the session's concern, so no tasks.md item; message
+  closed.
 
 ## Session 470: estate_service installed from the live folder
 
@@ -411,101 +434,3 @@ is a task under Session 459 in `docs/roadmap/tasks.md`.
 - **Stacked**: STATUS.md's timed prediction, overdue since 2026-11-22.
   Recorded in tasks.md and made the Next action. The scheduled line
   for it moved there.
-
-## Session 458: the publisher's grant narrows to estate/alerts/#, read and closed
-
-Opened on estate message `00351947-1c64-48eb-b051-bc74c95e75d6`
-(estate-manager, their bug review M15): `mqtt/dynsec.yaml` gives
-`sysadmin-publisher` its own role, `sysadmin-alerts-publisher`, with
-`publishClientSend` on `estate/alerts/#` only, in place of the shared
-`estate-publisher` on `estate/#`. On their branch `m14-m15-review`
-(`0b6cc2b`, read there); the broker changes when the owner reprovisions.
-
-- **Two docstrings corrected** (`a71dd6c`): `MqttNotificationsConfig`
-  in `sysadmin/core/config.py` and `sysadmin/monitor/mqtt_alerts.py`'s
-  module docstring named the old grant. Both now name the new role, say
-  the broker holds `estate/#` until the reprovision, and state the
-  consequence: a `topic` outside `estate/alerts/` is dropped with a zero
-  exit.
-- **Behaviour unchanged**: `config.yaml` publishes on
-  `estate/alerts/raised`, inside the new grant, and `mqtt_alerts.py` is
-  the only `estate.bus` publish here. No validator added: the freeze
-  admits fixes, and no configured topic is outside the subtree.
-- **Left as history**: ADR-0003's Context (verified live 2026-08-11
-  under `estate-publisher`) and `tasks.md`'s closed game-spans item.
-- Acted on as the session's concern, so no tasks.md item; message
-  closed.
-
-## Session 457: audit ages pass over errored runs, read and closed
-
-Opened on estate message `97e08455-ca3a-4e53-9712-de25622475d8`
-(estate-manager, their bug review M4): `GET :8400/api/audit/findings`
-will stop ending a finding's streak at a run whose check errored, so
-`first_seen_at`, `standing_days` and `runs_observed` grow across such
-runs. Keys unchanged; the change sits on their branch until merged and
-the API restarted. No reply asked.
-
-- **Nothing here changes.** `judgements.py` carries the three fields
-  through as evidence and prints `standing_days` only in an alert's
-  **message**, via `_with_standing`; alert identity is the title, which
-  holds no age, so a larger figure rewrites a sentence and opens or
-  closes nothing. No code or test here assumes `runs_observed` counts
-  every run since `first_seen_at`.
-- **Their measured live effect touches nothing judged here**: the
-  `vram` finding on venture-embed is not in `JUDGED_AUDIT_CHECKS`
-  (`ports` and `wiring` alone). Before their restart, at 2026-11-18,
-  it read first seen 2026-10-26, 23.1 days, 30 runs; the one judged
-  finding, `ports` on port 3400, read 0.1 days, 1 run.
-- **Moved** Sessions 448 to 440 to `HANDOFF-archive.md`, unedited:
-  this file was 520 lines, over estate rule 2's 500.
-- Acted on as the session's concern, so no tasks.md item; message
-  closed.
-
-## Session 456: the estate's nudges skip *(For: none)* lines, read and closed
-
-Opened on estate message `ba557f94-8c9c-4169-a8f8-e953204de816`
-(estate-manager): `eligible_candidates`, behind both
-`GET /api/projects/next` and the idle nudges on
-`GET /api/projects/attention`, now skips an active row whose handoff
-Next action is marked *(For: none)*, counted under a new skipped key,
-`marked_for_none`. No action was asked.
-
-- **Nothing here changes.** `judge_attention` in
-  `sysadmin/estate/judgements.py` reads only `payload["nudges"]` (and
-  `health`, `refused_manifests`); no code or test here reads a skipped
-  key, and nothing here requests `/api/projects/next`.
-- **Measured before their restart**: `/attention` publishes 4 nudges
-  (InvestingAssistant, portfolio, kaggle, powerbi-ae) and its keys are
-  `generated_at`, `health`, `nudges`, `refused_manifests`; the board's
-  23 active rows read 11 `none`, 8 `owner`, 4 `session`, as filed.
-- **This repository's own line is `none`**, so it leaves `/next`'s
-  candidates; that is the freeze's intent, not a loss.
-- Acted on as the session's concern, so no tasks.md item; message
-  closed.
-
-## Session 455: the estate's HTTPS units, declared
-
-Worked tasks.md's Session 454 item, logged from estate message
-`0e20eec6` with their commit corrected to `71d07c5`.
-
-- **Two entries in `services.yaml`** (`a68e608`): `estate-manager-https`,
-  `kind: http` on `http://127.0.0.1:8602/api/health` with `port: 8602`,
-  and `estate-manager-cert-timer`, `kind: timer`, whose check reads the
-  oneshot's `Result`, so a failed renewal is critical.
-- **Chose 127.0.0.1 over localhost**, the file's usual spelling: Caddy
-  binds 8602 on IPv4 loopback alone. **Left 443 undeclared**: an entry
-  carries one port, and 8602 is the one the check reads.
-- **No `format: json` on either log block.** Measured in the journals:
-  Caddy's 81 and lego's 33 lines are all at PRIORITY=6, Caddy's 16 own
-  "warn" documents included, so the `warning` filter stores only
-  systemd's plain-text lines.
-- **Driven live.** Reloaded at 16:53:12 with the tray's token
-  (`services_added` names both); both rows read `ok` at 16:53:23. The
-  sweep at 16:53:24 counts 43 monitored, 0 unmonitored, 0 port findings.
-  `restart_unbounded` went 16 to 17: the HTTPS unit has
-  `Restart=on-failure` with no start limit, like the 16 before it.
-- **The cert timer has not fired yet.** Its `ok` reads the manual run of
-  13:32:35 (`last_run_recorded: false`); the first timer-driven run is
-  2026-11-18 03:18:59, and the check alerts if it fails.
-- **Reading the served expiry was not built**: new code under the
-  freeze, so it is a v2 line in `ideas.md`.
