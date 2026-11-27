@@ -826,9 +826,10 @@ class MqttNotificationsConfig(BaseModel):
     identity ``sysadmin-publisher`` is the estate's, declared in
     ``estate-manager/mqtt/dynsec.yaml`` with write access to
     ``estate/alerts/#`` only (role ``sysadmin-alerts-publisher``, their
-    bug review M15, 2026-11-18; ``estate/#`` until the owner reprovisions),
-    so ``topic`` must stay under ``estate/alerts/`` or the broker drops
-    the publish in silence; its password reaches this process as
+    bug review M15, 2026-11-18; held by the broker alone since the owner
+    deleted the shared ``estate-publisher`` role on 2026-11-27), so
+    ``topic`` must stay under ``estate/alerts/`` or the broker drops the
+    publish in silence; its password reaches this process as
     ``$CREDENTIALS_DIRECTORY/<credential>`` through ``LoadCredential=``
     on ``sysadmin.service`` (ADR-0003), so nothing here is a secret.
 
