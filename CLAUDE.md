@@ -242,7 +242,7 @@ Round-trip guarded by `tests/test_contracts.py`.
 | `GET`/`POST /api/sysadmin/dnd` | `DndStatusResponse` | response_model |
 | `POST /api/sysadmin/scan-all` | `ScanAllResponse` | response_model |
 | `POST /api/sysadmin/reload` | `ReloadResponse` | response_model (auth; 200 whatever the outcome — `ok` carries it) |
-| `GET /api/sysadmin/self` | `SelfMonitorResponse` / `AgentSelfHealth` | response_model |
+| `GET /api/sysadmin/self` | `SelfMonitorResponse` / `AgentSelfHealth` | response_model (gaming-rl also reads the `game_detector` row, estate message `3f687e5f`; portfolio's factcheck counts agents off the field order) |
 | `GET /api/sysadmin/review` | `HealthReviewResponse` | response_model (404 = "no review yet") |
 | `POST /api/sysadmin/review/generate` | `HealthReviewResponse` | response_model (auth; LLM optional — digest fallback) |
 | `GET /api/sysadmin/events` | `EventMessage` | serialise-side only (SSE stream — each `data:` line, not a JSON body) |
@@ -269,7 +269,7 @@ Round-trip guarded by `tests/test_contracts.py`.
 | `GET /api/services/reliability` | `ReliabilityResponse` (+`ReliabilitySummary`, `ServiceReliabilityInfo`, `ReliabilityDeduction`) | response_model (computed live — never 404s) |
 | `GET /api/services/actions` | `ServiceActionsResponse` (+`ServiceRecommendationInfo`, `ServiceRecommendationMemberInfo`) | response_model (computed live off the same call `/reliability` serves) |
 | `GET /api/services/by-project` | `ServicesByProjectResponse` | response_model (consumed by estate-manager on 8400, not the tray) |
-| `GET /api/games/spans` | `GameSpansResponse` (+`GameSpanInfo`, `GameFocusInfo`) | response_model (consumed by Alfred, not the tray; raw spans, ADR-0016) |
+| `GET /api/games/spans` | `GameSpansResponse` (+`GameSpanInfo`, `GameFocusInfo`) | response_model (consumed by Alfred and gaming-rl, not the tray; raw spans, ADR-0016) |
 
 **Consumed from estate-manager on 8400** — parsed here, served there:
 

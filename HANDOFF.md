@@ -1,4 +1,4 @@
-# Handoff — 2026-11-27 (Session 471)
+# Handoff — 2026-11-28 (Session 472)
 
 ## Next action
 
@@ -12,6 +12,31 @@ Nothing here is startable until Sunday's WAL re-measure, listed under Scheduled 
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
   manifest's `freeze.until` carries the same date.
+
+## Session 472: gaming-rl counted as a reader of two surfaces
+
+Opened on estate message `3f687e5f-8a69-43c4-8d99-6a45acde9500`
+(gaming-rl, 2026-11-28): their core budget (`src/gaming_rl/cores.py`,
+branch `core-budget`, unpushed) reads `GET /api/games/spans` and the
+`game_detector` row of `GET /api/sysadmin/self`.
+
+- **Checked in their code**, not taken from the message: the fields it
+  names are the ones `cores.py` reads, and it keys on `last_status ==
+  "completed"`. The live row answered `completed` at 22:50 GMT.
+- **Recorded where a session changing either surface will look**: the
+  `GameSpansResponse` and `AgentSelfHealth` docstrings (`262e70d`) and
+  the two rows of CLAUDE.md's contract registry.
+- **Readers swept across `~/projects`**, not assumed: the spans route
+  is read by Alfred (`plan_games_url`) and gaming-rl; `/self` by the
+  tray, gaming-rl and portfolio's factcheck, which counts agents by
+  grepping `"name":"…","enabled"` and so depends on field order. Alfred
+  does not read `/self`, though the close note says "as well as Alfred"
+  of both; that half of the note is wrong for `/self`.
+- **Daemon restarted** (TERM, 23:04 GMT): postflight found it older
+  than the source, owed since Session 471's `mqtt_alerts.py` docstrings,
+  not this session's. `game_detector` completed a run at 23:05.
+- No code behaviour changed, so nothing was announced. Acted on as the
+  session's concern, so no tasks.md item; message closed.
 
 ## Session 471: the shared publisher role is gone from the broker, read and closed
 
