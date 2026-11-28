@@ -585,7 +585,16 @@ class DndStatusResponse(Contract):
 
 
 class AgentSelfHealth(Contract):
-    """One agent's run health, derived from the ``agent_runs`` table."""
+    """One agent's run health, derived from the ``agent_runs`` table.
+
+    gaming-rl reads the ``game_detector`` row (since 2026-11-28, estate
+    message ``3f687e5f``): ``enabled``, ``stalled``, ``stall_reason``,
+    ``last_status`` (keyed on ``"completed"``), ``last_run_at`` and
+    ``interval_seconds``.  It fails closed, so a change here stops it
+    freeing cores without any error; announce one to it.  portfolio's
+    ``factcheck/claims/sysadmin-assistant.yaml`` counts the agents by
+    grepping ``"name":"…","enabled"``, so it reads the field order too.
+    """
 
     name: str = ""
     enabled: bool = True
@@ -1811,8 +1820,11 @@ class GameSpanInfo(Contract):
 class GameSpansResponse(Contract):
     """GET /api/games/spans — the games that ran in a range (ADR-0016 §5).
 
-    The consumer is Alfred, not the tray, so :meth:`Contract.from_dict`
-    has no caller in this checkout.  There is no ``count``, unlike most
+    The consumers are Alfred and gaming-rl, not the tray, so
+    :meth:`Contract.from_dict` has no caller in this checkout.  gaming-rl
+    (``src/gaming_rl/cores.py``, since 2026-11-28, estate message
+    ``3f687e5f``) reads ``poll_seconds`` and each span's ``ended_at``,
+    ``last_seen_at`` and ``game`` to size a training run.  There is no ``count``, unlike most
     siblings here: their count exists because an empty list cannot say
     whether anyone looked, and ``retained_from`` says that here, as a
     time rather than a number.
