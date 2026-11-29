@@ -1,4 +1,4 @@
-# Handoff — 2026-11-29 (Session 473)
+# Handoff — 2026-11-29 (Session 474)
 
 ## Next action
 
@@ -10,6 +10,24 @@ Nothing here is startable; the checkpoint lever is read on the first day venture
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
   manifest's `freeze.until` carries the same date.
+
+## Session 474: the `schedule` marker is accepted as it stands
+
+Opened on estate message `23a8cee5-20fc-46fd-9be7-006310f85f6f`
+(estate-manager, 2026-11-29): their ADR-0264 adds `*(For: schedule)*`,
+a Next action the estate's launcher may start without the owner, and
+asks before the grammar commit whether this repository's strip takes it.
+
+- **Yes, with no change.** `_FOR_MARKER` in `sysadmin/snag_claims.py`
+  is their `_FOR_MARKER_LOOSE` less its capture group. Driven bare, with
+  `~30 min` and with `at 2026-12-01 09:00`: each strips to the action.
+- **Nothing here reads the value**: no file reads `next_action_for` or
+  the marker's contents, by design (the pattern captures nothing).
+- No test added: `tests/test_snag_claims.py` already drives the strip
+  with an arbitrary value. The pin in `tests/test_handoff_shape.py` sees
+  `schedule` only once a session here writes one.
+- Answered by reply `25f35b51-c0b0-426a-a560-4f4fcd526a9d`; the message
+  is closed. Acted on as the session's concern, so no tasks.md item.
 
 ## Session 473: Sunday's WAL re-measure
 
