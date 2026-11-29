@@ -1,5 +1,5 @@
 # Project Status Dashboard
-**Last Updated**: 2026-11-25
+**Last Updated**: 2026-11-29
 
 > **The box as it stands.** This block holds only the claims
 > `scripts/check-ops-claims.sh` re-measures at every preflight, one
@@ -8,15 +8,14 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-11-26 11:29:43**
-> <!--check:deploy--> <!--check:daemon_start--> by Session 469's
-> `kill -TERM`, after estate-lib was repointed at estate-manager's live
-> folder, `~/.local/share/estate-manager-live/lib`, which follows their
-> origin/main (`4f56bb1`). Its library source is the same as the work
-> folder's was, so nothing it runs changed. It loaded 53 services and
-> refused 0 of 45 repositories. The start before was 11:05:56 the same
-> day, Session 468's, after the owner merged `self-restart-three`
-> (`eb1dec5`). `/health` answers **200**
+> **Deploy.** The daemon restarted at **2026-11-28 23:04:11**
+> <!--check:deploy--> <!--check:daemon_start--> by Session 472's
+> `kill -TERM`, because postflight found it older than the source:
+> Session 471's docstring edits in `monitor/mqtt_alerts.py`, so
+> nothing it runs changed. It loaded 53 services and refused 0 of 45
+> declared repositories. The start before was 2026-11-26 11:29:43,
+> Session 469's, after estate-lib was repointed at estate-manager's
+> live folder. `/health` answers **200**
 > <!--check:health-->, and the live schema is at the packaged head
 > <!--check:schema-->.
 >
@@ -55,10 +54,15 @@
 > full backup expires the set from a fortnight before: −37.7 GiB on
 > 2026-11-22. A Stable Diffusion install of 25 GiB on 2026-11-23 is the
 > one-off step. So the line is a sawtooth, and the straight-line date
-> of 2026-12-02 was wrong. `/` should peak near 88.4 % before Sunday
-> 2026-11-29, fall to about 85 %, and peak near 89 to 90 % before
-> Sunday 2026-12-06 if WAL holds its current rate. Clearing the disk is
-> the owner's choice, not this repository's.
+> of 2026-12-02 was wrong. `/` peaked at 87.7 % at 22:13 UTC on
+> 2026-11-28 (88.4 % was predicted) and fell to 84.3 % when Sunday's
+> full backup expired 2026-11-15's set at 02:05:45 UTC on 2026-11-29.
+> Since 2026-11-26 PostgreSQL has written about 2.3 GB of WAL a day,
+> against the month's 22 GB, while venture-assistant's test suite has
+> hardly run, and `/` has grown about 1.9 GiB a day, most of it not
+> WAL. If both hold, `/` peaks near 85 % before Sunday 2026-12-06; a
+> day of that suite at its 2026-11-23 rate would add tens of GB.
+> Clearing the disk is the owner's choice, not this repository's.
 >
 > **The idle-nudge rows are counted, no longer set aside.** The four
 > idle rows opened at 04:35 UTC on 2026-11-12 (portfolio), 05:21 UTC on

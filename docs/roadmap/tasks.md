@@ -173,7 +173,7 @@ Session 463).
         `555efccb-7090-444d-9b88-3c26dc85638b` (no repository declares
         the cluster's settings), with a time correction,
         `109f5867-b10e-4ba3-a6d4-c493c9828577`.
-- [ ] **Re-measure the effect after 02:05 UTC on Sunday 2026-11-29.**
+- [x] **Re-measure the effect after 02:05 UTC on Sunday 2026-11-29.** Done by Session 473; the result is under it, below this item's notes.
       - Baseline at 08:45:04 UTC on 2026-11-26:
         `pg_stat_checkpointer` `num_done` 11,325 and `num_requested`
         3,103; `pg_stat_wal` `wal_fpi` 76,849,698 and `wal_bytes`
@@ -190,6 +190,52 @@ Session 463).
         job. Their `f4612d6` (not yet pushed) cuts one full run from
         3.65 GB of WAL to 679 MB. So Sunday's figures mix two causes:
         split them by the review-push hours, when their suite runs.
+      - **Measured at 13:51:56 UTC on 2026-11-29 (Session 473): WAL
+        fell about tenfold, and the checkpoint lever's own share is not
+        measurable yet.** Over the 3.21 days since the baseline:
+        - `pg_stat_wal.wal_bytes` +7.31 GB, about 2.3 GB a day,
+          against 22.0 GB a day over the month to the baseline
+          (688.3 GB in 31.2 days). Full-page images +1.25 M, about
+          0.39 M a day, against 2.46 M a day.
+        - By LSN, like for like with Session 463's figures: 5.1 and
+          5.0 GB in the backup-to-backup days to 2026-11-28 and -29,
+          against 86.3 and 59.2 GB in the days to 2026-11-23 and -24.
+          The day to 2026-11-27 was 21.1 GB, but it starts 6.7 hours
+          before the change. LSN distance runs 11.9 GB over `wal_bytes` in the
+          window, because `archive_timeout = 300` pads a 16 MB segment
+          at every five-minute switch (up to 4.6 GB a day). That padding
+          is the flat 1.2 GB per six hours seen on every quiet day,
+          before and after the change, and no checkpoint setting moves
+          it.
+        - The two causes cannot be split by date. venture-assistant's
+          `f4612d6` was committed at 08:35 UTC on 2026-11-26, ten
+          minutes before the reload, and is on their origin/main. Their
+          reflog shows no commit after 11:57 that day, so their suite
+          has hardly run since. The only load under the new settings is
+          08:45 to 13:00 on 2026-11-26: 4.5 GB by LSN in four hours,
+          beside their Review commits at 09:51 and 11:57. Since 13:00,
+          14.9 GB by LSN in 3.04 days, which is nearly all padding.
+          2026-11-24, before either change, looked the same.
+        - Checkpoints: 233 done, 105 requested. 127 were timed, about
+          one per 36 minutes. All 105 requested carry `immediate force
+          wait`: three are the backups' `--start-fast`, and 102 come in
+          working-hour clusters (14 and 15 an hour at 09:00 and 10:00
+          on 2026-11-26). Those flags are what an explicit `CHECKPOINT`
+          or a database drop sends, which `checkpoint_timeout` cannot
+          space. Their sender is not attributed.
+        - `/` fell from 87.7 % at its peak (22:13 UTC on 2026-11-28) to
+          84.3 % at the expiry, which removed 2026-11-15's set. It grew
+          about 1.9 GiB a day from 12:00 on 2026-11-26 to 02:00 today,
+          by a fit over this repository's 743 resource snapshots. Real
+          WAL at pgBackRest's roughly 5:1 accounts for under 0.5 GiB of
+          that. What makes the rest is not chased: under the freeze it
+          is a known issue until it bites.
+- [ ] **Read the checkpoint lever's effect on the first day
+      venture-assistant's suite runs at volume again** (their reflog
+      shows the pushes). Compare `pg_stat_wal` full-page images per GB
+      that day against the 2026-11-22 to 2026-11-23 rate, and count
+      the `immediate force wait` checkpoints in those hours. Default
+      meanwhile: the settings stay, and no session hunts for the day.
 
 - [x] **Mark the criticals that are phone items 1 and 2.** Item 1 done
       by Session 466 (`bbfd7e2`); item 2 by Session 467 on branch

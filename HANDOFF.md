@@ -1,17 +1,45 @@
-# Handoff — 2026-11-28 (Session 472)
+# Handoff — 2026-11-29 (Session 473)
 
 ## Next action
 
-Nothing here is startable until Sunday's WAL re-measure, listed under Scheduled action. *(For: none)*
+Nothing here is startable; the checkpoint lever is read on the first day venture-assistant's suite runs at volume, under Session 465 in tasks.md. *(For: none)*
 
 ## Scheduled action
 
-- 2026-11-29 after 02:05 UTC: re-measure WAL against the baseline under
-  Session 465 in tasks.md, once the Sunday expiry has run.
 - 2026-12-20 03:00 UTC: STATUS.md's timed prediction comes due; the
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
   manifest's `freeze.until` carries the same date.
+
+## Session 473: Sunday's WAL re-measure
+
+Opened on Session 472's Scheduled action. Docs only. The figures are
+under Session 465 in tasks.md.
+
+- **WAL fell about tenfold**: `pg_stat_wal` counts 2.3 GB a day since
+  the 2026-11-26 baseline, against 22 GB a day over the month before.
+  By LSN, the last two backup-to-backup days were 5.1 and 5.0 GB,
+  against 86.3 and 59.2 GB on 2026-11-23 and -24.
+- **The checkpoint lever's own share is unmeasured.** venture-assistant's
+  fix `f4612d6` landed ten minutes before the reload, and their suite
+  has hardly run since (no commit after 11:57 that day). 2026-11-24,
+  before either change, was as quiet. Recorded as an open item
+  triggered by their next day of suite runs, not a date. Rejected: a
+  scheduled date, because no date decides it; and running their suite
+  from here, because it writes their database.
+- **The quiet-day floor is `archive_timeout` padding**: 300 s forces a
+  16 MB segment switch, about 1.2 GB of LSN per six hours, which no
+  checkpoint setting moves. That is why LSN distance ran 11.9 GB over
+  `wal_bytes` in the window.
+- **102 forced checkpoints** (`immediate force wait`, outside the
+  three backups) came in working-hour clusters. Such a checkpoint runs
+  whatever `checkpoint_timeout` says. Their sender is not attributed.
+- **The disk forecast held, a little low.** `/` peaked at 87.7 %
+  (88.4 % was predicted) and fell to 84.3 % at the expiry. It grows
+  about 1.9 GiB a day with WAL quiet, most of it not WAL, and that is
+  not chased under the freeze. STATUS.md's disk sentence is rewritten.
+  The next peak should be near 85 % before 2026-12-06, not 89 to 90 %.
+- No open estate messages at start-up.
 
 ## Session 472: gaming-rl counted as a reader of two surfaces
 
