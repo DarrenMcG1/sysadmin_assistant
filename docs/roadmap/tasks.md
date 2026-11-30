@@ -4,11 +4,56 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-11-27
+> **Last Updated**: 2026-11-30
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
 ---
+
+## Session 475: estate-manager's sweep timer, logged to declare (2026-11-30)
+
+Logged from estate message `fe4258bb-779f-4d36-b854-3219c1f0c27f`
+(estate-manager, 2026-11-30), their ADR-0265 §5: a weekly oneshot,
+`estate-manager-sweep.service` behind `estate-manager-sweep.timer`
+(Mondays 06:00, `Persistent=true`), running `uv run --frozen
+estate-sweep` from the live folder's `service/`. It closes open
+messages flagged `no_action` and filed seven or more days ago.
+
+- [ ] **Declare `estate-manager-sweep-timer` in `services.yaml` the day
+      the timer exists.** Trigger: `systemctl --user list-timers
+      estate-manager-sweep.timer` lists it (0 listed at 2026-11-30
+      session start; their branch `message-sweep-cli` waits behind six
+      others in the owner's push queue, and the live folder installs
+      the timer within 15 minutes of that push). A second trigger: the
+      unit sweep's `unmonitored` category in `GET /api/units/status`.
+      Their suggested entry, in the shape of `estate-manager-audit-timer`:
+
+          - project: estate-manager
+            name: estate-manager-sweep-timer
+            role: schedule
+            kind: timer
+            systemd: { unit: estate-manager-sweep.timer, scope: user }
+            controllable: false
+            log: { type: journalctl, unit: estate-manager-sweep.service,
+                   severity_filter: warning, format: json }
+
+      `format: json` holds because the CLI calls the same
+      `configure_logging` (`estate_service/logging_setup.py`). Its log
+      sites above INFO, in `estate_service/register/sweep.py`:
+      `sweep_list_failed` (error), `sweep_close_unanswered` (error, the
+      run stops), `sweep_close_refused` (warning, the run goes on) and
+      `sweep_list_truncated` (warning, over 500 open messages). Each
+      fails the unit with exit 1. The freeze admits the entry for the
+      reason it admitted Session 455's: no code changes, and the
+      monitorable-project contract requires every live unit declared.
+      The timer is weekly, like `estate-manager-review-timer`, so
+      `timer_stale` needs the same 30-day lookback before it has a
+      cadence.
+- [x] **`last_sweep` on `/api/estate/messages-invariants` is not judged
+      here** (the estate records no recommendation). Every failure the
+      CLI logs fails the unit, so the declared timer's unit result
+      already witnesses it, and the key would restate that. Rejected: a
+      v2 line to read it, because it names no gap.
 
 ## Session 470: estate_service installed from the live folder (2026-11-27)
 

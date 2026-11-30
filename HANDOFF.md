@@ -1,8 +1,8 @@
-# Handoff — 2026-11-29 (Session 474)
+# Handoff — 2026-11-30 (Session 475)
 
 ## Next action
 
-Nothing here is startable; the checkpoint lever is read on the first day venture-assistant's suite runs at volume, under Session 465 in tasks.md. *(For: none)*
+Nothing here is startable; the sweep timer is declared once `systemctl --user list-timers estate-manager-sweep.timer` lists it, under Session 475 in tasks.md. *(For: none)*
 
 ## Scheduled action
 
@@ -10,6 +10,34 @@ Nothing here is startable; the checkpoint lever is read on the first day venture
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
   manifest's `freeze.until` carries the same date.
+
+## Session 475: estate-manager's sweep timer, logged to declare
+
+Opened on estate message `fe4258bb-779f-4d36-b854-3219c1f0c27f`
+(estate-manager, 2026-11-30): their ADR-0265 §5 adds a weekly oneshot,
+`estate-manager-sweep.service` behind `estate-manager-sweep.timer`, and
+asks that `services.yaml` declare the timer the day it exists. Docs only.
+
+- **Not declared yet: the timer is not on the box.** `systemctl --user
+  list-timers estate-manager-sweep.timer --all` listed 0 timers at
+  session start; their branch waits behind six others in the owner's
+  push queue. Declaring a unit that does not exist would raise an
+  alert for nothing. Logged as a task under Session 475 in tasks.md,
+  with their suggested entry and log sites copied in.
+- **Second trigger**: once the timer exists undeclared, the unit
+  sweep's `unmonitored` category should list it (`GET /api/units/status`).
+- **`last_sweep` is not judged here.** The four log sites above INFO
+  each fail the unit with exit 1, so the declared timer's unit result
+  already witnesses every failed run; the key would restate it. No v2
+  line, because there is no gap to name.
+- Logged and closed the message, its note naming the task.
+- **Close note received** on `25f35b51-c0b0-426a-a560-4f4fcd526a9d`
+  (Session 474's reply on the `schedule` marker): estate-manager logged
+  it in their tasks.md Session 548, so their ADR-0264 §11 item 5 holds;
+  the grammar commit is that section's second open row. It names only
+  where they logged it, so no task here moves.
+- HANDOFF.md was 507 lines at start-up; Sessions 459 and 460 moved to
+  HANDOFF-archive.md.
 
 ## Session 474: the `schedule` marker is accepted as it stands
 
@@ -444,64 +472,3 @@ Opened on Session 460's Next action. Docs only.
 - **Logged** estate message `0ff03232-df47-4577-9cd3-38d6f39477e6`
   (dotfiles' live folder) as two waiting tasks under Session 461 and
   closed it.
-
-## Session 460: STATUS.md's timed prediction, re-measured and replaced
-
-Opened on Session 459's Next action. Docs only.
-
-- **The prediction held.** The 3 shared log instants of 2026-10-30
-  cleared at retention. The test still has live specimens, because 9
-  new ones were ingested on four days up to 2026-11-20. The sentence
-  now names those 9 and the 2026-12-20 03:00 run that clears the
-  newest.
-- **Forks taken.**
-  - Replaced the prediction rather than deleting it.
-    `test_the_block_states_at_least_one_prediction` requires the block
-    to carry one, so deleting it would red the suite.
-  - Left STATUS.md's `Last Updated` at 2026-11-16. Its Deploy sentence
-    is still stale, and a fresh date over it would read as checked.
-- **Stacked**: the `daemon_start` and `open_titles` claims fail in the
-  same block. Recorded in tasks.md under Session 460 and made the Next
-  action.
-
-## Session 459: the owner's working-week rulings, logged; self-restart on a branch
-
-Opened on estate message `de46c7a3-b008-4425-b3ef-4de64615945b`
-(estate-manager, the owner's rulings of 2026-11-25 on his working-weeks
-review). The freeze exception he named that day covers it. Each ruling
-is a task under Session 459 in `docs/roadmap/tasks.md`.
-
-- **Self-restart is built on branch `self-restart-three` (`27c3cc9`,
-  `5e3dbee`), unmerged.** The branch sits in its own worktree. Service
-  control always waits for the owner's merge, and `sysadmin.service`
-  runs this checkout, so main carries only docs. Five services set
-  `auto_restart`. The GPU lease is read before a restart, which closes
-  `SNAG-AGENT-013`. One restart per outage. 1,048 of the diff's lines
-  are the retired check and its tests.
-- **Forks taken.**
-  - The auto-restart is queued with `--no-block`, so success means
-    queued, not started. The tray's service-control route keeps the
-    blocking call, so its result stays real. Rejected: a timeout on
-    the blocking call, which would report a slow GPU start as a
-    failure.
-  - `llama-server` was first left off because the blocking restart
-    could stall every check. The owner then ruled it in, and the
-    non-blocking restart is what made that safe.
-  - `sysadmin-service` is off. A monitor cannot restart itself, and
-    `Restart=always` already does.
-  - Once per outage rather than every third poll, because a broken
-    unit would otherwise restart for ever.
-  - Rejected: putting the flags on main and trusting a later review.
-    The flags would go live at the next daemon restart.
-- **Suite on the branch**: the six SNAG-AGENT-013 tests went with the
-  check. Ten failures come from running in the worktree (its path, no
-  `.venv`), and `test_game_spans_db` fails on main too. ruff and mypy
-  are clean.
-- **Not built, and why**:
-  - Phone item 2 needs a fresh critical event.
-  - Items 4 to 6 wait on other work.
-  - The live folder follows dotfiles, estate-manager and Alfred.
-  - The pull-request trial and the path list are estate-manager's rows.
-- **Stacked**: STATUS.md's timed prediction, overdue since 2026-11-22.
-  Recorded in tasks.md and made the Next action. The scheduled line
-  for it moved there.

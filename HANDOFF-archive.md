@@ -6,6 +6,67 @@ file under estate rule 2's 500-line bound. The live Next action and the
 scheduled action stay there; nothing here is current. A later move puts
 its sections at the top of this file, below this paragraph.
 
+## Session 460: STATUS.md's timed prediction, re-measured and replaced
+
+Opened on Session 459's Next action. Docs only.
+
+- **The prediction held.** The 3 shared log instants of 2026-10-30
+  cleared at retention. The test still has live specimens, because 9
+  new ones were ingested on four days up to 2026-11-20. The sentence
+  now names those 9 and the 2026-12-20 03:00 run that clears the
+  newest.
+- **Forks taken.**
+  - Replaced the prediction rather than deleting it.
+    `test_the_block_states_at_least_one_prediction` requires the block
+    to carry one, so deleting it would red the suite.
+  - Left STATUS.md's `Last Updated` at 2026-11-16. Its Deploy sentence
+    is still stale, and a fresh date over it would read as checked.
+- **Stacked**: the `daemon_start` and `open_titles` claims fail in the
+  same block. Recorded in tasks.md under Session 460 and made the Next
+  action.
+
+## Session 459: the owner's working-week rulings, logged; self-restart on a branch
+
+Opened on estate message `de46c7a3-b008-4425-b3ef-4de64615945b`
+(estate-manager, the owner's rulings of 2026-11-25 on his working-weeks
+review). The freeze exception he named that day covers it. Each ruling
+is a task under Session 459 in `docs/roadmap/tasks.md`.
+
+- **Self-restart is built on branch `self-restart-three` (`27c3cc9`,
+  `5e3dbee`), unmerged.** The branch sits in its own worktree. Service
+  control always waits for the owner's merge, and `sysadmin.service`
+  runs this checkout, so main carries only docs. Five services set
+  `auto_restart`. The GPU lease is read before a restart, which closes
+  `SNAG-AGENT-013`. One restart per outage. 1,048 of the diff's lines
+  are the retired check and its tests.
+- **Forks taken.**
+  - The auto-restart is queued with `--no-block`, so success means
+    queued, not started. The tray's service-control route keeps the
+    blocking call, so its result stays real. Rejected: a timeout on
+    the blocking call, which would report a slow GPU start as a
+    failure.
+  - `llama-server` was first left off because the blocking restart
+    could stall every check. The owner then ruled it in, and the
+    non-blocking restart is what made that safe.
+  - `sysadmin-service` is off. A monitor cannot restart itself, and
+    `Restart=always` already does.
+  - Once per outage rather than every third poll, because a broken
+    unit would otherwise restart for ever.
+  - Rejected: putting the flags on main and trusting a later review.
+    The flags would go live at the next daemon restart.
+- **Suite on the branch**: the six SNAG-AGENT-013 tests went with the
+  check. Ten failures come from running in the worktree (its path, no
+  `.venv`), and `test_game_spans_db` fails on main too. ruff and mypy
+  are clean.
+- **Not built, and why**:
+  - Phone item 2 needs a fresh critical event.
+  - Items 4 to 6 wait on other work.
+  - The live folder follows dotfiles, estate-manager and Alfred.
+  - The pull-request trial and the path list are estate-manager's rows.
+- **Stacked**: STATUS.md's timed prediction, overdue since 2026-11-22.
+  Recorded in tasks.md and made the Next action. The scheduled line
+  for it moved there.
+
 ## Session 458: the publisher's grant narrows to estate/alerts/#, read and closed
 
 Opened on estate message `00351947-1c64-48eb-b051-bc74c95e75d6`
