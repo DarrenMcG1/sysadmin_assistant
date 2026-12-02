@@ -182,6 +182,27 @@ services:
     systemd: { unit: alfred-career-mail.timer, scope: user }
     controllable: false
 
+  # Alfred's live folder, ~/.local/share/alfred-live, moved to origin/main
+  # every 15 minutes by scripts/live-update (their ADR-0255 §3, announced
+  # as message `de2b6d71`), declared 2026-12-02, the day the owner's
+  # cut-over installed the units (message `8998397a`). The same shape as
+  # estate-manager-live-timer: a oneshot, so the timer is watched and
+  # `kind: timer` reads the service's Result. Exit 1 covers a refused
+  # fast-forward and also a follow-up that did not hold (the backend not
+  # healthy within 180 s of its restart, a stale frontend build, a failed
+  # desktop build, `uv sync` or install); the next run retries it. A
+  # failed fetch exits 0 until the last good one is 24 hours old.
+  #
+  # No `log:` block: the script prints at PRIORITY=6 (18 of 18 records
+  # over the six runs at declaration), so a `warning` filter would store
+  # none of its refusal reasons. The journal identifier is `alfred-live`.
+  - project: alfred
+    name: alfred-live-timer
+    role: schedule
+    kind: timer
+    systemd: { unit: alfred-live.timer, scope: user }
+    controllable: false
+
   # The Alfred desktop shell, given a unit on 2026-09-09 (Alfred ADR-0093)
   # after it was found dead since the 2026-09-06 boot with nothing to say so.
   # Same discovery story as sysadmin-tray below, and the same shape for the
