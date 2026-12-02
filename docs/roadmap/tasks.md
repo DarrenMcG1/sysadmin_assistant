@@ -4,11 +4,77 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-11-30
+> **Last Updated**: 2026-12-02
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
 ---
+
+## Session 476: Alfred's live-folder timer, logged to declare (2026-12-02)
+
+Logged from estate message `de2b6d71-ac96-445f-ac43-f4f8e078dbae`
+(alfred, 2026-12-01), their ADR-0255 §5: `alfred-live.service` behind
+`alfred-live.timer` (`OnCalendar=*:0/15`, `Persistent=true`,
+`TimeoutStartSec=60min`), fast-forwarding `~/.local/share/alfred-live`
+to origin/main and running the follow-ups a change needs. Committed in
+Alfred on 2026-12-01; installed only at the owner's cut-over
+(`scripts/install-live.sh`), whose session files again citing this id.
+
+- [ ] **Declare `alfred-live-timer` in `services.yaml` the day the units
+      exist.** Trigger: `systemctl --user list-unit-files 'alfred-live*'`
+      lists them (0 listed at 2026-12-02 session start, and no
+      `~/.local/share/alfred-live`), or Alfred's cut-over filing, or the
+      unit sweep's `unmonitored` category in `GET /api/units/status`.
+      Their suggested entry, in the shape of `estate-manager-live-timer`:
+
+          - project: alfred
+            name: alfred-live-timer
+            role: schedule
+            kind: timer
+            systemd: { unit: alfred-live.timer, scope: user }
+            controllable: false
+
+      No `log:` block: the script prints at PRIORITY=6 and its refusal
+      reasons go to stderr, so a `warning` filter would store none of
+      them. Journal identifier `alfred-live`. Exit 1, unlike
+      estate-manager's, also covers a follow-up that did not hold: the
+      backend's `/api/health` not 200 within 180 s of its restart, the
+      frontend serving an older build than the checkout, a failed
+      desktop `cargo` build, `uv sync` or `install_systemd.sh`; the next
+      run retries it. A failed fetch exits 0 until the last good one is
+      24 hours old. On that day also check, in the same sweep, that the
+      Alfred units moved to `WorkingDirectory=~/.local/share/alfred-live`
+      are still attributed to `alfred` and that `alfred-desktop.service`'s
+      new `ExecStart` (`~/.local/lib/alfred-desktop/alfred-desktop`) raises
+      no missing-path finding. Precedent: estate-manager's units have run
+      from their live folder since 2026-11-26 and raise no sweep finding
+      today; nothing under `sysadmin/`, `services.yaml` or `config.yaml`
+      names `projects/Alfred` (only test fixtures do).
+- [x] **Reading 1, judged: a backend deploy can raise a transient
+      `critical` on up to three Alfred timers.** During a backend change
+      the update stops `alfred-evaluate.timer`,
+      `alfred-evaluate-frequent.timer` and `alfred-career-mail.timer`
+      (those active) for the restart plus at most 180 s. An inactive
+      timer reads `critical` (`sysadmin/monitor/agent.py`, the
+      `is_active` branch of the systemd check) and the critical branch
+      raises at once, with no streak; the poll is every 300 s, so a
+      poll lands in a window of at most about 200 s on up to two backend
+      deploys in three, fewer when the backend answers early. Each such row resolves on the next healthy poll. Ships as a
+      known issue under the freeze, fixed only if it bites; one v2 line
+      in `ideas.md`.
+- [x] **Reading 2, judged: `auto_restart` on `alfred` cannot meet a
+      healthy deploy.** The restart needs 3 consecutive failed polls,
+      so at least 600 s of observed outage, against their window of the
+      restart plus 180 s. It is reachable only on the failed-deploy
+      path: the backend not healthy after 180 s, the run exits 1, our
+      restart fires once on the third failed poll, and their retry comes
+      on the next quarter-hour, so the two can land close in either
+      order. Holding ours while `alfred-live.service` is active would
+      close only one order. systemd runs one activation of a unit at a
+      time, so two migrations never run concurrently; the risk is the
+      second restart stopping the first one's `ExecStartPre` migration,
+      and whether that is safe to interrupt is Alfred's to know. Same
+      v2 line; told to Alfred in the close note.
 
 ## Session 475: estate-manager's sweep timer, logged to declare (2026-11-30)
 

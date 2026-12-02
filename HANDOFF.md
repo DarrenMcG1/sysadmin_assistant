@@ -1,8 +1,8 @@
-# Handoff — 2026-11-30 (Session 475)
+# Handoff — 2026-12-02 (Session 476)
 
 ## Next action
 
-Nothing here is startable; the sweep timer is declared once `systemctl --user list-timers estate-manager-sweep.timer` lists it, under Session 475 in tasks.md. *(For: none)*
+Declare `estate-manager-sweep-timer` in services.yaml from Session 475's task: the timer is on the box and the unit sweep lists it unmonitored. *(For: session)*
 
 ## Scheduled action
 
@@ -10,6 +10,28 @@ Nothing here is startable; the sweep timer is declared once `systemctl --user li
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
   manifest's `freeze.until` carries the same date.
+
+## Session 476: Alfred's live-folder timer, logged to declare
+
+Opened on estate message `de2b6d71-ac96-445f-ac43-f4f8e078dbae`
+(alfred, 2026-12-01): their ADR-0255 adds `alfred-live.service` and
+`alfred-live.timer`, to be declared the day the owner's cut-over
+installs them. Docs only.
+
+- **Not declared: the units are not on the box.** 0 unit files for
+  `alfred-live*` and no `~/.local/share/alfred-live` at session start.
+  Logged under Session 476 in tasks.md with their entry (no `log:`
+  block, PRIORITY=6), the exit semantics and three triggers.
+- **Both interactions judged, neither built** (freeze): a backend deploy
+  can raise a one-poll `critical` on up to three Alfred timers, and our
+  `auto_restart` can meet their retry only on a failed deploy. Numbers
+  in the task; one v2 line in ideas.md covers both.
+- **Found, not worked (second concern):** Session 475's trigger has
+  fired. `estate-manager-sweep.timer` is listed (next Mon 2026-12-07
+  06:00) and the unit sweep reports `estate-manager-sweep.service`
+  as its one `unmonitored` unit. Made the Next action.
+- Logged and closed the message, its note naming the task and the
+  reading on interaction 2.
 
 ## Session 475: estate-manager's sweep timer, logged to declare
 
