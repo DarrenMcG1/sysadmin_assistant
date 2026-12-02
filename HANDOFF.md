@@ -1,15 +1,37 @@
-# Handoff — 2026-12-02 (Session 476)
+# Handoff — 2026-12-02 (Session 477)
 
 ## Next action
 
-Declare `estate-manager-sweep-timer` in services.yaml from Session 475's task: the timer is on the box and the unit sweep lists it unmonitored. *(For: session)*
+Nothing is startable: Alfred's live timer waits on the owner's cut-over, and the sweep timer's first-run check is under Scheduled action. *(For: none)*
 
 ## Scheduled action
 
+- 2026-12-07 after 06:00: `estate-manager-sweep.service` runs for the
+  first time; then `uv run pytest -m box tests/test_services_registry.py
+  -k sweep` should pass rather than skip, and `GET /api/units/status`
+  should no longer list it `unmonitored`.
 - 2026-12-20 03:00 UTC: STATUS.md's timed prediction comes due; the
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
   manifest's `freeze.until` carries the same date.
+
+## Session 477: estate-manager's sweep timer declared
+
+The Next action Session 476 left. Code in `2b5e08a`.
+
+- **Declared as the estate suggested**, beside its four sibling
+  timers in `services.yaml`; SIGHUP reloaded it (`added:
+  estate-manager-sweep-timer`, 54 services).
+- **The JSON witness would have gone red until Monday.** The timer was
+  enabled for the first time, so `LastTriggerUSec` reads 2026-12-01
+  07:15 but the service has never started: no journal records, and the
+  read's premise assertion fails. Added a skip when the service's
+  `ExecMainStartTimestamp` is empty. Rejected: declaring `format: text`
+  until it runs (a statement known to be false), and leaving it out of
+  the witness sets (the set test pins exactly the declared names).
+- **Not yet seen cleared**: the unit sweep runs every 6 hours and last
+  ran 15:21, so `unmonitored` still lists it until about 21:21. Checked
+  on Monday with the witness above.
 
 ## Session 476: Alfred's live-folder timer, logged to declare
 

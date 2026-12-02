@@ -85,8 +85,14 @@ Logged from estate message `fe4258bb-779f-4d36-b854-3219c1f0c27f`
 estate-sweep` from the live folder's `service/`. It closes open
 messages flagged `no_action` and filed seven or more days ago.
 
-- [ ] **Declare `estate-manager-sweep-timer` in `services.yaml` the day
-      the timer exists.** Trigger: `systemctl --user list-timers
+- [x] **Declare `estate-manager-sweep-timer` in `services.yaml` the day
+      the timer exists.** Done 2026-12-02, Session 477: installed
+      2026-12-01 07:15, the sweep listed it `unmonitored`, the entry
+      went in as suggested and SIGHUP reported it added. The service
+      has not yet run (a first-time Persistent enable stamps
+      `LastTriggerUSec` without a start), so the JSON witness skips it
+      until Monday 2026-12-07 06:00; the skip is that test's new branch.
+      The original entry follows. Trigger: `systemctl --user list-timers
       estate-manager-sweep.timer` lists it (0 listed at 2026-11-30
       session start; their branch `message-sweep-cli` waits behind six
       others in the owner's push queue, and the live folder installs
