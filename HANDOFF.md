@@ -1,11 +1,15 @@
-# Handoff — 2026-12-02 (Session 477)
+# Handoff — 2026-12-02 (Session 478)
 
 ## Next action
 
-Nothing is startable: Alfred's live timer waits on the owner's cut-over, and the sweep timer's first-run check is under Scheduled action. *(For: none)*
+Nothing is startable: the two new timers' first sweep readings are under Scheduled action, and nothing in the roadmap waits on the owner. *(For: none)*
 
 ## Scheduled action
 
+- 2026-12-02 after 21:25: the unit sweep's 6-hourly run should list
+  neither `estate-manager-sweep.service` nor `alfred-live.service`
+  `unmonitored`, and raise no finding on an Alfred unit
+  (`GET /api/units/status`).
 - 2026-12-07 after 06:00: `estate-manager-sweep.service` runs for the
   first time; then `uv run pytest -m box tests/test_services_registry.py
   -k sweep` should pass rather than skip, and `GET /api/units/status`
@@ -14,6 +18,28 @@ Nothing is startable: Alfred's live timer waits on the owner's cut-over, and the
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
   manifest's `freeze.until` carries the same date.
+
+## Session 478: Alfred's live-folder timer declared
+
+Opened on estate message `8998397a-532a-4ced-bc31-16394c132988`
+(alfred, 2026-12-02): the owner's cut-over installed the units at 18:10
+GMT. Closes Session 476's task.
+
+- **Declared as Alfred suggested**, beside its three other timers in
+  `services.yaml`, with no `log:` block: 18 of 18 journal records over
+  the six runs by 19:15 are PRIORITY=6. SIGHUP reloaded it (`added:
+  alfred-live-timer`, 55 services).
+- **Same-day checks, read directly rather than from the sweep**: every
+  Alfred unit's `WorkingDirectory` is under the live folder (the sweep
+  attributes by name, so that cannot move them), and
+  `alfred-desktop`'s new `ExecStart` exists. The sweep last ran 15:21,
+  before the cut-over; its own reading is under Scheduled action.
+- **Alfred answered our `auto_restart` question**: interrupting their
+  `ExecStartPre` migration is safe today (one transaction, no
+  non-transactional DDL in 102 migrations), unenforced for future ones.
+  Recorded under Session 476's Reading 2 and on the v2 line.
+- **HANDOFF.md moved Sessions 461–468 to HANDOFF-archive.md**: it was
+  518 lines, over the estate's 500-line bound.
 
 ## Session 477: estate-manager's sweep timer declared
 
@@ -237,282 +263,3 @@ Opened on estate message `043b07ad-5ea2-47e6-9f7c-819093131277`
   their HANDOFF.md Scheduled action and their tasks.md Session 504
   step 4 and 5 rows. The step 4 restart condition was met at 11:05:56;
   they answered it with `043b07ad`, which this session acted on.
-
-## Session 468: self-restart-three merged and live
-
-Opened on Session 467's Next action. Merge `eb1dec5`.
-
-- **The merge was the owner's word, asked for first.** The rulings make
-  service control an always-review path that waits for his merge
-  (`~/estate-audit/notes/working-weeks/rulings.md`, question 2). The
-  Next action reached the session as its own text, so the session asked
-  and he answered "merge".
-- **Checked before the restart.** The push checks ran green on the
-  merged main: 121 box tests and 4,525 others passed, ruff and mypy were
-  clean. All five auto-restart units were active, so going live
-  restarted nothing.
-- **Restarted at 11:05:56 GMT**, PID 3205145, by `kill -TERM`. At boot
-  the registry loaded 45 repositories and refused none, and the daemon
-  loaded 53 services. The first sysadmin poll ran at 11:10:56 with no
-  warning or error in the journal, and no service critical or
-  unreachable.
-- **Still owed:** a live `restart-failed`. None has been driven, because
-  a deliberate failure would page the phone.
-- **Close note** on `c61da678` (alfred-glance, 2026-11-26): logged in
-  their ADR-0041 amendment, `1b6369c`. Nothing changes in glance. They
-  note that the outage row and `restart-failed` come from one agent, so
-  the second replaces the first in the same phone notification.
-- **Told estate-manager** the parse is loaded: estate message
-  `97e26582-58eb-4a71-a2bb-988fc6aa5bf9`, in reply to `97b41b41`.
-- Left alone: Session 467's worktree, in that session's scratchpad, and
-  the merged branch `self-restart-three`.
-
-## Session 467: phone item 2 raised as its own critical, on the branch
-
-Opened on Session 466's Next action. Code on branch `self-restart-three`
-only (`356b6de`, `fdb9964`, `96a2515`, design docs `e2b04f3`, on merge
-`d5f09c3`);
-this entry and the task rows are on main.
-
-- **A restart that did not bring a service back is now its own
-  critical.** The title is `<service> restart-failed`, and the row
-  carries `kind: "restart-failed"` on `estate/alerts/raised`. It is
-  raised once a restarted service is still critical or unreachable a
-  full streak after its restart: 3 polls, about 15 minutes. It is
-  deduplicated, so it publishes once per outage. It closes on the
-  first healthy poll, because the kind joined `SERVICE_ALERT_KINDS`.
-- **Main merged into the branch first** (merge commit on the branch),
-  because the `kind` field is on main only.
-  - Rejected: a rebase, which would rewrite `27c3cc9` and `5e3dbee`,
-    both cited by hash in this file and tasks.md.
-- **Forks taken.**
-  - Chosen: the same streak after the restart as before it, which is
-    `auto_restart_after_checks`. Rejected: the first failed poll after
-    the restart, 5 minutes on, because `alfred-inference` waits for the
-    GPU before it starts and a slow start would page the phone.
-  - Chosen: a row beside the outage row. Rejected: replacing it, which
-    would let `_resolve_recovered` close the still-true outage row.
-  - Chosen: `restart-failed` as a constant in `mqtt_alerts.py`, outside
-    `OutageKind`. Rejected: widening `OutageKind`, which would let
-    `services.yaml` declare a failed restart.
-  - Not built: raising it at once when `systemctl` refuses to queue the
-    restart. That case is still caught a streak later, and it already
-    writes a warning saying "failed".
-- **Tested in-process only**, with `raise_alert` and `restart_unit`
-  mocked. Four new tests: the row on the right poll, none for an
-  arbiter-stopped unit, none without a restart, and none written by a
-  later run while it is open. The first goes red with the raise
-  disabled. Branch suite in the worktree: 4,747 passed, 9 failed, all
-  nine from its path or missing `.venv`. No real failed restart was
-  driven, so the first live witness comes after the merge.
-- **Announced first** to alfred-glance as estate message
-  `c61da678-f6f8-426d-ba80-8d2dbd70e491`, in reply to `c2f77a4b`. The
-  message says it is live only after the merge and a restart.
-- **Close notes on this repository's filings**, both alfred-glance's,
-  2026-11-26:
-  - `c2f77a4b`: the owner ruled that glance keeps pushing every critical
-    and decodes no `kind` yet (glance's ADR-0041, amended 2026-11-26).
-    Glance keeps both units under "Alfred is down". It still wanted item
-    2 announced, which `c61da678` does.
-  - `caeb1df7`: logged in glance's handoff (their `64fbfd4`). Nothing in
-    glance changes.
-- **Logged** estate message `97b41b41` (estate-manager's `live_folder:`
-  manifest key) as a task under Session 467. The daemon started 75 s
-  before their parse landed, so the next restart is what loads it.
-- **HANDOFF.md was 529 lines**: Sessions 449 to 454 moved to
-  `HANDOFF-archive.md`, unedited.
-
-## Session 466: Alfred's outages marked on the estate bus
-
-Opened on Session 465's Next action. Code in `bbfd7e2`, a test fix in
-`2783678`.
-
-- **Every message on `estate/alerts/raised` now carries `kind`.** It is
-  `"alfred-down"` for an outage of `alfred` or `alfred-frontend`, and
-  null otherwise. Declared per entry as `outage_kind` in
-  `services.yaml`, written to the row's `details.alert_kind`, read back
-  by the publisher.
-- **Forks taken.**
-  - Chosen: a field on the existing payload. Rejected: a topic of its
-    own, which breaks the module's one-topic rule and glance's
-    topic-keyed renderers.
-  - Chosen: carry the mark on the row. Rejected: threading it through
-    `raise_alert`, which would touch `core/agent.py` too and leave the
-    row without it.
-  - Chosen: backend and frontend are "Alfred". Rejected: the backend
-    alone, and every `project: alfred` entry, which would catch the
-    non-critical bus and Telegram checks. alfred-glance or the owner
-    may narrow it; it is one line.
-- **Filed** estate message `c2f77a4b-48c6-4ee3-b403-51c9bd299588` to
-  alfred-glance before the commit, in reply to `db66a2c0`. It tells
-  glance to match `kind` together with `severity == "critical"`,
-  because an arbiter-stopped row also carries the mark.
-  Corrected in `caeb1df7-13a1-4b68-bc9e-0f200018397e`: live at the
-  next restart, not after the owner's review.
-- **Restarted by the owner at 10:00:16 UTC**, new PID 2069739,
-  `/api/health` 200, 53 services loaded from the new file. The
-  auto-mode classifier had refused the session's own restart, despite
-  the standing permission of 2026-10-21.
-  - Holding the restart was rejected: until it ran, a SIGHUP or
-    `POST /api/sysadmin/reload` would have installed nothing. The old
-    model rejects the `outage_kind` key, and a reload validates the
-    whole file first (`sysadmin/reload.py`, rule 1).
-  - STATUS.md's Deploy sentence carries the new start; the claims
-    check reads every claim `ok`.
-- **Read-back driven live**, read-only: `_committed` returned a dict
-  for the newest real alert and `None` for a random UUID and for `x`.
-  Not witnessed on the wire, which needs Alfred down.
-- **Test fix, a second concern.** The game-spans route test fails on
-  a fixed date: by arithmetic from 20:00 UTC on 2026-11-13. It now
-  freezes the route's clock. Neither push half runs it, which is
-  `SNAG-TEST-023`. The suite reads 4,772 collected, and STATUS.md says
-  so.
-- **Close notes on this repository's filings**, all 2026-11-26:
-  - `555efccb` and `109f5867` (estate-manager): logged as their
-    Session 516 open row, "decide whether the estate declares the
-    cluster's settings". Their recommendation: write the two settings
-    and their undo into `cluster-restore.md` now, and declaring them
-    under `backup/` goes on their v2 list.
-  - `bdca0861` (venture-assistant): the writer is their test suite
-    against the live `venture` database. Their `f4612d6`, not yet
-    pushed, cuts a run's WAL from 3.65 GB to 679 MB. Recorded under
-    Session 465's re-measure task, since Sunday's figures now mix two
-    causes.
-- **Five commits are ahead of the upstream**, Session 465's docs among
-  them, over the pre-push gate's two. They push in three goes.
-
-## Session 465: checkpoints spaced, by the owner's hand
-
-Opened on Session 464's Next action, the owner's WAL lever. Docs only.
-
-- **The lz4 recommendation was withdrawn before the ask.** pgBackRest
-  already compresses the archive at `compress-level=3`, about 5:1, so
-  lz4 in the WAL would barely shrink it. Checkpoint spacing cuts
-  full-page images at source instead.
-  - 11,322 checkpoints in 31 days, one every 3.9 minutes.
-  - PostgreSQL logged "checkpoints are occurring too frequently" 20
-    times since 2026-11-25.
-  - `venture` is 1,966 MB against about 86 GB of WAL in one day.
-- **The owner chose** `checkpoint_timeout = 30min` and
-  `max_wal_size = 16GB`, applied by `ALTER SYSTEM` from the owner's own
-  prompt. It reloaded at 08:44:54 UTC, and a fresh connection reads both
-  values from `postgresql.auto.conf`. That prompt's `SHOW` printed the
-  old values, because a reload is asynchronous.
-- **Forks taken.**
-  - Rejected: `wal_compression`, for the reason above.
-  - Rejected: applying the change through estate-manager. It would have
-    waited for their session, and no repository declares
-    `postgresql.conf` at all.
-  - Rejected: waiting for venture-assistant to name the writer, which
-    is still open as estate message `bdca0861`.
-  - Rejected: lowering `repo1-retention-full`, the owner's ruling of
-    2026-10-03.
-- **Filed** estate message `555efccb-7090-444d-9b88-3c26dc85638b` to
-  estate-manager: the cluster's settings have no declared owner, and a
-  restore from their guide would lose these two. Corrected its time in
-  `109f5867-b10e-4ba3-a6d4-c493c9828577`.
-- **Logged** alfred-glance's `db66a2c0-1e58-42fc-ac40-ceddd7b9298d` and
-  its correction `47410a04-c6e4-44b3-9b8d-f7bae8568ed2` as one task
-  under Session 465 (mark the criticals that are phone items 1 and 2),
-  and closed both. Item 1 is the Next action. Item 2 waits on Session
-  459's own-event task.
-
-## Session 464: estate-manager's live-folder timer declared
-
-Opened on Session 463's Next action. Code in `f4298f1`.
-
-- **Declared `estate-manager-live-timer`**, `kind: timer`, user scope,
-  `controllable: false`, the shape of Session 462's dotfiles timer. A
-  `SIGHUP` at 08:27:48 UTC added it (53 services); its first check
-  read `ok` at 08:30:06.
-- **Forks taken.**
-  - No `log:` block, unlike the other estate-manager timers. Their
-    blocks read Python JSON records; this unit is a shell script, and
-    all 21 of its journal records are PRIORITY=6, so a `warning`
-    filter would store none of its refusal reasons.
-  - Watched the timer, not the service, as estate-manager's message
-    asked and as for their scan timer.
-- **Differs from dotfiles' timer**: a failed fetch exits 0 until the
-  last good fetch is 24 hours old, so an offline afternoon reads `ok`.
-  The comment says so.
-- **Next action** is the owner's WAL lever from Session 463, because
-  it is the one item in tasks.md waiting on the owner.
-
-## Session 463: what fills `/`, named
-
-Opened on Session 462's Next action. Docs only.
-
-- **It is pgBackRest's WAL archive** in `/var/lib/pgbackrest`, inferred
-  because that directory is unreadable here: `du` sees 76 GiB less
-  than `df`. PostgreSQL wrote about 177 GB of WAL from 2026-11-22 to
-  2026-11-26, nearly all of it full-page images. The archive is cut
-  back each Sunday at about 02:03 (−37.7 GiB on 2026-11-22), so `/` is
-  a sawtooth. The 2026-12-02 crossing was a trough-to-peak line, and it
-  was wrong. Next peaks: about 88.4 % before 2026-11-29 and 89 to 90 %
-  before 2026-12-06. The 25 GiB Stable Diffusion install of 2026-11-23
-  is the one-off step.
-- **The writer is attributed, not caught**: `venture` holds 422 M of the
-  cluster's lifetime row updates, and only venture-assistant's backend
-  connects to it. Filed to them as estate message
-  `bdca0861-d677-43b2-ad05-9e5e504ff0dc` (which job makes the updates).
-- **Forks taken.**
-  - Did not read `pg_stat_user_tables` inside `venture`, which would
-    have named the table. The estate's database rule bars it even
-    read-only, so I filed the question to the owner of the database
-    instead.
-  - Did not change the cluster's WAL settings (`wal_compression` off,
-    `max_wal_size` 1 GB). They are the owner's choice and
-    estate-manager's config. `lz4` compression is recorded in tasks.md
-    as a recommendation.
-  - Did not bump STATUS.md's `Last Updated`, because only the disk
-    paragraph was re-measured.
-- **Logged** estate messages `ff20a6c0-cdf0-4976-b97a-ca438a645bde` and
-  `ef523070-ffbd-46f3-b2c3-0863794a2b10` (estate-manager's live-folder
-  timer, installed 06:58 on 2026-11-26) as one task under Session 463,
-  and closed both. The task is the Next action.
-
-## Session 462: dotfiles' live-folder timer declared; hook_wiring re-read
-
-Opened on estate message `d6dab8bf-6734-42e9-8f2b-877709d3b6c6`
-(dotfiles: their units exist, and `~/.claude/settings.json` is a regular
-file, both 2026-11-26). Code in `279622d`.
-
-- **Declared one entry, the timer.** The service is a oneshot, so
-  `kind: timer` reads its `Result` and a failed fast-forward shows.
-- **Forks taken.**
-  - No `log:` block. The cert timer's block has a reason specific to
-    renewal; `venture-manager-backup-timer`, the other 15-minute
-    oneshot, has none.
-  - Did not start `estate-manager-audit.service`. It is estate-manager's
-    unit; the owner was asked to run it.
-- **Restarted the daemon** at 06:25:06 to serve the docstring edit,
-  under the owner's standing permission of 2026-10-21.
-- **Stacked**: the cut-over opened `Estate wiring check and this
-  monitor read different settings files` at 06:20, because the estate's
-  05:04 audit still names the old symlink target. Recorded as
-  `SNAG-CFG-009` and a task under Session 462. The owner re-ran the
-  estate's audit at 06:28 and the warning closed at 07:26:06, in the
-  same judge run that closed three idle nudges; STATUS.md's Alerts now
-  names the 2 open rows.
-
-## Session 461: STATUS.md's Deploy and Alerts, rewritten
-
-Opened on Session 460's Next action. Docs only.
-
-- **The 2026-11-19 08:19:18 start was a boot**, after a 325-package
-  system upgrade and a clean `poweroff` at 22:12:05 on 2026-11-18. The
-  journal names no person, only a `poweroff` client in the user
-  session, so the paragraph names none.
-- **Forks taken.**
-  - Bumped `Last Updated` to 2026-11-25, which Session 460 declined.
-    Every paragraph of the block was re-measured first, and the disk
-    paragraph was false, so it was rewritten too.
-  - Said the boot did not load `a68e608`. A reload at 16:53 UTC on
-    2026-11-17 had already installed its `services.yaml` entries.
-  - Left the pacman `python-*` upgrades out. The daemon runs from its
-    own venv.
-- **Stacked**: `/` is at 87.0 % and rising about 0.44 points a day. It
-  is recorded in tasks.md under Session 461 and made the Next action.
-- **Logged** estate message `0ff03232-df47-4577-9cd3-38d6f39477e6`
-  (dotfiles' live folder) as two waiting tasks under Session 461 and
-  closed it.
