@@ -828,6 +828,25 @@ services:
     log: { type: journalctl, unit: estate-manager-scan-check.service,
            severity_filter: warning, format: json }
 
+  # The weekly sweep of messages that ask nothing (their ADR-0265 §5,
+  # announced as message `fe4258bb`), declared 2026-12-02, the day after
+  # the live folder installed the units. Mondays 06:00, after the scan,
+  # review and audit. The block is the estate's suggestion taken as
+  # written: the `estate-sweep` entry point calls the same
+  # `configure_logging`, so `json` holds. Its four log sites above INFO
+  # each fail the unit with exit 1, so the timer's unit result already
+  # witnesses a failed run. It has not yet run, so this ships
+  # untriggered, as the three entries above did. Weekly, so it rests on
+  # `timer_lookback_days: 30` for a cadence, as the review timer does.
+  - project: estate-manager
+    name: estate-manager-sweep-timer
+    role: schedule
+    kind: timer
+    systemd: { unit: estate-manager-sweep.timer, scope: user }
+    controllable: false
+    log: { type: journalctl, unit: estate-manager-sweep.service,
+           severity_filter: warning, format: json }
+
   # The estate's HTTPS origin and its certificate (their ADR-0261,
   # announced as message `0e20eec6`, code their `71d07c5`), declared
   # 2026-11-17, the day the units exist. Registry rows 443 (bind:lan) and

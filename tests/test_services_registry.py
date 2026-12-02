@@ -56,6 +56,7 @@ DECLARED_JSON_SOURCES = {
     "estate-manager-audit-timer",
     "estate-manager-review-timer",
     "estate-manager-scan-check-timer",
+    "estate-manager-sweep-timer",
     "searxng",
 }
 
@@ -70,6 +71,7 @@ SCHEDULED_JSON_SOURCES = {
     "estate-manager-audit-timer",
     "estate-manager-review-timer",
     "estate-manager-scan-check-timer",
+    "estate-manager-sweep-timer",
 }
 
 #: The members of :data:`DECLARED_JSON_SOURCES` whose JSON is written
@@ -747,6 +749,13 @@ class TestLiveServicesYaml:
             if declared_name in STARTUP_JSON_SOURCES:
                 written = started
             elif scheduled:
+                # A Persistent timer enabled for the first time stamps
+                # LastTriggerUSec without starting its service (measured
+                # 2026-12-02 on estate-manager-sweep), so a unit that has
+                # never run has nothing to witness yet.
+                if _unit_epoch(source.log_unit, "ExecMainStartTimestamp",
+                               user=user) is None:
+                    pytest.skip(f"{source.log_unit} has never run")
                 written = _unit_epoch(source.unit, "LastTriggerUSec", user=user)
             else:
                 written = None
