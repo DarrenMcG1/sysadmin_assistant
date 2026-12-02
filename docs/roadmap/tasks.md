@@ -20,8 +20,17 @@ to origin/main and running the follow-ups a change needs. Committed in
 Alfred on 2026-12-01; installed only at the owner's cut-over
 (`scripts/install-live.sh`), whose session files again citing this id.
 
-- [ ] **Declare `alfred-live-timer` in `services.yaml` the day the units
-      exist.** Trigger: `systemctl --user list-unit-files 'alfred-live*'`
+- [x] **Declare `alfred-live-timer` in `services.yaml` the day the units
+      exist.** Done 2026-12-02, Session 478, on Alfred's cut-over filing
+      `8998397a-532a-4ced-bc31-16394c132988`: installed 18:10 GMT, six
+      runs by 19:15 all exit 0, 18 of 18 journal records at PRIORITY=6,
+      so the entry went in as suggested with no `log:` block; SIGHUP
+      reloaded it (`added: alfred-live-timer`, 55 services). The same-day
+      checks held by direct reading: every Alfred unit's
+      `WorkingDirectory` is under `~/.local/share/alfred-live` and the
+      sweep attributes by name, and `alfred-desktop`'s new `ExecStart`
+      exists (16 MB, 18:10). The unit sweep last ran 15:21, before the
+      cut-over, so its own reading comes at the next 6-hourly run. Trigger: `systemctl --user list-unit-files 'alfred-live*'`
       lists them (0 listed at 2026-12-02 session start, and no
       `~/.local/share/alfred-live`), or Alfred's cut-over filing, or the
       unit sweep's `unmonitored` category in `GET /api/units/status`.
@@ -74,7 +83,13 @@ Alfred on 2026-12-01; installed only at the owner's cut-over
       time, so two migrations never run concurrently; the risk is the
       second restart stopping the first one's `ExecStartPre` migration,
       and whether that is safe to interrupt is Alfred's to know. Same
-      v2 line; told to Alfred in the close note.
+      v2 line; told to Alfred in the close note. **Answered by Alfred on
+      2026-12-02** (message `8998397a`): safe today. Their `env.py` runs
+      every pending migration in one transaction, PostgreSQL DDL is
+      transactional, and none of their 102 uses `autocommit_block`,
+      `CONCURRENTLY`, `ALTER TYPE ADD VALUE` or `VACUUM`, so a killed run
+      rolls back whole and a retry starts clean. Nothing enforces that
+      for a future migration, which is the residue the v2 line keeps.
 
 ## Session 475: estate-manager's sweep timer, logged to declare (2026-11-30)
 
