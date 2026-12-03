@@ -1,8 +1,8 @@
-# Handoff — 2026-12-02 (Session 478)
+# Handoff — 2026-12-03 (Session 479)
 
 ## Next action
 
-Nothing is startable: the two new timers' first sweep readings are under Scheduled action, and nothing in the roadmap waits on the owner. *(For: none)*
+Nothing is startable: the scheduled-session units and the estate's runs route are not on the box yet, the new timers' readings are under Scheduled action, and nothing waits on the owner. *(For: none)*
 
 ## Scheduled action
 
@@ -18,6 +18,27 @@ Nothing is startable: the two new timers' first sweep readings are under Schedul
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
   manifest's `freeze.until` carries the same date.
+
+## Session 479: the estate's scheduled sessions, logged
+
+Opened on estate message `80739669-ead5-4491-b765-18bfb3cf4704`
+(estate-manager, 2026-12-03), their ADR-0264: three user units for
+scheduled sessions to declare, and phone item 4 (a scheduled session
+failed, hung or ran out of usage) to judge from
+`GET /api/estate/sessions/runs`. Docs only; the message is closed.
+
+- **Neither half could start**: no `estate-manager-session*` unit on
+  the box, and the runs route answered 404. Both are tasks under
+  Session 479 in `tasks.md`, each with its trigger.
+- **Leans recorded, decided at landing**: declare the timer only, not
+  the template, because a failed instance and a `failed` row would be
+  two owners of one fault; raise one critical per run row, deduplicated
+  by row id, with a `kind` mark announced to alfred-glance first.
+- **Measure first at landing**: how the timer reads while installed
+  disabled (the owner enables it), and whether the unit sweep lists the
+  template's leftover failed instances.
+- **The judgement is covered by the working-week freeze exception**:
+  the owner's question 14 ruling names it.
 
 ## Session 478: Alfred's live-folder timer declared
 
