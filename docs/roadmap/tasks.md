@@ -73,6 +73,19 @@ after that push. At this session's start none was on the box and
       - Built with a recorded fixture of the payload, since no live row
         of these three outcomes will exist until the owner enables the
         timer.
+- [ ] **Second concern, found by the push checks: the box half is red
+      on `estate-manager-scan-check-timer`'s JSON witness.** Every run
+      of `estate-manager-scan-check.service` since 20:00:45 GMT fails in
+      Alembic, `Can't locate revision identified by '0020'`: the live
+      folder's code lacks a migration the database is at, which exists
+      on estate-manager's session branches only. This repository's
+      critical opened at 20:00:45 (alert `49e35714`). The fix is
+      theirs, filed as estate message
+      `669dab03-3d02-42b9-91b1-7b4b8eb8dda1`; the test's misleading
+      wording is `SNAG-TEST-024`. Trigger: their close note, then
+      `uv run pytest -m box tests/test_services_registry.py -k
+      scan-check` should pass. Default meanwhile: the test is left red,
+      because the run it witnesses really fails.
 
 ## Session 476: Alfred's live-folder timer, logged to declare (2026-12-02)
 

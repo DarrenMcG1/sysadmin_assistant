@@ -39,6 +39,14 @@ failed, hung or ran out of usage) to judge from
   template's leftover failed instances.
 - **The judgement is covered by the working-week freeze exception**:
   the owner's question 14 ruling names it.
+- **Second concern, from the push checks**: the box half is red, but not
+  from this session's change. `estate-manager-scan-check.service` fails
+  every run since 20:00:45 GMT on a database migration (`0020`) that only
+  estate-manager's session branches hold. Our critical fired at once;
+  filed at the estate as message
+  `669dab03-3d02-42b9-91b1-7b4b8eb8dda1`. The test's wording blames our
+  declaration, recorded as `SNAG-TEST-024` and left. The push range
+  stays red on that one test until they fix it.
 
 ## Session 478: Alfred's live-folder timer declared
 

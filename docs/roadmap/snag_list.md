@@ -4,11 +4,17 @@
 >
 > **Related**: [tasks.md](tasks.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-10-24
+> **Last Updated**: 2026-12-03
 
 ---
 
 ## Open Issues
+
+- [P4] SNAG-TEST-024: **the JSON witness blames the `format: json` declaration when the newest run crashed before configuring its logging** (2026-12-03, opened by Session 479 while running the push-stage checks)
+  - **Symptom**: the box half of the pre-push gate failed `test_a_declared_source_really_writes_json[estate-manager-scan-check-timer]` on 2026-12-03, saying the declaration "has gone stale since that run".
+  - **Cause**: the run wrote no JSON because it failed before its first application record: from 20:00:45 GMT every run of `estate-manager-scan-check.service` died in Alembic with `Can't locate revision identified by '0020'`, a traceback on stderr. The test reads "newest record is not JSON" as one cause only.
+  - **Why it is left**: the red is correct, since the newest run did fail, and the fault is the estate's, filed as estate message `669dab03-3d02-42b9-91b1-7b4b8eb8dda1`. Only the wording misleads. Under the freeze a known issue until it misleads a decision.
+  - **Fix options**: when the newest record is not JSON, read the service's `Result` and say the run failed rather than that the declaration is stale.
 
 - [P3] SNAG-TEST-023: **a database test that skips without the `box` mark runs in neither push half, so it can go red unseen** (2026-11-26, opened by Session 466)
   - **Symptom**: `tests/test_game_spans_db.py`'s route test failed in a full run on 2026-11-26 and on clean main. By arithmetic it went red at 20:00 UTC on 2026-11-13, when its fixed date left the 30-day window; no push saw it.
