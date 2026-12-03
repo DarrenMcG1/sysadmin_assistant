@@ -4,11 +4,75 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-02
+> **Last Updated**: 2026-12-03
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
 ---
+
+## Session 479: the estate's scheduled sessions, logged to declare and judge (2026-12-03)
+
+Logged from estate message `80739669-ead5-4491-b765-18bfb3cf4704`
+(estate-manager, 2026-12-03), their ADR-0264 §8.4 and §9: scheduled
+sessions run as three user units from the live folder
+(`~/.local/share/estate-manager-live/service`), no port. Built on their
+branch `session-units`, which lands after six stacked branches; the
+units reach `~/.config/systemd/user/` at the live folder's next update
+after that push. At this session's start none was on the box and
+`GET :8400/api/estate/sessions/runs` answered 404.
+
+- [ ] **Declare the scheduled-session units in `services.yaml` the day
+      they exist.** Trigger: `systemctl --user list-unit-files
+      'estate-manager-session*'` lists them, or the unit sweep's
+      `unmonitored` category in `GET /api/units/status`.
+      - `estate-manager-sessions.timer`: `OnCalendar` every half hour
+        07:00 to 20:30 Europe/London, `Persistent=false`. **Installed
+        disabled**: the owner enabling it is the first unattended run,
+        so until then it is inactive on purpose.
+      - `estate-manager-sessions.service`: oneshot, one firing,
+        `TimeoutStartSec=45min`. Exits 0 when it starts nothing (a
+        `skipped` row, the common case); fails only when systemd would
+        not start the run's unit.
+      - `estate-manager-session@<row id>.service`: the template,
+        `Type=exec`, `RuntimeMaxSec=90min`, one instance per run. Exits
+        0 whatever the run's outcome; fails when the run raised or the
+        id names no runnable row (exit 2). At 90 minutes systemd ends it
+        `failed`, and the next firing ends the row `hung`. Nothing
+        resets a failed instance.
+      - **Lean, decided at landing: one entry, the timer, in the shape
+        of `estate-manager-live-timer`** (`kind: timer`, which reads the
+        oneshot's Result). The template gets no entry: its instances
+        are transient and named by row id, and the run's outcome is the
+        row's, judged in the next item. Declaring the instances too
+        would give one fault two owners, a `failed` instance and a
+        `failed` row.
+      - **Measure at landing, before declaring**: how `kind: timer` and
+        the unit sweep read a timer installed disabled (Session 477's
+        witness skip is the precedent), and whether the sweep lists the
+        template or its leftover failed instances as `unmonitored` or
+        failed. Any such finding on the instances is the second-owner
+        case above, to be quietened rather than raised.
+- [ ] **Phone item 4: judge the outcomes `failed`, `hung` and
+      `out_of_usage` from `GET /api/estate/sessions/runs`.** The
+      owner's ruling (working-weeks question 14, 2026-11-25) pushes "a
+      scheduled session failed, hung or ran out of usage" to the
+      phone; ADR-0264 §8.4 makes it this repository's, and the estate
+      does not alert on its own runs. Inside the working-week freeze
+      exception.
+      - Trigger: estate-manager's branch `session-runs` on their main,
+        and the route answering 200. It takes `outcome`, `repo`,
+        `kind`, `live` and `limit`, and the payload carries
+        `truncated`. `GET /api/estate/sessions/invariants` counts all
+        seven outcomes; the other four are `merged`, `waiting`,
+        `no_change` and `skipped`.
+      - **Lean, decided when built**: one critical per run row, not per
+        firing, deduplicated by row id, so a `hung` row raised once is
+        not raised again at the next poll. Marked with a `kind` on
+        `estate/alerts/raised` as items 1 and 2 are, which is a payload
+        change announced to alfred-glance first.
+      - Built with a recorded fixture of the payload, since no live row
+        of these three outcomes will exist until the owner enables the
+        timer.
 
 ## Session 476: Alfred's live-folder timer, logged to declare (2026-12-02)
 
@@ -600,7 +664,8 @@ still frozen.
       waits for his sign-off) wait for the estate's scheduled sessions and
       pull-request gate. 5 (the phone cannot reach home) cannot be sent
       over the link that failed, so it needs something outside the house.
-      None is this repository's to start.
+      None is this repository's to start. Item 4 has its own task under
+      Session 479, from the estate's routes for it.
 - [ ] **The daemon runs from a live folder on merged main (question
       23).** `/etc/systemd/system/sysadmin.service` runs this checkout,
       so a change is live at the next restart before it is reviewed. The
