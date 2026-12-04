@@ -15,6 +15,7 @@
   - **Cause**: the run wrote no JSON because it failed before its first application record: from 20:00:45 GMT every run of `estate-manager-scan-check.service` died in Alembic with `Can't locate revision identified by '0020'`, a traceback on stderr. The test reads "newest record is not JSON" as one cause only.
   - **Why it is left**: the red is correct, since the newest run did fail, and the fault is the estate's, filed as estate message `669dab03-3d02-42b9-91b1-7b4b8eb8dda1`. Only the wording misleads. Under the freeze a known issue until it misleads a decision.
   - **Fix options**: when the newest record is not JSON, read the service's `Result` and say the run failed rather than that the declaration is stale.
+  - **Update 2026-12-04**: the estate's fault is fixed. Their Session 585 took the live database back from `0020` to `0019`, and scan-check passed when started by hand at 07:51 UTC (close note on `669dab03`); their own task covers a work-tree command migrating the live database. This entry stays open for the wording only.
 
 - [P3] SNAG-TEST-023: **a database test that skips without the `box` mark runs in neither push half, so it can go red unseen** (2026-11-26, opened by Session 466)
   - **Symptom**: `tests/test_game_spans_db.py`'s route test failed in a full run on 2026-11-26 and on clean main. By arithmetic it went red at 20:00 UTC on 2026-11-13, when its fixed date left the 30-day window; no push saw it.
