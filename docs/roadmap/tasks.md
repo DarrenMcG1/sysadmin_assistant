@@ -4,11 +4,29 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-03
+> **Last Updated**: 2026-12-04
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
 ---
+
+## Session 480: estate-auditor's weekly timer declared (2026-12-04)
+
+Logged from estate message `f55917a5-5224-4cb6-a3d4-c79aa866b686`
+(estate-auditor, 2026-12-04): its first scheduled job,
+`estate-auditor-progress.timer` (user scope, Mondays 06:00
+Europe/London, `Persistent=true`), linked in from its own repository by
+the owner's ruling of 2026-12-04.
+
+- [x] **Declare `estate-auditor-progress-timer` in `services.yaml`.**
+      Done 2026-12-04 in the shape of `estate-manager-live-timer`; the
+      reload reported it added (56 services). No `log:` block, against
+      the suggested entry: 32 of 32 journal records of the 08:15 manual
+      run are PRIORITY=6, the script's stderr failure line included, so
+      a `warning` filter would store nothing.
+- [ ] **After Mon 2026-12-07 06:00, read its first scheduled run**:
+      `GET /api/sysadmin/status` should read it `ok` and
+      `GET /api/units/status` should not list it `unmonitored`.
 
 ## Session 479: the estate's scheduled sessions, logged to declare and judge (2026-12-03)
 

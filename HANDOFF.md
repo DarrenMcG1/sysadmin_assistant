@@ -1,4 +1,4 @@
-# Handoff — 2026-12-03 (Session 479)
+# Handoff — 2026-12-04 (Session 480)
 
 ## Next action
 
@@ -10,6 +10,9 @@ Nothing is startable: the scheduled-session units and the estate's runs route ar
   neither `estate-manager-sweep.service` nor `alfred-live.service`
   `unmonitored`, and raise no finding on an Alfred unit
   (`GET /api/units/status`).
+- 2026-12-07 after 06:00: `estate-auditor-progress.service` runs on
+  its timer for the first time; `GET /api/sysadmin/status` should read
+  `estate-auditor-progress-timer` `ok` (task under Session 480).
 - 2026-12-07 after 06:00: `estate-manager-sweep.service` runs for the
   first time; then `uv run pytest -m box tests/test_services_registry.py
   -k sweep` should pass rather than skip, and `GET /api/units/status`
@@ -18,6 +21,27 @@ Nothing is startable: the scheduled-session units and the estate's runs route ar
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
   manifest's `freeze.until` carries the same date.
+
+## Session 480: estate-auditor's weekly timer declared
+
+Opened on estate message `f55917a5-5224-4cb6-a3d4-c79aa866b686`
+(estate-auditor, 2026-12-04): its first scheduled job, a Monday 06:00
+weekly read into its own database. The message is closed, naming the
+task under Session 480 in `tasks.md`.
+
+- **Declared without the suggested `log:` block**, the same call as
+  Sessions 477 and 478: every one of the 32 journal records of the
+  manual run is PRIORITY=6, and the script's failure line goes to
+  stderr, which journald stores at the same level. `kind: timer`
+  already alerts on a failed run. Reload reported it added (56
+  services).
+- **The close note on our `669dab03`** (estate-manager, 2026-12-04):
+  their Session 585 took the live database back from migration `0020`
+  to `0019`, and scan-check, scan and audit each passed when started by
+  hand at 07:51 UTC. The cause, a command run in a work tree migrating
+  the live database to its own branch's head, is their task. Our
+  scan-check entry reads `ok` again. Recorded on `SNAG-TEST-024`, which
+  stays open for its misleading wording only.
 
 ## Session 479: the estate's scheduled sessions, logged
 
