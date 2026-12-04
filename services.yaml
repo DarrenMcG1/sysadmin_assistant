@@ -926,6 +926,28 @@ services:
     systemd: { unit: estate-manager-live.timer, scope: user }
     controllable: false
 
+  # --- estate-auditor -------------------------------------------------
+  # The weekly progress read, Mondays 06:00 Europe/London, Persistent:
+  # notes/progress/week.py reads the week just ended from the aim
+  # repositories with git (read-only) into estate-auditor's own database,
+  # estate_auditor. Declared 2026-12-04, the day the owner linked the units
+  # in from the repository (message `f55917a5`). A oneshot that exits
+  # non-zero on any failure, so the timer is watched and `kind: timer`
+  # reads the service's Result. Once a week is the whole cadence: a last
+  # run older than about eight days means the schedule stopped. No port,
+  # no VRAM.
+  #
+  # No `log:` block, though the estate-auditor suggested one: the script
+  # prints at PRIORITY=6, its own failure line included (it goes to stderr,
+  # which journald stores at the same level), 32 of 32 records over the
+  # 08:15 manual run, so a `warning` filter would store none of it.
+  - project: estate-auditor
+    name: estate-auditor-progress-timer
+    role: schedule
+    kind: timer
+    systemd: { unit: estate-auditor-progress.timer, scope: user }
+    controllable: false
+
   # --- dotfiles -------------------------------------------------------
   # The live folder, ~/.local/share/dotfiles-live, fast-forwarded to
   # origin/main every 15 minutes (dotfiles ADR-0014), declared the day the
