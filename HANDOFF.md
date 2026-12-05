@@ -1,4 +1,4 @@
-# Handoff — 2026-12-04 (Session 480)
+# Handoff — 2026-12-05 (Session 481)
 
 ## Next action
 
@@ -21,6 +21,21 @@ Nothing is startable: the scheduled-session units and the estate's runs route ar
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
   manifest's `freeze.until` carries the same date.
+
+## Session 481: Sessions 476–480 merged as pull request #1
+
+The owner's ask: the ten commits on main ahead of origin/main went up
+as pull request #1, rebase-merged 2026-12-05. A rebase merge makes new
+hashes, and GitHub drops empty commits, so **nine landed, not ten**:
+the owner's review record `6e369e5` is on no ref now (dotfiles'
+SNAG-DOTFILES-032; nothing reads review commits from origin, and
+Alfred stored it from the local ref). Local main was reset to
+origin/main, whose tree was identical. Old to new, oldest first:
+`ecee2d8`→`ca6083c`, `2b5e08a`→`5f4e94b`, `8c2bd73`→`2ce80ea`,
+`0b40237`→`e64f2d1`, `380bac7`→`399179d`, `25eaaf5`→`9ed80c8`,
+`7a9c436`→`c4800cf`, `d076092`→`e0f1485`, `e4e19f4`→`6d4857d`. A
+filing elsewhere that cites an old hash means its new one here; the
+tree's one such cite, under Session 477, now names both.
 
 ## Session 480: estate-auditor's weekly timer declared
 
@@ -96,7 +111,8 @@ GMT. Closes Session 476's task.
 
 ## Session 477: estate-manager's sweep timer declared
 
-The Next action Session 476 left. Code in `2b5e08a`.
+The Next action Session 476 left. Code in `5f4e94b` (`2b5e08a` before
+the rebase merge of pull request #1, Session 481).
 
 - **Declared as the estate suggested**, beside its four sibling
   timers in `services.yaml`; SIGHUP reloaded it (`added:
