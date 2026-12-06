@@ -20,13 +20,17 @@
       estate-manager's open row, and their
       `docs/conventions/enforced-paths.yaml` now lists seven paths here.
       Read each against its source and tick or reword it.
-- [ ] **Third, seen and not worked: the first real item-4 page is
+- [x] **Third, seen and not worked: the first real item-4 page is
       open.** `Scheduled session failed: imbabots (077085a1)`, critical,
       opened 20:31:24 UTC 2026-12-06, so the trigger of Session 484's
       *Walk the first real item-4 page* has fired; walk it there, before
       the 22-hour window closes the row. It also leaves STATUS.md's
       opening block red on two ops claims (4 open rows against the
       block's 3).
+      *(Done by Session 488: walked under Session 484's row, three of
+      its four limbs read; the close is due 18:31 UTC 2026-12-07. The
+      STATUS.md count goes back to its block when the row closes, so it
+      was left.)*
 
 ## Session 484: phone item 4 built and live; the sessions timer watched (2026-12-06)
 
@@ -40,6 +44,19 @@ restarted at 17:02:41 GMT to load it.
       carried it (`mqtt_alert_published` in the journal), and that it
       closed about 22 hours after the run ended. Default meanwhile: the
       recorded fixture stands in for it.
+      *Walked by Session 488 on run `077085a1` (imbabots, housekeeping,
+      ended `failed` 20:02:23 UTC 2026-12-06 on estate-manager's own
+      `IdleInTransactionSessionTimeout`): one row, `a0a47ffa`, raised
+      20:31:24 at `critical` with `alert_kind` `scheduled-session` and
+      `window_hours` 22.0; `mqtt_alert_published` on
+      `estate/alerts/raised` at 20:31:25; the 21:31 pull raised nothing,
+      so the dedupe held. It paged once: the sessions timer read `ok`
+      (its launcher exited 0), and the failed
+      `estate-manager-session@077085a1-….service` instance is not in the
+      unit sweep of 17:31, which predates it. Left: the close. The
+      window passes 18:02:23 UTC 2026-12-07, so the hourly pull at :31
+      should resolve the row at 18:31 UTC; read `resolved_at` then and
+      tick this.*
 - [x] **Second concern, seen and not worked: `tasks.md` keeps its ticked
       rows.** 357 `- [x]` rows stand here, against the global rule that
       each closing commit removes the rows an earlier commit ticked.

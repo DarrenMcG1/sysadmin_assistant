@@ -1,11 +1,16 @@
-# Handoff — 2026-12-06 (Session 487)
+# Handoff — 2026-12-06 (Session 488)
 
 ## Next action
 
-Walk the first real item-4 page, imbabots run 077085a1, critical since 20:31 UTC 2026-12-06, before its 22-hour window closes it: Session 484's row. *(For: session)*
+Read Session 459's two open rows (pull-request trial, enforced path list) against their sources and tick or reword them: Session 487's row. *(For: session)*
 
 ## Scheduled action
 
+- 2026-12-07 after 18:31 UTC: alert `a0a47ffa` (item 4's first page,
+  run `077085a1`) should be resolved by the hourly pull; read
+  `resolved_at` and tick Session 484's *Walk* row. The same day, the
+  unit sweep after the failed `estate-manager-session@077085a1-….service`
+  instance answers Session 483's last limb (does the sweep list it?).
 - 2026-12-07 after 06:00: `estate-auditor-progress.service` runs on
   its timer for the first time; `GET /api/sysadmin/status` should read
   `estate-auditor-progress-timer` `ok` (task under Session 480).
@@ -19,6 +24,30 @@ Walk the first real item-4 page, imbabots run 077085a1, critical since 20:31 UTC
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 488: the first real item-4 page walked, three limbs of four
+
+The Next action Session 487 left; prose only. Pull request on branch
+`item-4-walk`.
+
+- **It paged once, as built.** Run `077085a1` (imbabots housekeeping)
+  ended `failed` at 20:02:23 UTC; alert `a0a47ffa` opened at 20:31:24,
+  `critical`, `alert_kind` `scheduled-session`; the bus carried it at
+  20:31:25; the 21:31 pull raised nothing. The timer read `ok`, so the
+  double page Session 484 feared did not happen for this kind of
+  failure: the launcher exited 0 and only the run instance failed.
+- **The fault is estate-manager's and visible to them**: their launcher
+  held a transaction open while the session ran and PostgreSQL ended
+  it (`IdleInTransactionSessionTimeout` on the `branch` update). The
+  run's row says so, so nothing was filed.
+- **Left**: the close, due 18:31 UTC 2026-12-07 (Scheduled action).
+  STATUS.md's alert count (4 against 3) mends itself then, so it was
+  not edited.
+- Estate message `671e2471` (for information: a new run kind, `timed`)
+  is left for estate-manager's weekly sweep, as `90dc0b76` was. Read
+  against `judge_session_runs`: it filters on outcome alone and puts
+  the kind into the message as a word, so a failed `timed` run pages
+  as "A scheduled timed session"; nothing here needs to change.
 
 ## Session 487: tasks.md's ticked rows removed
 
