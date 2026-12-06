@@ -547,7 +547,8 @@ reasoning:
    second page.
 2. **The row is held for a window, then swept.** Every other family closes
    a row when its state clears. A failed run never clears, so the row is
-   judged while the run ended under `session_run_window_hours` (24)
+   judged while the run ended under `session_run_window_hours` (22,
+   two under the desk's 24-hour reminder; 24 was a dead heat with it)
    before the payload's `generated_at`, and the sweep closes it on the
    first poll after. Both clocks are the producer's. A `hung` row's
    `ended_at` is the launcher's next firing, not the moment the unit
@@ -557,7 +558,9 @@ reasoning:
    empties `current` on a surface that was read, and the sweep would
    then announce a recovery nobody saw.
 
-The cost, stated: if the desktop understudy spoke the row, it says
+Driven on 2026-12-06: at a 24-hour window the hourly pull closed the
+row exactly 24 hours after the raise, a dead heat with the desk's
+24-hour reminder, so the window is 22. The cost, stated: if the desktop understudy spoke the row, it says
 "recovered" when the window closes, about a run that only ended.
 `truncated` is not judged; half-hourly `skipped` rows fill the route's
 500-row cap in about eighteen days, newest first.

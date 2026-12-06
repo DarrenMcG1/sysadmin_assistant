@@ -26,10 +26,13 @@ The Next action Session 483 left. Code in pull request #7, merged as
 `1de0771`, `0b96431`, `755e971`, `8f4b202` and `28bc674`; daemon
 restarted 17:02:41 GMT.
 
-- **One critical per run, its id in the title, held 24 hours.** A run's
+- **One critical per run, its id in the title, held 22 hours.** A run's
   outcome is an event and never clears, so the row closes on a window
   (`agents.estate_judge.session_run_window_hours`) rather than on
-  recovery. 24 closes it before the desk's 24-hour reminder. Rejected:
+  recovery. Shipped at 24 first, then moved to 22 (`2ad32c4` before the
+  merge): driven, the hourly pull closed the row exactly 24 hours after
+  the raise, a dead heat with the desk's 24-hour reminder; 22 closes it
+  by 23 hours whatever the pull's phase. Rejected:
   no window, which leaves a row open for ever and restated daily;
   deduplicating against resolved rows too, which needs a second query
   for a re-raise that only a truncated payload could cause.
@@ -46,7 +49,9 @@ restarted 17:02:41 GMT.
   16:33:08), which turned Session 483's box test red, as it was built
   to. The `monitor:`/`reason:` pair went in `28bc674`; the entry read
   `ok` at 17:07:41. How a failed run instance reads stays open under
-  Session 483.
+  Session 483. Found there: a run whose unit systemd will not start
+  ends its row `failed` and exits the launcher 1, so one fault can page
+  twice, item 4's row and the timer's critical (estate ADR-0264 §9).
 - **Second concern, logged not worked**: `tasks.md` keeps 357 ticked rows
   against the global rule (Session 484's row).
 - **Estate message `90dc0b76`** (for information) is still left for

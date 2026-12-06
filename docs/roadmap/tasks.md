@@ -18,7 +18,9 @@ restarted at 17:02:41 GMT to load it.
 - [x] **Phone item 4 is raised from the estate's runs route.** The
       estate judge pulls `session_runs` and raises one `critical` per
       run whose outcome is `failed`, `hung` or `out_of_usage`, marked
-      `kind: "scheduled-session"`, held 24 hours after the run ended.
+      `kind: "scheduled-session"`, held 22 hours after the run ended
+      (24 as first merged, a dead heat with the desk's 24-hour
+      reminder; moved by `2ad32c4` before its merge).
       Announced first to alfred-glance as estate message
       `e1844c6e-2baa-4186-a02d-2d670c9bfaae`. The first judge run after
       the restart (17:03:41 UTC) read the surface and judged 0 runs; no
@@ -28,7 +30,7 @@ restarted at 17:02:41 GMT to load it.
       `out_of_usage` row. Read that the alert opened once, at
       `critical`, with `alert_kind` `scheduled-session`, that the bus
       carried it (`mqtt_alert_published` in the journal), and that it
-      closed about 24 hours after the run ended. Default meanwhile: the
+      closed about 22 hours after the run ended. Default meanwhile: the
       recorded fixture stands in for it.
 - [ ] **Second concern, seen and not worked: `tasks.md` keeps its ticked
       rows.** 357 `- [x]` rows stand here, against the global rule that
@@ -41,7 +43,10 @@ restarted at 17:02:41 GMT to load it.
       watch it.** *Enabled 2026-12-06, active from 16:33:08 GMT; Session
       484 deleted the pair and took the name out of the test (`28bc674`),
       and the entry read `ok` at 17:07:41. What is left is the last limb:
-      a failed instance's reading.* Trigger: `systemctl --user is-enabled
+      a failed instance's reading. One more case for it: a run whose
+      unit systemd will not start ends its row `failed` and exits the
+      launcher 1 (ADR-0264 §9), so the timer's critical and item 4's
+      row can page twice for one fault; quieten one of them then.* Trigger: `systemctl --user is-enabled
       estate-manager-sessions.timer` answers `enabled`, or the box test
       `test_no_silenced_timer_is_enabled_on_this_box` goes red at push
       (it speaks only at a non-Markdown push, so the launcher is
