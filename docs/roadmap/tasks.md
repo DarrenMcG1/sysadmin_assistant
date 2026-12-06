@@ -4,9 +4,39 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-04
+> **Last Updated**: 2026-12-06
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
+
+---
+
+## Session 482: audit J's rulings and the handoff archive, logged (2026-12-06)
+
+Logged from two estate messages of 2026-12-05:
+`222889ad-8ade-4fb6-a697-0f16bbf35a31` (estate-auditor, audit J's
+rulings for this repository) and
+`a184c771-f678-405d-831d-2164cfc85b68` (estate-manager, Rule 2's
+handoff bound now deletes rather than archives).
+
+- [x] **J2, check then close or keep (3 ideas).** Done in `ideas.md`:
+      *the estate as the estate's central nervous system* and
+      *silent-degradation detection* closed as built, each naming
+      where; *housekeeping follow-ups* kept for the BudgetApp venvs
+      alone, which the audit's pointer had wrong (both still on disk,
+      46M and 304M).
+- [x] **J6, a passed deadline (1).** The handoff's 2026-12-02
+      Scheduled action is read and removed: the unit sweep of
+      2026-12-06 09:21 UTC lists neither `estate-manager-sweep.service`
+      nor `alfred-live.service` `unmonitored` and raises no finding on
+      an Alfred unit.
+- [x] **J4 and J5, old snags, tasks and ideas (25).** No keep or kill
+      now, by his rulings: listed under the 2027-02-01 reading's row
+      below, for that reading to take.
+- [x] **Delete `HANDOFF-archive.md`** (17,617 lines; its last version
+      is at `89da667`). No tracked file linked to it.
+- [x] **Note 862 of audit J: the scheduled-session units exist.**
+      Installed 2026-12-05 14:00; Session 479's declare row below now
+      carries the reading, and is the handoff's next action.
 
 ---
 
@@ -57,6 +87,11 @@ after that push. At this session's start none was on the box and
         id names no runnable row (exit 2). At 90 minutes systemd ends it
         `failed`, and the next firing ends the row `hung`. Nothing
         resets a failed instance.
+      - **Trigger fired** (audit J's note 862, read by Session 482):
+        the units were installed on 2026-12-05 at 14:00. The unit
+        sweep of 2026-12-06 09:21 UTC lists
+        `estate-manager-sessions.service` `unmonitored`, its monitor
+        unit `estate-manager-sessions.timer`, enabled `false`.
       - **Lean, decided at landing: one entry, the timer, in the shape
         of `estate-manager-live-timer`** (`kind: timer`, which reads the
         oneshot's Result). The template gets no entry: its instances
@@ -91,6 +126,8 @@ after that push. At this session's start none was on the box and
       - Built with a recorded fixture of the payload, since no live row
         of these three outcomes will exist until the owner enables the
         timer.
+      - **Trigger fired**: `GET :8400/api/estate/sessions/runs`
+        answered 200 on 2026-12-06 (Session 482).
 - [ ] **Second concern, found by the push checks: the box half is red
       on `estate-manager-scan-check-timer`'s JSON witness.** Every run
       of `estate-manager-scan-check.service` since 20:00:45 GMT fails in
@@ -1146,6 +1183,25 @@ day; recorded in `CLAUDE.md`, "1.0, then a feature freeze until
       *(Done by Session 432, 2026-10-30.)*
 - [ ] **On 2027-02-01, the owner reads the v2 list** in `ideas.md` and
       opens v2 or extends the freeze.
+      - **The same reading keeps or kills audit J's old items** (estate
+        message `222889ad-8ade-4fb6-a697-0f16bbf35a31`, rulings J4 and
+        J5, logged by Session 482). Not killed by age: the audit's
+        readers found 17 of 18 sampled snags still live.
+      - 18 snags open over 90 days: `SNAG-TEST-010`, `SNAG-LOG-016`,
+        `SNAG-LOG-017`, `SNAG-LOG-018`, `SNAG-SYSD-008`,
+        `SNAG-AGENT-012`, `SNAG-CFG-003`, `SNAG-LOG-012`,
+        `SNAG-UNITS-006`, `SNAG-ESTATE-009`, `SNAG-SVC-002`,
+        `SNAG-SYSD-007`, `SNAG-SVC-005`, `SNAG-TRAY-011`,
+        `SNAG-UNITS-003`, `SNAG-ESTATE-006`, `SNAG-ESTATE-007`,
+        `SNAG-ESTATE-012`.
+      - 2 tasks open over 60 days, at the foot of this file: *When
+        `UV_PYTHON` in `ci.yml` stops matching* and *Page-1 churn can
+        re-notify a standing alert*.
+      - 5 ideas, already in `ideas.md`'s inbox, which this reading
+        takes: the `sysadmin*.service.d/` drop-in, the broker's
+        persisted state, the absolute CPU backstop,
+        `estate.provenance.checkout()`, and rebuilding the web UI inside
+        Alfred's frontend.
 - [x] **When the estate announces where a version and freeze date
       live** (its 2026-11-04 sitting), write this repository's there.
       *(Done by Session 437, 2026-11-04, in `d59ffe8`: a `freeze:` key

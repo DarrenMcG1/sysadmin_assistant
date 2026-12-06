@@ -4,7 +4,7 @@
 >
 > **Related**: [tasks.md](tasks.md) | [snag_list.md](snag_list.md)
 >
-> **Last Updated**: 2026-10-30
+> **Last Updated**: 2026-12-06
 
 ---
 
@@ -379,7 +379,16 @@ speak about.
 gap is that one could be, silently, and we would not be able to tell.
 
 
-### 🧠 2026-08-11 — the estate as the estate's central nervous system
+### ✅ Built elsewhere 2026-12-06 — the estate as the estate's central nervous system *(raised 2026-08-11)*
+
+**Closed by Session 482 on audit J's check** (estate message
+`222889ad-8ade-4fb6-a697-0f16bbf35a31`, ruling J2): all three tracks
+were built in estate-manager. Inference arbitration is their ADR-0007
+queue with the lease ADRs 0076, 0090 and 0202; project state moved by
+their ADR-0004 (ADR-0005 here); the briefing is
+`service/estate_service/projects/briefing.py` there, and this
+repository keeps its contributor's half, `/api/sysadmin/briefing/preview`.
+The entry below is the record as it stood.
 
 Raised by the estate owner while ADR-0002 was still being written, and it
 enlarges that ADR rather than sitting beside it — the decisions taken are
@@ -545,7 +554,19 @@ The detector ideas parked below feed **Session 24** as new Tier 1 findings:
 once a finding exists, the advice for it follows automatically, which is the
 payoff of the advice-mirrors-findings design.
 
-### Silent-degradation detection — a service that is up but not doing its job
+### ✅ Built 2026-12-06 — silent-degradation detection, a service that is up but not doing its job *(raised 2026-08-06)*
+
+**Closed by Session 482 on audit J's check** (estate message
+`222889ad-8ade-4fb6-a697-0f16bbf35a31`, ruling J2): each of the three
+detectors below has a counterpart. The residency assertion is
+`sysadmin/monitor/gpu_residency.py` (`08a2235`); the startup-log
+assertion is estate-manager's eighth audit check, `vram` (their
+`b4961f7`), which reads each named unit's own most recent start against
+its declared residency, with ADR-0007's poisoned-context predicate in
+`sysadmin/monitor/gpu_context.py` beside it; the budget is the estate's
+lease waiting for room (their ADR-0202) and the `vram_floor` judgement
+in `sysadmin/estate/judgements.py`. The entry below is the record as it
+stood.
 
 Captured 2026-08-06, from a real case: `alfred-inference`, `venture-chat`
 and `venture-embed` had every model loaded into system RAM instead of VRAM
@@ -582,6 +603,17 @@ wants the same unit-parsing sweep as Session 26, so it is probably cheapest
 taken alongside one of them rather than as its own session.
 
 ### Housekeeping follow-ups from the 2026-08-04 ~/projects reorganisation
+
+**Kept by Session 482 on audit J's check** (estate message
+`222889ad-8ade-4fb6-a697-0f16bbf35a31`, ruling J2), for the BudgetApp
+case alone, to the 2027-02-01 reading. Three of the four are gone:
+`apps/oanIt` and `apps/habitTracker` no longer exist; the
+`personal_assistant` schema was dropped on 2026-08-14 and stands as an
+empty tombstone; and the loader warning is moot, since `projects.yaml`
+is retired and a project's path now comes from its own `.project.yaml`.
+**The audit's pointer was wrong on the fourth**: measured 2026-12-06,
+`~/projects/archive/BudgetApp` still holds `.venv` (46M) and `.venv1`
+(304M). The entry below is the record as it stood.
 
 The Tier 2 recommendations engine landed 2026-08-04 (Session 22:
 `GET /api/projects/{name}/recommendations` + `GET /api/projects/actions`)
