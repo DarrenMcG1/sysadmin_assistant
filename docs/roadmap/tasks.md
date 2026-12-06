@@ -10,6 +10,19 @@
 
 ---
 
+## Session 483: a second concern, found by the postflight (2026-12-06)
+
+- [ ] **STATUS.md's opening block is stale on three ops claims.** Red at
+      this session's preflight and postflight alike, and not caused
+      here: the daemon has run since 2026-12-01 21:20:45, not the
+      block's 2026-11-28 23:04:11, and nothing recorded why; a third
+      unresolved alert, `Project terrible next action idle` (info,
+      opened 2026-12-04 08:21 UTC), is one the block neither counts
+      nor names. Re-measure the block, and say why the daemon
+      restarted if the journal shows it.
+
+---
+
 ## Session 482: audit J's rulings and the handoff archive, logged (2026-12-06)
 
 Logged from two estate messages of 2026-12-05:
@@ -69,8 +82,19 @@ units reach `~/.config/systemd/user/` at the live folder's next update
 after that push. At this session's start none was on the box and
 `GET :8400/api/estate/sessions/runs` answered 404.
 
-- [ ] **Declare the scheduled-session units in `services.yaml` the day
-      they exist.** Trigger: `systemctl --user list-unit-files
+- [x] **Declare the scheduled-session units in `services.yaml` the day
+      they exist.** Done 2026-12-06, Session 483, in `ff43cfc`: one
+      entry, `estate-manager-sessions-timer`, `monitor: false` with a
+      reason while the timer is installed disabled. Measured first: the
+      live read is `is_active` False, which takes the systemd check's
+      `critical` branch on every poll, so a watched entry would alert on
+      a state the owner chose. The sweep driven on the file before and
+      after: one `unmonitored` finding at 56 services, none at 57; the
+      template is listed in neither. Failed instances: unmeasured, none
+      has ever existed. A new box test fails at push once a silenced
+      timer is enabled, so the pair goes the day it is. SIGHUP reported
+      it added (57 services). The original entry follows.
+      Trigger: `systemctl --user list-unit-files
       'estate-manager-session*'` lists them, or the unit sweep's
       `unmonitored` category in `GET /api/units/status`.
       - `estate-manager-sessions.timer`: `OnCalendar` every half hour
