@@ -1,8 +1,8 @@
-# Handoff — 2026-12-06 (Session 485)
+# Handoff — 2026-12-06 (Session 486)
 
 ## Next action
 
-Re-measure STATUS.md's Alerts paragraph: a third open row, `Project terrible next action idle`, is uncounted (tasks.md, Session 483). *(For: session)*
+Remove tasks.md's ticked rows, which git keeps: Session 484's second concern, recorded under its entry. *(For: session)*
 
 ## Scheduled action
 
@@ -19,6 +19,25 @@ Re-measure STATUS.md's Alerts paragraph: a third open row, `Project terrible nex
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 486: STATUS.md's opening block re-measured
+
+The Next action Session 485 left; prose only.
+
+- **Alerts: 3 open rows, all named.** `High disk usage on /` and
+  `Project portfolio next action idle` at `warning`, `Project terrible
+  next action idle` at `info` (opened 08:21 UTC 2026-12-04). The
+  idle-nudge paragraph now lists the two open idle rows, not the four
+  of 2026-11-24.
+- **The 2026-12-01 21:20:45 restart was a reboot that logged no
+  shutdown**: boot −1's journal ends at 21:19:12 mid-schedule, boot 0
+  starts 21:20:12, and journald flagged both journal files uncleanly
+  shut down. No cause is written, since the journal holds none.
+- **The disk prediction came due and missed**: Session 463 said a peak
+  near 85 %; `/` reached 87.0 % at 16:45 UTC 2026-12-05 (about 7 GB a
+  day, source not measured) and fell to 84.4 % at Sunday's backup
+  expiry, 02:00–02:10 UTC 2026-12-06.
+- `./scripts/check-ops-claims.sh` reads every claim `ok`.
 
 ## Session 485: home-manager's live-folder timer declared
 
