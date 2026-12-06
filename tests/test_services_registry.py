@@ -1272,21 +1272,21 @@ class TestASilencedTimerIsWatchedOnceEnabled:
     """Added 2026-12-06 with ``estate-manager-sessions-timer``, which is
     installed disabled until the owner enables it (estate message
     ``80739669``); ``sportsanalyser-pipeline-timer`` is the other member.
+    The owner enabled the first on 2026-12-06 and this test went red at
+    the next push, as built; its entry is watched since.
     """
 
-    def test_the_population_is_the_two_disabled_timers(self):
+    def test_the_population_is_the_disabled_timer(self):
         services = load_services(LIVE_SERVICES_YAML)
         silenced = {s.name for s in services.services
                     if s.kind == "timer" and not s.monitor}
-        assert silenced == {"estate-manager-sessions-timer",
-                            "sportsanalyser-pipeline-timer"}
+        assert silenced == {"sportsanalyser-pipeline-timer"}
 
     def test_it_names_a_silenced_timer_once_enabled(self):
         services = load_services(LIVE_SERVICES_YAML)
         found = silenced_timers_now_enabled(
             services, lambda unit, user: "enabled")
-        assert set(found) == {"estate-manager-sessions-timer",
-                              "sportsanalyser-pipeline-timer"}
+        assert set(found) == {"sportsanalyser-pipeline-timer"}
 
     def test_it_names_nothing_while_they_are_disabled(self):
         services = load_services(LIVE_SERVICES_YAML)

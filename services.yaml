@@ -938,21 +938,14 @@ services:
   # its row in session_runs, judged from the estate's runs route (a
   # failed instance and a failed row would be one fault with two owners).
   #
-  # `monitor: false` while the timer is installed disabled: the owner
-  # enabling it is the first unattended run, and until then an inactive
-  # timer reads `critical` on every poll (measured 2026-12-06, is_active
-  # False). Enabling it is the moment to delete the monitor:/reason: pair;
-  # tests/test_services_registry.py fails at push once it is enabled and
-  # the pair is still here. No `log:` block: the service has never run,
-  # so there are 0 journal records to read a priority from.
+  # Watched since the owner enabled the timer on 2026-12-06 (active from
+  # 16:33:08 GMT); it was `monitor: false` while installed disabled,
+  # because an inactive timer reads `critical` on every poll. No `log:`
+  # block: its one firing so far left 8 journal records, all PRIORITY=6.
   - project: estate-manager
     name: estate-manager-sessions-timer
     role: schedule
     kind: timer
-    monitor: false
-    reason: >-
-      installed disabled on purpose (estate message 80739669): the owner
-      enabling it is the first unattended run; watched from that day
     systemd: { unit: estate-manager-sessions.timer, scope: user }
     controllable: false
 
