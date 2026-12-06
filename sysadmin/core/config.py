@@ -581,10 +581,15 @@ class EstateJudgeConfig(BaseModel):
     #: open ``critical`` row, phone item 4.  **Chosen, not measured**: a
     #: run's outcome is an event, so the row must close on a clock rather
     #: than on recovery (:func:`sysadmin.estate.judgements.judge_session_runs`
-    #: rule 1).  24 hours keeps it on the desk for a day and closes it
-    #: before the desk's 24-hour ``reminder_hours`` would restate it; a
-    #: window above the reminder makes each failed run nag a second time.
-    session_run_window_hours: float = 24.0
+    #: rule 1).  22 hours closes it before the desk's 24-hour
+    #: ``reminder_hours`` would restate it.  **Not 24**, though that was
+    #: shipped first: the hourly poll drops the row at the first pull
+    #: whose age passes the window, which at 24 is exactly 24 hours after
+    #: the raise, a dead heat with the reminder (driven 2026-12-06 at
+    #: three raise offsets), and a daemon restart moves the pull's phase
+    #: by up to an hour.  At 22 the close comes by 23 hours after the
+    #: raise whatever the phase.  Move it only with ``reminder_hours``.
+    session_run_window_hours: float = 22.0
 
 
 #: How a source's log records are encoded on the wire.

@@ -2650,9 +2650,11 @@ def judge_session_runs(payload: dict[str, Any], window_hours: float) -> list[Jud
        ``reminder_hours`` every day.  So a run is judged while it
        ended less than ``window_hours`` before the payload's
        ``generated_at``, and the agent's sweep closes the row on the
-       first pull after.  At 24 hours with an hourly pull the row
-       closes 23 to 24 hours after it was raised, before the desk's
-       first 24-hour reminder.  The cost, stated: the desktop
+       first pull after, which is ``window_hours`` after the raise on
+       an undisturbed hourly pull and at most an hour more after a
+       restart.  So the window is 22, two hours under the desk's
+       24-hour reminder; at 24 the close and the reminder were a dead
+       heat (driven 2026-12-06).  The cost, stated: the desktop
        understudy's "recovered" notice, if it spoke the row, reads
        oddly of a run that ended and did not recover.
     2. **Both clocks are the producer's.**  The age is

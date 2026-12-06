@@ -501,9 +501,11 @@ agents:
     # CHOSEN, not measured. Phone item 4: a failed, hung or out-of-usage
     # scheduled session is one critical row, held this long after the run
     # ended and then closed, because a run's outcome never "recovers".
-    # Keep it at or under notifications' reminder_hours (24), or every
-    # failed run nags a second time.
-    session_run_window_hours: 24
+    # Keep it two hours under notifications' reminder_hours (24), or every
+    # failed run nags a second time. 22, not 24: the hourly pull closes the
+    # row at the first poll past the window, which at 24 is a dead heat
+    # with the 24-hour reminder; at 22 it closes by 23 h after the raise.
+    session_run_window_hours: 22
     # There is deliberately no threshold for dropped_total, expired_total
     # or grants_total: they are lifetime count(*) values over gpu_leases,
     # so any rule on them raises a row no future state can clear. That is
