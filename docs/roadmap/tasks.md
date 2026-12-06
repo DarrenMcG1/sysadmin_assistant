@@ -12,6 +12,18 @@
 
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 
+- [ ] **The day the owner enables `estate-manager-sessions.timer`,
+      watch it.** Trigger: `systemctl --user is-enabled
+      estate-manager-sessions.timer` answers `enabled`, or the box test
+      `test_no_silenced_timer_is_enabled_on_this_box` goes red at push
+      (it speaks only at a non-Markdown push, so the launcher is
+      unwatched from the enable until then). Delete the entry's
+      `monitor:`/`reason:` pair in `services.yaml`; take its name out of
+      `test_the_population_is_the_two_disabled_timers`, which goes red
+      the same day; and once a first failed
+      `estate-manager-session@<row id>.service` instance exists, read
+      how the unit sweep and the checks see it, and quieten it rather
+      than raise it (the run's outcome is its row, phone item 4's).
 - [ ] **STATUS.md's opening block is stale on three ops claims.** Red at
       this session's preflight and postflight alike, and not caused
       here: the daemon has run since 2026-12-01 21:20:45, not the
