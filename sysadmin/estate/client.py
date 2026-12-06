@@ -1,4 +1,4 @@
-"""Pulling the estate's five published surfaces.
+"""Pulling the estate's six published surfaces (``session_runs`` the sixth, 2026-12-06).
 
 One HTTP round trip each, all four concurrently, and **a result per
 surface** rather than one result for the pull.  That shape is the whole

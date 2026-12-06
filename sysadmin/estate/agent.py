@@ -108,11 +108,13 @@ SURFACE_DETAIL_KEY = "estate_surface"
 
 
 class EstateJudgeAgent(BaseAgent):
-    """Judges the estate's five published surfaces, and reads a sixth.
+    """Judges the estate's six published surfaces, and reads two more.
 
-    Five are pulled from 8400 and judged (``ADR-0005``'s swap: the estate
-    publishes and never acts; this repository judges and never scans).
-    The sixth, ``hook_wiring``, is a **local read** — see
+    Six are pulled from 8400 and judged (``ADR-0005``'s swap: the estate
+    publishes and never acts; this repository judges and never scans);
+    the sixth, ``session_runs``, joined on 2026-12-06.  Of the other two,
+    ``settings_path`` is derived from two reads, and ``hook_wiring`` is a
+    **local read** — see
     :mod:`sysadmin.estate.hook_wiring` and
     ``docs/adr/0008-the-file-half-of-the-wiring-check.md`` for why one
     half of one estate check moved to this side of the seam on
