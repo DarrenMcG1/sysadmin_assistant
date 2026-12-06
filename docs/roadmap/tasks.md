@@ -10,10 +10,38 @@
 
 ---
 
+## Session 484: phone item 4 built and live; the sessions timer watched (2026-12-06)
+
+Code in pull request #7, merged as `1de0771` to `28bc674`; the daemon
+restarted at 17:02:41 GMT to load it.
+
+- [x] **Phone item 4 is raised from the estate's runs route.** The
+      estate judge pulls `session_runs` and raises one `critical` per
+      run whose outcome is `failed`, `hung` or `out_of_usage`, marked
+      `kind: "scheduled-session"`, held 24 hours after the run ended.
+      Announced first to alfred-glance as estate message
+      `e1844c6e-2baa-4186-a02d-2d670c9bfaae`. The first judge run after
+      the restart (17:03:41 UTC) read the surface and judged 0 runs; no
+      such row exists yet.
+- [ ] **Walk the first real item-4 page.** Trigger: the estate's
+      `GET /api/estate/sessions/invariants` counts a `failed`, `hung` or
+      `out_of_usage` row. Read that the alert opened once, at
+      `critical`, with `alert_kind` `scheduled-session`, that the bus
+      carried it (`mqtt_alert_published` in the journal), and that it
+      closed about 24 hours after the run ended. Default meanwhile: the
+      recorded fixture stands in for it.
+- [ ] **Second concern, seen and not worked: `tasks.md` keeps its ticked
+      rows.** 357 `- [x]` rows stand here, against the global rule that
+      each closing commit removes the rows an earlier commit ticked.
+      Removing them is a sweep of its own, not this session's.
+
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 
 - [ ] **The day the owner enables `estate-manager-sessions.timer`,
-      watch it.** Trigger: `systemctl --user is-enabled
+      watch it.** *Enabled 2026-12-06, active from 16:33:08 GMT; Session
+      484 deleted the pair and took the name out of the test (`28bc674`),
+      and the entry read `ok` at 17:07:41. What is left is the last limb:
+      a failed instance's reading.* Trigger: `systemctl --user is-enabled
       estate-manager-sessions.timer` answers `enabled`, or the box test
       `test_no_silenced_timer_is_enabled_on_this_box` goes red at push
       (it speaks only at a non-Markdown push, so the launcher is
@@ -141,8 +169,10 @@ after that push. At this session's start none was on the box and
         template or its leftover failed instances as `unmonitored` or
         failed. Any such finding on the instances is the second-owner
         case above, to be quietened rather than raised.
-- [ ] **Phone item 4: judge the outcomes `failed`, `hung` and
-      `out_of_usage` from `GET /api/estate/sessions/runs`.** The
+- [x] **Phone item 4: judge the outcomes `failed`, `hung` and
+      `out_of_usage` from `GET /api/estate/sessions/runs`.** Done
+      2026-12-06, Session 484, as leaned: one critical per run row,
+      deduplicated by title, which carries the run's id. The
       owner's ruling (working-weeks question 14, 2026-11-25) pushes "a
       scheduled session failed, hung or ran out of usage" to the
       phone; ADR-0264 §8.4 makes it this repository's, and the estate
@@ -769,7 +799,8 @@ still frozen.
       pull-request gate. 5 (the phone cannot reach home) cannot be sent
       over the link that failed, so it needs something outside the house.
       None is this repository's to start. Item 4 has its own task under
-      Session 479, from the estate's routes for it.
+      Session 479, from the estate's routes for it, done by Session 484;
+      5 and 6 still wait.
 - [ ] **The daemon runs from a live folder on merged main (question
       23).** `/etc/systemd/system/sysadmin.service` runs this checkout,
       so a change is live at the next restart before it is reviewed. The

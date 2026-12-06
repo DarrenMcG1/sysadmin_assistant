@@ -1,8 +1,8 @@
-# Handoff — 2026-12-06 (Session 483)
+# Handoff — 2026-12-06 (Session 484)
 
 ## Next action
 
-Build phone item 4: raise `failed`, `hung` and `out_of_usage` rows from the estate's sessions runs route, off a recorded fixture (tasks.md, Session 479). *(For: session)*
+Re-measure STATUS.md's Alerts paragraph: a third open row, `Project terrible next action idle`, is uncounted (tasks.md, Session 483). *(For: session)*
 
 ## Scheduled action
 
@@ -19,6 +19,38 @@ Build phone item 4: raise `failed`, `hung` and `out_of_usage` rows from the esta
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 484: phone item 4 built and live
+
+The Next action Session 483 left. Code in pull request #7, merged as
+`1de0771`, `0b96431`, `755e971`, `8f4b202` and `28bc674`; daemon
+restarted 17:02:41 GMT.
+
+- **One critical per run, its id in the title, held 24 hours.** A run's
+  outcome is an event and never clears, so the row closes on a window
+  (`agents.estate_judge.session_run_window_hours`) rather than on
+  recovery. 24 closes it before the desk's 24-hour reminder. Rejected:
+  no window, which leaves a row open for ever and restated daily;
+  deduplicating against resolved rows too, which needs a second query
+  for a re-raise that only a truncated payload could cause.
+- **One kind, `scheduled-session`, for the three outcomes**, since the
+  owner named them one item; the outcome is in the title. Rejected:
+  three kinds, three values for glance to learn with no rule that
+  tells them apart. Announced first as estate message
+  `e1844c6e-2baa-4186-a02d-2d670c9bfaae` (alfred-glance: the new value,
+  who raises it, payload shape unchanged).
+- **The fixture is the producer's route over in-memory rows**, no
+  database opened, since no failed, hung or out-of-usage row has ever
+  existed. A live test pins the route's keys against it.
+- **The owner enabled `estate-manager-sessions.timer` today** (active
+  16:33:08), which turned Session 483's box test red, as it was built
+  to. The `monitor:`/`reason:` pair went in `28bc674`; the entry read
+  `ok` at 17:07:41. How a failed run instance reads stays open under
+  Session 483.
+- **Second concern, logged not worked**: `tasks.md` keeps 357 ticked rows
+  against the global rule (Session 484's row).
+- **Estate message `90dc0b76`** (for information) is still left for
+  estate-manager's weekly sweep, as Session 483 recorded.
 
 ## Session 483: the estate's scheduled-session timer declared, silenced
 
