@@ -865,3 +865,77 @@ class TestTheDerivedSurfaceNeedsBothHalves:
 
         assert result.details["resolved"] == 0
         assert hook_wiring.AGREEMENT_SURFACE in result.details["unread_surfaces"]
+
+
+# ---------------------------------------------------------------------------
+# Phone item 4: a scheduled session's outcome, held for a window
+# ---------------------------------------------------------------------------
+
+
+class TestAScheduledSessionPagesOncePerRun:
+    """``judge_session_runs`` rule 1 met through the agent's lifecycle:
+    raised at the first poll, held (never raised again) while the run is
+    inside the window, swept on the first poll after it leaves, and left
+    alone while the route is dark."""
+
+    RUN_ID = "40831bb3-c087-4017-81c0-5d2ba29d0b39"
+    TITLE = "Scheduled session failed: home-manager (40831bb3)"
+
+    def _runs(self, generated_at="2026-12-06T17:00:00+00:00"):
+        return {
+            **NO_FAILED_RUNS,
+            "runs": [
+                *NO_FAILED_RUNS["runs"],
+                {
+                    "id": self.RUN_ID,
+                    "kind": "coding",
+                    "repo": "home-manager",
+                    "started_at": "2026-12-06T16:01:22+00:00",
+                    "ended_at": "2026-12-06T16:21:22+00:00",
+                    "outcome": "failed",
+                    "reason": "work not landed",
+                },
+            ],
+            "generated_at": generated_at,
+        }
+
+    def _standing(self):
+        return FakeAlert(self.TITLE, "session_runs", severity="critical")
+
+    async def test_the_first_poll_raises_one_critical_marked_for_the_phone(self, agent):
+        session = _session([])
+
+        result = await _run(agent, session, results(runs=self._runs()))
+
+        assert result.alerts_raised == 1
+        row = session.add.call_args[0][0]
+        assert row.title == self.TITLE
+        assert row.severity == "critical"
+        assert row.details["alert_kind"] == "scheduled-session"
+        assert row.details["run_id"] == self.RUN_ID
+
+    async def test_the_next_poll_holds_it_and_raises_nothing(self, agent):
+        session = _session([self._standing()])
+
+        result = await _run(agent, session, results(runs=self._runs()))
+
+        assert result.alerts_raised == 0
+        assert result.details["resolved"] == 0
+        session.add.assert_not_called()
+
+    async def test_the_first_poll_after_the_window_sweeps_it(self, agent):
+        session = _session([self._standing()])
+        a_day_on = self._runs(generated_at="2026-12-07T16:30:00+00:00")
+
+        result = await _run(agent, session, results(runs=a_day_on))
+
+        assert result.details["resolved"] == 1
+        assert result.alerts_raised == 0
+
+    async def test_a_dark_route_leaves_it_standing(self, agent):
+        session = _session([self._standing()])
+
+        result = await _run(agent, session, results(unread=("session_runs",)))
+
+        assert result.details["resolved"] == 0
+        assert "session_runs" in result.details["unread_surfaces"]

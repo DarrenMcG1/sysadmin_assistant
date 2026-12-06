@@ -577,6 +577,14 @@ class EstateJudgeConfig(BaseModel):
     #: of reason, kept as a separate knob because the populations it is
     #: derived from are different and will move independently.
     attention_max_rows: int = 5
+    #: How long a failed, hung or out-of-usage scheduled session stays an
+    #: open ``critical`` row, phone item 4.  **Chosen, not measured**: a
+    #: run's outcome is an event, so the row must close on a clock rather
+    #: than on recovery (:func:`sysadmin.estate.judgements.judge_session_runs`
+    #: rule 1).  24 hours keeps it on the desk for a day and closes it
+    #: before the desk's 24-hour ``reminder_hours`` would restate it; a
+    #: window above the reminder makes each failed run nag a second time.
+    session_run_window_hours: float = 24.0
 
 
 #: How a source's log records are encoded on the wire.
