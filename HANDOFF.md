@@ -1,8 +1,8 @@
-# Handoff — 2026-12-06 (Session 482)
+# Handoff — 2026-12-06 (Session 483)
 
 ## Next action
 
-Declare `estate-manager-sessions.timer` in `services.yaml`, measuring first how it reads installed disabled (Session 479's row in tasks.md). *(For: session)*
+Build phone item 4: raise `failed`, `hung` and `out_of_usage` rows from the estate's sessions runs route, off a recorded fixture (tasks.md, Session 479). *(For: session)*
 
 ## Scheduled action
 
@@ -19,6 +19,36 @@ Declare `estate-manager-sessions.timer` in `services.yaml`, measuring first how 
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 483: the estate's scheduled-session timer declared, silenced
+
+The Next action Session 482 left. Code in `ff43cfc` on branch
+`declare-sessions-timer`.
+
+- **`estate-manager-sessions-timer` is `monitor: false` until the owner
+  enables the timer.** Measured first: the live read is `is_active`
+  False, and an inactive timer takes the systemd check's `critical`
+  branch on every poll, so a watched entry would alert on a state the
+  owner chose. Rejected: watching it now (a standing critical alert
+  for an intended state), and `mute: true` (its one reader is the
+  reliability score; it quietens no alert).
+- **A box test closes the gap that leaves**: the sweep counts a
+  silenced entry as wired, so nothing would say when the timer is
+  enabled. `TestASilencedTimerIsWatchedOnceEnabled` fails at push once
+  either silenced timer (this one, `sportsanalyser-pipeline-timer`) is
+  enabled; delete the `monitor:`/`reason:` pair then.
+- **The sweep driven on the file**: one `unmonitored` finding at 56
+  services, none at 57; the template is listed in neither. No failed
+  instance has ever existed, so how the sweep reads one is unmeasured.
+  SIGHUP reported the entry added (57 services).
+- **Estate message `90dc0b76`** (estate-manager, 13:38 today, flagged
+  `no_action`: the brief now names the filing's `no_action` key; this
+  repository's restated recipe stays true) is left for their weekly
+  sweep to close, as the flag provides.
+- **Second concern, logged not worked**: STATUS.md's opening block is
+  stale on three ops claims (a daemon restart on 2026-12-01 and a third
+  alert, both before this session); the row is under Session 483 in
+  `tasks.md`.
 
 ## Session 482: audit J's rulings and the handoff archive, logged
 
