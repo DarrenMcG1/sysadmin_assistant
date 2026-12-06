@@ -44,6 +44,11 @@ SURFACE_PATHS: dict[str, str] = {
     "audit_invariants": "/api/audit/invariants",
     "audit_findings": "/api/audit/findings",
     "queue_invariants": "/api/queue/invariants",
+    # Phone item 4 (ADR-0264 §8.4). The one path carrying a query: the
+    # ended runs only, at the route's cap, newest first. `skipped` rows
+    # dominate it, and the cap still spans about eighteen days of them,
+    # far past the judge's window.
+    "session_runs": "/api/estate/sessions/runs?live=false&limit=500",
 }
 
 #: Every surface id, in the order a reader would want them reported.

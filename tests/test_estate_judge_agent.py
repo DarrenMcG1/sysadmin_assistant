@@ -152,9 +152,29 @@ IDLE_QUEUE = {
     "active_lease": None,
 }
 NO_ATTENTION = {"health": [], "nudges": []}
+#: The sessions route as served on 2026-12-06: one firing that skipped,
+#: which the judge leaves alone, so the default pull is quiet.
+NO_FAILED_RUNS = {
+    "runs": [
+        {
+            "id": "3f6aba70-6754-4d80-b1c5-1b2d84b2cdd1",
+            "kind": None,
+            "repo": None,
+            "started_at": "2026-12-06T16:31:55.983098+00:00",
+            "ended_at": "2026-12-06T16:31:55.983098+00:00",
+            "outcome": "skipped",
+            "reason": "no repository eligible",
+        }
+    ],
+    "count": 1,
+    "filter": {"live": False},
+    "truncated": False,
+    "generated_at": "2026-12-06T16:37:09.867072+00:00",
+}
 
 
-def results(scan=FRESH_SCAN, attention=NO_ATTENTION, findings=None, unread=()):
+def results(scan=FRESH_SCAN, attention=NO_ATTENTION, findings=None, unread=(),
+            runs=None):
     """A full pull, with the named surfaces failed."""
     findings = NO_FINDINGS if findings is None else findings
     payloads = {
@@ -163,6 +183,7 @@ def results(scan=FRESH_SCAN, attention=NO_ATTENTION, findings=None, unread=()):
         "audit_invariants": CLEAN_AUDIT,
         "audit_findings": findings,
         "queue_invariants": IDLE_QUEUE,
+        "session_runs": NO_FAILED_RUNS if runs is None else runs,
     }
     return {
         name: (

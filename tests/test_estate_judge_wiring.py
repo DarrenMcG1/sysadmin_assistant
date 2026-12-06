@@ -144,4 +144,5 @@ class TestTheSurfacesAreTheOnesTheEstatePublishes:
             "audit_invariants": "/api/audit/invariants",
             "audit_findings": "/api/audit/findings",
             "queue_invariants": "/api/queue/invariants",
+            "session_runs": "/api/estate/sessions/runs?live=false&limit=500",
         }
