@@ -1,15 +1,11 @@
-# Handoff — 2026-12-05 (Session 481)
+# Handoff — 2026-12-06 (Session 482)
 
 ## Next action
 
-Nothing is startable: the scheduled-session units and the estate's runs route are not on the box yet, the new timers' readings are under Scheduled action, and nothing waits on the owner. *(For: none)*
+Declare `estate-manager-sessions.timer` in `services.yaml`, measuring first how it reads installed disabled (Session 479's row in tasks.md). *(For: session)*
 
 ## Scheduled action
 
-- 2026-12-02 after 21:25: the unit sweep's 6-hourly run should list
-  neither `estate-manager-sweep.service` nor `alfred-live.service`
-  `unmonitored`, and raise no finding on an Alfred unit
-  (`GET /api/units/status`).
 - 2026-12-07 after 06:00: `estate-auditor-progress.service` runs on
   its timer for the first time; `GET /api/sysadmin/status` should read
   `estate-auditor-progress-timer` `ok` (task under Session 480).
@@ -20,7 +16,31 @@ Nothing is startable: the scheduled-session units and the estate's runs route ar
 - 2026-12-20 03:00 UTC: STATUS.md's timed prediction comes due; the
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
-  manifest's `freeze.until` carries the same date.
+  manifest's `freeze.until` carries the same date. The same reading
+  keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
+  listed under that row in `tasks.md`.
+
+## Session 482: audit J's rulings and the handoff archive, logged
+
+Opened on two estate messages of 2026-12-05, both logged under Session
+482 in `tasks.md` and closed naming it.
+
+- **`a184c771-f678-405d-831d-2164cfc85b68`** (estate-manager): Rule
+  2's bound now deletes the oldest handoff sections, and an existing
+  `HANDOFF-archive.md` goes. Deleted in its own commit; its 17,617
+  lines are at `89da667`. Its three mentions in older entries below,
+  and four in done rows of `tasks.md`, are history, left as written.
+- **`222889ad-8ade-4fb6-a697-0f16bbf35a31`** (estate-auditor, audit
+  J): two of the three J2 ideas closed as built and one kept; **the
+  audit's evidence for the kept one was wrong**, since
+  `~/projects/archive/BudgetApp` still holds both venvs. J6's passed
+  deadline, the unit sweep reading of 2026-12-02, read clean at
+  09:21 UTC today and removed. J4 and J5 go to the 2027-02-01 reading.
+- **Session 479's two triggers fired, not built here** (one concern):
+  the scheduled-session units were installed 2026-12-05 14:00 and the
+  sweep lists `estate-manager-sessions.service` `unmonitored`; the
+  runs route answers 200, so phone item 4 can start too, after the
+  declaration.
 
 ## Session 481: Sessions 476–480 merged as pull request #1
 
