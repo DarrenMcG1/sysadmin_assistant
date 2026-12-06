@@ -530,3 +530,34 @@ or ACL) is still recorded here: the warning lands in `log_entries` at
 `warning`, below `FAULT_SEVERITIES`, so it is stored and raises nothing.
 **Reopen this** when `publish_errors` is first seen above 0, or when an
 MQTT consumer becomes something a session depends on rather than a phone.
+
+**The estate's scheduled sessions are judged here, and an outcome is not a
+state** (Session 484, phone item 4). The estate does not alert on its own
+runs; its ADR-0264 §8.4 hands this repository `failed`, `hung` and
+`out_of_usage` from `GET :8400/api/estate/sessions/runs`, and the owner
+ruled on 2026-11-25 that they are a push to the phone. So
+`judge_session_runs` is the one family this agent raises at `critical`,
+marked `kind: "scheduled-session"` on `estate/alerts/raised`. Three rules
+in it are the reverse of the families above, and its docstring holds the
+reasoning:
+
+1. **One row per run, the run's id in the title.** The title is the
+   identity, and here the identity is the run, so dedup by title is
+   dedup by row id: a run pages once, and the next failed run is a
+   second page.
+2. **The row is held for a window, then swept.** Every other family closes
+   a row when its state clears. A failed run never clears, so the row is
+   judged while the run ended under `session_run_window_hours` (24)
+   before the payload's `generated_at`, and the sweep closes it on the
+   first poll after. Both clocks are the producer's. A `hung` row's
+   `ended_at` is the launcher's next firing, not the moment the unit
+   died, so an overnight hang is judged from the morning.
+3. **An unreadable clock keeps the row.** No parseable `generated_at` or
+   `ended_at` judges the row as inside the window, because dropping it
+   empties `current` on a surface that was read, and the sweep would
+   then announce a recovery nobody saw.
+
+The cost, stated: if the desktop understudy spoke the row, it says
+"recovered" when the window closes, about a run that only ended.
+`truncated` is not judged; half-hourly `skipped` rows fill the route's
+500-row cap in about eighteen days, newest first.
