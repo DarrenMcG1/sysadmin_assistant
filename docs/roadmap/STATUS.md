@@ -16,14 +16,18 @@
 > `session_runs` surface and `estate-manager-sessions-timer` watched.
 > It loaded 57 services and refused 0 of 47 declared repositories; a
 > SIGHUP at 17:51:31 added `home-manager-live-timer` (Session 485), 58. The
-> start before both, 2026-12-01 21:20:45, was recorded nowhere; why it
-> restarted is still the open row under Session 483 in `tasks.md`. `/health` answers **200**
+> start before both, 2026-12-01 21:20:45, came with a reboot that logged
+> no shutdown: the previous boot's journal ends at 21:19:12 with the
+> daemon still running its jobs, the next boot starts at 21:20:12, and
+> journald reported both journal files uncleanly shut down. The journal
+> does not say why the box went down. `/health` answers **200**
 > <!--check:health-->, and the live schema is at the packaged head
 > <!--check:schema-->.
 >
-> **Alerts.** `alerts` holds **2** unresolved rows <!--check:alerts-->,
+> **Alerts.** `alerts` holds **3** unresolved rows <!--check:alerts-->,
 > not counting the two flapping titles below: `High disk usage on /`
-> and `Project portfolio next action idle`, both at `warning`
+> and `Project portfolio next action idle` at `warning`, and
+> `Project terrible next action idle` at `info`
 > <!--check:open_titles-->. At 07:26:06 UTC on 2026-11-26 one judge run
 > closed four rows: the idle nudges for Athenaeum, kaggle and
 > powerbi-ae, which the estate no longer lists, and the settings-path
@@ -59,20 +63,21 @@
 > of 2026-12-02 was wrong. `/` peaked at 87.7 % at 22:13 UTC on
 > 2026-11-28 (88.4 % was predicted) and fell to 84.3 % when Sunday's
 > full backup expired 2026-11-15's set at 02:05:45 UTC on 2026-11-29.
-> Since 2026-11-26 PostgreSQL has written about 2.3 GB of WAL a day,
-> against the month's 22 GB, while venture-assistant's test suite has
-> hardly run, and `/` has grown about 1.9 GiB a day, most of it not
-> WAL. If both hold, `/` peaks near 85 % before Sunday 2026-12-06; a
-> day of that suite at its 2026-11-23 rate would add tens of GB.
+> Session 463 predicted a peak near 85 % before Sunday 2026-12-06, from
+> about 1.9 GiB a day of growth. The measured peak was 87.0 %, at
+> 16:45 UTC on 2026-12-05: `/` grew about 7 GB a day from 84.2 % on
+> 2026-11-29, and what filled it was not measured. Sunday's full backup
+> took it to 84.4 % between 02:00 and 02:10 UTC on 2026-12-06.
 > Clearing the disk is the owner's choice, not this repository's.
 >
-> **The idle-nudge rows are counted, no longer set aside.** The four
-> idle rows opened at 04:35 UTC on 2026-11-12 (portfolio), 05:21 UTC on
-> 2026-11-13 (kaggle), 05:21 UTC on 2026-11-14 (powerbi-ae) and 05:20
-> UTC on 2026-11-24 (Athenaeum). InvestingAssistant's row, opened with
-> portfolio's, closed at 17:20 UTC on 2026-11-25. Until 2026-11-13 this
-> block set the `Project … next action idle` family aside, but two of
-> its members are at `warning`, which asks for action, so Session 448
+> **The idle-nudge rows are counted, no longer set aside.** Two are
+> open: portfolio's, opened at 04:35 UTC on 2026-11-12 and now at
+> `warning`, and terrible's, opened at 08:21 UTC on 2026-12-04 at
+> `info`. The kaggle, powerbi-ae and Athenaeum rows closed in the
+> 2026-11-26 judge run above, and InvestingAssistant's at 17:20 UTC on
+> 2026-11-25. Until 2026-11-13 this block set the `Project … next action
+> idle` family aside, but two of its members had reached `warning`,
+> which asks for action, so Session 448
 > withdrew the set-aside and named the rows. Moving each repository's
 > next action is that repository's work, not this one's. These rows
 > turn over most mornings, so the count and names above will drift, and

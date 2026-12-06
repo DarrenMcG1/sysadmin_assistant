@@ -63,7 +63,7 @@ restarted at 17:02:41 GMT to load it.
       `estate-manager-session@<row id>.service` instance exists, read
       how the unit sweep and the checks see it, and quieten it rather
       than raise it (the run's outcome is its row, phone item 4's).
-- [ ] **STATUS.md's opening block is stale on three ops claims.** Red at
+- [x] **STATUS.md's opening block is stale on three ops claims.** Red at
       this session's preflight and postflight alike, and not caused
       here: the daemon has run since 2026-12-01 21:20:45, not the
       block's 2026-11-28 23:04:11, and nothing recorded why; a third
