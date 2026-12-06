@@ -24,6 +24,7 @@ from sysadmin.monitor.mqtt_alerts import (
     ALERT_KIND_DETAIL,
     CREDENTIALS_ENV,
     RESTART_FAILED_KIND,
+    SCHEDULED_SESSION_KIND,
     SOURCE,
     MqttAlertPublisher,
     build_payload,
@@ -307,7 +308,9 @@ class TestTheKind:
     def test_build_payload_names_every_value_it_can_carry(self):
         """glance's decoder names ``build_payload`` as its authority."""
         doc = build_payload.__doc__ or ""
-        for value in (*typing.get_args(OutageKind), RESTART_FAILED_KIND):
+        for value in (
+            *typing.get_args(OutageKind), RESTART_FAILED_KIND, SCHEDULED_SESSION_KIND
+        ):
             assert f'"{value}"' in doc
 
     def test_the_restart_kind_cannot_be_declared(self):
@@ -324,6 +327,22 @@ class TestTheKind:
         await handle(mqtt, {**RAISED, "title": "alfred restart-failed"})
 
         assert spy.call_args.args[2]["kind"] == "restart-failed"
+
+    async def test_a_scheduled_session_row_publishes_its_kind(self, credentials):
+        """Phone item 4, raised by the estate judge rather than the
+        monitor, so its kind comes from the judgement's ``details``."""
+        mqtt, spy = publisher(details={ALERT_KIND_DETAIL: SCHEDULED_SESSION_KIND})
+        await handle(mqtt, {
+            **RAISED,
+            "agent": "estate_judge",
+            "title": "Scheduled session hung: imbabots (bf3e59fb)",
+        })
+
+        assert spy.call_args.args[2]["kind"] == "scheduled-session"
+
+    def test_the_session_kind_cannot_be_declared(self):
+        """A judgement of the estate's record, never a services.yaml claim."""
+        assert SCHEDULED_SESSION_KIND not in typing.get_args(OutageKind)
 
     @pytest.mark.parametrize(
         ("declared", "status"),

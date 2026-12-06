@@ -37,11 +37,13 @@ entry declares ``outage_kind: alfred-down`` (``alfred`` and
 ``"restart-failed"`` (``RESTART_FAILED_KIND``) on the critical
 ``<service> restart-failed`` row, raised when a service the monitor
 restarted is still down a full streak later, the owner's phone item 2.
-It is null on every other alert. It is read from the **row's**
+It is ``"scheduled-session"`` (``SCHEDULED_SESSION_KIND``) on the
+estate judge's critical for a scheduled session that failed, hung or
+ran out of usage, phone item 4. It is null on every other alert. It is read from the **row's**
 ``details`` (key ``ALERT_KIND_DETAIL``), so ``GET /api/sysadmin/alerts``
 shows the same mark the bus carries. A fact, not a delivery rule: rule
-2's reason. The values are ``monitor.services.OutageKind`` and
-``RESTART_FAILED_KIND``, and a new one is announced to this topic's
+2's reason. The values are ``monitor.services.OutageKind``,
+``RESTART_FAILED_KIND`` and ``SCHEDULED_SESSION_KIND``, and a new one is announced to this topic's
 readers before it is published.
 
 **The row is read back before it is announced.** Until 2026-10-01
@@ -96,6 +98,13 @@ ALERT_KIND_DETAIL = "alert_kind"
 #: ``services.yaml``, which is why it is not a ``monitor.services.OutageKind``.
 RESTART_FAILED_KIND = "restart-failed"
 
+#: The ``kind`` of phone item 4, a scheduled session that failed, hung or
+#: ran out of usage (rule 5), raised by the estate judge off
+#: ``GET :8400/api/estate/sessions/runs``. One kind for the three
+#: outcomes, as the owner named them one item; the outcome is in the
+#: title.
+SCHEDULED_SESSION_KIND = "scheduled-session"
+
 #: The variable systemd sets for ``LoadCredential=``. Not a setting: the
 #: no-environment-variables rule is about where settings live (ADR-0003).
 CREDENTIALS_ENV = "CREDENTIALS_DIRECTORY"
@@ -122,7 +131,9 @@ def build_payload(
 
     ``kind`` is ``"alfred-down"`` (Alfred's backend or frontend measured
     down, the owner's phone item 1), ``"restart-failed"`` (a service's
-    automatic restart did not bring it back, phone item 2) or null;
+    automatic restart did not bring it back, phone item 2),
+    ``"scheduled-session"`` (a scheduled session failed, hung or ran out
+    of usage, phone item 4) or null;
     rule 5 in the module docstring. ``details`` is the committed row's.
     """
     message = event.get("message")
