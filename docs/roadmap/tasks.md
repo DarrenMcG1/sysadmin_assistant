@@ -10,6 +10,12 @@
 
 ---
 
+## Session 485: home-manager's live-folder timer declared (2026-12-06)
+
+- [x] **Declare `home-manager-live-timer` in `services.yaml`** (estate
+      message `9022e2fa-c9d9-4516-8134-ff2dd9d05f43`, from home-manager).
+      `8b462eb`; SIGHUP added it, 58 services.
+
 ## Session 484: phone item 4 built and live; the sessions timer watched (2026-12-06)
 
 Code in pull request #7, merged as `1de0771` to `28bc674`; the daemon
