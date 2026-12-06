@@ -926,6 +926,36 @@ services:
     systemd: { unit: estate-manager-live.timer, scope: user }
     controllable: false
 
+  # The estate's scheduled sessions (their ADR-0264 §8.4 and §9, announced
+  # as message `80739669`), declared 2026-12-06; the units were installed
+  # 2026-12-05 14:00. Every half hour 07:00 to 20:30 Europe/London,
+  # Persistent=false, the oneshot `estate-sessions fire` from the live
+  # folder; no port. One entry, the timer: the oneshot exits 0 when it
+  # starts nothing and fails only when systemd would not start the run's
+  # unit, so `kind: timer` reading its Result is the launcher's witness.
+  # The template estate-manager-session@<row id>.service gets no entry:
+  # its instances come and go named by row id, and a run's outcome is
+  # its row in session_runs, judged from the estate's runs route (a
+  # failed instance and a failed row would be one fault with two owners).
+  #
+  # `monitor: false` while the timer is installed disabled: the owner
+  # enabling it is the first unattended run, and until then an inactive
+  # timer reads `critical` on every poll (measured 2026-12-06, is_active
+  # False). Enabling it is the moment to delete the monitor:/reason: pair;
+  # tests/test_services_registry.py fails at push once it is enabled and
+  # the pair is still here. No `log:` block: the service has never run,
+  # so there are 0 journal records to read a priority from.
+  - project: estate-manager
+    name: estate-manager-sessions-timer
+    role: schedule
+    kind: timer
+    monitor: false
+    reason: >-
+      installed disabled on purpose (estate message 80739669): the owner
+      enabling it is the first unattended run; watched from that day
+    systemd: { unit: estate-manager-sessions.timer, scope: user }
+    controllable: false
+
   # --- estate-auditor -------------------------------------------------
   # The weekly progress read, Mondays 06:00 Europe/London, Persistent:
   # notes/progress/week.py reads the week just ended from the aim
