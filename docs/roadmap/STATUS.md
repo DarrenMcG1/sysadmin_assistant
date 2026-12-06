@@ -14,7 +14,8 @@
 > request #9, `3a36d04`). Its first, at 17:02:41, loaded the item itself
 > (pull request #7, `1de0771` to `28bc674`): the estate judge's
 > `session_runs` surface and `estate-manager-sessions-timer` watched.
-> It loaded 57 services and refused 0 of 47 declared repositories. The
+> It loaded 57 services and refused 0 of 47 declared repositories; a
+> SIGHUP at 17:51:31 added `home-manager-live-timer` (Session 485), 58. The
 > start before both, 2026-12-01 21:20:45, was recorded nowhere; why it
 > restarted is still the open row under Session 483 in `tasks.md`. `/health` answers **200**
 > <!--check:health-->, and the live schema is at the packaged head

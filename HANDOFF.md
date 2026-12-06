@@ -1,4 +1,4 @@
-# Handoff — 2026-12-06 (Session 484)
+# Handoff — 2026-12-06 (Session 485)
 
 ## Next action
 
@@ -19,6 +19,23 @@ Re-measure STATUS.md's Alerts paragraph: a third open row, `Project terrible nex
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 485: home-manager's live-folder timer declared
+
+Estate message `9022e2fa` from home-manager (its ADR-0002 installed
+`home-manager-live.service`/`.timer` on 2026-12-06). Entry in `8b462eb`.
+
+- **`home-manager-live-timer` is alfred-live-timer's shape**: `kind:
+  timer`, user scope, `controllable: false`, no `log:` block, since 4 of
+  4 journal records under `home-manager-live` are PRIORITY=6 and a
+  `warning` filter would store none of its refusal reasons. The
+  frontend's own entry is unchanged, as they said.
+- **Live**: SIGHUP reported `added: home-manager-live-timer`, 58
+  services; the first poll read it `ok` (17:55:24, `last_result`
+  success); `tests/test_services_registry.py` 96 passed, 1 skipped.
+- **Estate message `40d9956f`** (estate-auditor, audit I's ruling on the
+  daemon's live-folder move) is left open for a later sweep; not this
+  session's concern.
 
 ## Session 484: phone item 4 built and live
 
