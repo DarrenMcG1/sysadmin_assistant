@@ -127,7 +127,7 @@ modelling an omission rather than a phantom. None retired. Previously 3892 + 8 o
 
 - The estate judge reads `GET :8400/api/estate/sessions/runs` and raises
   one `critical` per such run, `kind: "scheduled-session"` on the bus,
-  held 24 hours. Built in the working-week freeze exception.
+  held 22 hours. Built in the working-week freeze exception.
 
 ### Session 437 — the freeze is declared in the manifest (2026-11-04)
 
