@@ -1228,3 +1228,78 @@ class TestEveryProductionLoadIsPartial:
             )
         ]
         assert defaulted == []
+
+
+def _unit_file_state(unit: str, *, user: bool) -> str | None:
+    """``UnitFileState`` of ``unit`` (``enabled``, ``disabled``…), or ``None``."""
+    import subprocess
+
+    command = ["systemctl", "show", "-p", "UnitFileState", "--value", unit]
+    if user:
+        command.insert(1, "--user")
+    try:
+        result = subprocess.run(command, capture_output=True, text=True,
+                                timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip() or None
+
+
+def silenced_timers_now_enabled(services: ServicesFile, state_of) -> list[str]:
+    """Each ``kind: timer`` entry with ``monitor: false`` whose timer is enabled.
+
+    A timer is silenced here only because it is installed disabled on
+    purpose (an inactive timer reads ``critical`` on every poll), so the
+    day it is enabled is the day the ``monitor:``/``reason:`` pair must
+    go. Nothing else says so: the unit sweep counts a silenced entry as
+    wired, and the entry stays quiet just as its runs start to matter.
+    ``state_of(unit, user=...)`` is injected so the rule can be driven
+    at a stub.
+    """
+    return [
+        service.name
+        for service in services.services
+        if service.kind == "timer"
+        and not service.monitor
+        and service.systemd_unit
+        and state_of(service.systemd_unit, user=service.user) == "enabled"
+    ]
+
+
+class TestASilencedTimerIsWatchedOnceEnabled:
+    """Added 2026-12-06 with ``estate-manager-sessions-timer``, which is
+    installed disabled until the owner enables it (estate message
+    ``80739669``); ``sportsanalyser-pipeline-timer`` is the other member.
+    """
+
+    def test_the_population_is_the_two_disabled_timers(self):
+        services = load_services(LIVE_SERVICES_YAML)
+        silenced = {s.name for s in services.services
+                    if s.kind == "timer" and not s.monitor}
+        assert silenced == {"estate-manager-sessions-timer",
+                            "sportsanalyser-pipeline-timer"}
+
+    def test_it_names_a_silenced_timer_once_enabled(self):
+        services = load_services(LIVE_SERVICES_YAML)
+        found = silenced_timers_now_enabled(
+            services, lambda unit, user: "enabled")
+        assert set(found) == {"estate-manager-sessions-timer",
+                              "sportsanalyser-pipeline-timer"}
+
+    def test_it_names_nothing_while_they_are_disabled(self):
+        services = load_services(LIVE_SERVICES_YAML)
+        assert silenced_timers_now_enabled(
+            services, lambda unit, user: "disabled") == []
+
+    @pytest.mark.box
+    def test_no_silenced_timer_is_enabled_on_this_box(self):
+        services = load_services(LIVE_SERVICES_YAML)
+        if _unit_file_state("estate-manager-sessions.timer", user=True) is None:
+            pytest.skip("systemctl --user cannot be asked on this machine")
+        found = silenced_timers_now_enabled(services, _unit_file_state)
+        assert found == [], (
+            f"{found} enabled but still `monitor: false` in services.yaml: "
+            "delete the monitor:/reason: pair so the timer is watched"
+        )
