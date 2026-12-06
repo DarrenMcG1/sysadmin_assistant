@@ -128,6 +128,7 @@ from typing import Any, TypeGuard
 
 from sysadmin.core.escalation import SEVERITY_ORDER
 from sysadmin.core.text import truncate_at_word
+from sysadmin.monitor.mqtt_alerts import ALERT_KIND_DETAIL, SCHEDULED_SESSION_KIND
 
 #: How much of a project's stated next action reaches a nudge's message.
 #:
@@ -304,6 +305,8 @@ SURFACE_TITLE_PATTERNS: dict[str, tuple[str, ...]] = {
     # and `hook_wiring` were, so its row is never swept on half the
     # evidence. See :func:`sysadmin.estate.hook_wiring.compare_settings_paths`.
     "settings_path": (SETTINGS_PATH_TITLE,),
+    # Phone item 4, one row per run; see :func:`session_run_title`.
+    "session_runs": ("Scheduled session %",),
 }
 
 
@@ -2584,4 +2587,149 @@ def judge_queue_invariants(
             )
         )
 
+    return out
+
+
+# --- scheduled sessions --------------------------------------------------
+
+#: The three outcomes of ADR-0264 §8.2 that page the owner: his ruling of
+#: 2026-11-25 (working-weeks question 14), "a scheduled session failed,
+#: hung or ran out of usage", and §8.4 hands the judgement to this
+#: repository because the estate does not alert on its own runs.  The
+#: other four (``merged``, ``waiting``, ``no_change``, ``skipped``) are
+#: the scheduler working; a ``waiting`` pull request reaches him through
+#: the Review tab, not a page.
+JUDGED_SESSION_OUTCOMES: tuple[str, ...] = ("failed", "hung", "out_of_usage")
+
+#: How the outcome reads in a title, a sentence for a human.
+_SESSION_OUTCOME_WORDS = {
+    "failed": "failed",
+    "hung": "hung",
+    "out_of_usage": "ran out of usage",
+}
+
+
+def _instant(value: Any) -> datetime | None:
+    """An offset-carrying ISO instant, or ``None``."""
+    if not isinstance(value, str):
+        return None
+    try:
+        instant = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return instant if instant.tzinfo is not None else None
+
+
+def session_run_title(outcome: str, repo: str | None, run_id: str) -> str:
+    """``Scheduled session failed: home-manager (40831bb3)``.
+
+    **The run's id is in the title, and that is rule 2 kept rather than
+    broken.**  The title is the row's identity, and here the identity
+    *is* the run: one row per run, so a run raised once stays one row
+    for as long as it is judged, and the next run that fails is a second
+    row and a second page, which is what the owner asked to hear.  The
+    first eight hex digits of a version-4 id are 32 random bits, which
+    at a few dozen runs a day will not collide in the window.  The full
+    id is in ``details``.
+    """
+    words = _SESSION_OUTCOME_WORDS.get(outcome, outcome)
+    return f"Scheduled session {words}: {repo or 'no repository'} ({run_id[:8]})"
+
+
+def judge_session_runs(payload: dict[str, Any], window_hours: float) -> list[Judgement]:
+    """Phone item 4: a scheduled session that failed, hung or ran out of usage.
+
+    One ``critical`` row per run, off ``GET /api/estate/sessions/runs``
+    with ``live=false``.  Four rules, the first three the opposite of
+    what this module does elsewhere.
+
+    1. **A run's outcome is an event, so the row is held for a window
+       and then let go.**  Every other family here judges a *state*,
+       and its row closes when the state clears.  A failed run never
+       clears: the row would stand for ever, restated by
+       ``reminder_hours`` every day.  So a run is judged while it
+       ended less than ``window_hours`` before the payload's
+       ``generated_at``, and the agent's sweep closes the row on the
+       first pull after.  At 24 hours with an hourly pull the row
+       closes 23 to 24 hours after it was raised, before the desk's
+       first 24-hour reminder.  The cost, stated: the desktop
+       understudy's "recovered" notice, if it spoke the row, reads
+       oddly of a run that ended and did not recover.
+    2. **Both clocks are the producer's.**  The age is
+       ``generated_at - ended_at``, both stamped by 8400, the rule this
+       module's docstring states for ``age_seconds``.  ``ended_at`` of
+       a ``hung`` row is when the launcher's next firing reconciled it,
+       not when the unit died (``launcher.py``, ``row.ended_at = now``),
+       so a run hung overnight is judged from the morning's first
+       firing, never already outside the window.
+    3. **An unreadable clock judges the row, never drops it.**  A
+       payload with no parseable ``generated_at``, or a row with no
+       parseable ``ended_at``, is judged as inside the window.  Dropping
+       it would empty ``current`` on a surface that *was* read, and the
+       sweep would close every open session row as if it had cleared:
+       a recovery nobody observed.  Over-holding a row costs a day.
+    4. **``critical``, and the only family here that raises it.**  The
+       agent's ladder is two-runged on purpose (``agent.py``'s
+       docstring, ``SNAG-ESTATE-003``) because ``critical`` breaks DND
+       and is kept for faults on this box.  This is the owner's ruled
+       exception, not a third rung: the phone hears only ``critical``
+       (``notifications.mqtt.min_severity``), and he ruled this a push.
+       ``details`` carries ``alert_kind: scheduled-session`` so the bus
+       payload's ``kind`` tells it apart, as items 1 and 2 are.
+
+    ``truncated`` is not a fault: half-hourly ``skipped`` firings fill
+    the route's 500-row cap in about eighteen days (28 firings a day), newest first, so a cut
+    list still holds the whole window.  Taps are judged with coding and
+    housekeeping runs, since §8.4 excludes no kind; the kind is in the
+    message.
+    """
+    now = _instant(payload.get("generated_at"))
+    out: list[Judgement] = []
+    for run in payload.get("runs") or ():
+        if not isinstance(run, dict):
+            continue
+        outcome = run.get("outcome")
+        if outcome not in JUDGED_SESSION_OUTCOMES:
+            continue
+        run_id = str(run.get("id") or "")
+        if not run_id:
+            continue
+        ended = _instant(run.get("ended_at"))
+        if now is not None and ended is not None:
+            if (now - ended).total_seconds() > window_hours * 3600:
+                continue
+        repo = run.get("repo")
+        kind = run.get("kind") or "unknown"
+        words = _SESSION_OUTCOME_WORDS[outcome]
+        reason = run.get("reason")
+        where = run.get("pull_request") or run.get("branch")
+        message = (
+            f"A scheduled {kind} session on {repo or 'no repository'} "
+            f"{words}, ended {run.get('ended_at') or 'at an unknown time'}"
+            f"{f': {reason}' if reason else ''}."
+            f"{f' Its work: {where}.' if where else ''}"
+            f" The run's row: GET /api/estate/sessions/runs/{run_id}."
+        )
+        out.append(
+            Judgement(
+                surface="session_runs",
+                title=session_run_title(outcome, repo, run_id),
+                message=message,
+                severity="critical",
+                details={
+                    ALERT_KIND_DETAIL: SCHEDULED_SESSION_KIND,
+                    "run_id": run_id,
+                    "repo": repo,
+                    "run_kind": run.get("kind"),
+                    "outcome": outcome,
+                    "reason": reason,
+                    "started_at": run.get("started_at"),
+                    "ended_at": run.get("ended_at"),
+                    "branch": run.get("branch"),
+                    "pull_request": run.get("pull_request"),
+                    "unit": run.get("unit"),
+                    "window_hours": window_hours,
+                },
+            )
+        )
     return out

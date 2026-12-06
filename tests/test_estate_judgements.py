@@ -66,6 +66,7 @@ from sysadmin.estate.judgements import (
     judge_hook_wiring,
     judge_projects_invariants,
     judge_queue_invariants,
+    judge_session_runs,
     judge_settings_path,
 )
 
@@ -1848,6 +1849,21 @@ def _every_title():
     out += judge_settings_path(
         {"ours_target": "/a/settings.json", "theirs_target": "/b/settings.json",
          "same_file": False}
+    )
+    # Phone item 4 (ADR-0264 §8.4): one row per run, the run's id in the
+    # title, so the three judged outcomes are three titles under one
+    # `Scheduled session %` pattern.
+    out += judge_session_runs(
+        {
+            "generated_at": "2026-12-06T12:00:00+00:00",
+            "runs": [
+                {"id": f"{n}0000000-0000-4000-8000-000000000000",
+                 "outcome": outcome, "repo": "some_repo", "kind": "coding",
+                 "ended_at": "2026-12-06T11:00:00+00:00"}
+                for n, outcome in enumerate(("failed", "hung", "out_of_usage"))
+            ],
+        },
+        24.0,
     )
     return out
 
