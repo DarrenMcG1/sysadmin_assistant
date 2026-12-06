@@ -1,8 +1,8 @@
-# Handoff — 2026-12-06 (Session 486)
+# Handoff — 2026-12-06 (Session 487)
 
 ## Next action
 
-Remove tasks.md's ticked rows, which git keeps: Session 484's second concern, recorded under its entry. *(For: session)*
+Walk the first real item-4 page, imbabots run 077085a1, critical since 20:31 UTC 2026-12-06, before its 22-hour window closes it: Session 484's row. *(For: session)*
 
 ## Scheduled action
 
@@ -19,6 +19,35 @@ Remove tasks.md's ticked rows, which git keeps: Session 484's second concern, re
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 487: tasks.md's ticked rows removed
+
+The Next action Session 486 left; prose only. Pull request on branch
+`tasks-ticked-rows-removed`.
+
+- **361 ticked rows and the 102 sections they emptied went**, 3,349
+  lines to 340. A script cut each `- [x]` row with its continuation
+  lines; every `- [ ]` block before and after was extracted and
+  compared byte for byte, and they match. The file before it is at
+  `51ae4b1`, so the history stays readable there.
+- **Kept on purpose**: Session 376's *Reopen when* (a CI PostgreSQL
+  service, if a push can come from another machine), recorded nowhere
+  else, now naming its two tests itself; Backlog's plain notes and
+  lists. **Dropped with their row**: Backlog's two Conformance notes,
+  which annotated the health-path row done on 2026-09-27; the half
+  they mention is `SNAG-UNITS-003`. Session 378's game-start
+  rejection went too; ADR-0016 holds it.
+- `ideas.md`'s Alfred-window idea pointed at Session 476's removed
+  rows; it now names `51ae4b1`. Older handoff entries that say
+  "logged under Session N in tasks.md" are history, left as written.
+- **Two concerns stacked, logged under Session 487, not worked**: two
+  of Session 459's open rows read as answered (the pull-request trial
+  and the enforced path list both exist now); and the first real
+  item-4 page opened at 20:31 UTC, which also leaves STATUS.md's
+  opening block red on its alert count.
+- Also startable: Session 479's scan-check row. Its trigger has
+  fired: estate message `669dab03` is closed, and the unit succeeded
+  at 21:20 GMT.
 
 ## Session 486: STATUS.md's opening block re-measured
 
