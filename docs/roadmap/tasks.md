@@ -83,7 +83,7 @@ after that push. At this session's start none was on the box and
 `GET :8400/api/estate/sessions/runs` answered 404.
 
 - [x] **Declare the scheduled-session units in `services.yaml` the day
-      they exist.** Done 2026-12-06, Session 483, in `ff43cfc`: one
+      they exist.** Done 2026-12-06, Session 483, in `dd74abd`: one
       entry, `estate-manager-sessions-timer`, `monitor: false` with a
       reason while the timer is installed disabled. Measured first: the
       live read is `is_active` False, which takes the systemd check's

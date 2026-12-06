@@ -22,8 +22,8 @@ Build phone item 4: raise `failed`, `hung` and `out_of_usage` rows from the esta
 
 ## Session 483: the estate's scheduled-session timer declared, silenced
 
-The Next action Session 482 left. Code in `ff43cfc` on branch
-`declare-sessions-timer`.
+The Next action Session 482 left. Code in `dd74abd` (`ff43cfc` before the rebase
+merge of pull request #4).
 
 - **`estate-manager-sessions-timer` is `monitor: false` until the owner
   enables the timer.** Measured first: the live read is `is_active`
