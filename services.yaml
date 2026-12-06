@@ -557,6 +557,30 @@ services:
     systemd: { unit: home-manager-frontend.service, scope: user }
     log: { type: journalctl, severity_filter: warning }
 
+  # home-manager's live folder, ~/.local/share/home-manager-live, moved to
+  # origin/main every 15 minutes by scripts/live-update (their ADR-0002,
+  # pull request #17), declared 2026-12-06 on their message `9022e2fa`,
+  # the day the units were installed. alfred-live-timer's shape: a
+  # oneshot, so the timer is watched and `kind: timer` reads the
+  # service's Result. Exit 1 covers a refused move (a changed file or a
+  # branch in the live folder, or an origin/main that does not descend
+  # from it) and a follow-up that did not hold (`uv sync --frozen`, the
+  # frontend build, the unit install, the restart, or /api/health not 200
+  # with the build present within 60 s); the next run retries from
+  # refs/home-manager/live-settled. A failed fetch exits 0 until the last
+  # good one is 24 hours old. The frontend it restarts keeps its own entry
+  # above, unchanged.
+  #
+  # No `log:` block: the script prints at PRIORITY=6 (4 of 4 records over
+  # the four runs at declaration), so a `warning` filter would store none
+  # of its refusal reasons. The journal identifier is `home-manager-live`.
+  - project: home-manager
+    name: home-manager-live-timer
+    role: schedule
+    kind: timer
+    systemd: { unit: home-manager-live.timer, scope: user }
+    controllable: false
+
   # --- This service ---------------------------------------------------
   # A system unit, unlike almost everything else here.
   - project: sysadmin-assistant
