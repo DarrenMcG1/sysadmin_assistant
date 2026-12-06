@@ -498,6 +498,12 @@ agents:
     # moved in its config.yaml does that to all of them between two polls.
     # Session 52 measured 26 + 5 = 31 rows from one forced-population run.
     attention_max_rows: 5
+    # CHOSEN, not measured. Phone item 4: a failed, hung or out-of-usage
+    # scheduled session is one critical row, held this long after the run
+    # ended and then closed, because a run's outcome never "recovers".
+    # Keep it at or under notifications' reminder_hours (24), or every
+    # failed run nags a second time.
+    session_run_window_hours: 24
     # There is deliberately no threshold for dropped_total, expired_total
     # or grants_total: they are lifetime count(*) values over gpu_leases,
     # so any rule on them raises a row no future state can clear. That is

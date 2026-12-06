@@ -66,6 +66,13 @@ fault is a notification decision rather than a lifecycle one.  It lives
 in ``sysadmin_tray/notifications.py`` as ``reminder_hours``, which
 covers every deduplicating family at once instead of this one.  **Do not
 re-derive the rung** — the ladder here stays two-runged on purpose.
+
+**One family is outside the ladder, by ruling rather than by rung.**
+Phone item 4, a scheduled session that failed, hung or ran out of usage
+(``session_runs``, estate ADR-0264 §8.4), is raised ``critical`` from
+its first poll, because the owner ruled it a push to the phone and the
+phone hears only ``critical``.  It is not a third rung: nothing here
+climbs to it.  ``judgements.judge_session_runs`` holds the reasoning.
 """
 
 from __future__ import annotations
@@ -324,6 +331,12 @@ class EstateJudgeAgent(BaseAgent):
         if (payload := payloads.get("queue_invariants")) is not None:
             out += judgements.judge_queue_invariants(
                 payload, config.queue_max_depth, config.queue_max_wait_seconds
+            )
+        if (payload := payloads.get("session_runs")) is not None:
+            # Phone item 4, the one family here that raises `critical`
+            # (the owner's ruling; `judge_session_runs` rule 4).
+            out += judgements.judge_session_runs(
+                payload, config.session_run_window_hours
             )
         return out
 
