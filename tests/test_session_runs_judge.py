@@ -20,6 +20,7 @@ from typing import Any
 
 import httpx
 import pytest
+import yaml
 
 from sysadmin.estate.judgements import (
     JUDGED_SESSION_OUTCOMES,
@@ -36,7 +37,7 @@ FIXTURE = Path(__file__).parent / "fixtures" / "estate_session_runs.json"
 #: passed explicitly for ``test_estate_surface_payloads.py``'s reason: a
 #: window moved in ``config.yaml`` must not silently change what these
 #: tests assert about a payload recorded against the old one.
-WINDOW_HOURS = 24.0
+WINDOW_HOURS = 22.0
 
 
 def _doc() -> dict[str, Any]:
@@ -149,8 +150,8 @@ class TestTheWindow:
     @pytest.mark.parametrize(
         ("ended_at", "judged"),
         [
-            ("2026-12-05T12:00:00+00:00", True),  # exactly 24 h: still inside
-            ("2026-12-05T11:59:59+00:00", False),
+            ("2026-12-05T14:00:00+00:00", True),  # exactly 22 h: still inside
+            ("2026-12-05T13:59:59+00:00", False),
         ],
     )
     def test_the_edge(self, ended_at, judged):
@@ -176,6 +177,50 @@ class TestTheWindow:
         list is still newest first, so the window is whole."""
         payload = {**_payload(_one()), "truncated": True}
         assert len(judge_session_runs(payload, WINDOW_HOURS)) == 1
+
+
+class TestTheRowClosesBeforeTheDesksReminder:
+    """The window exists so a failed run's row is gone before
+    ``reminder_hours`` restates it.  At 24 it was not: the hourly pull
+    drops the row at the first poll past the window, which was exactly
+    24 hours after the raise, a dead heat with the reminder."""
+
+    @staticmethod
+    def _hours_held(window: float, raised_after_end_min: int, phase_min: int) -> float:
+        """Hours from the raise to the first hourly poll that judges nothing.
+
+        ``phase_min`` shifts every poll after the raise, as a daemon
+        restart inside the day does (its first run comes 60 s after the
+        start, then hourly)."""
+        end = datetime(2026, 12, 6, 12, 0).astimezone()
+        raised = end + timedelta(minutes=raised_after_end_min)
+        run = _one(ended_at=end.isoformat())
+        k = 0
+        while True:
+            k += 1
+            poll = raised + timedelta(hours=k, minutes=phase_min)
+            if not judge_session_runs(_payload(run, generated_at=poll.isoformat()), window):
+                return (poll - raised).total_seconds() / 3600
+
+    @pytest.mark.parametrize("raised_after_end_min", [0, 1, 30, 59])
+    @pytest.mark.parametrize("phase_min", [0, 1, 30, 59])
+    def test_at_the_shipped_window_the_row_closes_inside_23_hours(
+        self, raised_after_end_min, phase_min
+    ):
+        held = self._hours_held(WINDOW_HOURS, raised_after_end_min, phase_min)
+        assert held < 23 + 1e-9
+
+    def test_at_24_it_was_a_dead_heat_with_the_reminder(self):
+        """The defect, driven: kept so the reason for 22 is reproducible."""
+        assert self._hours_held(24.0, 1, 0) == 24.0
+
+    def test_the_shipped_files_keep_two_hours_between_them(self):
+        config = yaml.safe_load(Path("config.yaml").read_text())
+        window = config["agents"]["estate_judge"]["session_run_window_hours"]
+        assert window == WINDOW_HOURS
+        for speaker in ("desktop", "tray"):
+            reminder = config["notifications"][speaker]["reminder_hours"]
+            assert reminder == 0 or window + 2 <= reminder, speaker
 
 
 class TestWhatIsNotJudged:
