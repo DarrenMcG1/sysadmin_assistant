@@ -581,6 +581,26 @@ services:
     systemd: { unit: home-manager-live.timer, scope: user }
     controllable: false
 
+  # --- planning-manager -----------------------------------------------
+  # The pings job (their ADR-0001 §5): a user oneshot every 5 minutes at
+  # *:2/5, two minutes after Alfred's alfred-evaluate-frequent.timer,
+  # comparing the day's digest and check-ins with Alfred's stored copies.
+  # Installed 2026-12-07 and declared the same day on their message
+  # `4f08b3a4`, once the registry stopped refusing planning-manager (its
+  # worktree went at 12:18). Exit 1 means Alfred could not be read; a
+  # parity difference exits 0, so this entry cannot see one.
+  #
+  # No `log:` block: the job logs through `logging.basicConfig` to
+  # stderr, so its WARNING lines reach the journal at PRIORITY=6 like
+  # its INFO ones (2 of 2 records today), and the `-p` read a
+  # `warning` filter makes would store none of them.
+  - project: planning-manager
+    name: planning-manager-pings-timer
+    role: schedule
+    kind: timer
+    systemd: { unit: planning-manager-pings.timer, scope: user }
+    controllable: false
+
   # --- This service ---------------------------------------------------
   # A system unit, unlike almost everything else here.
   - project: sysadmin-assistant
