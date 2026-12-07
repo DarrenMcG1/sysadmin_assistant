@@ -12,7 +12,7 @@
 
 ## Session 492: estate messages logged (2026-12-07)
 
-- [ ] **Declare `planning-manager-pings-timer` in `services.yaml`**
+- [x] **Declare `planning-manager-pings-timer` in `services.yaml`**
       (estate message `4f08b3a4-6f16-46ef-848c-f35f90717fe3`, from
       planning-manager): a user oneshot every 5 minutes, installed
       2026-12-07. Their suggested shape: project `planning-manager`,
@@ -28,21 +28,10 @@
       the new entry would load against a refused project. Filed at
       estate-manager as `e7c73aa4-740d-4294-865f-ba6d07b8d7fe`; check
       `registry_loaded`'s `refused` count reads 0 before declaring.
-
-## Session 490: the first 06:00 runs read; four boot failures masked (2026-12-07)
-
-- [x] **Second concern, from the postflight: STATUS.md's opening block
-      is stale after the 07:54 reboot.** It names the daemon start as
-      2026-12-06 17:30:24 (now 2026-12-07 07:54:20) and 3 unresolved
-      alerts (6 now). Re-measure the block as Session 486 did, after
-      alert `a0a47ffa`'s close at 18:31 UTC, so it is done once.
-      *(Session 491 rewrote the Deploy paragraph at its restart,
-      09:39:51; the Alerts paragraph is still owed, and now counts
-      `SNAG-SYSD-011`'s four `critical` rows too. Done by Session 492
-      before the 18:31 close, because the auditor row's close date is
-      unknown either way: 7 rows named, the restart at 11:35:37
-      recorded, and the 18:31 reading left to move the count to 6.
-      The fix this row waited on merged as `7abc4d0`.)*
+      *(Done by Session 493: the worktree went at 12:18, and the SIGHUP
+      reload at 12:28:55 read `refused` 0 of 48 and added the entry.
+      No `log:` block, because the job's WARNING lines reach the
+      journal at PRIORITY=6.)*
 
 ## Session 484: phone item 4 built and live; the sessions timer watched (2026-12-06)
 
@@ -92,26 +81,6 @@ restarted at 17:02:41 GMT to load it.
       than raise it (the run's outcome is its row, phone item 4's).
 
 ---
-
-## Session 480: estate-auditor's weekly timer declared (2026-12-04)
-
-Logged from estate message `f55917a5-5224-4cb6-a3d4-c79aa866b686`
-(estate-auditor, 2026-12-04): its first scheduled job,
-`estate-auditor-progress.timer` (user scope, Mondays 06:00
-Europe/London, `Persistent=true`), linked in from its own repository by
-the owner's ruling of 2026-12-04.
-
-- [x] **After Mon 2026-12-07 06:00, read its first scheduled run**:
-      `GET /api/sysadmin/status` should read it `ok` and
-      `GET /api/units/status` should not list it `unmonitored`.
-      *(Read by Session 490, and the `ok` is false. The box was off at
-      06:00, so `Persistent=true` ran it at boot, 07:54:10 GMT, seven
-      seconds before PostgreSQL came up (07:54:17); `load.py` died on
-      the missing socket and the unit exited 1. The entry reads `ok`
-      with `last_result: success` beside `triggered_exit_status: "1"`:
-      the unit's `Result` had been cleared before our first poll.
-      `unmonitored` is 0. The masking is `SNAG-SYSD-011`, the task
-      under Session 490; the failed run is filed at estate-auditor.)*
 
 ## Session 479: the estate's scheduled sessions, logged to declare and judge (2026-12-03)
 
@@ -201,22 +170,6 @@ still frozen.
       ruled order is dotfiles, estate-manager, then Alfred, then the
       pull-request gate. Moving this unit needs `sudo` and follows their
       pattern.
-- [x] **The enforced path list (questions 2 and 3).** The list is
-      estate-manager's open row. Recommended for case 4 here, not ruled:
-      `sysadmin/files/`, the service-control routes
-      (`POST /api/sysadmin/services/{name}/{action}` and its router),
-      `sysadmin/monitor/systemd.py`, the `auto_restart` branch in
-      `sysadmin/monitor/agent.py`, `services.yaml` and `systemd/`.
-      *(Done, read by Session 489: the owner ruled the list on
-      2026-11-25 and confirmed its card paths on 2026-11-27;
-      estate-manager's `docs/conventions/enforced-paths.yaml` names
-      seven paths here, its live-folder copy is identical, and dotfiles'
-      `no-listed-merge.sh` refuses a session's merge touching one. Against
-      the recommendation above it adds `sysadmin/units/**`,
-      `sysadmin/core/auth.py` and `sysadmin/core/api_token.py`, and
-      leaves out `services.yaml` and `sysadmin/monitor/agent.py`, so a
-      change to either merges on trust. The recommendation was never a
-      ruling; the list is the owner's.)*
 - [ ] **Scheduled sessions (question 5).** This repository is among the
       15. The design is estate-manager's open row.
 
