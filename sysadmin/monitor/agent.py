@@ -388,7 +388,10 @@ def _failed_run_reset(facts: dict) -> str | None:
 
     1. **At rest.**  A running unit's exit fields describe no finished run.
     2. **Exited, not killed.**  ``ExecMainStatus`` is the signal number
-       for a killed process, and a stop is not a failed run.
+       for a killed process, so it is no exit code to compare.  This
+       leaves a gap: a oneshot stopped or killed mid-run reads
+       ``Result=signal`` (a failure, witnessed 2026-12-07), and once
+       that is reset it reads ``ok`` here.  No such run has bitten.
     3. **Nonzero.**
     4. **Not declared a success.**  ``SuccessExitStatus=`` makes a nonzero
        code clean with no reset at all (``systemd-tmpfiles-clean``

@@ -386,7 +386,12 @@ class TestAFailedRunWhoseResultWasReset:
 
     @pytest.mark.asyncio
     async def test_a_signal_number_is_not_an_exit_code(self, agent):
-        """Killed (`ExecMainCode=2`): the status is the signal, 15 for a stop."""
+        """Killed (`ExecMainCode=2`): the status is the signal, not an exit code.
+
+        Not a judgement that a killed run succeeded: a oneshot stopped
+        mid-run reads `Result=signal`, a failure.  Once reset, it is a
+        stated gap in `_failed_run_reset`.
+        """
         with patch(_UNIT_STATUS, new=two_units(
             armed_timer(Unit="progress.service"),
             triggered_unit(ExecMainCode="2", ExecMainStatus="15"),
