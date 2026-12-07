@@ -1,8 +1,8 @@
-# Handoff — 2026-12-07 (Session 492)
+# Handoff — 2026-12-07 (Session 493)
 
 ## Next action
 
-Declare planning-manager-pings-timer in services.yaml (Session 492's row in tasks.md) once the daemon's registry_loaded line reads refused 0. *(For: session)*
+After 18:31 UTC today, read alert a0a47ffa's resolved_at, tick Session 484's Walk row in tasks.md and move STATUS.md's Alerts count. *(For: session)*
 
 ## Scheduled action
 
@@ -22,6 +22,46 @@ Declare planning-manager-pings-timer in services.yaml (Session 492's row in task
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 493: planning-manager-pings-timer declared
+
+The Next action Session 492 left, on branch `session-493-pings-timer`
+cut from `main` at `bcde9f9`.
+
+- **Precondition read first**: the worktree `planning-manager-digest`
+  was gone by 12:18 (estate-manager's close note), and a fresh
+  `load_registry` at the daemon's depth read `refused` 0 of 48.
+- **Declared** in `services.yaml` beside `home-manager-live-timer`, in
+  the shape planning-manager suggested (`4f08b3a4`): `kind: timer`,
+  user scope, `controllable: false`. **No `log:` block**: the job logs
+  through `logging.basicConfig` to stderr, so its WARNING lines (a
+  parity difference) reach the journal at PRIORITY=6, and the `-p`
+  read a `warning` filter makes would store none. Rejected: a `log:`
+  block at `info`, which would store every tick's INFO line for a
+  signal the entry cannot tell apart. So this entry sees exit 1
+  (Alfred unreadable) and never a parity difference; planning-manager
+  told for information, `2438f7db-bc4d-4bd9-a7ce-16107b0d202c`.
+- **Live by SIGHUP, not restart**: `POST /api/sysadmin/reload` answered
+  401 (no token here), so `kill -HUP` on the daemon (it runs as
+  `gaddi`). At 12:28:55 `registry_loaded` read `refused` 0 of 48, and
+  `configuration_reloaded` added the entry, 59 services. The daemon's
+  start is unchanged, 11:35:37. The first poll, 12:30:37, read the
+  entry `ok`: last run 12:27:00, exit 0, next 12:32:00.
+- **The two `Project manifest … refused` rows are still open**; the
+  judge's next pull should close them. STATUS.md's Alerts paragraph
+  still names them, correctly until then.
+- **`SNAG-TEST-025` gained a line**: `services.yaml` now names
+  planning-manager, so a worktree of it reds the push on an id the test
+  depends on.
+- **Close note on `e7c73aa4-740d-4294-865f-ba6d07b8d7fe`**
+  (estate-manager): logged as their Session 614 task, keeping a git
+  worktree out of `estate.registry` discovery; they will say when the
+  library changes, since this daemon holds it until a restart. It names
+  where they logged it, so no task here changes.
+- **Sessions 476 and 477 deleted** from HANDOFF.md to keep it under 500
+  lines; they are in git at `bcde9f9`.
+- **tasks.md**: removed the three rows earlier commits had ticked
+  (Sessions 490, 480 and 459's) and the two sections left empty.
 
 ## Session 492: STATUS.md's Alerts paragraph re-measured
 
@@ -455,43 +495,3 @@ GMT. Closes Session 476's task.
 - **HANDOFF.md moved Sessions 461–468 to HANDOFF-archive.md**: it was
   518 lines, over the estate's 500-line bound.
 
-## Session 477: estate-manager's sweep timer declared
-
-The Next action Session 476 left. Code in `5f4e94b` (`2b5e08a` before
-the rebase merge of pull request #1, Session 481).
-
-- **Declared as the estate suggested**, beside its four sibling
-  timers in `services.yaml`; SIGHUP reloaded it (`added:
-  estate-manager-sweep-timer`, 54 services).
-- **The JSON witness would have gone red until Monday.** The timer was
-  enabled for the first time, so `LastTriggerUSec` reads 2026-12-01
-  07:15 but the service has never started: no journal records, and the
-  read's premise assertion fails. Added a skip when the service's
-  `ExecMainStartTimestamp` is empty. Rejected: declaring `format: text`
-  until it runs (a statement known to be false), and leaving it out of
-  the witness sets (the set test pins exactly the declared names).
-- **Not yet seen cleared**: the unit sweep runs every 6 hours and last
-  ran 15:21, so `unmonitored` still lists it until about 21:21. Checked
-  on Monday with the witness above.
-
-## Session 476: Alfred's live-folder timer, logged to declare
-
-Opened on estate message `de2b6d71-ac96-445f-ac43-f4f8e078dbae`
-(alfred, 2026-12-01): their ADR-0255 adds `alfred-live.service` and
-`alfred-live.timer`, to be declared the day the owner's cut-over
-installs them. Docs only.
-
-- **Not declared: the units are not on the box.** 0 unit files for
-  `alfred-live*` and no `~/.local/share/alfred-live` at session start.
-  Logged under Session 476 in tasks.md with their entry (no `log:`
-  block, PRIORITY=6), the exit semantics and three triggers.
-- **Both interactions judged, neither built** (freeze): a backend deploy
-  can raise a one-poll `critical` on up to three Alfred timers, and our
-  `auto_restart` can meet their retry only on a failed deploy. Numbers
-  in the task; one v2 line in ideas.md covers both.
-- **Found, not worked (second concern):** Session 475's trigger has
-  fired. `estate-manager-sweep.timer` is listed (next Mon 2026-12-07
-  06:00) and the unit sweep reports `estate-manager-sweep.service`
-  as its one `unmonitored` unit. Made the Next action.
-- Logged and closed the message, its note naming the task and the
-  reading on interaction 2.
