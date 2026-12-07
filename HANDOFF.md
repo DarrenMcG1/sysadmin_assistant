@@ -2,7 +2,7 @@
 
 ## Next action
 
-Fix SNAG-SYSD-011: read a nonzero exit status on an inactive timer-triggered unit as a failed run; drive it on one of today's four before 2026-12-14 06:00. *(For: session)*
+Start estate-manager-sweep and -review once by hand so good runs clear the red box half; a session then pushes branch session-491-reset-failed-run. *(For: owner, ~2 min)*
 
 ## Scheduled action
 
@@ -17,6 +17,45 @@ Fix SNAG-SYSD-011: read a nonzero exit status on an inactive timer-triggered uni
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 491: SNAG-SYSD-011 fixed, the push held by the box half
+
+The Next action Session 490 left. Branch
+`session-491-reset-failed-run`: `f37e38b` (code) and `a46f0ae` (docs),
+**not pushed**.
+
+- **Fixed**: `_failed_run_reset` in `sysadmin/monitor/agent.py`. A
+  timer's triggered unit at rest that exited (`ExecMainCode=1`) with a
+  nonzero status not in `SuccessExitStatus` reads `critical`, with a
+  `reason`; `last_result` stays systemd's raw `Result`, because the
+  advice row prints it as "systemd records Result=…".
+- **The cause is witnessed now, and Session 490's lead was wrong.** A
+  named `reset-failed` on a unit its timer holds gives the live shape
+  (`inactive`, `success`, exit 1/1); a `daemon-reload` alone left the
+  unit `failed`. Who reset the four is still unknown. A unit with no
+  timer is dropped on the reset and reloads with zeros, so it cannot
+  witness this.
+- **Rejected**: reading any nonzero `ExecMainStatus`, because a killed
+  process stores its signal number there; building for `ExecStart=-`,
+  because no declared timer uses one (stated limit in the snag).
+- **Live**: restarted at 09:39:51 GMT (standing ruling of 2026-10-21);
+  the 09:44:51 poll read the four `critical` and opened alerts
+  `030fd5ca`, `1b135fc0`, `c049c3bb` and `501cbb8f`, which close at each
+  unit's next good run. The other 20 timers are unchanged.
+- **The push was refused** on the two known `SNAG-TEST-024` reds
+  (estate-manager-sweep and -review's JSON witnesses); everything else
+  passed: 4590 in the blind half, ruff, mypy. Estate message
+  `31cee4cb-de3f-42ec-9f24-711ddc0b1523` is still open; the reruns are
+  theirs or the owner's. Default meanwhile: the branch waits, and the
+  2026-12-14 06:00 runs clear it if nobody reruns sooner.
+- **Opened `SNAG-SVC-009`** (P3): `/api/services/actions`' timer row
+  still keys on `Result` alone.
+- **Close note on `478ab8a7-5d46-4b47-9a93-369cadb65a43`**
+  (estate-auditor): logged on their task to make the progress run wait
+  for Postgres, then rerun the week of 2026-11-30. It names where they
+  logged it, so no task here changes.
+- **Session 472 deleted** from HANDOFF.md to keep it under 500 lines;
+  it is in git at `a46f0ae`.
 
 ## Session 490: the first 06:00 runs read, and four failures masked
 
@@ -456,28 +495,3 @@ under Session 465 in tasks.md.
   not chased under the freeze. STATUS.md's disk sentence is rewritten.
   The next peak should be near 85 % before 2026-12-06, not 89 to 90 %.
 - No open estate messages at start-up.
-
-## Session 472: gaming-rl counted as a reader of two surfaces
-
-Opened on estate message `3f687e5f-8a69-43c4-8d99-6a45acde9500`
-(gaming-rl, 2026-11-28): their core budget (`src/gaming_rl/cores.py`,
-branch `core-budget`, unpushed) reads `GET /api/games/spans` and the
-`game_detector` row of `GET /api/sysadmin/self`.
-
-- **Checked in their code**, not taken from the message: the fields it
-  names are the ones `cores.py` reads, and it keys on `last_status ==
-  "completed"`. The live row answered `completed` at 22:50 GMT.
-- **Recorded where a session changing either surface will look**: the
-  `GameSpansResponse` and `AgentSelfHealth` docstrings (`262e70d`) and
-  the two rows of CLAUDE.md's contract registry.
-- **Readers swept across `~/projects`**, not assumed: the spans route
-  is read by Alfred (`plan_games_url`) and gaming-rl; `/self` by the
-  tray, gaming-rl and portfolio's factcheck, which counts agents by
-  grepping `"name":"…","enabled"` and so depends on field order. Alfred
-  does not read `/self`, though the close note says "as well as Alfred"
-  of both; that half of the note is wrong for `/self`.
-- **Daemon restarted** (TERM, 23:04 GMT): postflight found it older
-  than the source, owed since Session 471's `mqtt_alerts.py` docstrings,
-  not this session's. `game_detector` completed a run at 23:05.
-- No code behaviour changed, so nothing was announced. Acted on as the
-  session's concern, so no tasks.md item; message closed.
