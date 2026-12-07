@@ -1,4 +1,4 @@
-# Handoff — 2026-12-07 (Session 495)
+# Handoff — 2026-12-07 (Session 496)
 
 ## Next action
 
@@ -6,12 +6,6 @@ After 18:31 UTC today, read alert a0a47ffa's resolved_at, tick Session 484's Wal
 
 ## Scheduled action
 
-- When the owner merges Session 496's pull request: run
-  `scripts/install-live.sh` (it moves the live folder, installs and
-  starts the timer, whose first run restarts the daemon onto the merge),
-  declare `sysadmin-assistant-live-timer` in `services.yaml`, tick the
-  question-23 row in `tasks.md`, and close estate message
-  `40d9956f-73f3-49cf-a703-0fcd173f932f`.
 - 2026-12-07 after 18:31 UTC: alert `a0a47ffa` (item 4's first page,
   run `077085a1`) should be resolved by the hourly pull; read
   `resolved_at` and tick Session 484's *Walk* row; then STATUS.md's
@@ -58,8 +52,10 @@ ruling, question 23 kept, the sudo step his). On branch
 - **Not moved** (rows under Session 496 in tasks.md): the tray and the
   failure replay, migrations, and two readers that take the work
   folder for what runs.
-- The estate message stays open until the timer is installed after the
-  merge.
+- **Merged and installed**: the owner merged pull request #23 as
+  `49147fc` at 17:52 UTC; `scripts/install-live.sh` moved the live
+  folder onto it and enabled `sysadmin-assistant-live.timer`, declared
+  in `services.yaml` the same day. The estate message is closed.
 
 ## Session 495: estate message 90dc0b76 closed, nothing changed
 

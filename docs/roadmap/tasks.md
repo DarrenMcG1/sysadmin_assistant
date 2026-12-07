@@ -166,8 +166,10 @@ still frozen.
       None is this repository's to start. Item 4 has its own task under
       Session 479, from the estate's routes for it, done by Session 484;
       5 and 6 still wait.
-- [ ] **The daemon runs from a live folder on merged main (question
-      23).** Kept by the owner on 2026-12-06 (estate message
+- [x] **The daemon runs from a live folder on merged main (question
+      23).** Done 2026-12-07: pull request #23 merged by the owner as
+      `49147fc`, `scripts/install-live.sh` run and the timer declared.
+      Kept by the owner on 2026-12-06 (estate message
       `40d9956f-73f3-49cf-a703-0fcd173f932f`, audit I). Session 496 did
       the cut-over: the daemon has run from
       `~/.local/share/sysadmin-assistant-live` since 17:28:25 on
