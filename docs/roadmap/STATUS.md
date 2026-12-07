@@ -37,7 +37,7 @@
 > **The two critical rows are both runs that failed.** The imbabots row
 > is the estate judge's page for scheduled session run `077085a1`,
 > opened at 20:31 UTC on 2026-12-06; the judge's hourly pull should
-> close it after 18:31 UTC today, which takes the count to 6. The
+> close it after 18:31 UTC today, which takes one row off the count. The
 > estate-auditor row is the last of the four `SNAG-SYSD-011` opened at
 > 09:44:51 UTC: each timer's catch-up run at the 07:54 boot failed
 > because PostgreSQL was not up yet. go-to-market-advance's row closed
@@ -48,8 +48,9 @@
 > 06:00 on 2026-12-14.
 >
 > **The two manifest rows are the worktree in the Deploy paragraph.**
-> The judge opened them at 11:36:37 UTC, and its next pull after the
-> worktree is removed closes them.
+> The judge opened them at 11:36:37 UTC. The worktree was removed at
+> 11:43:28 (planning-manager's word), so the judge's next pull after
+> the estate rescans should close both and take two rows off.
 >
 > The disk row opened at 12:34 UTC on 2026-11-09 with `/` at 80.1 %,
 > against a warning line of 80 %. A World of Warcraft install under
