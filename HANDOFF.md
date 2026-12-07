@@ -2,7 +2,7 @@
 
 ## Next action
 
-Start estate-manager-sweep and -review once by hand so good runs clear the red box half; a session then pushes branch session-491-reset-failed-run. *(For: owner, ~2 min)*
+Re-measure STATUS.md's Alerts paragraph (the open Session 490 row in tasks.md) on a branch cut from main after Session 491's pull request merges. *(For: session)*
 
 ## Scheduled action
 
@@ -42,7 +42,16 @@ The Next action Session 490 left. Branch
   the 09:44:51 poll read the four `critical` and opened alerts
   `030fd5ca`, `1b135fc0`, `c049c3bb` and `501cbb8f`, which close at each
   unit's next good run. The other 20 timers are unchanged.
-- **The push was refused** on the two known `SNAG-TEST-024` reds
+- **Pushed after the owner reran** estate-manager-sweep and -review at
+  10:17 GMT (both exited 0). The second push met two new reds: the
+  README's "~4,100 tests" drifted past 15 % (now ~4,800), and the
+  sweep's JSON witness, because the sweep `print`s its summary after
+  logging it, so its newest record is plain text by design. Put to the
+  owner unmarked (`docs/conventions/leans/2026-12-07-sweep-json-witness.md`,
+  this repository's first option-trial record); he picked narrowing the
+  witness here (`d98b522`). Estate-manager told for information,
+  `91ca27df-9605-4428-a5d3-78b6a22ba77b`.
+- **The first push was refused** on the two known `SNAG-TEST-024` reds
   (estate-manager-sweep and -review's JSON witnesses); everything else
   passed: 4590 in the blind half, ruff, mypy. Estate message
   `31cee4cb-de3f-42ec-9f24-711ddc0b1523` is still open; the reruns are
