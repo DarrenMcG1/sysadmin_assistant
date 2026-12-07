@@ -105,6 +105,11 @@ pointer rather than a copy, which is why the stubs remain.
 
 ## Other directories and files
 
+- **[`conventions/`](conventions/)** — the owner's option trial:
+  [`option-trial.md`](conventions/option-trial.md) holds this
+  repository's tally and a pointer to the statement in gaming-rl, and
+  [`conventions/leans/`](conventions/leans/) one record per choice put to
+  him. Added 2026-12-07 by Session 491.
 - **[`insights/`](insights/)** — three retrospectives written at points where a
   batch of sessions had a common lesson.
 - **[`review/`](review/)** — a whole-repository bug review and six v2

@@ -1,7 +1,7 @@
 # The option trial
 
-The statement lives in gaming-rl's
-[`docs/conventions/option-trial.md`](/home/gaddi/projects/learning/gaming-rl/docs/conventions/option-trial.md);
+The statement lives in gaming-rl's `docs/conventions/option-trial.md`
+(`~/projects/learning/gaming-rl`);
 this file holds sysadmin-assistant's totals and rows only, in its row
 format. Records are in [`leans/`](leans/).
 
