@@ -1,0 +1,228 @@
+#!/usr/bin/env bash
+# Move this repository's live folder to origin/main and do what the move
+# needs, on the pattern of Alfred's, estate-manager's and home-manager's
+# (owner's ruling on question 23, 2026-11-25, kept 2026-12-06 in estate
+# message 40d9956f-73f3-49cf-a703-0fcd173f932f). sysadmin-assistant-live.timer
+# runs it every 15 minutes; it is also the command to run by hand. It acts on
+# ~/.local/share/sysadmin-assistant-live whatever folder it is run from, so
+# run from the work folder it never moves a session's checkout.
+#
+# The live folder's only writer should be this script, so a changed or
+# untracked file, a branch checked out, or an origin/main that does not
+# descend from what is checked out is refused and left as it was. A failed
+# fetch is nothing to move and exits 0, until the last successful fetch is
+# over 24 hours old.
+#
+# After a move it acts on the paths that changed, and on nothing else:
+#   pyproject.toml, uv.lock        the venv synced (sync_env below)
+#   systemd/sysadmin-assistant-live.*
+#                                  those two user units copied, daemon-reload
+#   systemd/ system units          named as the owner's, never attempted:
+#                                  /etc needs sudo
+#   sysadmin/, config.yaml,        the daemon restarted by TERM to its
+#   services.yaml, alembic/,       MainPID (it runs as this user, and
+#   the venv's inputs              Restart=always starts it again), then
+#                                  held until a new MainPID answers
+#                                  /api/health with 200
+# The restart is made only while /etc/systemd/system/sysadmin.service names
+# the live folder, so a rollback to the work folder is never restarted from
+# here. Documents the daemon reads (STATUS.md, snag_list.md) need no restart:
+# it reads them at each check.
+#
+# The paths are taken from the last commit whose follow-ups all held, not
+# from the commit checked out, so a run that fails one is retried by the
+# next. That commit is refs/sysadmin/live-settled in the live folder's own
+# repository, advanced only by a run that failed nothing.
+#
+#   scripts/live-update   prints CURRENT, UPDATED or NOFETCH, RETRY when it
+#                         repeats a range, and one line per action; a refusal
+#                         or a failed follow-up says why on stderr and exits 1
+#
+# The SYSADMIN_LIVE_* variables exist for tests/test_live_update.py, which
+# drives this script against a scratch origin; no unit sets them.
+#
+# set -uo pipefail without -e: a failed follow-up is recorded and the run
+# carries on, then exits 1. The body is one function called on the last line,
+# with the exit on the same line, so bash has read the whole file before a
+# checkout replaces it.
+set -uo pipefail
+
+LIVE=${SYSADMIN_LIVE:-$HOME/.local/share/sysadmin-assistant-live}
+STATE=${SYSADMIN_LIVE_STATE:-$HOME/.local/state/sysadmin-assistant}
+UNIT_DIR=${SYSADMIN_LIVE_UNIT_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user}
+SYSTEM_UNIT=${SYSADMIN_LIVE_SYSTEM_UNIT:-/etc/systemd/system/sysadmin.service}
+SYSTEMCTL=${SYSADMIN_LIVE_SYSTEMCTL:-systemctl}
+KILL=${SYSADMIN_LIVE_KILL:-kill}
+SYNC=${SYSADMIN_LIVE_SYNC:-sync_env}
+ESTATE=${SYSADMIN_LIVE_ESTATE:-$HOME/.local/share/estate-manager-live}
+HEALTH_URL=${SYSADMIN_LIVE_HEALTH_URL:-http://127.0.0.1:8500/api/health}
+HEALTH_WAIT=${SYSADMIN_LIVE_HEALTH_WAIT:-120}
+STAMP=$STATE/live-fetched
+LOCK=$STATE/live-update.lock
+STALE_AFTER=$((24 * 60 * 60))
+SETTLED=refs/sysadmin/live-settled
+DAEMON=sysadmin.service
+LIVE_UNITS=(sysadmin-assistant-live.service sysadmin-assistant-live.timer)
+PATHS=()
+
+refuse() {
+  printf 'live-update: %s\n' "$1" >&2
+  exit 1
+}
+
+fail() {
+  printf 'live-update: %s\n' "$1" >&2
+  FAILED=1
+}
+
+fetch_failed() {
+  local at age
+  at=$(stat -c %Y "$STAMP" 2>/dev/null) ||
+    refuse "fetch from origin failed and no successful fetch is recorded at $STAMP"
+  age=$(($(date +%s) - at))
+  ((age <= STALE_AFTER)) ||
+    refuse "fetch from origin failed, and the last successful one was $((age / 3600)) hours ago"
+  echo "NOFETCH  fetch failed; the last successful one was $((age / 60)) minutes ago"
+}
+
+changed() {   # any changed path matching one of the bash globs given
+  local path pattern
+  for path in "${PATHS[@]}"; do
+    for pattern in "$@"; do
+      # shellcheck disable=SC2053
+      [[ $path == $pattern ]] && return 0
+    done
+  done
+  return 1
+}
+
+settle() {
+  git update-ref "$SETTLED" "$1" 2>/dev/null && return 0
+  fail "could not record ${1:0:7} at $SETTLED; a failed follow-up would not be retried"
+}
+
+# The lock file names estate-lib by a path relative to the work folder
+# (../../.local/share/estate-manager-live/lib, which CI links), and that path
+# does not resolve from here. So the sync leaves estate-lib out, keeps what
+# is installed (--inexact), and the estate's two packages are installed
+# editable from their own live folder, as the work folder's venv has them.
+sync_env() {
+  (cd "$LIVE" && uv sync --frozen --inexact --no-install-package estate-lib -q) || return 1
+  uv pip install -q --python "$LIVE/.venv/bin/python" --no-deps \
+    -e "$ESTATE/lib" -e "$ESTATE/service"
+}
+
+install_units() {
+  local unit
+  for unit in "${LIVE_UNITS[@]}"; do
+    install -m 0644 "$LIVE/systemd/$unit" "$UNIT_DIR/$unit" ||
+      { fail "could not install $unit"; return 1; }
+  done
+  "$SYSTEMCTL" --user daemon-reload || { fail "daemon-reload failed"; return 1; }
+  echo "UNITS    ${LIVE_UNITS[*]} installed from $LIVE/systemd"
+}
+
+main_pid() {
+  "$SYSTEMCTL" show -p MainPID --value "$DAEMON" 2>/dev/null
+}
+
+# TERM to the running daemon; Restart=always brings it back from the live
+# folder. Held until a different MainPID answers /api/health with 200: the
+# old process can still answer for a moment after the signal.
+restart() {
+  local old pid waited=0 body=
+  if ! grep -qs '\.local/share/sysadmin-assistant-live' "$SYSTEM_UNIT"; then
+    echo "LEFT     $DAEMON runs from another folder; not restarted"
+    return 0
+  fi
+  old=$(main_pid)
+  [[ $old =~ ^[1-9][0-9]*$ ]] ||
+    { fail "$DAEMON is not running (MainPID ${old:-none}); it needs sudo to start"; return 1; }
+  "$KILL" -TERM "$old" || { fail "TERM to $DAEMON's MainPID $old failed"; return 1; }
+  echo "RESTART  $DAEMON (TERM to $old)"
+  while :; do
+    pid=$(main_pid)
+    if [[ $pid =~ ^[1-9][0-9]*$ && $pid != "$old" ]] &&
+       body=$(curl -s -m 5 -f "$HEALTH_URL"); then
+      echo "HEALTHY  $HEALTH_URL from MainPID $pid"
+      return 0
+    fi
+    ((waited >= HEALTH_WAIT)) && break
+    sleep 2
+    waited=$((waited + 2))
+  done
+  fail "$DAEMON did not answer $HEALTH_URL from a new MainPID within ${HEALTH_WAIT}s (MainPID ${pid:-none}, last: ${body:-none})"
+  return 1
+}
+
+main() {
+  local old new settled dirty moved path synced=1
+  FAILED=0
+  [[ -d $LIVE/.git ]] || refuse "$LIVE is not a git checkout; scripts/install-live.sh clones it"
+  [[ -z ${1:-} ]] || refuse "unknown argument $1; it takes none"
+  mkdir -p "$STATE" || refuse "cannot make $STATE"
+  exec 9>"$LOCK" || refuse "cannot open $LOCK"
+  flock -w 600 9 || refuse "another live-update has held $LOCK for ten minutes"
+  cd "$LIVE" || refuse "cannot enter $LIVE"
+  ! git symbolic-ref -q HEAD >/dev/null ||
+    refuse "$LIVE has a branch checked out; it should be detached at origin/main"
+  dirty=$(git status --porcelain) || refuse "git status failed in $LIVE"
+  [[ -z $dirty ]] || refuse "$LIVE has changed files, not updated:"$'\n'"$dirty"
+  old=$(git rev-parse HEAD) || refuse "$LIVE has no commit checked out"
+  if ! settled=$(git rev-parse -q --verify "$SETTLED^{commit}") ||
+     ! git merge-base --is-ancestor "$settled" "$old"; then
+    printf 'live-update: %s is missing or off this line; taking %s\n' "$SETTLED" "${old:0:7}" >&2
+    settled=$old
+    settle "$old"
+  fi
+
+  if ! git fetch -q origin; then
+    fetch_failed
+    return 0
+  fi
+  touch "$STAMP" || printf 'live-update: could not stamp the fetch at %s\n' "$STAMP" >&2
+  new=$(git rev-parse -q --verify 'origin/main^{commit}') ||
+    refuse "origin/main is not there after the fetch"
+  if [[ $old == "$new" && $settled == "$new" ]]; then
+    echo "CURRENT  ${old:0:7}"
+    return $FAILED
+  fi
+  if [[ $old != "$new" ]]; then
+    git merge-base --is-ancestor "$old" "$new" ||
+      refuse "origin/main ${new:0:7} does not descend from ${old:0:7}; not updated"
+    mapfile -t moved < <(git diff --name-only "$old" "$new")
+    git checkout -q --detach "$new" || refuse "the checkout of ${new:0:7} failed"
+    echo "UPDATED  ${old:0:7}..${new:0:7}, ${#moved[@]} paths"
+  fi
+  mapfile -t PATHS < <(git diff --name-only "$settled" "$new")
+  [[ $settled == "$old" ]] ||
+    echo "RETRY    ${settled:0:7}..${new:0:7}, ${#PATHS[@]} paths; a follow-up after ${settled:0:7} failed"
+
+  if changed 'pyproject.toml' 'uv.lock'; then
+    if "$SYNC"; then
+      echo "SYNCED   $LIVE/.venv"
+    else
+      fail "the venv did not sync in $LIVE"
+      synced=0
+    fi
+  fi
+  changed 'systemd/sysadmin-assistant-live.*' && install_units
+  for path in "${PATHS[@]}"; do
+    [[ $path == systemd/sysadmin.service || $path == systemd/sysadmin-failed.service ]] &&
+      echo "OWNER    $path changed; a system unit, installed by the owner with sudo"
+  done
+  if changed 'sysadmin/*' 'config.yaml' 'services.yaml' 'alembic/*' 'alembic.ini' \
+             'pyproject.toml' 'uv.lock'; then
+    if ((synced)); then
+      restart
+    else
+      echo "LEFT     $DAEMON; its environment did not sync"
+    fi
+  fi
+
+  ((FAILED == 0)) || exit 1
+  settle "$new"
+  return $FAILED
+}
+
+main "$@"; exit $?

@@ -123,7 +123,10 @@ printf '%s | %s\n' "$summary" "${body//$'\n'/ | }" | systemd-cat -t sysadmin-fai
 # with the real provenance in details.source — see
 # sysadmin/core/unit_failure.py for why, and ADR-0002 for the migration that
 # was considered instead.
-venv="/home/gaddi/projects/sysadmin_assistant/.venv/bin/sysadmin-record-failure"
+# The venv beside this script, so the folder the unit names (the live folder
+# since question 23's move, or the work folder on a rollback) is the one
+# whose recorder runs.
+venv="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/.venv/bin/sysadmin-record-failure"
 if [[ -x "$venv" ]]; then
 	"$venv" "$unit" \
 		--result "${result:-}" \
