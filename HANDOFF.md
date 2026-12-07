@@ -1,4 +1,4 @@
-# Handoff — 2026-12-07 (Session 494)
+# Handoff — 2026-12-07 (Session 495)
 
 ## Next action
 
@@ -22,6 +22,23 @@ After 18:31 UTC today, read alert a0a47ffa's resolved_at, tick Session 484's Wal
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 495: estate message 90dc0b76 closed, nothing changed
+
+The owner's request: act on estate message
+`90dc0b76-b7e5-4f6e-b887-60e417964f9b` (estate-manager, flagged
+`no_action`: the brief's filing recipe now names the optional
+`no_action` key, for a message that asks the receiver nothing). On
+branch `session-495-no-action-close` cut from `main` at `95bc976`.
+
+- **Closed now rather than left for the weekly sweep**, as Sessions 483
+  and 484 had left it: the owner asked for it acted on.
+- **CLAUDE.md's filing section left as it is** (the fork): it is a
+  pointer to the brief, whose headline is all it keeps, and the message
+  says the restated recipe stays true. Rejected: adding the key there,
+  a second copy of the brief's rule.
+- **HANDOFF.md trimmed** from 526 lines to under the estate's 500 by
+  deleting Sessions 478–480, which git keeps.
 
 ## Session 494: the library's worktree rule, and SNAG-TEST-025 closed
 
@@ -451,76 +468,3 @@ origin/main, whose tree was identical. Old to new, oldest first:
 `7a9c436`→`c4800cf`, `d076092`→`e0f1485`, `e4e19f4`→`6d4857d`. A
 filing elsewhere that cites an old hash means its new one here; the
 tree's one such cite, under Session 477, now names both.
-
-## Session 480: estate-auditor's weekly timer declared
-
-Opened on estate message `f55917a5-5224-4cb6-a3d4-c79aa866b686`
-(estate-auditor, 2026-12-04): its first scheduled job, a Monday 06:00
-weekly read into its own database. The message is closed, naming the
-task under Session 480 in `tasks.md`.
-
-- **Declared without the suggested `log:` block**, the same call as
-  Sessions 477 and 478: every one of the 32 journal records of the
-  manual run is PRIORITY=6, and the script's failure line goes to
-  stderr, which journald stores at the same level. `kind: timer`
-  already alerts on a failed run. Reload reported it added (56
-  services).
-- **The close note on our `669dab03`** (estate-manager, 2026-12-04):
-  their Session 585 took the live database back from migration `0020`
-  to `0019`, and scan-check, scan and audit each passed when started by
-  hand at 07:51 UTC. The cause, a command run in a work tree migrating
-  the live database to its own branch's head, is their task. Our
-  scan-check entry reads `ok` again. Recorded on `SNAG-TEST-024`, which
-  stays open for its misleading wording only.
-
-## Session 479: the estate's scheduled sessions, logged
-
-Opened on estate message `80739669-ead5-4491-b765-18bfb3cf4704`
-(estate-manager, 2026-12-03), their ADR-0264: three user units for
-scheduled sessions to declare, and phone item 4 (a scheduled session
-failed, hung or ran out of usage) to judge from
-`GET /api/estate/sessions/runs`. Docs only; the message is closed.
-
-- **Neither half could start**: no `estate-manager-session*` unit on
-  the box, and the runs route answered 404. Both are tasks under
-  Session 479 in `tasks.md`, each with its trigger.
-- **Leans recorded, decided at landing**: declare the timer only, not
-  the template, because a failed instance and a `failed` row would be
-  two owners of one fault; raise one critical per run row, deduplicated
-  by row id, with a `kind` mark announced to alfred-glance first.
-- **Measure first at landing**: how the timer reads while installed
-  disabled (the owner enables it), and whether the unit sweep lists the
-  template's leftover failed instances.
-- **The judgement is covered by the working-week freeze exception**:
-  the owner's question 14 ruling names it.
-- **Second concern, from the push checks**: the box half is red, but not
-  from this session's change. `estate-manager-scan-check.service` fails
-  every run since 20:00:45 GMT on a database migration (`0020`) that only
-  estate-manager's session branches hold. Our critical fired at once;
-  filed at the estate as message
-  `669dab03-3d02-42b9-91b1-7b4b8eb8dda1`. The test's wording blames our
-  declaration, recorded as `SNAG-TEST-024` and left. The push range
-  stays red on that one test until they fix it.
-
-## Session 478: Alfred's live-folder timer declared
-
-Opened on estate message `8998397a-532a-4ced-bc31-16394c132988`
-(alfred, 2026-12-02): the owner's cut-over installed the units at 18:10
-GMT. Closes Session 476's task.
-
-- **Declared as Alfred suggested**, beside its three other timers in
-  `services.yaml`, with no `log:` block: 18 of 18 journal records over
-  the six runs by 19:15 are PRIORITY=6. SIGHUP reloaded it (`added:
-  alfred-live-timer`, 55 services).
-- **Same-day checks, read directly rather than from the sweep**: every
-  Alfred unit's `WorkingDirectory` is under the live folder (the sweep
-  attributes by name, so that cannot move them), and
-  `alfred-desktop`'s new `ExecStart` exists. The sweep last ran 15:21,
-  before the cut-over; its own reading is under Scheduled action.
-- **Alfred answered our `auto_restart` question**: interrupting their
-  `ExecStartPre` migration is safe today (one transaction, no
-  non-transactional DDL in 102 migrations), unenforced for future ones.
-  Recorded under Session 476's Reading 2 and on the v2 line.
-- **HANDOFF.md moved Sessions 461–468 to HANDOFF-archive.md**: it was
-  518 lines, over the estate's 500-line bound.
-
