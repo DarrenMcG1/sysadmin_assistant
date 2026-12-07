@@ -10,10 +10,12 @@
 
 ## Open Issues
 
-- [P4] SNAG-SYSD-012: **`live-update` reports a seeded range as a failed follow-up** (2026-12-07, opened by Session 496)
+- [P4] SNAG-SYSD-012: **`live-update` reports a seeded range as a failed follow-up** (2026-12-07, opened by Session 496; **CLOSED 2026-12-07 by Session 497**, the line names both causes)
   - **Symptom**: the timer's first run after `scripts/install-live.sh` printed `RETRY    9c9320d..49147fc, 11 paths; a follow-up after 9c9320d failed`, though nothing had failed: the installer seeds `refs/sysadmin/live-settled` at what the daemon runs before it moves the folder, on purpose, so the first run acts on the merged range.
   - **Why it is left**: the action is right (the range was acted on, the run exited 0 and settled at `49147fc`); only the line's reason is wrong, and it is printed once per install. Under the freeze it is fixed when it misleads someone.
   - **Fix options**: say "the settled commit is behind the checkout" without naming a cause; or have the installer stamp a marker the script reads to print "first run after install".
+  - **Status:** **Closed 2026-12-07 by Session 497**, the first option widened: the line is now `BEHIND`, says the settled commit is behind the checkout, and names both causes, "a failed follow-up, or the first run after install-live.sh", since the run cannot tell them apart. Rejected: the installer's marker, a second state file for a line printed once per install.
+  - **Driven**: `test_a_seeded_settled_ref_is_not_reported_as_a_failure` in `tests/test_live_update.py` seeds the ref and moves the folder as the installer does; it fails against the old script and passes against the new one.
 
 - [P4] SNAG-TEST-025: **another repository's git worktree under `~/projects` reds this repository's push** (2026-12-07, opened by Session 492; **CLOSED 2026-12-07 by Session 494**, the library fix)
   - **Symptom**: Session 492's docs-only push was refused on `tests/test_services_registry.py::TestLiveServicesYaml::test_every_service_that_names_a_project_resolves`, with `DuplicateProjectIdError` for `planning-manager`: a planning-manager session had made the worktree `~/projects/user/planning-manager-digest` at 11:34, and its copy of `.project.yaml` claims the same id. No service in `services.yaml` names planning-manager.

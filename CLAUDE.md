@@ -7,36 +7,27 @@ UK English throughout (colour, analyse, initialise).
 
 ---
 
-## 1.0, then a feature freeze until 2027-02-01
+## 1.0, then a feature freeze, lifted 2026-12-07
 
-The owner's ruling, 2026-10-30, on estate message
+**The freeze is lifted** at the owner's word on 2026-12-07: "feature
+freeze can be lifted if theres stuff we can do", read by Session 497 as
+a full lift and opening v2. What to build is picked with the owner from
+the open snags, tasks and the v2 list in `docs/roadmap/ideas.md`; the
+first pick was finishing the live-folder move
+(`docs/conventions/leans/2026-12-07-first-work-after-the-freeze.md`).
+None of this repository's work moves one of the owner's aims; it keeps
+the machine working for the rest. The 2027-02-01 reading of audit J's
+old snags, tasks and ideas still stands (`tasks.md`).
+
+What it replaced: the owner's ruling of 2026-10-30, on estate message
 `256c64ad-041d-4a78-b136-b33e462bd62f` (the estate audit of 2026-10-29
-found process growing faster than product, and no stop condition
-written anywhere).
-
-1. **1.0 is two items**, nothing new: `SNAG-TEST-014` fixed (the live
-   notification test leaves its probe on the owner's screen), and
-   STATUS.md's Alerts paragraph rewritten now the two audit rows have
-   closed. Every other open snag and task ships as a known issue.
-2. **After 1.0, only a bug fix or what an incident in daily use forces
-   is built.** A known issue is fixed only when it bites.
-   **Or what a date someone else set requires** (the owner's ruling,
-   2026-11-08, estate message `0c5ffb81`): an interview, an application
-   deadline or an assessment, when the task or commit names the date and
-   who set it, the work is what that date needs and no more, within one
-   concern, and anything beyond it is a v2 line. A date the owner or an
-   agent set is not an outside date, and *moves an aim* alone exempts
-   nothing. Canonical wording: estate-manager's
-   `docs/guides/monitorable-project.md` §2.4, beside the `freeze:` key.
-3. **A new idea is one line under *v2* in `docs/roadmap/ideas.md`**,
-   never code.
-4. **On 2027-02-01 the owner reads that list** and opens v2 or extends
-   the freeze.
-
-Rejected by the owner: 1.0 as main stood on 2026-10-30 (the session's
-recommendation), and 1.0 after all eleven own P3 snags. Where the
-version and date live in machine-readable form is the estate's to
-decide on 2026-11-04; none is invented here.
+found process growing faster than product, and no stop condition).
+1.0 was two items, `SNAG-TEST-014` fixed and STATUS.md's Alerts
+paragraph rewritten; after it only a bug fix, what an incident forced,
+or what a date someone else set required (2026-11-08, estate message
+`0c5ffb81`) was built, and a new idea was one line under *v2*. The
+estate's wording of the freeze key is estate-manager's
+`docs/guides/monitorable-project.md` §2.4.
 
 ---
 

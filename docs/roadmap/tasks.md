@@ -85,13 +85,26 @@ move itself is the question-23 row under Session 459.
       the daemon, and the tray needs the `tray` extra, which the live
       venv does not install. Default meanwhile: they stay, so a branch's
       tray code is live at the tray's next start.
+      *Picked by the owner on 2026-12-07 as the first work after the
+      freeze (Session 497). The replay imports only `sysadmin.core`, so
+      it needs no extra. A merge alone will not deploy it: `live-update`
+      runs the script it read before the checkout, and syncs only when
+      `pyproject.toml` or `uv.lock` changed, so `install-live.sh` carries
+      the tray extra and the two user units and is re-run after the
+      merge. The units are drift-checked at push, so they are installed
+      before it, on the owner's word.*
 - [ ] **A migration applied on a branch is ahead of the live daemon
       until the merge.** Nothing applies migrations (`core/schema_guard.py`
       refuses a start against a schema its code was not written for), and
       sessions apply theirs on the branch. Now the daemon runs merged code,
       so a restart between that and the merge meets the guard. Default
       meanwhile: no `alembic upgrade` in `live-update`; a known issue
-      until one bites.
+      until one bites. *Left by Session 497 though the owner's pick
+      named it: applying a migration only at the merge, from
+      `live-update`, would starve the branch, whose box tests at push run
+      against the box's database and need the schema already applied.
+      So the fix is a rule for when a session applies its migration, not
+      code in the script.*
 - [ ] **Two readers still take the work folder for what runs.** The
       preflight's claims (`sysadmin-check-claims`, `REPO_ROOT` from the
       work venv) compare the work folder's files with the daemon's start,

@@ -10,7 +10,10 @@ status: active
 freeze:
   version: '1.0'
   since: 2026-10-30
-  until: 2027-02-01
+  until: 2026-12-07           # lifted at the owner's word that day; v2 open
+# The clone the daemon runs from since 2026-12-07 (Session 496), so the
+# estate's ports audit counts 8500's holder as this repository's.
+live_folder: /home/gaddi/.local/share/sysadmin-assistant-live
 # Everything the repository runs on, for web/cv's check (their message
 # 17758da4, 2026-09-28). GitHub Actions was declared on 2026-09-29, once a
 # run was green (36564524086; SNAG-TEST-015). The CV's "Oracle
