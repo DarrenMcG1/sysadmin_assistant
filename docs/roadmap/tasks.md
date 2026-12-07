@@ -22,6 +22,11 @@
       run, then drive it against one of the four (their
       `ExecMainStatus` stays 1 until the next run, 2026-12-14 06:00).
       Default meanwhile: the three owners are told by filing.
+- [ ] **Second concern, from the postflight: STATUS.md's opening block
+      is stale after the 07:54 reboot.** It names the daemon start as
+      2026-12-06 17:30:24 (now 2026-12-07 07:54:20) and 3 unresolved
+      alerts (6 now). Re-measure the block as Session 486 did, after
+      alert `a0a47ffa`'s close at 18:31 UTC, so it is done once.
 
 ## Session 484: phone item 4 built and live; the sessions timer watched (2026-12-06)
 
