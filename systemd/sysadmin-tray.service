@@ -25,8 +25,8 @@ StartLimitBurst=5
 
 [Service]
 Type=simple
-WorkingDirectory=/home/gaddi/projects/sysadmin_assistant
-ExecStart=/home/gaddi/projects/sysadmin_assistant/.venv/bin/sysadmin-tray
+WorkingDirectory=/home/gaddi/.local/share/sysadmin-assistant-live
+ExecStart=/home/gaddi/.local/share/sysadmin-assistant-live/.venv/bin/sysadmin-tray
 
 # on-failure, NOT always: the tray has a Quit action in its own menu
 # (tray_icon.py), which exits 0. Restart=always would bring it straight

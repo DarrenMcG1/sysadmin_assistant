@@ -37,8 +37,8 @@ After=graphical-session.target
 
 [Service]
 Type=oneshot
-WorkingDirectory=/home/gaddi/projects/sysadmin_assistant
-ExecStart=/home/gaddi/projects/sysadmin_assistant/.venv/bin/sysadmin-replay-failures
+WorkingDirectory=/home/gaddi/.local/share/sysadmin-assistant-live
+ExecStart=/home/gaddi/.local/share/sysadmin-assistant-live/.venv/bin/sysadmin-replay-failures
 
 # A backstop, not the mechanism. Every component below this bounds itself:
 # the D-Bus question at 5 s inside the guard and 15 s around it, the wait

@@ -33,6 +33,8 @@ UNIT_DIR=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user
 STAMP=$HOME/.local/state/sysadmin-assistant/live-fetched
 SYSTEM_UNIT=/etc/systemd/system/sysadmin.service
 LIVE_UNITS=(sysadmin-assistant-live.service sysadmin-assistant-live.timer)
+# The tray and the failure replay run the live folder since Session 497.
+TRAY_UNITS=(sysadmin-tray.service sysadmin-replay-failures.service)
 
 refuse() {
   printf 'install-live: %s\n' "$1" >&2
@@ -47,8 +49,15 @@ rollback() {
   for unit in "${LIVE_UNITS[@]}"; do
     rm -f "$UNIT_DIR/$unit"
   done
+  # The tray units stay installed, pointed back at the work folder: removing
+  # them would take the tray away rather than move it.
+  for unit in "${TRAY_UNITS[@]}"; do
+    sed "s#$LIVE#$WORK#g" "$WORK/systemd/$unit" >"$UNIT_DIR/$unit"
+  done
   systemctl --user daemon-reload
+  systemctl --user try-restart sysadmin-tray.service || true
   echo "TIMER    off; ${LIVE_UNITS[*]} removed"
+  echo "TRAY     ${TRAY_UNITS[*]} back on $WORK"
   if grep -qs '\.local/share/sysadmin-assistant-live' "$SYSTEM_UNIT"; then
     # The tracked units name the live folder, so the rollback installs copies
     # with the work folder swapped in. /etc then differs from git, and
@@ -97,12 +106,15 @@ install_live() {
 
   # 2. the venv: the same sync live-update makes
   [[ -d $ESTATE/lib && -d $ESTATE/service ]] || refuse "$ESTATE lacks lib/ or service/"
-  (cd "$LIVE" && uv sync --frozen --inexact --no-install-package estate-lib --python 3.12 -q) ||
+  (cd "$LIVE" && uv sync --frozen --inexact --no-install-package estate-lib --extra tray \
+    --python 3.12 -q) ||
     refuse "uv sync --frozen failed in $LIVE"
   uv pip install -q --python "$LIVE/.venv/bin/python" --no-deps \
     -e "$ESTATE/lib" -e "$ESTATE/service" || refuse "the estate's packages did not install"
   "$LIVE/.venv/bin/python" -c 'import sysadmin.main, estate, estate_service' ||
     refuse "the live venv cannot import the daemon"
+  "$LIVE/.venv/bin/python" -c 'import PyQt6.QtWidgets, sysadmin_tray.app' ||
+    refuse "the live venv cannot import the tray"
   echo "SYNCED   $LIVE/.venv"
 
   # 3. the updater, once origin/main holds it
@@ -120,6 +132,18 @@ install_live() {
     git -C "$LIVE" update-ref refs/sysadmin/live-settled HEAD
   systemctl --user enable --now -q sysadmin-assistant-live.timer
   echo "TIMED    sysadmin-assistant-live.timer enabled"
+
+  # 4. the tray and the failure replay, once merged main moves them here
+  if ! grep -qs '\.local/share/sysadmin-assistant-live' "$LIVE/systemd/sysadmin-tray.service"; then
+    echo "WAITING  origin/main's tray units still name the work folder; run this again once merged"
+    return 0
+  fi
+  for unit in "${TRAY_UNITS[@]}"; do
+    install -m 0644 "$LIVE/systemd/$unit" "$UNIT_DIR/$unit"
+  done
+  systemctl --user daemon-reload
+  systemctl --user try-restart sysadmin-tray.service
+  echo "TRAY     ${TRAY_UNITS[*]} installed from $LIVE/systemd; the tray try-restarted"
 }
 
 case ${1:-} in
