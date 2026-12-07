@@ -15,7 +15,7 @@
 Code in pull request #7, merged as `1de0771` to `28bc674`; the daemon
 restarted at 17:02:41 GMT to load it.
 
-- [ ] **Walk the first real item-4 page.** Trigger: the estate's
+- [x] **Walk the first real item-4 page.** Trigger: the estate's
       `GET /api/estate/sessions/invariants` counts a `failed`, `hung` or
       `out_of_usage` row. Read that the alert opened once, at
       `critical`, with `alert_kind` `scheduled-session`, that the bus
@@ -34,7 +34,12 @@ restarted at 17:02:41 GMT to load it.
       unit sweep of 17:31, which predates it. Left: the close. The
       window passes 18:02:23 UTC 2026-12-07, so the hourly pull at :31
       should resolve the row at 18:31 UTC; read `resolved_at` then and
-      tick this.*
+      tick this.* *Closed: Session 497 read `resolved_at` 18:16:30 UTC
+      2026-12-07, 22 h 14 min after the run ended. It came before the
+      18:31 pull because `sysadmin-assistant-live.timer` restarted the
+      daemon at 18:15:30 after pull request #24 merged, and the estate
+      judge's first run after a start closed it. One row for the fault,
+      opened once and closed once.*
 
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 
@@ -45,7 +50,17 @@ restarted at 17:02:41 GMT to load it.
       a failed instance's reading. One more case for it: a run whose
       unit systemd will not start ends its row `failed` and exits the
       launcher 1 (ADR-0264 §9), so the timer's critical and item 4's
-      row can page twice for one fault; quieten one of them then.* Trigger: `systemctl --user is-enabled
+      row can page twice for one fault; quieten one of them then.*
+      *Session 497 answered the sweep and checks limb on run `077085a1`.
+      No sweep ran while its failed instance was loaded: 17:31 UTC on
+      2026-12-06, the box down at 22:20, the next at 07:55 after the
+      reboot. But `discover_units` in `sysadmin/units/scan.py` reads unit
+      files and excludes templates, so an instance can never be listed,
+      and every stored sweep names only `estate-manager-session@.service`.
+      No check raised on the instance either: `a0a47ffa` was the fault's
+      only row. Left: only the double-page case above. Trigger now: a
+      run's launcher exits 1 and both the timer's critical and an item-4
+      row open for it.* Trigger: `systemctl --user is-enabled
       estate-manager-sessions.timer` answers `enabled`, or the box test
       `test_no_silenced_timer_is_enabled_on_this_box` goes red at push
       (it speaks only at a non-Markdown push, so the launcher is
@@ -166,19 +181,6 @@ still frozen.
       None is this repository's to start. Item 4 has its own task under
       Session 479, from the estate's routes for it, done by Session 484;
       5 and 6 still wait.
-- [x] **The daemon runs from a live folder on merged main (question
-      23).** Done 2026-12-07: pull request #23 merged by the owner as
-      `49147fc`, `scripts/install-live.sh` run and the timer declared.
-      Kept by the owner on 2026-12-06 (estate message
-      `40d9956f-73f3-49cf-a703-0fcd173f932f`, audit I). Session 496 did
-      the cut-over: the daemon has run from
-      `~/.local/share/sysadmin-assistant-live` since 17:28:25 on
-      2026-12-07. Open until the pull request carrying
-      `scripts/live-update` is merged (it touches `systemd/`, so the
-      merge is the owner's) and a session then runs
-      `scripts/install-live.sh`, which installs and starts
-      `sysadmin-assistant-live.timer`, and declares
-      `sysadmin-assistant-live-timer` in `services.yaml` the same day.
 - [ ] **Scheduled sessions (question 5).** This repository is among the
       15. The design is estate-manager's open row.
 

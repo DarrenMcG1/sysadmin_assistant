@@ -1,19 +1,11 @@
-# Handoff — 2026-12-07 (Session 496)
+# Handoff — 2026-12-07 (Session 497)
 
 ## Next action
 
-After 18:31 UTC today, read alert a0a47ffa's resolved_at, tick Session 484's Walk row in tasks.md and move STATUS.md's Alerts count. *(For: session)*
+Nothing is startable under the feature freeze: every open row waits on its trigger, and the dates are under Scheduled action. *(For: none)*
 
 ## Scheduled action
 
-- 2026-12-07 after 18:31 UTC: alert `a0a47ffa` (item 4's first page,
-  run `077085a1`) should be resolved by the hourly pull; read
-  `resolved_at` and tick Session 484's *Walk* row; then STATUS.md's
-  Alerts count loses that row, and the two `Project manifest … refused`
-  rows if the judge has closed them (5 left if all three have; the
-  preflight reports the figure and the titles). The same day, the
-  unit sweep after the failed `estate-manager-session@077085a1-….service`
-  instance answers Session 483's last limb (does the sweep list it?).
 - 2027-01-04: ask the owner whether the sweep-witness pick held up
   (`docs/conventions/option-trial.md`, the first row).
 - 2026-12-20 03:00 UTC: STATUS.md's timed prediction comes due; the
@@ -22,6 +14,28 @@ After 18:31 UTC today, read alert a0a47ffa's resolved_at, tick Session 484's Wal
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 497: item 4's first page closed, the counts moved
+
+The handoff's Next action. On branch `session-497-item4-close` cut from
+`main` at `e0a946d`. Docs only.
+
+- **Alert `a0a47ffa` closed at 18:16:30 UTC**, 22 h 14 min after run
+  `077085a1` ended, not at the 18:31 pull predicted: the live timer
+  restarted the daemon at 18:15:30 after pull request #24 merged, and
+  the estate judge's first run after a start closed it. Session 484's
+  *Walk* row is ticked.
+- **STATUS.md's Alerts count is 3, not 5**: the estate-auditor-progress
+  row had closed at 12:30:40 and both manifest rows at 12:36:37, before
+  Session 496 wrote 7. The two paragraphs explaining those rows are
+  gone; the Deploy paragraph names the 18:15:30 restart. The claims
+  check reads all green.
+- **Session 483's sweep limb answered by the code, not the box**: no
+  sweep ran while the failed instance was loaded (the box was down
+  from 22:20), but `discover_units` reads unit files and skips
+  templates, so an instance can never be listed. The row stays open,
+  narrowed to the double-page case. Rejected: ticking it whole, which
+  would drop that case unobserved.
 
 ## Session 496: the daemon runs from the live folder
 
@@ -465,25 +479,3 @@ merge of pull request #4).
   stale on three ops claims (a daemon restart on 2026-12-01 and a third
   alert, both before this session); the row is under Session 483 in
   `tasks.md`.
-
-## Session 482: audit J's rulings and the handoff archive, logged
-
-Opened on two estate messages of 2026-12-05, both logged under Session
-482 in `tasks.md` and closed naming it.
-
-- **`a184c771-f678-405d-831d-2164cfc85b68`** (estate-manager): Rule
-  2's bound now deletes the oldest handoff sections, and an existing
-  `HANDOFF-archive.md` goes. Deleted in its own commit; its 17,617
-  lines are at `89da667`. Its three mentions in older entries below,
-  and four in done rows of `tasks.md`, are history, left as written.
-- **`222889ad-8ade-4fb6-a697-0f16bbf35a31`** (estate-auditor, audit
-  J): two of the three J2 ideas closed as built and one kept; **the
-  audit's evidence for the kept one was wrong**, since
-  `~/projects/archive/BudgetApp` still holds both venvs. J6's passed
-  deadline, the unit sweep reading of 2026-12-02, read clean at
-  09:21 UTC today and removed. J4 and J5 go to the 2027-02-01 reading.
-- **Session 479's two triggers fired, not built here** (one concern):
-  the scheduled-session units were installed 2026-12-05 14:00 and the
-  sweep lists `estate-manager-sessions.service` `unmonitored`; the
-  runs route answers 200, so phone item 4 can start too, after the
-  declaration.
