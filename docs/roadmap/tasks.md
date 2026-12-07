@@ -10,29 +10,6 @@
 
 ---
 
-## Session 492: estate messages logged (2026-12-07)
-
-- [x] **Declare `planning-manager-pings-timer` in `services.yaml`**
-      (estate message `4f08b3a4-6f16-46ef-848c-f35f90717fe3`, from
-      planning-manager): a user oneshot every 5 minutes, installed
-      2026-12-07. Their suggested shape: project `planning-manager`,
-      role `schedule`, kind `timer`, `systemd { unit:
-      planning-manager-pings.timer, scope: user }`, `controllable:
-      false`, as the `home-manager-live-timer` entry is. Exit 1 means
-      Alfred could not be read; a parity difference exits 0 with a
-      WARNING in the journal. A declaration the contract requires on the
-      day the units exist, so the freeze does not hold it. **Blocked
-      while a planning-manager worktree stands under `~/projects`**: at
-      the 11:35:37 restart the registry refused `planning-manager` and
-      its worktree `planning-manager-digest` for a shared project id, so
-      the new entry would load against a refused project. Filed at
-      estate-manager as `e7c73aa4-740d-4294-865f-ba6d07b8d7fe`; check
-      `registry_loaded`'s `refused` count reads 0 before declaring.
-      *(Done by Session 493: the worktree went at 12:18, and the SIGHUP
-      reload at 12:28:55 read `refused` 0 of 48 and added the entry.
-      No `log:` block, because the job's WARNING lines reach the
-      journal at PRIORITY=6.)*
-
 ## Session 484: phone item 4 built and live; the sessions timer watched (2026-12-06)
 
 Code in pull request #7, merged as `1de0771` to `28bc674`; the daemon
