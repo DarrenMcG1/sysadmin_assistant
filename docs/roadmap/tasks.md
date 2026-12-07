@@ -12,7 +12,7 @@
 
 ## Session 490: the first 06:00 runs read; four boot failures masked (2026-12-07)
 
-- [ ] **Second concern, found reading the runs: a timer's failed run
+- [x] **Second concern, found reading the runs: a timer's failed run
       reads `ok` when its unit's `Result` was reset before our poll**
       (`SNAG-SYSD-011`, P2). Four declared timers failed at the 07:54
       boot catch-up on 2026-12-07 and read `ok` all morning. A bug that
@@ -22,11 +22,17 @@
       run, then drive it against one of the four (their
       `ExecMainStatus` stays 1 until the next run, 2026-12-14 06:00).
       Default meanwhile: the three owners are told by filing.
+      *(Fixed by Session 491 in `f37e38b`; the four read `critical`
+      from 09:44:51 GMT with alerts open. The advice row that still
+      keys on `Result` alone is `SNAG-SVC-009`.)*
 - [ ] **Second concern, from the postflight: STATUS.md's opening block
       is stale after the 07:54 reboot.** It names the daemon start as
       2026-12-06 17:30:24 (now 2026-12-07 07:54:20) and 3 unresolved
       alerts (6 now). Re-measure the block as Session 486 did, after
       alert `a0a47ffa`'s close at 18:31 UTC, so it is done once.
+      *(Session 491 rewrote the Deploy paragraph at its restart,
+      09:39:51; the Alerts paragraph is still owed, and now counts
+      `SNAG-SYSD-011`'s four `critical` rows too.)*
 
 ## Session 484: phone item 4 built and live; the sessions timer watched (2026-12-06)
 

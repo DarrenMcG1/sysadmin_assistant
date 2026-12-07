@@ -8,19 +8,13 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-06 17:30:24**
-> <!--check:deploy--> <!--check:daemon_start--> by Session 484's second
-> `kill -TERM`, to load the 22-hour window for phone item 4 (pull
-> request #9, `3a36d04`). Its first, at 17:02:41, loaded the item itself
-> (pull request #7, `1de0771` to `28bc674`): the estate judge's
-> `session_runs` surface and `estate-manager-sessions-timer` watched.
-> It loaded 57 services and refused 0 of 47 declared repositories; a
-> SIGHUP at 17:51:31 added `home-manager-live-timer` (Session 485), 58. The
-> start before both, 2026-12-01 21:20:45, came with a reboot that logged
-> no shutdown: the previous boot's journal ends at 21:19:12 with the
-> daemon still running its jobs, the next boot starts at 21:20:12, and
-> journald reported both journal files uncleanly shut down. The journal
-> does not say why the box went down. `/health` answers **200**
+> **Deploy.** The daemon restarted at **2026-12-07 09:39:51**
+> <!--check:deploy--> <!--check:daemon_start--> by Session 491's
+> `kill -TERM`, to load `SNAG-SYSD-011`'s fix (`f37e38b`): a timer's
+> run that exited nonzero reads `critical` even after its unit's failed
+> state was reset. It loaded 58 services and refused 0 of 47 declared
+> repositories. The start before it, 07:54:20, came with the boot whose
+> catch-up runs that fix now reads. `/health` answers **200**
 > <!--check:health-->, and the live schema is at the packaged head
 > <!--check:schema-->.
 >
