@@ -9,8 +9,9 @@ Declare planning-manager-pings-timer in services.yaml (Session 492's row in task
 - 2026-12-07 after 18:31 UTC: alert `a0a47ffa` (item 4's first page,
   run `077085a1`) should be resolved by the hourly pull; read
   `resolved_at` and tick Session 484's *Walk* row; then STATUS.md's
-  Alerts count goes from 7 to 6 and its title leaves the marked
-  sentence (the preflight reports both). The same day, the
+  Alerts count loses that row, and the two `Project manifest … refused`
+  rows if the judge has closed them (5 left if all three have; the
+  preflight reports the figure and the titles). The same day, the
   unit sweep after the failed `estate-manager-session@077085a1-….service`
   instance answers Session 483's last limb (does the sweep list it?).
 - 2027-01-04: ask the owner whether the sweep-witness pick held up
@@ -57,8 +58,8 @@ cut from `main` at `eeb8d79` after pull request #18 merged.
   `test_every_service_that_names_a_project_resolves`, which loads the
   live registry strictly and so meets the same duplicate id; opened
   `SNAG-TEST-025` (P4), and told the planning-manager session holding
-  the worktree, for information. Default meanwhile: the branch waits
-  and is pushed once the worktree goes.
+  the worktree, for information. It answered that the worktree went
+  at 11:43:28 after its pull request merged; the second push passed.
 - **Logged** planning-manager's `4f08b3a4-6f16-46ef-848c-f35f90717fe3`
   (declare `planning-manager-pings-timer`) as Session 492's row in
   `tasks.md`, blocked on the refusal above, and closed it.
