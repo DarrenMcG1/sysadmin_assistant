@@ -4,11 +4,18 @@
 >
 > **Related**: [tasks.md](tasks.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-03
+> **Last Updated**: 2026-12-07
 
 ---
 
 ## Open Issues
+
+- [P2] SNAG-SYSD-011: **a timer whose run failed reads `ok` when the triggered unit's `Result` was reset before our poll** (2026-12-07, opened by Session 490 reading the first 06:00 runs)
+  - **Symptom**: four declared timers, `estate-auditor-progress`, `estate-manager-sweep`, `estate-manager-review` and `go-to-market-advance`, ran at the boot catch-up at 07:54:10 GMT on 2026-12-07 (`Persistent=true`; the box was off at 06:00), and each service exited 1 on a refused PostgreSQL connection (the server came up at 07:54:17). The journal says `Failed with result 'exit-code'` for each. `GET /api/sysadmin/status` read all four `ok` from 07:54 onwards, `last_result: success` beside `triggered_exit_status: "1"`, and no alert opened.
+  - **Measured**: `systemctl --user show` gives `Result=success` and `ExecMainStatus=1` on all four; `systemctl --user --failed` lists nothing.
+  - **Cause, inferred, not witnessed**: the user manager's failed state was cleared between 07:54:12 and our first poll. `startplasma-wayland` carries `ResetFailed` on `org.freedesktop.systemd1.Manager` among its strings and requested a manager Reload at 07:54:21; no journal line records a reset. The judgement keys on `Result` (`_TRIGGERED_PROPS` in `sysadmin/monitor/agent.py`, `SNAG-SYSD-005`'s fix), so anything that resets failed units blinds it.
+  - **Population**: every declared user-scope timer whose run fails before graphical login, which is every `Persistent=true` catch-up that hits a dependency not yet up. A user unit cannot order itself after the system `postgresql.service`.
+  - **Fix options**: read a nonzero `ExecMainStatus` on an inactive triggered unit as a failed run (it survives `ResetFailed` until the next run); or poll once before login, which the system daemon cannot promise.
 
 - [P4] SNAG-TEST-024: **the JSON witness blames the `format: json` declaration when the newest run crashed before configuring its logging** (2026-12-03, opened by Session 479 while running the push-stage checks)
   - **Symptom**: the box half of the pre-push gate failed `test_a_declared_source_really_writes_json[estate-manager-scan-check-timer]` on 2026-12-03, saying the declaration "has gone stale since that run".
@@ -16,6 +23,7 @@
   - **Why it is left**: the red is correct, since the newest run did fail, and the fault is the estate's, filed as estate message `669dab03-3d02-42b9-91b1-7b4b8eb8dda1`. Only the wording misleads. Under the freeze a known issue until it misleads a decision.
   - **Fix options**: when the newest record is not JSON, read the service's `Result` and say the run failed rather than that the declaration is stale.
   - **Update 2026-12-04**: the estate's fault is fixed. Their Session 585 took the live database back from `0020` to `0019`, and scan-check passed when started by hand at 07:51 UTC (close note on `669dab03`); their own task covers a work-tree command migrating the live database. This entry stays open for the wording only.
+  - **Bit again 2026-12-07** (Session 490): `estate-manager-sweep-timer` and `estate-manager-review-timer` red on the same wording. Both runs died at the boot catch-up on a refused PostgreSQL connection (`SNAG-SYSD-011`), so neither declaration is stale. It clears at their next good run.
 
 - [P3] SNAG-TEST-023: **a database test that skips without the `box` mark runs in neither push half, so it can go red unseen** (2026-11-26, opened by Session 466)
   - **Symptom**: `tests/test_game_spans_db.py`'s route test failed in a full run on 2026-11-26 and on clean main. By arithmetic it went red at 20:00 UTC on 2026-11-13, when its fixed date left the 30-day window; no push saw it.
