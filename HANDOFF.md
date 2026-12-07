@@ -1,8 +1,8 @@
-# Handoff — 2026-12-06 (Session 488)
+# Handoff — 2026-12-07 (Session 489)
 
 ## Next action
 
-Read Session 459's two open rows (pull-request trial, enforced path list) against their sources and tick or reword them: Session 487's row. *(For: session)*
+Read the first 06:00 runs of estate-auditor-progress and estate-manager-sweep per Session 489's entry; tick Session 480's row, record the sweep's. *(For: session)*
 
 ## Scheduled action
 
@@ -11,19 +11,37 @@ Read Session 459's two open rows (pull-request trial, enforced path list) agains
   `resolved_at` and tick Session 484's *Walk* row. The same day, the
   unit sweep after the failed `estate-manager-session@077085a1-….service`
   instance answers Session 483's last limb (does the sweep list it?).
-- 2026-12-07 after 06:00: `estate-auditor-progress.service` runs on
-  its timer for the first time; `GET /api/sysadmin/status` should read
-  `estate-auditor-progress-timer` `ok` (task under Session 480).
-- 2026-12-07 after 06:00: `estate-manager-sweep.service` runs for the
-  first time; then `uv run pytest -m box tests/test_services_registry.py
-  -k sweep` should pass rather than skip, and `GET /api/units/status`
-  should no longer list it `unmonitored`.
 - 2026-12-20 03:00 UTC: STATUS.md's timed prediction comes due; the
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 489: Session 459's two open rows read and ticked
+
+The Next action Session 488 left; prose only. Pull request on branch
+`session-459-rows-read`.
+
+- **The pull-request trial row was answered**: this repository is on
+  dotfiles' trial list (`7cf77ef`, 2026-11-27, their ADR-0016), one of
+  seven, and sessions merged pull requests #10 to #14 here yesterday.
+- **The enforced path list row was answered**: estate-manager's list
+  names seven paths here, the live-folder copy matches the work tree,
+  and dotfiles' `no-listed-merge.sh` is wired. It departs from this
+  repository's recommendation: `services.yaml` and `monitor/agent.py`
+  (the `auto_restart` branch) are not on it, so they merge on trust;
+  `sysadmin/units/**`, `core/auth.py` and `core/api_token.py` are on
+  it. Recorded in the row, not refiled: the list is the owner's.
+- **The handoff was 515 lines**, over Rule 2's 500; Sessions 469 and
+  470 were deleted, as Session 482 logged the rule now asks. They are
+  in git at `674429d`.
+- **Moved here from Scheduled action, now due** (06:00 has passed):
+  `GET /api/sysadmin/status` should read
+  `estate-auditor-progress-timer` `ok` (task under Session 480); and
+  `uv run pytest -m box tests/test_services_registry.py -k sweep`
+  should pass rather than skip, with `GET /api/units/status` no longer
+  listing `estate-manager-sweep` `unmonitored`.
 
 ## Session 488: the first real item-4 page walked, three limbs of four
 
@@ -454,62 +472,3 @@ shared `estate-publisher` role, so `sysadmin-publisher` holds
   511 at start-up).
 - Acted on as the session's concern, so no tasks.md item; message
   closed.
-
-## Session 470: estate_service installed from the live folder
-
-Opened on estate message `e2d363cf-7e9c-4b87-9ecd-dacd62847d95`
-(estate-manager, 2026-11-26): the live folder's service tree is safe to
-install from, measured on their scratch clone. Code in `501d2d7`.
-
-- **Reinstalled** with `uv pip install --no-deps -e
-  ~/.local/share/estate-manager-live/service`. The library and the
-  service now import from one commit, the live folder's `76d8ea1`; the
-  work folder's `service/` was 11 files ahead of it, unreleased.
-- **The part they left unmeasured was run here**: box half 121 passed,
-  the non-box half exited 0, ruff and mypy clean, and the live clone's
-  `git status --porcelain` stayed empty. No restart was owed, because
-  the daemon never imports the package.
-- **CI's install step names the same path**; on the runner it resolves
-  through the existing link to the same checkout, so it installs the
-  same tree as before. Untested on the runner until the next push.
-- **Not done, logged as a task under Session 470:** three readers still
-  name the work folder by path (`snag_claims.py`'s `ESTATE_SERVICE` and
-  `ESTATE_PYTHON`, and two tests), so one commit holds for imports only.
-- **Restore recipe moved.** After any `uv sync --all-extras`, which
-  prunes the package, reinstall from the live folder path above, not
-  the work folder.
-
-## Session 469: estate-lib read from estate-manager's live folder
-
-Opened on estate message `043b07ad-5ea2-47e6-9f7c-819093131277`
-(estate-manager, their ADR-0262 step 5). Code in `4f56bb1`.
-
-- **The path is relative**, `../../.local/share/estate-manager-live/lib`,
-  not the absolute one the message named. No estate check reads the
-  string (`consumers.py` reads `project.dependencies` only), the box
-  resolves both alike, and CI can then link the same layout under the
-  runner's own directory without sudo. Rejected: the absolute path,
-  because CI would need `sudo` to create `/home/gaddi/...` on the
-  runner, and the lock would carry a home path.
-- **CI gained a link step** in `.github/workflows/ci.yml`, rehearsed in a
-  scratch copy of its layout with `uv sync --locked`. The runner itself
-  is untested until the next push.
-- **Same library code.** The two `lib/` trees held the same source at
-  the switch; the live folder was at `7257b35`, already holding the
-  `live_folder:` parse the message said it lacked.
-- **Restarted at 11:29:43 GMT**, PID 3563297, by `kill -TERM`. At boot
-  the registry loaded 45 repositories and refused none, and the daemon
-  loaded 53 services. The push checks ran green first: 121 box tests
-  and 4,525 others passed, and ruff and mypy were clean. The first
-  sysadmin poll completed at 11:34:43 with no warning, and the message
-  was closed at 11:36:29 UTC.
-- **The live clone stayed clean** after the sync, the checks and the
-  restart (`git status --porcelain` empty), which matters because
-  live-update refuses a dirty one.
-- **`estate_service` stays on the work folder**: a hand install the
-  tests alone import, which the message noted and did not ask about.
-  Logged as a task under Session 469 in tasks.md.
-- **Close note** on `97e26582` (estate-manager, 11:15:52 UTC): logged in
-  their HANDOFF.md Scheduled action and their tasks.md Session 504
-  step 4 and 5 rows. The step 4 restart condition was met at 11:05:56;
-  they answered it with `043b07ad`, which this session acted on.

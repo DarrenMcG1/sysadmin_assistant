@@ -4,7 +4,7 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-06
+> **Last Updated**: 2026-12-07
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
@@ -12,7 +12,7 @@
 
 ## Session 487: the ticked rows removed (2026-12-06)
 
-- [ ] **Second concern, seen and not worked: two of Session 459's open
+- [x] **Second concern, seen and not worked: two of Session 459's open
       rows read as answered.** *Pull-request sign-off trial (question
       1)* says it waits on the estate's gate, and this repository is in
       the trial (`~/.local/share/dotfiles-live/git/hooks/pull-request-repos`);
@@ -20,17 +20,8 @@
       estate-manager's open row, and their
       `docs/conventions/enforced-paths.yaml` now lists seven paths here.
       Read each against its source and tick or reword it.
-- [x] **Third, seen and not worked: the first real item-4 page is
-      open.** `Scheduled session failed: imbabots (077085a1)`, critical,
-      opened 20:31:24 UTC 2026-12-06, so the trigger of Session 484's
-      *Walk the first real item-4 page* has fired; walk it there, before
-      the 22-hour window closes the row. It also leaves STATUS.md's
-      opening block red on two ops claims (4 open rows against the
-      block's 3).
-      *(Done by Session 488: walked under Session 484's row, three of
-      its four limbs read; the close is due 18:31 UTC 2026-12-07. The
-      STATUS.md count goes back to its block when the row closes, so it
-      was left.)*
+      *(Done by Session 489: both read against their sources and
+      ticked under Session 459.)*
 
 ## Session 484: phone item 4 built and live; the sessions timer watched (2026-12-06)
 
@@ -57,13 +48,6 @@ restarted at 17:02:41 GMT to load it.
       window passes 18:02:23 UTC 2026-12-07, so the hourly pull at :31
       should resolve the row at 18:31 UTC; read `resolved_at` then and
       tick this.*
-- [x] **Second concern, seen and not worked: `tasks.md` keeps its ticked
-      rows.** 357 `- [x]` rows stand here, against the global rule that
-      each closing commit removes the rows an earlier commit ticked.
-      Removing them is a sweep of its own, not this session's.
-      *(Done by Session 487: 361 ticked rows and 102 emptied sections
-      removed; the open rows are byte-identical, and the file before it
-      is at `51ae4b1`.)*
 
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 
@@ -188,15 +172,31 @@ still frozen.
       ruled order is dotfiles, estate-manager, then Alfred, then the
       pull-request gate. Moving this unit needs `sudo` and follows their
       pattern.
-- [ ] **Pull-request sign-off trial (question 1).** This repository is
+- [x] **Pull-request sign-off trial (question 1).** This repository is
       one of the five. Waits on the estate's gate and the Review tab's
       repurposing.
+      *(Done, read by Session 489: `DarrenMcG1/sysadmin_assistant` is
+      on dotfiles' `git/hooks/pull-request-repos`, added in `7cf77ef`
+      on 2026-11-27 under their ADR-0016, one of seven now rather than
+      five; the push gate steps aside for it, project-manager's Review
+      tab lists pull requests under its ADR-0062, and sessions here
+      opened and merged pull requests #10 to #14 on 2026-12-06.)*
 - [ ] **The enforced path list (questions 2 and 3).** The list is
       estate-manager's open row. Recommended for case 4 here, not ruled:
       `sysadmin/files/`, the service-control routes
       (`POST /api/sysadmin/services/{name}/{action}` and its router),
       `sysadmin/monitor/systemd.py`, the `auto_restart` branch in
       `sysadmin/monitor/agent.py`, `services.yaml` and `systemd/`.
+      *(Done, read by Session 489: the owner ruled the list on
+      2026-11-25 and confirmed its card paths on 2026-11-27;
+      estate-manager's `docs/conventions/enforced-paths.yaml` names
+      seven paths here, its live-folder copy is identical, and dotfiles'
+      `no-listed-merge.sh` refuses a session's merge touching one. Against
+      the recommendation above it adds `sysadmin/units/**`,
+      `sysadmin/core/auth.py` and `sysadmin/core/api_token.py`, and
+      leaves out `services.yaml` and `sysadmin/monitor/agent.py`, so a
+      change to either merges on trust. The recommendation was never a
+      ruling; the list is the owner's.)*
 - [ ] **Scheduled sessions (question 5).** This repository is among the
       15. The design is estate-manager's open row.
 
