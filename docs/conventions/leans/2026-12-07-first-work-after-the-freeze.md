@@ -36,4 +36,6 @@ folder holds); the others are known issues nothing has bitten on.
 Lean at: 1 of 4 (drawn with shuf).
 
 His pick: 1, Finish the live-folder move.
+His reason, asked before the lean was told: "Finish what's started"
+(one of two reasons offered in the dialog; the other was "Live risk").
 Result: agree.

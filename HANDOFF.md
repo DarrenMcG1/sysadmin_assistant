@@ -2,12 +2,14 @@
 
 ## Next action
 
-Move the tray and failure replay to the live folder: units, `install-live.sh` with the tray extra, installed before the push on the owner's word. *(For: session)*
+Point the preflight's daemon claims at the live folder, not the work folder (Session 496's last row in tasks.md), to finish the live-folder move. *(For: session)*
 
 ## Scheduled action
 
 - 2027-01-04: ask the owner whether the sweep-witness pick held up
   (`docs/conventions/option-trial.md`, the first row).
+- 2027-01-07: ask the owner whether the first pick after the freeze
+  held up (`docs/conventions/option-trial.md`, the second row).
 - 2026-12-20 03:00 UTC: STATUS.md's timed prediction comes due; the
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
@@ -26,7 +28,7 @@ lifted if theres stuff we can do". On branch `session-497-freeze-lifted`.
   2027-02-01 reading of audit J's items stands.
 - **His first pick, finishing the live-folder move**, put unmarked with
   the lean placed at random (agree; `docs/conventions/leans/`). His
-  reason is still to ask before he is told the lean.
+  reason: "Finish what's started".
 - **`live_folder` declared** in `.project.yaml`: the estate's `ports`
   audit counts a port as ours only when its holder works in our tree or
   that folder, and 8500's has worked in the live folder since 17:28. The
@@ -34,6 +36,16 @@ lifted if theres stuff we can do". On branch `session-497-freeze-lifted`.
 - **SNAG-SYSD-012 closed**: `live-update`'s line is `BEHIND` and names
   both causes.
 - **Left**: migration ordering (the row under Session 496 says why).
+- **The tray and the failure replay moved to the live folder**, in a
+  pull request touching `systemd/`, so it waits on the owner's merge.
+  On his yes the box went first: tray extra synced into the live venv,
+  both user units installed, the tray restarted from the live folder at
+  20:14 GMT. No `install-live.sh` run is owed after the merge: the first
+  run after it executes the old script, which syncs nothing new, but the
+  venv and units it would bring are already in place. Until the merge,
+  this repository's other non-Markdown pushes fail the drift test.
+  Fork: the tray restarts on the daemon's whole path set plus
+  `sysadmin_tray/`, not on a list of what it imports, which would rot.
 
 ## Session 497: item 4's first page closed, the counts moved
 
