@@ -156,7 +156,27 @@ def test_a_stopped_daemon_fails_the_run_and_is_retried(box: Box) -> None:
     box.pid.write_text("200\n")
     again = box.run()
     assert again.returncode == 0, again.stderr
-    assert "RETRY" in again.stdout and "TERM to 200" in again.stdout
+    assert "BEHIND" in again.stdout and "TERM to 200" in again.stdout
+    assert "a failed follow-up, or the first run after install-live.sh" in again.stdout
+
+
+def test_a_seeded_settled_ref_is_not_reported_as_a_failure(box: Box) -> None:
+    """SNAG-SYSD-012: install-live.sh seeds the ref and moves the folder.
+
+    The first run then finds the settled commit behind the checkout with
+    nothing having failed, so the line must not say a follow-up failed.
+    """
+    seeded = _git(box.live, "rev-parse", "HEAD")
+    box.commit({"sysadmin/x.py": "x = 4\n"})
+    _git(box.live, "update-ref", "refs/sysadmin/live-settled", seeded)
+    _git(box.live, "fetch", "-q", "origin")
+    _git(box.live, "checkout", "-q", "--detach", "origin/main")
+    result = box.run()
+    assert result.returncode == 0, result.stderr
+    assert "BEHIND" in result.stdout
+    assert "a follow-up after" not in result.stdout
+    assert "TERM to 100" in result.stdout
+    assert box.settled() == _git(box.live, "rev-parse", "HEAD")
 
 
 def test_a_failed_sync_leaves_the_daemon_and_the_settled_ref(box: Box) -> None:

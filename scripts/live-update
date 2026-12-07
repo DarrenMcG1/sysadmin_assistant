@@ -34,8 +34,9 @@
 # next. That commit is refs/sysadmin/live-settled in the live folder's own
 # repository, advanced only by a run that failed nothing.
 #
-#   scripts/live-update   prints CURRENT, UPDATED or NOFETCH, RETRY when it
-#                         repeats a range, and one line per action; a refusal
+#   scripts/live-update   prints CURRENT, UPDATED or NOFETCH, BEHIND when it
+#                         acts on a range from behind the checkout, and one
+#                         line per action; a refusal
 #                         or a failed follow-up says why on stderr and exits 1
 #
 # The SYSADMIN_LIVE_* variables exist for tests/test_live_update.py, which
@@ -199,8 +200,11 @@ main() {
     echo "UPDATED  ${old:0:7}..${new:0:7}, ${#moved[@]} paths"
   fi
   mapfile -t PATHS < <(git diff --name-only "$settled" "$new")
+  # Behind for one of two reasons this run cannot tell apart: a follow-up
+  # failed after the settled commit, or scripts/install-live.sh seeded it
+  # before moving the folder (SNAG-SYSD-012). So the line names both.
   [[ $settled == "$old" ]] ||
-    echo "RETRY    ${settled:0:7}..${new:0:7}, ${#PATHS[@]} paths; a follow-up after ${settled:0:7} failed"
+    echo "BEHIND   ${settled:0:7}..${new:0:7}, ${#PATHS[@]} paths; settled at ${settled:0:7}, behind the checkout ${old:0:7}: a failed follow-up, or the first run after install-live.sh"
 
   if changed 'pyproject.toml' 'uv.lock'; then
     if "$SYNC"; then
