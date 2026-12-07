@@ -10,18 +10,18 @@
 
 ---
 
-## Session 487: the ticked rows removed (2026-12-06)
+## Session 490: the first 06:00 runs read; four boot failures masked (2026-12-07)
 
-- [x] **Second concern, seen and not worked: two of Session 459's open
-      rows read as answered.** *Pull-request sign-off trial (question
-      1)* says it waits on the estate's gate, and this repository is in
-      the trial (`~/.local/share/dotfiles-live/git/hooks/pull-request-repos`);
-      *The enforced path list (questions 2 and 3)* calls the list
-      estate-manager's open row, and their
-      `docs/conventions/enforced-paths.yaml` now lists seven paths here.
-      Read each against its source and tick or reword it.
-      *(Done by Session 489: both read against their sources and
-      ticked under Session 459.)*
+- [ ] **Second concern, found reading the runs: a timer's failed run
+      reads `ok` when its unit's `Result` was reset before our poll**
+      (`SNAG-SYSD-011`, P2). Four declared timers failed at the 07:54
+      boot catch-up on 2026-12-07 and read `ok` all morning. A bug that
+      bit in daily use, so the freeze lets it be fixed. Fix in
+      `sysadmin/monitor/agent.py`'s timer judgement: treat a nonzero
+      `triggered_exit_status` on an inactive triggered unit as a failed
+      run, then drive it against one of the four (their
+      `ExecMainStatus` stays 1 until the next run, 2026-12-14 06:00).
+      Default meanwhile: the three owners are told by filing.
 
 ## Session 484: phone item 4 built and live; the sessions timer watched (2026-12-06)
 
@@ -80,9 +80,17 @@ Logged from estate message `f55917a5-5224-4cb6-a3d4-c79aa866b686`
 Europe/London, `Persistent=true`), linked in from its own repository by
 the owner's ruling of 2026-12-04.
 
-- [ ] **After Mon 2026-12-07 06:00, read its first scheduled run**:
+- [x] **After Mon 2026-12-07 06:00, read its first scheduled run**:
       `GET /api/sysadmin/status` should read it `ok` and
       `GET /api/units/status` should not list it `unmonitored`.
+      *(Read by Session 490, and the `ok` is false. The box was off at
+      06:00, so `Persistent=true` ran it at boot, 07:54:10 GMT, seven
+      seconds before PostgreSQL came up (07:54:17); `load.py` died on
+      the missing socket and the unit exited 1. The entry reads `ok`
+      with `last_result: success` beside `triggered_exit_status: "1"`:
+      the unit's `Result` had been cleared before our first poll.
+      `unmonitored` is 0. The masking is `SNAG-SYSD-011`, the task
+      under Session 490; the failed run is filed at estate-auditor.)*
 
 ## Session 479: the estate's scheduled sessions, logged to declare and judge (2026-12-03)
 
@@ -172,16 +180,7 @@ still frozen.
       ruled order is dotfiles, estate-manager, then Alfred, then the
       pull-request gate. Moving this unit needs `sudo` and follows their
       pattern.
-- [x] **Pull-request sign-off trial (question 1).** This repository is
-      one of the five. Waits on the estate's gate and the Review tab's
-      repurposing.
-      *(Done, read by Session 489: `DarrenMcG1/sysadmin_assistant` is
-      on dotfiles' `git/hooks/pull-request-repos`, added in `7cf77ef`
-      on 2026-11-27 under their ADR-0016, one of seven now rather than
-      five; the push gate steps aside for it, project-manager's Review
-      tab lists pull requests under its ADR-0062, and sessions here
-      opened and merged pull requests #10 to #14 on 2026-12-06.)*
-- [ ] **The enforced path list (questions 2 and 3).** The list is
+- [x] **The enforced path list (questions 2 and 3).** The list is
       estate-manager's open row. Recommended for case 4 here, not ruled:
       `sysadmin/files/`, the service-control routes
       (`POST /api/sysadmin/services/{name}/{action}` and its router),

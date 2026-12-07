@@ -1,8 +1,8 @@
-# Handoff — 2026-12-07 (Session 489)
+# Handoff — 2026-12-07 (Session 490)
 
 ## Next action
 
-Read the first 06:00 runs of estate-auditor-progress and estate-manager-sweep per Session 489's entry; tick Session 480's row, record the sweep's. *(For: session)*
+Fix SNAG-SYSD-011: read a nonzero exit status on an inactive timer-triggered unit as a failed run; drive it on one of today's four before 2026-12-14 06:00. *(For: session)*
 
 ## Scheduled action
 
@@ -17,6 +17,38 @@ Read the first 06:00 runs of estate-auditor-progress and estate-manager-sweep pe
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 490: the first 06:00 runs read, and four failures masked
+
+The Next action Session 489 left; prose only. Pull request on branch
+`session-490-first-0600-runs`.
+
+- **Both runs failed, and we read them `ok`.** The box was off at
+  06:00, so `Persistent=true` ran both at boot, 07:54:10 GMT, before
+  PostgreSQL came up at 07:54:17; each exited 1. So did
+  `estate-manager-review` and `go-to-market-advance`. All four read
+  `ok` with `triggered_exit_status: "1"`, because the units' `Result`
+  was reset to `success` before our first poll. Likely cause, not
+  witnessed: `startplasma-wayland` carries `ResetFailed` and asked for
+  a manager reload at 07:54:21. Recorded as `SNAG-SYSD-011` (P2) and a
+  task under Session 490; not fixed here, one concern.
+- **Session 480's row ticked** with that reading; `unmonitored` is 0.
+  The sweep had no tasks.md row (Session 477's check lived only here),
+  so its reading is this entry: declared, not `unmonitored`, its run
+  failed.
+- **The box half is red on two JSON witnesses**, the sweep and the
+  review, both on `SNAG-TEST-024`'s misleading wording: the runs
+  crashed, the declarations are not stale. Clears at their next good
+  run (2026-12-14 06:00, or a manual start by their owner). A code push
+  before then meets this red.
+- **Filed** at the three owners: estate-auditor
+  `478ab8a7-5d46-4b47-9a93-369cadb65a43`, estate-manager
+  `31cee4cb-de3f-42ec-9f24-711ddc0b1523`, go-to-market
+  `18298d32-b1a6-42c1-a36b-892240358029`. Rerunning is theirs.
+- **Session 471 deleted from HANDOFF.md** to keep it under 500 lines;
+  it is in git at `c841be7`.
+- **Tidied tasks.md**: removed the rows Session 489 ticked, and ticked
+  the enforced-path row it marked done but left unboxed.
 
 ## Session 489: Session 459's two open rows read and ticked
 
@@ -449,26 +481,3 @@ branch `core-budget`, unpushed) reads `GET /api/games/spans` and the
   not this session's. `game_detector` completed a run at 23:05.
 - No code behaviour changed, so nothing was announced. Acted on as the
   session's concern, so no tasks.md item; message closed.
-
-## Session 471: the shared publisher role is gone from the broker, read and closed
-
-Opened on estate message `9f16af98-f465-4593-9864-b7ebd5f5ab57`
-(estate-manager): on 2026-11-27 the owner detached and deleted the
-shared `estate-publisher` role, so `sysadmin-publisher` holds
-`sysadmin-alerts-publisher` alone and writes `estate/alerts/#` only.
-
-- **Measured here as the daemon's identity**, with the delivered
-  credential and `mosquitto_pub -V 5 -q 1 -n`: `estate/alerts/m15-probe`
-  got PUBACK 16 (accepted, no subscriber), `estate/messages/m15-probe`
-  got 135 (not authorised). The configured `estate/alerts/raised` is
-  inside the grant.
-- **Two docstrings corrected** (`791e652`): Session 458's clause
-  *"until the owner reprovisions"* in `mqtt_alerts.py`'s module
-  docstring and `MqttNotificationsConfig` now says the shared role was
-  deleted on 2026-11-27.
-- **Left as history**: ADR-0003's Context, as Session 458 left it.
-- **Sessions 455 to 458 moved to `HANDOFF-archive.md`**, unedited, to
-  bring this file back under estate rule 2's 500-line bound (it was
-  511 at start-up).
-- Acted on as the session's concern, so no tasks.md item; message
-  closed.
