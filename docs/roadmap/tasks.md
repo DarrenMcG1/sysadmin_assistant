@@ -59,6 +59,31 @@ restarted at 17:02:41 GMT to load it.
 
 ---
 
+## Session 496: the daemon moved to the live folder (2026-12-07)
+
+Opened on estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`; the
+move itself is the question-23 row under Session 459.
+
+- [ ] **The tray and the failure replay still run the work folder.**
+      `sysadmin-tray.service` and `sysadmin-replay-failures.service` are
+      user units naming `~/projects/sysadmin_assistant`; the ruling named
+      the daemon, and the tray needs the `tray` extra, which the live
+      venv does not install. Default meanwhile: they stay, so a branch's
+      tray code is live at the tray's next start.
+- [ ] **A migration applied on a branch is ahead of the live daemon
+      until the merge.** Nothing applies migrations (`core/schema_guard.py`
+      refuses a start against a schema its code was not written for), and
+      sessions apply theirs on the branch. Now the daemon runs merged code,
+      so a restart between that and the merge meets the guard. Default
+      meanwhile: no `alembic upgrade` in `live-update`; a known issue
+      until one bites.
+- [ ] **Two readers still take the work folder for what runs.** The
+      preflight's claims (`sysadmin-check-claims`, `REPO_ROOT` from the
+      work venv) compare the work folder's files with the daemon's start,
+      and a box test asking `:8500` about a branch's new behaviour now
+      fails at push until the merge. Default meanwhile: both stand; read
+      a "restart owed" from the preflight against the live folder.
+
 ## Session 479: the estate's scheduled sessions, logged to declare and judge (2026-12-03)
 
 Logged from estate message `80739669-ead5-4491-b765-18bfb3cf4704`
@@ -142,11 +167,16 @@ still frozen.
       Session 479, from the estate's routes for it, done by Session 484;
       5 and 6 still wait.
 - [ ] **The daemon runs from a live folder on merged main (question
-      23).** `/etc/systemd/system/sysadmin.service` runs this checkout,
-      so a change is live at the next restart before it is reviewed. The
-      ruled order is dotfiles, estate-manager, then Alfred, then the
-      pull-request gate. Moving this unit needs `sudo` and follows their
-      pattern.
+      23).** Kept by the owner on 2026-12-06 (estate message
+      `40d9956f-73f3-49cf-a703-0fcd173f932f`, audit I). Session 496 did
+      the cut-over: the daemon has run from
+      `~/.local/share/sysadmin-assistant-live` since 17:28:25 on
+      2026-12-07. Open until the pull request carrying
+      `scripts/live-update` is merged (it touches `systemd/`, so the
+      merge is the owner's) and a session then runs
+      `scripts/install-live.sh`, which installs and starts
+      `sysadmin-assistant-live.timer`, and declares
+      `sysadmin-assistant-live-timer` in `services.yaml` the same day.
 - [ ] **Scheduled sessions (question 5).** This repository is among the
       15. The design is estate-manager's open row.
 

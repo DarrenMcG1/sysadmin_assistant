@@ -6,6 +6,12 @@ After 18:31 UTC today, read alert a0a47ffa's resolved_at, tick Session 484's Wal
 
 ## Scheduled action
 
+- When the owner merges Session 496's pull request: run
+  `scripts/install-live.sh` (it moves the live folder, installs and
+  starts the timer, whose first run restarts the daemon onto the merge),
+  declare `sysadmin-assistant-live-timer` in `services.yaml`, tick the
+  question-23 row in `tasks.md`, and close estate message
+  `40d9956f-73f3-49cf-a703-0fcd173f932f`.
 - 2026-12-07 after 18:31 UTC: alert `a0a47ffa` (item 4's first page,
   run `077085a1`) should be resolved by the hourly pull; read
   `resolved_at` and tick Session 484's *Walk* row; then STATUS.md's
@@ -22,6 +28,38 @@ After 18:31 UTC today, read alert a0a47ffa's resolved_at, tick Session 484's Wal
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 496: the daemon runs from the live folder
+
+The owner's request: act on estate message
+`40d9956f-73f3-49cf-a703-0fcd173f932f` (estate-auditor: audit I's
+ruling, question 23 kept, the sudo step his). On branch
+`session-496-live-folder` cut from `main` at `9c9320d`.
+
+- **Built on home-manager's pattern**: `scripts/live-update` (moves
+  `~/.local/share/sysadmin-assistant-live` to `origin/main`, restarts
+  the daemon by TERM to its MainPID only for code, config or venv
+  inputs, and only while `/etc`'s unit names the live folder),
+  `scripts/install-live.sh`, and the user oneshot and 15-minute timer
+  `sysadmin-assistant-live.{service,timer}`. `sysadmin.service` and
+  `sysadmin-failed.service` name the live folder.
+- **The venv fork**: the lock names estate-lib by a path relative to
+  the work folder, which does not resolve from the live folder, so the
+  sync leaves estate-lib out and installs the estate's `lib` and
+  `service` editable. Rejected: an absolute path in `pyproject.toml`
+  (Alfred's way), which changes the lock and CI's link step for a
+  problem only the live folder has. Pinned to Python 3.12; a bare sync
+  picked 3.14.
+- **The order was forced**: the push-time drift check compares `/etc`
+  with the branch's `systemd/`, so the owner installed the units before
+  the push. The daemon has run the live folder since **17:28:25**
+  (cwd, venv and `/api/health` checked; no error in the journal).
+  Other branches' pushes fail that check until the pull request merges.
+- **Not moved** (rows under Session 496 in tasks.md): the tray and the
+  failure replay, migrations, and two readers that take the work
+  folder for what runs.
+- The estate message stays open until the timer is installed after the
+  merge.
 
 ## Session 495: estate message 90dc0b76 closed, nothing changed
 
@@ -453,18 +491,3 @@ Opened on two estate messages of 2026-12-05, both logged under Session
   sweep lists `estate-manager-sessions.service` `unmonitored`; the
   runs route answers 200, so phone item 4 can start too, after the
   declaration.
-
-## Session 481: Sessions 476–480 merged as pull request #1
-
-The owner's ask: the ten commits on main ahead of origin/main went up
-as pull request #1, rebase-merged 2026-12-05. A rebase merge makes new
-hashes, and GitHub drops empty commits, so **nine landed, not ten**:
-the owner's review record `6e369e5` is on no ref now (dotfiles'
-SNAG-DOTFILES-032; nothing reads review commits from origin, and
-Alfred stored it from the local ref). Local main was reset to
-origin/main, whose tree was identical. Old to new, oldest first:
-`ecee2d8`→`ca6083c`, `2b5e08a`→`5f4e94b`, `8c2bd73`→`2ce80ea`,
-`0b40237`→`e64f2d1`, `380bac7`→`399179d`, `25eaaf5`→`9ed80c8`,
-`7a9c436`→`c4800cf`, `d076092`→`e0f1485`, `e4e19f4`→`6d4857d`. A
-filing elsewhere that cites an old hash means its new one here; the
-tree's one such cite, under Session 477, now names both.

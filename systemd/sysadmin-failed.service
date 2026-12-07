@@ -1,6 +1,6 @@
 [Unit]
 Description=Announce that sysadmin.service has failed
-Documentation=file:///home/gaddi/projects/sysadmin_assistant/scripts/notify-unit-failed.sh
+Documentation=file:///home/gaddi/.local/share/sysadmin-assistant-live/scripts/notify-unit-failed.sh
 
 # Started by OnFailure= on sysadmin.service, which is reachable only
 # because that unit now carries StartLimitBurst — with Restart=always and
@@ -26,7 +26,7 @@ Group=gaddi
 # so the argument is passed explicitly rather than assumed. Running it by
 # hand with no argument defaults to sysadmin.service, which is what a
 # rehearsal wants.
-ExecStart=/home/gaddi/projects/sysadmin_assistant/scripts/notify-unit-failed.sh sysadmin.service
+ExecStart=/home/gaddi/.local/share/sysadmin-assistant-live/scripts/notify-unit-failed.sh sysadmin.service
 
 StandardOutput=journal
 StandardError=journal
