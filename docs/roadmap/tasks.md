@@ -92,8 +92,8 @@ move itself is the question-23 row under Session 459.
       `pyproject.toml` or `uv.lock` changed, so `install-live.sh` carries
       the tray extra and the two user units and is re-run after the
       merge. The units are drift-checked at push, so they are installed
-      before it, on the owner's word.* *Done by Session 497, in the pull request
-      that waits on the owner's merge (it touches `systemd/`): both units
+      before it, on the owner's word.* *Done by Session 497, pull request #27,
+      merged by the owner as `9578103`: both units
       name the live folder; `live-update` syncs `--extra tray`, installs
       the two units when they change, and try-restarts the tray on the
       daemon's paths, `sysadmin_tray/` or its unit; `install-live.sh`
@@ -101,9 +101,7 @@ move itself is the question-23 row under Session 459.
       the work folder. On the box at 20:14 GMT, on the owner's yes: tray
       extra synced into the live venv, both units installed, tray
       restarted (PID 1850746, cwd the live folder, polling `:8500` with
-      200s), and `tray_token()` reads from the live venv. Until the merge,
-      this repository's other non-Markdown pushes fail the installed-unit
-      drift test.*
+      200s), and `tray_token()` reads from the live venv.*
 - [ ] **A migration applied on a branch is ahead of the live daemon
       until the merge.** Nothing applies migrations (`core/schema_guard.py`
       refuses a start against a schema its code was not written for), and
