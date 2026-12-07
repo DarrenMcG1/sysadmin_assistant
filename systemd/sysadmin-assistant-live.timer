@@ -1,0 +1,13 @@
+# Every 15 minutes, as Alfred's, estate-manager's, dotfiles' and
+# home-manager's live folders are moved, so a change merged to origin/main
+# reaches the daemon without anyone remembering the restart, and nothing
+# unmerged reaches it at all.
+[Unit]
+Description=Move sysadmin_assistant's live folder to origin/main every 15 minutes
+
+[Timer]
+OnCalendar=*:0/15
+Persistent=true
+
+[Install]
+WantedBy=timers.target

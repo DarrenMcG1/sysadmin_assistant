@@ -1,0 +1,17 @@
+# Moves this repository's live folder to origin/main and restarts the daemon
+# when what it runs changed, behind sysadmin-assistant-live.timer (owner's
+# ruling on question 23). scripts/live-update is the same command by hand; a
+# refusal or a failed follow-up fails the unit and the journal says why.
+#
+# uv, curl and flock are in /usr/bin, so the user manager's PATH serves.
+# The quarter hour allows a sync and the daemon's restart, which
+# live-update holds for up to 120 s.
+[Unit]
+Description=Move sysadmin_assistant's live folder to origin/main (oneshot)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/sysadmin-assistant-live
+ExecStart=%h/.local/share/sysadmin-assistant-live/scripts/live-update
+TimeoutStartSec=15min
+SyslogIdentifier=sysadmin-assistant-live

@@ -1,6 +1,6 @@
 [Unit]
 Description=SysAdmin Infrastructure Monitoring Service
-Documentation=file:///home/gaddi/projects/sysadmin_assistant/docs/roadmap/tasks.md
+Documentation=file:///home/gaddi/.local/share/sysadmin-assistant-live/docs/roadmap/tasks.md
 # Session 158, closing SNAG-SYSD-003. `ollama.service` was named here
 # until 2026-09-02 and had been retired on 2026-07-24, when the LLM
 # runtime moved to llama.cpp. Nothing replaces it, and that question was
@@ -115,8 +115,14 @@ TimeoutStartSec=90
 WatchdogSec=60
 User=gaddi
 Group=gaddi
-WorkingDirectory=/home/gaddi/projects/sysadmin_assistant
-Environment=PATH=/home/gaddi/projects/sysadmin_assistant/.venv/bin:/usr/local/bin:/usr/bin
+# Session 496, the owner's ruling on question 23 (kept 2026-12-06): the
+# daemon runs from the live folder, a second clone detached at origin/main
+# and moved by scripts/live-update every 15 minutes, so nothing unmerged is
+# live. Until then it ran the work folder, where a session's branch was live
+# at the next restart before anyone reviewed it. The venv there is built by
+# scripts/install-live.sh; rollback is its --rollback.
+WorkingDirectory=/home/gaddi/.local/share/sysadmin-assistant-live
+Environment=PATH=/home/gaddi/.local/share/sysadmin-assistant-live/.venv/bin:/usr/local/bin:/usr/bin
 
 # Session 40 / estate-manager Session 2 (ADR-0003 here, estate ADR-0001).
 # The broker password for `sysadmin-publisher` — this service's OWN MQTT
@@ -139,7 +145,7 @@ LoadCredential=mqtt:/etc/credstore/sysadmin-mqtt
 #   umask 077; head -c 32 /dev/urandom | base64 | tr -d '=+/\n' \
 #     > /etc/credstore/sysadmin-api-token
 LoadCredential=api-token:/etc/credstore/sysadmin-api-token
-ExecStart=/home/gaddi/projects/sysadmin_assistant/.venv/bin/uvicorn sysadmin.main:app --host 127.0.0.1 --port 8500 --workers 1
+ExecStart=/home/gaddi/.local/share/sysadmin-assistant-live/.venv/bin/uvicorn sysadmin.main:app --host 127.0.0.1 --port 8500 --workers 1
 Restart=always
 RestartSec=10
 # Session 330, closing SNAG-SYSD-010. From systemd 254 the default
