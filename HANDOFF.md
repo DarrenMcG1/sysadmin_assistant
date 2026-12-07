@@ -48,14 +48,20 @@ The Next action Session 490 left. Branch
   `31cee4cb-de3f-42ec-9f24-711ddc0b1523` is still open; the reruns are
   theirs or the owner's. Default meanwhile: the branch waits, and the
   2026-12-14 06:00 runs clear it if nobody reruns sooner.
+- **The daemon runs this branch's code, unmerged.** A restart from
+  `main` drops the fix: the four would read `ok` again and their alerts
+  close as recovered. A session before the merge (tonight's 18:31 UTC
+  reading included) branches from `main`, not from this tip, or its
+  push carries `f37e38b` into the same red box half. The hashes here
+  change at the rebase merge, as earlier entries' did.
 - **Opened `SNAG-SVC-009`** (P3): `/api/services/actions`' timer row
   still keys on `Result` alone.
 - **Close note on `478ab8a7-5d46-4b47-9a93-369cadb65a43`**
   (estate-auditor): logged on their task to make the progress run wait
   for Postgres, then rerun the week of 2026-11-30. It names where they
   logged it, so no task here changes.
-- **Session 472 deleted** from HANDOFF.md to keep it under 500 lines;
-  it is in git at `a46f0ae`.
+- **Sessions 472 and 473 deleted** from HANDOFF.md to keep it under 500 lines;
+  it is in git at `44c8658`.
 
 ## Session 490: the first 06:00 runs read, and four failures masked
 
@@ -465,33 +471,3 @@ asks before the grammar commit whether this repository's strip takes it.
   `schedule` only once a session here writes one.
 - Answered by reply `25f35b51-c0b0-426a-a560-4f4fcd526a9d`; the message
   is closed. Acted on as the session's concern, so no tasks.md item.
-
-## Session 473: Sunday's WAL re-measure
-
-Opened on Session 472's Scheduled action. Docs only. The figures are
-under Session 465 in tasks.md.
-
-- **WAL fell about tenfold**: `pg_stat_wal` counts 2.3 GB a day since
-  the 2026-11-26 baseline, against 22 GB a day over the month before.
-  By LSN, the last two backup-to-backup days were 5.1 and 5.0 GB,
-  against 86.3 and 59.2 GB on 2026-11-23 and -24.
-- **The checkpoint lever's own share is unmeasured.** venture-assistant's
-  fix `f4612d6` landed ten minutes before the reload, and their suite
-  has hardly run since (no commit after 11:57 that day). 2026-11-24,
-  before either change, was as quiet. Recorded as an open item
-  triggered by their next day of suite runs, not a date. Rejected: a
-  scheduled date, because no date decides it; and running their suite
-  from here, because it writes their database.
-- **The quiet-day floor is `archive_timeout` padding**: 300 s forces a
-  16 MB segment switch, about 1.2 GB of LSN per six hours, which no
-  checkpoint setting moves. That is why LSN distance ran 11.9 GB over
-  `wal_bytes` in the window.
-- **102 forced checkpoints** (`immediate force wait`, outside the
-  three backups) came in working-hour clusters. Such a checkpoint runs
-  whatever `checkpoint_timeout` says. Their sender is not attributed.
-- **The disk forecast held, a little low.** `/` peaked at 87.7 %
-  (88.4 % was predicted) and fell to 84.3 % at the expiry. It grows
-  about 1.9 GiB a day with WAL quiet, most of it not WAL, and that is
-  not chased under the freeze. STATUS.md's disk sentence is rewritten.
-  The next peak should be near 85 % before 2026-12-06, not 89 to 90 %.
-- No open estate messages at start-up.
