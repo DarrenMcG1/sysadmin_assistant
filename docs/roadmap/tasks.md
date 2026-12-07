@@ -79,7 +79,7 @@ restarted at 17:02:41 GMT to load it.
 Opened on estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`; the
 move itself is the question-23 row under Session 459.
 
-- [ ] **The tray and the failure replay still run the work folder.**
+- [x] **The tray and the failure replay still run the work folder.**
       `sysadmin-tray.service` and `sysadmin-replay-failures.service` are
       user units naming `~/projects/sysadmin_assistant`; the ruling named
       the daemon, and the tray needs the `tray` extra, which the live
@@ -92,7 +92,18 @@ move itself is the question-23 row under Session 459.
       `pyproject.toml` or `uv.lock` changed, so `install-live.sh` carries
       the tray extra and the two user units and is re-run after the
       merge. The units are drift-checked at push, so they are installed
-      before it, on the owner's word.*
+      before it, on the owner's word.* *Done by Session 497, in the pull request
+      that waits on the owner's merge (it touches `systemd/`): both units
+      name the live folder; `live-update` syncs `--extra tray`, installs
+      the two units when they change, and try-restarts the tray on the
+      daemon's paths, `sysadmin_tray/` or its unit; `install-live.sh`
+      does the same for a fresh box, and its rollback points them back at
+      the work folder. On the box at 20:14 GMT, on the owner's yes: tray
+      extra synced into the live venv, both units installed, tray
+      restarted (PID 1850746, cwd the live folder, polling `:8500` with
+      200s), and `tray_token()` reads from the live venv. Until the merge,
+      this repository's other non-Markdown pushes fail the installed-unit
+      drift test.*
 - [ ] **A migration applied on a branch is ahead of the live daemon
       until the merge.** Nothing applies migrations (`core/schema_guard.py`
       refuses a start against a schema its code was not written for), and

@@ -466,5 +466,13 @@ class TestTheReplayRunsAtEveryLogin:
     @pytest.mark.box
     def test_it_names_the_working_directory(self):
         """The monitorable-project contract's requirement, and load-bearing
-        here: the script resolves the guard relative to the repository."""
-        assert _directives(self.UNIT)["WorkingDirectory"] == str(UNITS.parent)
+        here: the script resolves the guard relative to the repository.
+
+        The repository it runs is the live folder since Session 497, a
+        checkout of origin/main, and the binary must come from that
+        checkout's venv, not the work folder's.
+        """
+        directives = _directives(self.UNIT)
+        live = Path.home() / ".local/share/sysadmin-assistant-live"
+        assert directives["WorkingDirectory"] == str(live)
+        assert directives["ExecStart"].startswith(f"{live}/.venv/bin/")

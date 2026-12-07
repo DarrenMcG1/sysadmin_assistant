@@ -11,10 +11,11 @@ Counted from the rows below. Chance figures are the sum of 1/N.
 
 | | Rows | Agree | Disagree | Own | No lean | Picked first | Held | Changed | Regretted |
 |---|---|---|---|---|---|---|---|---|---|
-| **Trial** (unmarked, lean placed at random) | 1 | 0 (chance 0.5) | 1 | 0 | 0 | 1 of 1 (chance 0.5) | 0 | 0 | 0 |
+| **Trial** (unmarked, lean placed at random) | 2 | 1 (chance 0.75) | 1 | 0 | 0 | 2 of 2 (chance 0.75) | 0 | 0 | 0 |
 
 ## Rows
 
 | Date | Repository | Record | Question | Marked | Options | Lean at | Pick at | Result | Reason | Check on | Held up |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-07 | sysadmin-assistant | Session 491's push, [record](leans/2026-12-07-sweep-json-witness.md) | The sweep's JSON witness | no | 2 | 2 | 1 | disagree | given | 2027-01-04 | |
+| 2026-12-07 | sysadmin-assistant | Session 497's freeze lift, [record](leans/2026-12-07-first-work-after-the-freeze.md) | The first work after the freeze | no | 4 | 1 | 1 | agree | given | 2027-01-07 | |

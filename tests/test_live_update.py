@@ -192,6 +192,54 @@ def test_a_failed_sync_leaves_the_daemon_and_the_settled_ref(box: Box) -> None:
     assert "kill" not in box.log()
 
 
+def test_code_try_restarts_the_tray(box: Box) -> None:
+    """try-restart, so a tray quit from its own menu is not started again."""
+    box.commit({"sysadmin/x.py": "x = 5\n"})
+    result = box.run()
+    assert result.returncode == 0, result.stderr
+    assert "TRAY     sysadmin-tray.service try-restarted" in result.stdout
+    assert "systemctl --user try-restart sysadmin-tray.service" in box.log()
+
+
+def test_tray_code_restarts_the_tray_and_not_the_daemon(box: Box) -> None:
+    box.commit({"sysadmin_tray/app.py": "y = 1\n"})
+    result = box.run()
+    assert result.returncode == 0, result.stderr
+    assert "TRAY" in result.stdout
+    assert "kill" not in box.log()
+
+
+def test_a_document_restarts_no_tray(box: Box) -> None:
+    box.commit({"docs/a.md": "d\n"})
+    result = box.run()
+    assert result.returncode == 0, result.stderr
+    assert "try-restart" not in box.log()
+
+
+def test_a_failed_sync_leaves_the_tray(box: Box) -> None:
+    box.sync = "false"
+    box.commit({"uv.lock": "lock 2\n"})
+    result = box.run()
+    assert result.returncode == 1
+    assert "LEFT     sysadmin-tray.service; its environment did not sync" in result.stdout
+    assert "try-restart" not in box.log()
+
+
+def test_a_tray_unit_change_installs_both_user_units(box: Box) -> None:
+    (box.tmp / "units").mkdir()
+    box.commit({
+        "systemd/sysadmin-tray.service": "[Service]\n",
+        "systemd/sysadmin-replay-failures.service": "[Service]\n",
+    })
+    result = box.run()
+    assert result.returncode == 0, result.stderr
+    units = "sysadmin-tray.service sysadmin-replay-failures.service"
+    assert f"UNITS    {units} installed" in result.stdout
+    assert (box.tmp / "units" / "sysadmin-replay-failures.service").read_text() == "[Service]\n"
+    assert "systemctl --user daemon-reload" in box.log()
+    assert "try-restart sysadmin-tray.service" in box.log()
+
+
 def test_a_system_unit_change_is_named_as_the_owners(box: Box) -> None:
     box.commit({"systemd/sysadmin.service": "[Unit]\n"})
     result = box.run()
@@ -213,6 +261,12 @@ def test_the_tracked_units_name_the_folder_the_script_restarts_from() -> None:
     so the tracked unit must hold the same spelling or no restart ever fires."""
     for unit in ("sysadmin.service", "sysadmin-failed.service"):
         assert LIVE_MARK in (REPO / "systemd" / unit).read_text(encoding="utf-8")
+    # install-live.sh installs the tray units only once their tracked copies
+    # name the live folder, by the same grep (Session 497).
+    for unit in ("sysadmin-tray.service", "sysadmin-replay-failures.service"):
+        text = (REPO / "systemd" / unit).read_text(encoding="utf-8")
+        assert f"WorkingDirectory=/home/gaddi/{LIVE_MARK}\n" in text
+        assert f"ExecStart=/home/gaddi/{LIVE_MARK}/.venv/bin/" in text
     assert LIVE_MARK.replace(".", r"\.") in SCRIPT.read_text(encoding="utf-8")
     service = (REPO / "systemd" / "sysadmin-assistant-live.service").read_text(encoding="utf-8")
     assert "ExecStart=%h/" + LIVE_MARK + "/scripts/live-update" in service

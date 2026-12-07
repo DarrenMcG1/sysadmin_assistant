@@ -15,8 +15,9 @@
 #
 # After a move it acts on the paths that changed, and on nothing else:
 #   pyproject.toml, uv.lock        the venv synced (sync_env below)
-#   systemd/sysadmin-assistant-live.*
-#                                  those two user units copied, daemon-reload
+#   systemd/sysadmin-assistant-live.*, sysadmin-tray.service,
+#   sysadmin-replay-failures.service
+#                                  those user units copied, daemon-reload
 #   systemd/ system units          named as the owner's, never attempted:
 #                                  /etc needs sudo
 #   sysadmin/, config.yaml,        the daemon restarted by TERM to its
@@ -24,6 +25,10 @@
 #   the venv's inputs              Restart=always starts it again), then
 #                                  held until a new MainPID answers
 #                                  /api/health with 200
+#   the daemon's paths, sysadmin_tray/, the tray's unit
+#                                  the tray try-restarted: started again only
+#                                  if it is running, so a tray quit from its
+#                                  menu stays quit
 # The restart is made only while /etc/systemd/system/sysadmin.service names
 # the live folder, so a rollback to the work folder is never restarted from
 # here. Documents the daemon reads (STATUS.md, snag_list.md) need no restart:
@@ -67,6 +72,10 @@ STALE_AFTER=$((24 * 60 * 60))
 SETTLED=refs/sysadmin/live-settled
 DAEMON=sysadmin.service
 LIVE_UNITS=(sysadmin-assistant-live.service sysadmin-assistant-live.timer)
+# The tray and the failure replay run the live folder since Session 497; the
+# replay is a login oneshot and needs no restart.
+TRAY=sysadmin-tray.service
+TRAY_UNITS=("$TRAY" sysadmin-replay-failures.service)
 PATHS=()
 
 refuse() {
@@ -112,19 +121,25 @@ settle() {
 # editable from their own live folder, as the work folder's venv has them.
 sync_env() {
   (cd "$LIVE" && uv sync --frozen --inexact --no-install-package estate-lib \
-    --python "$PYTHON" -q) || return 1
+    --extra tray --python "$PYTHON" -q) || return 1
   uv pip install -q --python "$LIVE/.venv/bin/python" --no-deps \
     -e "$ESTATE/lib" -e "$ESTATE/service"
 }
 
-install_units() {
+install_units() {   # the user units named
   local unit
-  for unit in "${LIVE_UNITS[@]}"; do
+  for unit in "$@"; do
     install -m 0644 "$LIVE/systemd/$unit" "$UNIT_DIR/$unit" ||
       { fail "could not install $unit"; return 1; }
   done
   "$SYSTEMCTL" --user daemon-reload || { fail "daemon-reload failed"; return 1; }
-  echo "UNITS    ${LIVE_UNITS[*]} installed from $LIVE/systemd"
+  echo "UNITS    $* installed from $LIVE/systemd"
+}
+
+restart_tray() {
+  "$SYSTEMCTL" --user try-restart "$TRAY" ||
+    { fail "try-restart of $TRAY failed"; return 1; }
+  echo "TRAY     $TRAY try-restarted"
 }
 
 main_pid() {
@@ -214,7 +229,9 @@ main() {
       synced=0
     fi
   fi
-  changed 'systemd/sysadmin-assistant-live.*' && install_units
+  changed 'systemd/sysadmin-assistant-live.*' && install_units "${LIVE_UNITS[@]}"
+  changed "systemd/$TRAY" 'systemd/sysadmin-replay-failures.service' &&
+    install_units "${TRAY_UNITS[@]}"
   for path in "${PATHS[@]}"; do
     [[ $path == systemd/sysadmin.service || $path == systemd/sysadmin-failed.service ]] &&
       echo "OWNER    $path changed; a system unit, installed by the owner with sudo"
@@ -225,6 +242,14 @@ main() {
       restart
     else
       echo "LEFT     $DAEMON; its environment did not sync"
+    fi
+  fi
+  if changed 'sysadmin/*' 'sysadmin_tray/*' 'config.yaml' 'pyproject.toml' 'uv.lock' \
+             "systemd/$TRAY"; then
+    if ((synced)); then
+      restart_tray
+    else
+      echo "LEFT     $TRAY; its environment did not sync"
     fi
   fi
 
