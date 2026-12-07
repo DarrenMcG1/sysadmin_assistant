@@ -8,47 +8,26 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-07 17:28:25**
+> **Deploy.** The daemon restarted at **2026-12-07 18:15:30**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`
-> (`9c9320d`), when the owner installed Session 496's units into `/etc`
-> (question 23's ruling, estate message
-> `40d9956f-73f3-49cf-a703-0fcd173f932f`). A branch checked out in the
-> work folder is no longer live at a restart; what merges reaches the
-> daemon by `scripts/live-update`, once its timer is installed after the
-> merge. It loaded 59 services and refused 0 of 48
-> repositories. `/health` answers **200**
+> (`e0a946d`). `sysadmin-assistant-live.timer` moved the folder from
+> `49147fc` and sent the daemon TERM at 18:15:18, its first restart
+> after a merge (pull request #24). The units have named the live
+> folder since the owner installed them at 17:28:25 (question 23's
+> ruling, estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`). A
+> branch checked out in the work folder is not live at a restart; what
+> merges reaches the daemon within 15 minutes. It loaded 60 services
+> and refused 0 of 48 repositories. `/health` answers **200**
 > <!--check:health-->, and the live schema is at the packaged head
 > <!--check:schema-->.
 >
-> **Alerts.** `alerts` holds **7** unresolved rows <!--check:alerts-->,
+> **Alerts.** `alerts` holds **3** unresolved rows <!--check:alerts-->,
 > not counting the two flapping titles below:
-> `Scheduled session failed: imbabots (077085a1)` and
-> `estate-auditor-progress-timer critical` at `critical`;
-> `High disk usage on /`,
-> `Project manifest user/planning-manager refused` and
-> `Project manifest user/planning-manager-digest refused` at `warning`;
+> `High disk usage on /` at `warning`;
 > and `Project terrible next action idle` and
 > `Project ImbaBots next action idle` at `info`
 > <!--check:open_titles-->.
->
-> **The two critical rows are both runs that failed.** The imbabots row
-> is the estate judge's page for scheduled session run `077085a1`,
-> opened at 20:31 UTC on 2026-12-06; the judge's hourly pull should
-> close it after 18:31 UTC today, which takes one row off the count. The
-> estate-auditor row is the last of the four `SNAG-SYSD-011` opened at
-> 09:44:51 UTC: each timer's catch-up run at the 07:54 boot failed
-> because PostgreSQL was not up yet. go-to-market-advance's row closed
-> at 09:59:54, and estate-manager-sweep's and -review's at 10:19:54,
-> after their reruns exited 0. estate-auditor-progress's unit still
-> holds exit status 1, so its row stays open until a clean run: the
-> rerun estate-auditor has logged as a task, or the timer's next run at
-> 06:00 on 2026-12-14.
->
-> **The two manifest rows are the worktree in the Deploy paragraph.**
-> The judge opened them at 11:36:37 UTC. The worktree was removed at
-> 11:43:28 (planning-manager's word), so the judge's next pull after
-> the estate rescans should close both and take two rows off.
 >
 > The disk row opened at 12:34 UTC on 2026-11-09 with `/` at 80.1 %,
 > against a warning line of 80 %. A World of Warcraft install under
