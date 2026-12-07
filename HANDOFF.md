@@ -2,7 +2,7 @@
 
 ## Next action
 
-Nothing is startable under the feature freeze: every open row waits on its trigger, and the dates are under Scheduled action. *(For: none)*
+Move the tray and failure replay to the live folder: units, `install-live.sh` with the tray extra, installed before the push on the owner's word. *(For: session)*
 
 ## Scheduled action
 
@@ -14,6 +14,26 @@ Nothing is startable under the feature freeze: every open row waits on its trigg
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 497, second part: the freeze lifted
+
+The owner's word after the first part's close: "feature freeze can be
+lifted if theres stuff we can do". On branch `session-497-freeze-lifted`.
+
+- **Read as a full lift**, opening v2: `CLAUDE.md`'s freeze section,
+  the manifest's `freeze.until` (2026-12-07, the day v2 opened, as the
+  estate's contract words it) and `ideas.md`'s v2 heading say so. The
+  2027-02-01 reading of audit J's items stands.
+- **His first pick, finishing the live-folder move**, put unmarked with
+  the lean placed at random (agree; `docs/conventions/leans/`). His
+  reason is still to ask before he is told the lean.
+- **`live_folder` declared** in `.project.yaml`: the estate's `ports`
+  audit counts a port as ours only when its holder works in our tree or
+  that folder, and 8500's has worked in the live folder since 17:28. The
+  last audit ran at 07:55, so nothing was flagged yet.
+- **SNAG-SYSD-012 closed**: `live-update`'s line is `BEHIND` and names
+  both causes.
+- **Left**: migration ordering (the row under Session 496 says why).
 
 ## Session 497: item 4's first page closed, the counts moved
 
@@ -449,33 +469,3 @@ restarted 17:02:41 GMT.
   against the global rule (Session 484's row).
 - **Estate message `90dc0b76`** (for information) is still left for
   estate-manager's weekly sweep, as Session 483 recorded.
-
-## Session 483: the estate's scheduled-session timer declared, silenced
-
-The Next action Session 482 left. Code in `dd74abd` (`ff43cfc` before the rebase
-merge of pull request #4).
-
-- **`estate-manager-sessions-timer` is `monitor: false` until the owner
-  enables the timer.** Measured first: the live read is `is_active`
-  False, and an inactive timer takes the systemd check's `critical`
-  branch on every poll, so a watched entry would alert on a state the
-  owner chose. Rejected: watching it now (a standing critical alert
-  for an intended state), and `mute: true` (its one reader is the
-  reliability score; it quietens no alert).
-- **A box test closes the gap that leaves**: the sweep counts a
-  silenced entry as wired, so nothing would say when the timer is
-  enabled. `TestASilencedTimerIsWatchedOnceEnabled` fails at push once
-  either silenced timer (this one, `sportsanalyser-pipeline-timer`) is
-  enabled; delete the `monitor:`/`reason:` pair then.
-- **The sweep driven on the file**: one `unmonitored` finding at 56
-  services, none at 57; the template is listed in neither. No failed
-  instance has ever existed, so how the sweep reads one is unmeasured.
-  SIGHUP reported the entry added (57 services).
-- **Estate message `90dc0b76`** (estate-manager, 13:38 today, flagged
-  `no_action`: the brief now names the filing's `no_action` key; this
-  repository's restated recipe stays true) is left for their weekly
-  sweep to close, as the flag provides.
-- **Second concern, logged not worked**: STATUS.md's opening block is
-  stale on three ops claims (a daemon restart on 2026-12-01 and a third
-  alert, both before this session); the row is under Session 483 in
-  `tasks.md`.

@@ -8,11 +8,12 @@
 
 ---
 
-## v2 — read on 2027-02-01, not built before
+## v2 — open since 2026-12-07
 
-The feature freeze after 1.0 (`CLAUDE.md`, "1.0, then a feature
-freeze"): a new idea is one line here. The inbox below predates the
-freeze and is read at the same sitting.
+The feature freeze after 1.0 was lifted at the owner's word on
+2026-12-07 (`CLAUDE.md`, "1.0, then a feature freeze, lifted
+2026-12-07"); these lines may now be built, picked with the owner. The
+inbox below predates the freeze.
 
 - Honour a declared updater's window: while `alfred-live.service` is active, excuse the three Alfred timers it stops and hold `auto_restart` on `alfred` (Session 476, 2026-12-02, from estate message `de2b6d71`; judged in tasks.md's Session 476 rows, removed by Session 487 and readable at `51ae4b1`; both readings ship as known issues until one bites; Alfred said on 2026-12-02 that interrupting their migration is safe today, unenforced).
 - Read the certificate served on 443 and alert ahead of its expiry, as a second witness beside `estate-manager-cert-timer`'s unit result (Session 455, 2026-11-17; *Explored & Rejected* below turned it down when every service was on localhost).
