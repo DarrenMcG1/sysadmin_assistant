@@ -233,7 +233,8 @@ def test_a_tray_unit_change_installs_both_user_units(box: Box) -> None:
     })
     result = box.run()
     assert result.returncode == 0, result.stderr
-    assert "UNITS    sysadmin-tray.service sysadmin-replay-failures.service installed" in result.stdout
+    units = "sysadmin-tray.service sysadmin-replay-failures.service"
+    assert f"UNITS    {units} installed" in result.stdout
     assert (box.tmp / "units" / "sysadmin-replay-failures.service").read_text() == "[Service]\n"
     assert "systemctl --user daemon-reload" in box.log()
     assert "try-restart sysadmin-tray.service" in box.log()
