@@ -1,5 +1,5 @@
 # Project Status Dashboard
-**Last Updated**: 2026-12-06
+**Last Updated**: 2026-12-07
 
 > **The box as it stands.** This block holds only the claims
 > `scripts/check-ops-claims.sh` re-measures at every preflight, one
@@ -8,34 +8,48 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-07 09:39:51**
-> <!--check:deploy--> <!--check:daemon_start--> by Session 491's
-> `kill -TERM`, to load `SNAG-SYSD-011`'s fix (`f37e38b`): a timer's
-> run that exited nonzero reads `critical` even after its unit's failed
-> state was reset. It loaded 58 services and refused 0 of 47 declared
-> repositories. The start before it, 07:54:20, came with the boot whose
-> catch-up runs that fix now reads. `/health` answers **200**
+> **Deploy.** The daemon restarted at **2026-12-07 11:35:37**
+> <!--check:deploy--> <!--check:daemon_start--> by Session 492's
+> `kill -TERM`, to serve `main` once pull request #18 had merged. The
+> start before it, 09:39:51, ran that branch with `SNAG-SYSD-011`'s fix:
+> a timer's run that exited nonzero reads `critical` even after its
+> unit's failed state was reset. Its last commit, `e7d93a9`, changed a
+> docstring only, so the two starts judge alike. It loaded 58 services
+> and refused 2 of 47 repositories: `planning-manager` and
+> `planning-manager-digest`, a git worktree of it made at 11:34, claim
+> one project id, and the estate library counts a worktree as a
+> repository (filed at estate-manager,
+> `e7c73aa4-740d-4294-865f-ba6d07b8d7fe`). `/health` answers **200**
 > <!--check:health-->, and the live schema is at the packaged head
 > <!--check:schema-->.
 >
-> **Alerts.** `alerts` holds **3** unresolved rows <!--check:alerts-->,
-> not counting the two flapping titles below: `High disk usage on /`
-> and `Project portfolio next action idle` at `warning`, and
-> `Project terrible next action idle` at `info`
-> <!--check:open_titles-->. At 07:26:06 UTC on 2026-11-26 one judge run
-> closed four rows: the idle nudges for Athenaeum, kaggle and
-> powerbi-ae, which the estate no longer lists, and the settings-path
-> warning that dotfiles' cut-over opened at 06:20 (`SNAG-CFG-009`),
-> after the owner re-ran the estate's audit at 06:28.
+> **Alerts.** `alerts` holds **7** unresolved rows <!--check:alerts-->,
+> not counting the two flapping titles below:
+> `Scheduled session failed: imbabots (077085a1)` and
+> `estate-auditor-progress-timer critical` at `critical`;
+> `High disk usage on /`,
+> `Project manifest user/planning-manager refused` and
+> `Project manifest user/planning-manager-digest refused` at `warning`;
+> and `Project terrible next action idle` and
+> `Project ImbaBots next action idle` at `info`
+> <!--check:open_titles-->.
 >
-> **The critical row closed at 15:38 UTC on 2026-11-16.**
-> `estate-broker-provision` had been `failed` since the 2026-11-14 boot,
-> when `eno1` came up 27.5 minutes late and the broker with it. It was
-> rerun at 15:37:30 and logged *"schema already asserted; no changes"*,
-> so the dynsec store already matched `mqtt/dynsec.yaml`. A path back
-> for the next late link is the estate's open task (message
-> `d340c4ff-0047-4b93-88da-92ec57ff420a`). At the 2026-11-19 boot the
-> provisioner ran clean, at 08:19:19.
+> **The two critical rows are both runs that failed.** The imbabots row
+> is the estate judge's page for scheduled session run `077085a1`,
+> opened at 20:31 UTC on 2026-12-06; the judge's hourly pull should
+> close it after 18:31 UTC today, which takes the count to 6. The
+> estate-auditor row is the last of the four `SNAG-SYSD-011` opened at
+> 09:44:51 UTC: each timer's catch-up run at the 07:54 boot failed
+> because PostgreSQL was not up yet. go-to-market-advance's row closed
+> at 09:59:54, and estate-manager-sweep's and -review's at 10:19:54,
+> after their reruns exited 0. estate-auditor-progress's unit still
+> holds exit status 1, so its row stays open until a clean run: the
+> rerun estate-auditor has logged as a task, or the timer's next run at
+> 06:00 on 2026-12-14.
+>
+> **The two manifest rows are the worktree in the Deploy paragraph.**
+> The judge opened them at 11:36:37 UTC, and its next pull after the
+> worktree is removed closes them.
 >
 > The disk row opened at 12:34 UTC on 2026-11-09 with `/` at 80.1 %,
 > against a warning line of 80 %. A World of Warcraft install under
@@ -61,15 +75,15 @@
 > about 1.9 GiB a day of growth. The measured peak was 87.0 %, at
 > 16:45 UTC on 2026-12-05: `/` grew about 7 GB a day from 84.2 % on
 > 2026-11-29, and what filled it was not measured. Sunday's full backup
-> took it to 84.4 % between 02:00 and 02:10 UTC on 2026-12-06.
+> took it to 84.4 % between 02:00 and 02:10 UTC on 2026-12-06, and it
+> read 84.9 % at 11:34 UTC on 2026-12-07.
 > Clearing the disk is the owner's choice, not this repository's.
 >
 > **The idle-nudge rows are counted, no longer set aside.** Two are
-> open: portfolio's, opened at 04:35 UTC on 2026-11-12 and now at
-> `warning`, and terrible's, opened at 08:21 UTC on 2026-12-04 at
-> `info`. The kaggle, powerbi-ae and Athenaeum rows closed in the
-> 2026-11-26 judge run above, and InvestingAssistant's at 17:20 UTC on
-> 2026-11-25. Until 2026-11-13 this block set the `Project … next action
+> open, both at `info`: terrible's, opened at 08:21 UTC on 2026-12-04,
+> and ImbaBots', opened at 08:55 UTC on 2026-12-07 by the judge run that
+> closed portfolio's, which had been open since 2026-11-12 and had
+> reached `warning`. Until 2026-11-13 this block set the `Project … next action
 > idle` family aside, but two of its members had reached `warning`,
 > which asks for action, so Session 448
 > withdrew the set-aside and named the rows. Moving each repository's
