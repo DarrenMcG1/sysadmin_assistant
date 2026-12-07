@@ -17,9 +17,10 @@
 > docstring only, so the two starts judge alike. It loaded 58 services
 > and refused 2 of 47 repositories: `planning-manager` and
 > `planning-manager-digest`, a git worktree of it made at 11:34, claim
-> one project id, and the estate library counts a worktree as a
+> one project id, and the estate library counted a worktree as a
 > repository (filed at estate-manager,
-> `e7c73aa4-740d-4294-865f-ba6d07b8d7fe`). Session 493's SIGHUP
+> `e7c73aa4-740d-4294-865f-ba6d07b8d7fe`; fixed in their `9a8fdc6`,
+> which this daemon takes at its next start). Session 493's SIGHUP
 > reload at 12:28:55, once the worktree had gone, loaded 59 services
 > with `planning-manager-pings-timer` added and refused 0 of 48
 > repositories. `/health` answers **200**

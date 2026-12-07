@@ -1,4 +1,4 @@
-# Handoff — 2026-12-07 (Session 493)
+# Handoff — 2026-12-07 (Session 494)
 
 ## Next action
 
@@ -22,6 +22,35 @@ After 18:31 UTC today, read alert a0a47ffa's resolved_at, tick Session 484's Wal
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 494: the library's worktree rule, and SNAG-TEST-025 closed
+
+The owner's request: act on estate message
+`526f9623-df28-4b2a-b6d3-78c8d2a3e835` (estate-manager: `estate.registry`
+discovery now skips a linked git worktree). On branch
+`session-494-worktree-discovery` cut from `main` at `de7c38e`. The Next
+action above is untouched; it is not due until 18:31 UTC.
+
+- **Driven** in the scratchpad: a repository with a manifest and a
+  linked worktree beside it. A strict `load_registry` found 1 and
+  refused 0; with `is_linked_worktree` patched off it raised
+  `DuplicateProjectIdError`, `SNAG-TEST-025`'s symptom. So the push
+  test, which imports the live folder's library, no longer reds on a
+  worktree. **`SNAG-TEST-025` closed.**
+- **Daemon not restarted** (the fork): it started 11:35:37 GMT with the
+  old library. Rejected: a restart now, which costs about five minutes
+  of the sysadmin agent looking dead for no reading that changes, since
+  no linked worktree stands under `~/projects` (swept at depth 4) and a
+  strict load reads 48 found, 0 refused. It takes the rule at its next
+  start; until then a new worktree would refuse its project there.
+- **Stated limit**: a worktree of a bare repository is still counted,
+  the library's choice; none exists.
+- **Close note on `2438f7db-bc4d-4bd9-a7ce-16107b0d202c`**
+  (planning-manager): logged in their handoff (`14717fd`, pull request
+  28). They want no `<4>` prefix and no `log:` block: a parity
+  difference is often drift, and an alert on it would be noise. It
+  names where they logged it, so no task here changes.
+- Removed Session 492's task block, ticked by Session 493.
 
 ## Session 493: planning-manager-pings-timer declared
 
