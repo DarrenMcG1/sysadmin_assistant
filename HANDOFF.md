@@ -36,14 +36,13 @@ lifted if theres stuff we can do". On branch `session-497-freeze-lifted`.
 - **SNAG-SYSD-012 closed**: `live-update`'s line is `BEHIND` and names
   both causes.
 - **Left**: migration ordering (the row under Session 496 says why).
-- **The tray and the failure replay moved to the live folder**, in a
-  pull request touching `systemd/`, so it waits on the owner's merge.
+- **The tray and the failure replay moved to the live folder**, pull
+  request #27, merged by the owner as `9578103`.
   On his yes the box went first: tray extra synced into the live venv,
   both user units installed, the tray restarted from the live folder at
   20:14 GMT. No `install-live.sh` run is owed after the merge: the first
   run after it executes the old script, which syncs nothing new, but the
-  venv and units it would bring are already in place. Until the merge,
-  this repository's other non-Markdown pushes fail the drift test.
+  venv and units it would bring are already in place.
   Fork: the tray restarts on the daemon's whole path set plus
   `sysadmin_tray/`, not on a list of what it imports, which would rot.
 
