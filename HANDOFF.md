@@ -53,6 +53,12 @@ cut from `main` at `eeb8d79` after pull request #18 merged.
   two `warning` rows for it at 11:36:37; they close when the worktree
   goes. Filed at estate-manager,
   `e7c73aa4-740d-4294-865f-ba6d07b8d7fe`.
+- **The first push was refused** on
+  `test_every_service_that_names_a_project_resolves`, which loads the
+  live registry strictly and so meets the same duplicate id; opened
+  `SNAG-TEST-025` (P4), and told the planning-manager session holding
+  the worktree, for information. Default meanwhile: the branch waits
+  and is pushed once the worktree goes.
 - **Logged** planning-manager's `4f08b3a4-6f16-46ef-848c-f35f90717fe3`
   (declare `planning-manager-pings-timer`) as Session 492's row in
   `tasks.md`, blocked on the refusal above, and closed it.

@@ -10,6 +10,12 @@
 
 ## Open Issues
 
+- [P4] SNAG-TEST-025: **another repository's git worktree under `~/projects` reds this repository's push** (2026-12-07, opened by Session 492)
+  - **Symptom**: Session 492's docs-only push was refused on `tests/test_services_registry.py::TestLiveServicesYaml::test_every_service_that_names_a_project_resolves`, with `DuplicateProjectIdError` for `planning-manager`: a planning-manager session had made the worktree `~/projects/user/planning-manager-digest` at 11:34, and its copy of `.project.yaml` claims the same id. No service in `services.yaml` names planning-manager.
+  - **Cause**: the test loads the live registry strictly, and estate-lib's discovery counts a worktree's `.git` file as a repository, so any duplicate id anywhere in the estate refuses the whole load.
+  - **Why it is left**: the red is true about the estate (the daemon refuses both manifests too), it clears when the worktree goes, and the discovery rule is estate-lib's, filed at estate-manager as `e7c73aa4-740d-4294-865f-ba6d07b8d7fe`. A known issue under the freeze until it holds a push for longer than a sitting.
+  - **Fix options**: the library skips a worktree whose `gitdir` sits under another discovered repository (theirs); or this test loads leniently and asserts only the ids `services.yaml` names, which would stop it reporting a duplicate it does not depend on.
+
 - [P3] SNAG-SVC-009: **the `timer_failed` recommendation still keys on `Result` alone, so `/api/services/actions` stays silent on a failed run whose failed state was reset** (2026-12-07, opened by Session 491 as the stated limit of `SNAG-SYSD-011`'s fix)
   - **Symptom**: after `f37e38b` the four boot catch-up failures of 2026-12-07 read `critical` on `GET /api/sysadmin/status`, with alerts open, while `GET /api/services/actions` lists no `timer_failed` row for any of them.
   - **Cause**: `_timer_failed_row` in `sysadmin/monitor/service_recommendations.py` fires on `latest.last_result` not being `success`, and `TimerPoint` (built in `sysadmin/monitor/reliability_history.py`) carries neither the exit status nor the check's reason.
