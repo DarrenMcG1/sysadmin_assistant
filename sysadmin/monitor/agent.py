@@ -362,7 +362,56 @@ _TRIGGERED_PROPS = {
     "Result": "last_result",
     "ActiveState": "triggered_active_state",
     "ExecMainStatus": "triggered_exit_status",
+    "ExecMainCode": "triggered_exit_si_code",
+    "SuccessExitStatus": "triggered_success_exit_status",
 }
+
+#: ``ExecMainCode`` for a main process that exited by itself, as against
+#: one killed (2) or dumped (3): ``CLD_EXITED`` in ``siginfo_t.si_code``.
+#: Only then is ``ExecMainStatus`` an exit code rather than a signal number.
+_CLD_EXITED = "1"
+
+
+def _failed_run_reset(facts: dict) -> str | None:
+    """Why a triggered unit reading ``Result=success`` did not succeed, or ``None``.
+
+    ``SNAG-SYSD-011``.  ``reset-failed`` on a unit its timer still holds
+    sets ``Result`` back to ``success`` and leaves ``ExecMainCode`` and
+    ``ExecMainStatus`` as the run left them, until the next run.  Witnessed
+    2026-12-07 on a throwaway file unit with a timer: ``failed``,
+    ``exit-code``, 1/1, then after a named ``reset-failed``: ``inactive``,
+    ``success``, 1/1, the shape the four boot catch-up failures had that
+    morning.  Without the timer holding it the unit is collected on the
+    reset and reloaded with zeros, so a bare unit cannot witness this.
+
+    Four conditions, each the opposite of a case this must not catch:
+
+    1. **At rest.**  A running unit's exit fields describe no finished run.
+    2. **Exited, not killed.**  ``ExecMainStatus`` is the signal number
+       for a killed process, and a stop is not a failed run.
+    3. **Nonzero.**
+    4. **Not declared a success.**  ``SuccessExitStatus=`` makes a nonzero
+       code clean with no reset at all (``systemd-tmpfiles-clean``
+       declares 65 on this box).
+
+    Not covered: an ``ExecStart=-`` prefix also gives ``Result=success``
+    beside a nonzero code; no declared timer uses one (measured
+    2026-12-07), and reading it means parsing ``ExecStart``.
+    """
+    if facts.get("triggered_active_state") != "inactive":
+        return None
+    if facts.get("triggered_exit_si_code") != _CLD_EXITED:
+        return None
+    status = facts.get("triggered_exit_status")
+    if status in (None, "0"):
+        return None
+    if status in facts.get("triggered_success_exit_status", "").split():
+        return None
+    return (
+        f"{facts.get('triggered_unit', 'the triggered unit')} exited {status} "
+        "on its last run; Result reads success because its failed state "
+        "was reset"
+    )
 
 
 def _timer_facts(props: dict, triggered: dict | None = None) -> dict:
@@ -1543,6 +1592,14 @@ class SysAdminAgent(BaseAgent):
                     return "error", elapsed_ms, status_info
                 if status_info.get("last_result") != "success":
                     return "critical", elapsed_ms, status_info
+                # `last_result` stays systemd's raw `Result`: the
+                # recommendation row prints it as "systemd records
+                # Result=…", which a rewritten value would make false.
+                reset = _failed_run_reset(status_info)
+                if reset is not None:
+                    return "critical", elapsed_ms, {
+                        **status_info, "reason": reset
+                    }
 
             return "ok", elapsed_ms, status_info
         except SystemdQueryError as e:
