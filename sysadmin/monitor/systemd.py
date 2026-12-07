@@ -231,7 +231,7 @@ async def get_unit_status(
         "ActiveState", "SubState", "MainPID",
         "MemoryCurrent", "CPUUsageNSec", "LoadState",
         "LastTriggerUSec", "NextElapseUSecRealtime", "Result",
-        "Unit", "ExecMainStatus",
+        "Unit", "ExecMainStatus", "ExecMainCode", "SuccessExitStatus",
     ]
     args = ["show", unit]
     if start_instant:

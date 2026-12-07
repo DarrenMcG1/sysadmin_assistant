@@ -62,6 +62,7 @@ def triggered_unit(**overrides) -> dict:
         "ActiveState": "inactive",
         "SubState": "dead",
         "Result": "success",
+        "ExecMainCode": "1",
         "ExecMainStatus": "0",
     } | overrides
 
@@ -331,6 +332,91 @@ class TestTheTimerIsNotTheJob:
         assert status == "ok"
         assert calls == ["api.service"]
         assert "triggered_unit" not in details
+
+
+class TestAFailedRunWhoseResultWasReset:
+    """SNAG-SYSD-011 — `Result` reset to `success`, the exit code kept.
+
+    Four timers ran at the boot catch-up on 2026-12-07, exited 1 on a
+    refused database connection, and read `ok` from 07:54 onwards: their
+    units' failed state had been reset before our first poll, and the
+    check keyed on `Result` alone.  The live shape on all four was
+    `inactive`, `Result=success`, `ExecMainCode=1`, `ExecMainStatus=1`.
+    """
+
+    def svc(self) -> ServiceEntry:
+        return ServiceEntry(name="progress", kind="timer",
+                            systemd={"unit": "progress.timer"})
+
+    @pytest.mark.asyncio
+    async def test_the_live_shape_is_critical(self, agent):
+        """Falsified against the pre-fix code, which returned `ok`."""
+        with patch(_UNIT_STATUS, new=two_units(
+            armed_timer(Unit="progress.service"),
+            triggered_unit(ExecMainCode="1", ExecMainStatus="1"),
+        )):
+            status, _, details = await agent._check_service(self.svc())
+
+        assert status == "critical"
+        # systemd's own word is kept as it is; the judgement is beside it.
+        assert details["last_result"] == "success"
+        assert "progress.service exited 1" in details["reason"]
+
+    @pytest.mark.asyncio
+    async def test_a_clean_exit_is_ok(self, agent):
+        with patch(_UNIT_STATUS, new=two_units(
+            armed_timer(Unit="progress.service"),
+            triggered_unit(ExecMainCode="1", ExecMainStatus="0"),
+        )):
+            status, _, details = await agent._check_service(self.svc())
+
+        assert status == "ok"
+        assert "reason" not in details
+
+    @pytest.mark.asyncio
+    async def test_a_running_unit_is_not_judged_on_its_exit_fields(self, agent):
+        with patch(_UNIT_STATUS, new=two_units(
+            armed_timer(Unit="progress.service"),
+            triggered_unit(ActiveState="activating", SubState="start",
+                           ExecMainCode="1", ExecMainStatus="1"),
+        )):
+            status, _, _ = await agent._check_service(self.svc())
+
+        assert status == "ok"
+
+    @pytest.mark.asyncio
+    async def test_a_signal_number_is_not_an_exit_code(self, agent):
+        """Killed (`ExecMainCode=2`): the status is the signal, 15 for a stop."""
+        with patch(_UNIT_STATUS, new=two_units(
+            armed_timer(Unit="progress.service"),
+            triggered_unit(ExecMainCode="2", ExecMainStatus="15"),
+        )):
+            status, _, _ = await agent._check_service(self.svc())
+
+        assert status == "ok"
+
+    @pytest.mark.asyncio
+    async def test_a_declared_success_status_is_a_success(self, agent):
+        """`systemd-tmpfiles-clean` declares `SuccessExitStatus=65` here."""
+        with patch(_UNIT_STATUS, new=two_units(
+            armed_timer(Unit="progress.service"),
+            triggered_unit(ExecMainCode="1", ExecMainStatus="65",
+                           SuccessExitStatus="65"),
+        )):
+            status, _, _ = await agent._check_service(self.svc())
+
+        assert status == "ok"
+
+    @pytest.mark.asyncio
+    async def test_a_status_outside_the_declared_list_still_fails(self, agent):
+        with patch(_UNIT_STATUS, new=two_units(
+            armed_timer(Unit="progress.service"),
+            triggered_unit(ExecMainCode="1", ExecMainStatus="1",
+                           SuccessExitStatus="65 SIGUSR1"),
+        )):
+            status, _, _ = await agent._check_service(self.svc())
+
+        assert status == "critical"
 
 
 class TestSkipped:
