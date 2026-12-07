@@ -55,6 +55,9 @@ SYSTEMCTL=${SYSADMIN_LIVE_SYSTEMCTL:-systemctl}
 KILL=${SYSADMIN_LIVE_KILL:-kill}
 SYNC=${SYSADMIN_LIVE_SYNC:-sync_env}
 ESTATE=${SYSADMIN_LIVE_ESTATE:-$HOME/.local/share/estate-manager-live}
+# The work folder's venv and CI's (ci.yml's UV_PYTHON) are on 3.12; a bare
+# sync here picked uv's newest, 3.14, on 2026-12-07.
+PYTHON=3.12
 HEALTH_URL=${SYSADMIN_LIVE_HEALTH_URL:-http://127.0.0.1:8500/api/health}
 HEALTH_WAIT=${SYSADMIN_LIVE_HEALTH_WAIT:-120}
 STAMP=$STATE/live-fetched
@@ -107,7 +110,8 @@ settle() {
 # is installed (--inexact), and the estate's two packages are installed
 # editable from their own live folder, as the work folder's venv has them.
 sync_env() {
-  (cd "$LIVE" && uv sync --frozen --inexact --no-install-package estate-lib -q) || return 1
+  (cd "$LIVE" && uv sync --frozen --inexact --no-install-package estate-lib \
+    --python "$PYTHON" -q) || return 1
   uv pip install -q --python "$LIVE/.venv/bin/python" --no-deps \
     -e "$ESTATE/lib" -e "$ESTATE/service"
 }

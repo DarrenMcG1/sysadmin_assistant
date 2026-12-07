@@ -17,8 +17,9 @@
 # made from the work folder's origin, never from the work folder itself, and
 # detached at origin/main. In order, each step only once the one before held:
 #   1. clone, when the folder is absent, else fetch and move to origin/main;
-#   2. the venv, by live-update's own sync (estate-lib from the estate's live
-#      folder, since the lock's relative path does not resolve from here);
+#   2. the venv, by live-update's own sync on Python 3.12 (estate-lib from the
+#      estate's live folder, since the lock's relative path does not resolve
+#      from here);
 #   3. when origin/main holds scripts/live-update and the updater's units:
 #      the units copied, the timer on, the fetch stamp and settled ref set.
 # It restarts nothing: the owner installing systemd/sysadmin.service and
@@ -49,10 +50,17 @@ rollback() {
   systemctl --user daemon-reload
   echo "TIMER    off; ${LIVE_UNITS[*]} removed"
   if grep -qs '\.local/share/sysadmin-assistant-live' "$SYSTEM_UNIT"; then
+    # The tracked units name the live folder, so the rollback installs copies
+    # with the work folder swapped in. /etc then differs from git, and
+    # tests/test_tray_launcher.py says so until the move is redone.
+    local back=${STAMP%/*}/rollback
+    mkdir -p "$back"
+    for unit in sysadmin.service sysadmin-failed.service; do
+      sed "s#$LIVE#$WORK#g" "$WORK/systemd/$unit" >"$back/$unit"
+    done
     cat <<EOF
-OWNER    the daemon still runs from $LIVE. To put it back on $WORK,
-         with the work folder on a commit whose units name it:
-           sudo install -m 0644 $WORK/systemd/sysadmin.service $WORK/systemd/sysadmin-failed.service /etc/systemd/system/
+OWNER    the daemon still runs from $LIVE. To put it back on $WORK:
+           sudo install -m 0644 $back/sysadmin.service $back/sysadmin-failed.service /etc/systemd/system/
            sudo systemctl daemon-reload
            sudo systemctl reset-failed sysadmin
            sudo systemctl restart sysadmin
@@ -76,6 +84,10 @@ install_live() {
     ! git -C "$LIVE" symbolic-ref -q HEAD >/dev/null ||
       refuse "$LIVE has a branch checked out; it should be detached at origin/main"
     [[ -z $(git -C "$LIVE" status --porcelain) ]] || refuse "$LIVE has changed files"
+    # The settled ref is seeded at what the daemon runs before the folder
+    # moves, so live-update's first run acts on everything merged since.
+    git -C "$LIVE" show-ref -q --verify refs/sysadmin/live-settled ||
+      git -C "$LIVE" update-ref refs/sysadmin/live-settled HEAD
     git -C "$LIVE" fetch -q origin || refuse "the fetch from origin failed"
     git -C "$LIVE" merge-base --is-ancestor HEAD origin/main ||
       refuse "origin/main does not descend from $LIVE's checkout"
@@ -85,7 +97,7 @@ install_live() {
 
   # 2. the venv: the same sync live-update makes
   [[ -d $ESTATE/lib && -d $ESTATE/service ]] || refuse "$ESTATE lacks lib/ or service/"
-  (cd "$LIVE" && uv sync --frozen --inexact --no-install-package estate-lib -q) ||
+  (cd "$LIVE" && uv sync --frozen --inexact --no-install-package estate-lib --python 3.12 -q) ||
     refuse "uv sync --frozen failed in $LIVE"
   uv pip install -q --python "$LIVE/.venv/bin/python" --no-deps \
     -e "$ESTATE/lib" -e "$ESTATE/service" || refuse "the estate's packages did not install"

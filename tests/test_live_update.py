@@ -23,10 +23,19 @@ LIVE_MARK = ".local/share/sysadmin-assistant-live"
 pytestmark = pytest.mark.skipif(shutil.which("flock") is None, reason="flock is util-linux")
 
 
+#: Scratch repositories see none of the box's git: no inherited ``GIT_DIR``
+#: (the pre-push hook runs this file with one set) and no global config, whose
+#: hooks path would run the estate's gates on a scratch commit.
+GIT_ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")} | {
+    "GIT_CONFIG_GLOBAL": os.devnull,
+    "GIT_CONFIG_NOSYSTEM": "1",
+}
+
+
 def _git(cwd: Path, *args: str) -> str:
     return subprocess.run(
         ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
-        cwd=cwd, check=True, capture_output=True, text=True,
+        cwd=cwd, check=True, capture_output=True, text=True, env=GIT_ENV,
     ).stdout.strip()
 
 
@@ -79,7 +88,7 @@ class Box:
 
     def run(self) -> subprocess.CompletedProcess[str]:
         env = {
-            **os.environ,
+            **GIT_ENV,
             "SYSADMIN_LIVE": str(self.live),
             "SYSADMIN_LIVE_STATE": str(self.tmp / "state"),
             "SYSADMIN_LIVE_UNIT_DIR": str(self.tmp / "units"),
