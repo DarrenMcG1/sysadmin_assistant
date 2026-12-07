@@ -581,6 +581,31 @@ services:
     systemd: { unit: home-manager-live.timer, scope: user }
     controllable: false
 
+  # This repository's own live folder, ~/.local/share/sysadmin-assistant-live,
+  # moved to origin/main every 15 minutes by scripts/live-update (the
+  # owner's ruling on question 23, kept 2026-12-06 in estate message
+  # `40d9956f`). Installed 2026-12-07 by Session 496 once pull request #23
+  # merged, and declared the same day. home-manager-live-timer's shape: a
+  # oneshot, so the timer is watched and `kind: timer` reads the service's
+  # Result. Exit 1 covers a refused move (a changed file or a branch in the
+  # live folder, or an origin/main that does not descend from it) and a
+  # follow-up that did not hold (the venv sync, the unit install, or the
+  # daemon not answering /api/health from a new MainPID within 120 s after
+  # its TERM); the next run retries from refs/sysadmin/live-settled. A
+  # failed fetch exits 0 until the last good one is 24 hours old. The
+  # daemon it restarts is this service, so a failed restart is also seen
+  # by sysadmin-failed.service, which does not depend on it.
+  #
+  # No `log:` block, as for the other live timers: the script prints at
+  # PRIORITY=6, so a `warning` filter would store none of its refusal
+  # reasons. The journal identifier is `sysadmin-assistant-live`.
+  - project: sysadmin-assistant
+    name: sysadmin-assistant-live-timer
+    role: schedule
+    kind: timer
+    systemd: { unit: sysadmin-assistant-live.timer, scope: user }
+    controllable: false
+
   # --- planning-manager -----------------------------------------------
   # The pings job (their ADR-0001 §5): a user oneshot every 5 minutes at
   # *:2/5, two minutes after Alfred's alfred-evaluate-frequent.timer,
