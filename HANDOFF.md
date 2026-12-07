@@ -2,7 +2,7 @@
 
 ## Next action
 
-Re-measure STATUS.md's Alerts paragraph (the open Session 490 row in tasks.md) on a branch cut from main after Session 491's pull request merges. *(For: session)*
+Re-measure STATUS.md's Alerts paragraph (the open Session 490 row in tasks.md) on a branch cut from main after pull request #18 merges. *(For: session)*
 
 ## Scheduled action
 
@@ -11,6 +11,8 @@ Re-measure STATUS.md's Alerts paragraph (the open Session 490 row in tasks.md) o
   `resolved_at` and tick Session 484's *Walk* row. The same day, the
   unit sweep after the failed `estate-manager-session@077085a1-….service`
   instance answers Session 483's last limb (does the sweep list it?).
+- 2027-01-04: ask the owner whether the sweep-witness pick held up
+  (`docs/conventions/option-trial.md`, the first row).
 - 2026-12-20 03:00 UTC: STATUS.md's timed prediction comes due; the
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
@@ -63,6 +65,9 @@ The Next action Session 490 left. Branch
   reading included) branches from `main`, not from this tip, or its
   push carries `f37e38b` into the same red box half. The hashes here
   change at the rebase merge, as earlier entries' did.
+- **Pull request #18 stays open for the owner's review**:
+  `sysadmin/monitor/systemd.py` is on estate-manager's enforced-path
+  list, so no session merges it.
 - **Opened `SNAG-SVC-009`** (P3): `/api/services/actions`' timer row
   still keys on `Result` alone.
 - **Close note on `478ab8a7-5d46-4b47-9a93-369cadb65a43`**
