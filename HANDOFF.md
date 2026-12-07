@@ -1,14 +1,16 @@
-# Handoff — 2026-12-07 (Session 490)
+# Handoff — 2026-12-07 (Session 492)
 
 ## Next action
 
-Re-measure STATUS.md's Alerts paragraph (the open Session 490 row in tasks.md) on a branch cut from main after pull request #18 merges. *(For: session)*
+Declare planning-manager-pings-timer in services.yaml (Session 492's row in tasks.md) once the daemon's registry_loaded line reads refused 0. *(For: session)*
 
 ## Scheduled action
 
 - 2026-12-07 after 18:31 UTC: alert `a0a47ffa` (item 4's first page,
   run `077085a1`) should be resolved by the hourly pull; read
-  `resolved_at` and tick Session 484's *Walk* row. The same day, the
+  `resolved_at` and tick Session 484's *Walk* row; then STATUS.md's
+  Alerts count goes from 7 to 6 and its title leaves the marked
+  sentence (the preflight reports both). The same day, the
   unit sweep after the failed `estate-manager-session@077085a1-….service`
   instance answers Session 483's last limb (does the sweep list it?).
 - 2027-01-04: ask the owner whether the sweep-witness pick held up
@@ -19,6 +21,53 @@ Re-measure STATUS.md's Alerts paragraph (the open Session 490 row in tasks.md) o
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 492: STATUS.md's Alerts paragraph re-measured
+
+The Next action Session 491 left, on branch `session-492-status-alerts`
+cut from `main` at `eeb8d79` after pull request #18 merged.
+
+- **Rewritten in place**: the Deploy and Alerts paragraphs, the
+  critical-row paragraph (the 2026-11-16 broker account went, two
+  critical rows are open now), the disk figure and the idle-nudge
+  paragraph. `check-ops-claims.sh` reads `ok` on all 13 claims: 7 rows,
+  7 named. The four test files that read STATUS.md pass, 666.
+- **Written before the 18:31 UTC close, not after** (the row said
+  after): the estate-auditor row's close date is unknown whichever way,
+  so "done once" could not hold. Rejected: waiting, which would leave
+  the block wrong for seven hours and still drift. The 18:31 reading
+  now carries the 7-to-6 edit (Scheduled action).
+- **Restarted the daemon at 11:35:37** (`kill -TERM`, standing ruling
+  of 2026-10-21) so it serves `main`. The 09:39:51 start ran the
+  branch, and `e7d93a9` changed `agent.py`'s docstring after it, so
+  the deploy check read a restart owed once the file times were
+  honest. My `git switch` to the stale local `main` had rewritten
+  twelve files first; I stamped them back, code files at their author
+  times. The restarted daemon still reads
+  `estate-auditor-progress-timer` `critical` (11:34 and later polls).
+- **Found at the restart, filed, not worked**: the registry refused 2
+  of 47 repositories, `planning-manager` and its worktree
+  `planning-manager-digest` (made 11:34 by a planning-manager session),
+  for one project id; estate-lib's `discovery.py` counts any `.git`
+  entry, a worktree's file included, as a repository. The judge opened
+  two `warning` rows for it at 11:36:37; they close when the worktree
+  goes. Filed at estate-manager,
+  `e7c73aa4-740d-4294-865f-ba6d07b8d7fe`.
+- **Logged** planning-manager's `4f08b3a4-6f16-46ef-848c-f35f90717fe3`
+  (declare `planning-manager-pings-timer`) as Session 492's row in
+  `tasks.md`, blocked on the refusal above, and closed it.
+- **Close notes on messages this repository sent**:
+  `18298d32-b1a6-42c1-a36b-892240358029` (go-to-market): fixed in their
+  `3b13362`, the unit now waits on `pg_isready` up to 120 s; the missed
+  run was redone at 09:56 UTC and exited 0.
+  `31cee4cb-de3f-42ec-9f24-711ddc0b1523` (estate-manager): logged as
+  their Session 612 task to wait for PostgreSQL, then rerun.
+  `91ca27df-9605-4428-a5d3-78b6a22ba77b` (estate-manager): logged on
+  their Session 613 row, fixed in their pull request 47 (`883c96d`,
+  `upgrade_to_head` waits up to 120 s). These name where the receivers
+  logged them, so no task here changes.
+- **Sessions 474 and 475 deleted** from HANDOFF.md to keep it under 500
+  lines; they are in git at `eeb8d79`.
 
 ## Session 491: SNAG-SYSD-011 fixed, the push held by the box half
 
@@ -439,49 +488,3 @@ installs them. Docs only.
   as its one `unmonitored` unit. Made the Next action.
 - Logged and closed the message, its note naming the task and the
   reading on interaction 2.
-
-## Session 475: estate-manager's sweep timer, logged to declare
-
-Opened on estate message `fe4258bb-779f-4d36-b854-3219c1f0c27f`
-(estate-manager, 2026-11-30): their ADR-0265 §5 adds a weekly oneshot,
-`estate-manager-sweep.service` behind `estate-manager-sweep.timer`, and
-asks that `services.yaml` declare the timer the day it exists. Docs only.
-
-- **Not declared yet: the timer is not on the box.** `systemctl --user
-  list-timers estate-manager-sweep.timer --all` listed 0 timers at
-  session start; their branch waits behind six others in the owner's
-  push queue. Declaring a unit that does not exist would raise an
-  alert for nothing. Logged as a task under Session 475 in tasks.md,
-  with their suggested entry and log sites copied in.
-- **Second trigger**: once the timer exists undeclared, the unit
-  sweep's `unmonitored` category should list it (`GET /api/units/status`).
-- **`last_sweep` is not judged here.** The four log sites above INFO
-  each fail the unit with exit 1, so the declared timer's unit result
-  already witnesses every failed run; the key would restate it. No v2
-  line, because there is no gap to name.
-- Logged and closed the message, its note naming the task.
-- **Close note received** on `25f35b51-c0b0-426a-a560-4f4fcd526a9d`
-  (Session 474's reply on the `schedule` marker): estate-manager logged
-  it in their tasks.md Session 548, so their ADR-0264 §11 item 5 holds;
-  the grammar commit is that section's second open row. It names only
-  where they logged it, so no task here moves.
-- HANDOFF.md was 507 lines at start-up; Sessions 459 and 460 moved to
-  HANDOFF-archive.md.
-
-## Session 474: the `schedule` marker is accepted as it stands
-
-Opened on estate message `23a8cee5-20fc-46fd-9be7-006310f85f6f`
-(estate-manager, 2026-11-29): their ADR-0264 adds `*(For: schedule)*`,
-a Next action the estate's launcher may start without the owner, and
-asks before the grammar commit whether this repository's strip takes it.
-
-- **Yes, with no change.** `_FOR_MARKER` in `sysadmin/snag_claims.py`
-  is their `_FOR_MARKER_LOOSE` less its capture group. Driven bare, with
-  `~30 min` and with `at 2026-12-01 09:00`: each strips to the action.
-- **Nothing here reads the value**: no file reads `next_action_for` or
-  the marker's contents, by design (the pattern captures nothing).
-- No test added: `tests/test_snag_claims.py` already drives the strip
-  with an arbitrary value. The pin in `tests/test_handoff_shape.py` sees
-  `schedule` only once a session here writes one.
-- Answered by reply `25f35b51-c0b0-426a-a560-4f4fcd526a9d`; the message
-  is closed. Acted on as the session's concern, so no tasks.md item.

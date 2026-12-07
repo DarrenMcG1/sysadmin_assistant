@@ -10,29 +10,39 @@
 
 ---
 
+## Session 492: estate messages logged (2026-12-07)
+
+- [ ] **Declare `planning-manager-pings-timer` in `services.yaml`**
+      (estate message `4f08b3a4-6f16-46ef-848c-f35f90717fe3`, from
+      planning-manager): a user oneshot every 5 minutes, installed
+      2026-12-07. Their suggested shape: project `planning-manager`,
+      role `schedule`, kind `timer`, `systemd { unit:
+      planning-manager-pings.timer, scope: user }`, `controllable:
+      false`, as the `home-manager-live-timer` entry is. Exit 1 means
+      Alfred could not be read; a parity difference exits 0 with a
+      WARNING in the journal. A declaration the contract requires on the
+      day the units exist, so the freeze does not hold it. **Blocked
+      while a planning-manager worktree stands under `~/projects`**: at
+      the 11:35:37 restart the registry refused `planning-manager` and
+      its worktree `planning-manager-digest` for a shared project id, so
+      the new entry would load against a refused project. Filed at
+      estate-manager as `e7c73aa4-740d-4294-865f-ba6d07b8d7fe`; check
+      `registry_loaded`'s `refused` count reads 0 before declaring.
+
 ## Session 490: the first 06:00 runs read; four boot failures masked (2026-12-07)
 
-- [x] **Second concern, found reading the runs: a timer's failed run
-      reads `ok` when its unit's `Result` was reset before our poll**
-      (`SNAG-SYSD-011`, P2). Four declared timers failed at the 07:54
-      boot catch-up on 2026-12-07 and read `ok` all morning. A bug that
-      bit in daily use, so the freeze lets it be fixed. Fix in
-      `sysadmin/monitor/agent.py`'s timer judgement: treat a nonzero
-      `triggered_exit_status` on an inactive triggered unit as a failed
-      run, then drive it against one of the four (their
-      `ExecMainStatus` stays 1 until the next run, 2026-12-14 06:00).
-      Default meanwhile: the three owners are told by filing.
-      *(Fixed by Session 491 in `f37e38b`; the four read `critical`
-      from 09:44:51 GMT with alerts open. The advice row that still
-      keys on `Result` alone is `SNAG-SVC-009`.)*
-- [ ] **Second concern, from the postflight: STATUS.md's opening block
+- [x] **Second concern, from the postflight: STATUS.md's opening block
       is stale after the 07:54 reboot.** It names the daemon start as
       2026-12-06 17:30:24 (now 2026-12-07 07:54:20) and 3 unresolved
       alerts (6 now). Re-measure the block as Session 486 did, after
       alert `a0a47ffa`'s close at 18:31 UTC, so it is done once.
       *(Session 491 rewrote the Deploy paragraph at its restart,
       09:39:51; the Alerts paragraph is still owed, and now counts
-      `SNAG-SYSD-011`'s four `critical` rows too.)*
+      `SNAG-SYSD-011`'s four `critical` rows too. Done by Session 492
+      before the 18:31 close, because the auditor row's close date is
+      unknown either way: 7 rows named, the restart at 11:35:37
+      recorded, and the 18:31 reading left to move the count to 6.
+      The fix this row waited on merged as `7abc4d0`.)*
 
 ## Session 484: phone item 4 built and live; the sessions timer watched (2026-12-06)
 
