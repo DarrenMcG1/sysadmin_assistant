@@ -90,6 +90,19 @@ SCHEDULED_JSON_SOURCES = {
 #: declaration.
 STARTUP_JSON_SOURCES = {"searxng"}
 
+#: The members of :data:`SCHEDULED_JSON_SOURCES` whose run ends with a
+#: plain-text line by design, so the witness asks whether the **latest
+#: run** wrote JSON at all rather than whether its newest record is JSON.
+#:
+#: The sweep logs ``sweep_finished …`` as JSON and then ``print``s the same
+#: summary for a reader at a terminal (estate-manager's
+#: ``service/estate_service/register/sweep.py``), so its newest record is
+#: plain text after every good run.  First seen at its first run, the boot
+#: catch-up of 2026-12-07; the owner chose this over asking the estate to
+#: drop the print, the same day (Session 491). A revert to plain text
+#: still shows at the next firing, as zero JSON records in that run.
+TRAILING_SUMMARY_SOURCES = {"estate-manager-sweep-timer"}
+
 #: How long after ``ActiveEnterTimestamp`` the opening read looks.
 #: uvicorn's four lifecycle lines landed within one second of it on
 #: 2026-10-01; the margin is for a slow start, not a measured tail.
@@ -670,6 +683,7 @@ class TestLiveServicesYaml:
             e.name for e in services.services if e.log and e.log.format != "text"
         }
         assert declared == DECLARED_JSON_SOURCES
+        assert TRAILING_SUMMARY_SOURCES <= SCHEDULED_JSON_SOURCES
 
     @pytest.mark.parametrize("declared_name", sorted(DECLARED_JSON_SOURCES))
     @pytest.mark.box
@@ -735,6 +749,14 @@ class TestLiveServicesYaml:
                 source.log_unit, user=user, since=f"@{started}",
                 until=f"@{started + _STARTUP_WINDOW_SECONDS}",
             )
+        elif declared_name in TRAILING_SUMMARY_SOURCES:
+            run_started = _unit_epoch(source.log_unit, "ExecMainStartTimestamp",
+                                      user=user)
+            if run_started is None:
+                pytest.skip(f"{source.log_unit} has never run")
+            found = _journal_message_shapes(
+                source.log_unit, user=user, since=f"@{run_started}",
+            )
         else:
             found = _journal_message_shapes(
                 source.log_unit, user=user,
@@ -769,7 +791,7 @@ class TestLiveServicesYaml:
             f"recent application records in {source.log_unit} is a JSON "
             "document — the declaration has gone stale"
         )
-        if scheduled:
+        if scheduled and declared_name not in TRAILING_SUMMARY_SOURCES:
             assert newest_is_json, (
                 f"{declared_name} declares format: json and the newest "
                 f"application record in {source.log_unit} is not a JSON "
