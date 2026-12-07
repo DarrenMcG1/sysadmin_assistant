@@ -158,7 +158,7 @@ answers the same question before you commit.
 
 ```bash
 uv sync --all-extras     # dev and tray extras; a bare `uv sync` prunes them
-uv run pytest            # backend + tray suites — ~4,100 tests
+uv run pytest            # backend + tray suites — ~4,800 tests
 uv run ruff check .      # lint (CI runs this)
 uv run mypy sysadmin     # backend types only
 ./scripts/lint_check.sh  # combined pre-commit gate
