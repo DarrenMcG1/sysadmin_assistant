@@ -73,6 +73,14 @@ Six rules, three of them the opposite of the obvious implementation:
    reverse. A newer file **outside** the graph is named on the `match`
    rather than swept — `ports_checked`'s rule, because "considered, and
    no restart is owed for it" must not read like "nobody looked".
+   **The tree swept is the folder the unit runs from** (Session 498,
+   2026-12-08): `measure_unit` reads `WorkingDirectory` off the unit,
+   which since 2026-12-07 names the live folder, a second clone moved
+   only at a merge. Sweeping the work folder made every branch edit a
+   restart owed that the restart could not serve. A unit naming no
+   folder is `unknown`, and a newer work-folder module is named on the
+   `match` as waiting on the merge (`SNAG-SYSD-013` is that line's
+   limit).
 5. **A *fall* in the unresolved-alert count is the founding case.**
    Equality, or a rise, is the rule anyone would write. This snag exists
    because `SNAG-DB-002`'s eight collation rows resolved themselves at

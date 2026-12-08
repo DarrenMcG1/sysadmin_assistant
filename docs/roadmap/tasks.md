@@ -10,6 +10,22 @@
 
 ---
 
+## Session 498: the deploy check reads the live folder (2026-12-08)
+
+- [ ] **Account for the two alert rows that opened after the boot of
+      2026-12-08 06:34:59 in STATUS.md's Alerts paragraph**:
+      `Log error: alfred-backend.service — Failed to start Alfred
+      backend (FastAPI/uvicorn).` at `warning` (06:36:17 UTC) and
+      `dotfiles-live-timer critical` (06:40:17 UTC). Found by the
+      claims check; a second concern, not worked here. Default
+      meanwhile: the two alert lines read red at preflight.
+- [ ] **Re-measure the Deploy paragraph after this session's merge.**
+      The merge changes `sysadmin/ops_claims.py`, and `live-update`
+      restarts the daemon for any change under `sysadmin/`, so the
+      start time and the live folder's commit in the paragraph go stale
+      within 15 minutes of it. Default meanwhile: Session 498 writes
+      the new reading in a follow-up pull request the same morning.
+
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 
 - [ ] **The day the owner enables `estate-manager-sessions.timer`,

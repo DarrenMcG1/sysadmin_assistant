@@ -40,7 +40,14 @@ cut from `main` at `4dfd2d5`.
   and the schema claim, which reads the work folder's Alembic head and
   belongs to the open migration row. Both are rows under Session 496.
 - **Not this session's**: the Alerts paragraph reads 3 rows where the
-  box holds 5 after the 06:34:59 boot. That is the Next action.
+  box holds 5 after the 06:34:59 boot. That is the Next action, and a
+  row under Session 498 in tasks.md.
+- **SNAG-SYSD-013 opened** as the fix's limit: the work-folder line is
+  keyed on mtime, so after a branch hop it can name a merged module as
+  waiting on the merge. It never moves the verdict.
+- **The merge restarts the daemon**: it changes `sysadmin/`, so
+  `live-update` sends TERM within 15 minutes and the Deploy paragraph's
+  start time goes stale. A follow-up pull request records the new one.
 
 ## Session 497, second part: the freeze lifted
 
