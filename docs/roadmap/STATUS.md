@@ -8,17 +8,18 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-08 06:35:17**
+> **Deploy.** The daemon restarted at **2026-12-08 06:59:37**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`
-> (`4dfd2d5`), 18 seconds after the box booted at 06:34:59; it had been
-> shut down at 21:08 the night before. The units have named the live
-> folder since the owner installed them on 2026-12-07 (question 23's
-> ruling, estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`), and
-> `sysadmin-assistant-live.timer` moves it to `origin/main` every 15
-> minutes, restarting the daemon when code changed. A branch checked
-> out in the work folder is not live at a restart: since Session 498
-> the deploy check sweeps the folder the unit names, and names a newer
+> (`2eaecf9`, pull request #29). Session 498 started
+> `sysadmin-assistant-live.service` after the merge rather than wait for
+> its timer, and it sent the daemon TERM for the changed `sysadmin/`.
+> The box had booted at 06:34:59. The units have named the live folder
+> since the owner installed them on 2026-12-07 (question 23's ruling,
+> estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`), and the timer
+> moves it to `origin/main` every 15 minutes. A branch checked out in
+> the work folder is not live at a restart: since Session 498 the
+> deploy check sweeps the folder the unit names, and names a newer
 > work-folder module as waiting on the merge. `/health` answers
 > **200** <!--check:health-->, and the live schema is at the packaged
 > head <!--check:schema-->.
