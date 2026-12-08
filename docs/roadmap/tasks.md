@@ -10,6 +10,17 @@
 
 ---
 
+## Session 501: the preflight's schema claim reads the wrong folder (2026-12-08)
+
+- [ ] **`check_schema` in `sysadmin/ops_claims.py` reads the work
+      folder's Alembic head, not the live folder's.** Its claim, "Live
+      schema at packaged head", is about the daemon's next restart, and
+      the daemon runs the live folder. Inside the window `CLAUDE.md`'s
+      "When a session applies its migration" names, it reads green while
+      a restart would meet the guard. Fix as `check_deploy` was in
+      Session 498: run the live folder's `scripts/check-migrations.sh`.
+      Default meanwhile: the rule's step 2 runs that command by hand.
+
 ## Session 500: the boot races' fixes, read at the next boot (2026-12-08)
 
 - [ ] **At the next boot, read whether the two boot rows still open**,
@@ -62,7 +73,7 @@
 Opened on estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`; the
 move itself is the question-23 row under Session 459.
 
-- [ ] **A migration applied on a branch is ahead of the live daemon
+- [x] **A migration applied on a branch is ahead of the live daemon
       until the merge.** Nothing applies migrations (`core/schema_guard.py`
       refuses a start against a schema its code was not written for), and
       sessions apply theirs on the branch. Now the daemon runs merged code,
@@ -76,7 +87,10 @@ move itself is the question-23 row under Session 459.
       code in the script.* *Session 498: the preflight's schema claim
       (`check_schema`, "Live schema at packaged head") is justified by
       the daemon's next restart but reads the work folder's Alembic
-      head, so it belongs to this row; left as it is.*
+      head, so it belongs to this row; left as it is.* *Done by Session
+      501 (2026-12-08): the rule is `CLAUDE.md`'s "When a session applies
+      its migration". The `check_schema` half moved to its own row under
+      Session 501.*
 - **A box test asking `:8500` about a branch's new behaviour fails
       at push until the merge**, because the daemon serves the live
       folder. Default: such a test lands with the merge that serves it,

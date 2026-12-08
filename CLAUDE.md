@@ -512,6 +512,41 @@ looks exactly like one that does.
 
 ---
 
+## When a session applies its migration
+
+**The daemon runs the live folder's code since 2026-12-07, and
+`core/schema_guard.py` refuses a start at any other revision**, the
+database being ahead included. So from a session's `alembic upgrade` to
+its merge reaching the live folder, the daemon's next restart fails
+(Session 496's row in `tasks.md`). The rule is about when, not code:
+`live-update` is not made to migrate, because the branch's box tests at
+push need the schema already applied.
+
+1. **Apply it on the branch, late**: write and test the migration, then
+   `uv run alembic upgrade head` just before its commit [the pre-commit
+   hook blocks any commit while the database is off the checkout's head].
+2. **Merge in the same sitting, then move the daemon at once**:
+   `systemctl --user start sysadmin-assistant-live.service` rather than
+   waiting up to 15 minutes for its timer, and the live check reads
+   `match`: `~/.local/share/sysadmin-assistant-live/scripts/check-migrations.sh`
+   exits 0 [nothing checks this].
+3. **If the pull request cannot merge this sitting** (an enforced path,
+   red CI): commit and push, then `uv run alembic downgrade -1` per
+   migration **while the branch is still checked out**, because `main`'s
+   scripts do not know the revision; then switch to `main`. The live
+   check reads `match` before the session ends [a forgotten downgrade
+   blocks the next commit on `main`: the check exits 1 on a database
+   ahead of the code]. The branch's next session applies it again.
+4. **Nothing else merges to `main` inside the window**: that merge
+   restarts the daemon onto code without the migration [nothing checks
+   this; `ListAgents` shows a concurrent session].
+
+**What is left**: a boot or crash inside the window still meets the
+guard. The window is a sitting's minutes, not a night, and the refusal
+names its remedy (`sysadmin-failed.service`).
+
+---
+
 ## Detailed Documentation
 
 ## Design reasoning — moved to `docs/design/`
