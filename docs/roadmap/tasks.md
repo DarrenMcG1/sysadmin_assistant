@@ -19,12 +19,16 @@
       `dotfiles-live-timer critical` (06:40:17 UTC). Found by the
       claims check; a second concern, not worked here. Default
       meanwhile: the two alert lines read red at preflight.
-- [ ] **Re-measure the Deploy paragraph after this session's merge.**
+- [x] **Re-measure the Deploy paragraph after this session's merge.**
       The merge changes `sysadmin/ops_claims.py`, and `live-update`
       restarts the daemon for any change under `sysadmin/`, so the
       start time and the live folder's commit in the paragraph go stale
       within 15 minutes of it. Default meanwhile: Session 498 writes
       the new reading in a follow-up pull request the same morning.
+      *Done by Session 498: pull request #29 merged as `2eaecf9`;
+      `live-update`, started by hand, restarted the daemon at 06:59:37
+      GMT (PID 568265, healthy) and try-restarted the tray. STATUS.md
+      names the new start.*
 
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 

@@ -48,6 +48,9 @@ cut from `main` at `4dfd2d5`.
 - **The merge restarts the daemon**: it changes `sysadmin/`, so
   `live-update` sends TERM within 15 minutes and the Deploy paragraph's
   start time goes stale. A follow-up pull request records the new one.
+- **Merged**: pull request #29 as `2eaecf9` (commits `7703e14`,
+  `f7aa764`, `6247bb4`, `d2a659d`), CI green. `live-update`, started by
+  hand, restarted the daemon at 06:59:37 GMT onto it.
 
 ## Session 497, second part: the freeze lifted
 
