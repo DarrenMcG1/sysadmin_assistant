@@ -1291,6 +1291,14 @@ class UnitState:
     entered_at: float | None
     main_pid: str = ""
     problem: str = ""
+    #: The folder the unit runs from, as systemd states it.  The deploy
+    #: claim sweeps the code under it rather than this checkout's, because
+    #: since 2026-12-07 the daemon runs a second clone (the live folder)
+    #: that moves only at a merge, so the work folder's edits are not what
+    #: a restart would serve.  Read off the unit rather than a constant:
+    #: ``install-live.sh``'s rollback points the unit back at the work
+    #: folder, and the claim should follow it there.
+    working_directory: str = ""
 
 
 def measure_unit(unit: str = OWN_UNIT) -> UnitState:
@@ -1316,6 +1324,8 @@ def measure_unit(unit: str = OWN_UNIT) -> UnitState:
                 "ActiveEnterTimestamp",
                 "-p",
                 "MainPID",
+                "-p",
+                "WorkingDirectory",
                 "--timestamp=unix",
             ],
             capture_output=True,
@@ -1337,7 +1347,13 @@ def measure_unit(unit: str = OWN_UNIT) -> UnitState:
 
     stamp = props.get("ActiveEnterTimestamp", "").lstrip("@")
     entered = float(stamp) if stamp.isdigit() else None
-    return UnitState(True, props.get("ActiveState", ""), entered, props.get("MainPID", ""))
+    return UnitState(
+        True,
+        props.get("ActiveState", ""),
+        entered,
+        props.get("MainPID", ""),
+        working_directory=props.get("WorkingDirectory", ""),
+    )
 
 
 def measure_routes() -> tuple[int | None, str]:
@@ -1433,7 +1449,8 @@ def measure_tests() -> tuple[int | None, str]:
     ``-p no:cacheprovider`` because a check must leave the tree as it
     found it — ``check-vacuous-guards.sh``'s posture about its own
     ``coverage.json``, and here it also keeps the check clear of
-    ``sweep_sources``, which reads mtimes under this checkout.
+    ``sweep_sources``, which reads mtimes under this checkout when the
+    daemon runs it and names its newer modules when the daemon does not.
     """
     try:
         result = subprocess.run(
@@ -2144,67 +2161,116 @@ def check_deploy(unit: UnitState) -> Claim:
     restart is owed for it" from "never looked at" — ``ports_checked``'s
     rule, and the distinction this check spent eleven sittings unable to
     draw.
+
+    **The code swept is the folder the unit runs from**, read off its
+    ``WorkingDirectory``, never this checkout by default.  Since
+    2026-12-07 that is the live folder, which moves only when a merge
+    lands and ``live-update`` pulls it; a restart serves what is there
+    and nothing a branch has written.  Sweeping the work folder, as this
+    did until then, reported a restart owed for every branch edit, and
+    the restart would have served none of them.  A unit that names no
+    folder is ``unknown`` rather than a fall back to the work folder,
+    because the fall back is that defect again.  When the two folders
+    differ, a work-folder edit newer than the start is still named in
+    ``detail``, saying what it waits on, for the same reason as the
+    unserved module above.
     """
-    sweep = sweep_sources()
+    label = "Daemon serves the code on disk"
     if not unit.loaded or unit.entered_at is None:
         return Claim(
             "deploy",
-            "Daemon serves the code on disk",
+            label,
             "state",
             None,
             None,
             "unknown",
             unit.problem or f"{OWN_UNIT} reports no ActiveEnterTimestamp",
         )
-    if sweep.problem:
+    folder = Path(unit.working_directory) if unit.working_directory else None
+    if folder is None or not folder.is_absolute():
         return Claim(
             "deploy",
-            "Daemon serves the code on disk",
+            label,
             "state",
             None,
             None,
             "unknown",
-            sweep.problem,
+            f"{OWN_UNIT} names no absolute WorkingDirectory "
+            f"({unit.working_directory or 'none'}), so where its code is read from is unmeasured",
         )
+    root = folder / PACKAGE
+    sweep = sweep_sources(root)
+    if sweep.problem:
+        return Claim("deploy", label, "state", None, None, "unknown", sweep.problem)
     if sweep.served is None:
         return Claim(
             "deploy",
-            "Daemon serves the code on disk",
+            label,
             "state",
             None,
             None,
             "unknown",
             f"no module reachable from {DAEMON_ROOT_MODULE}",
         )
+    measured = f"active since {_local(unit.entered_at)}, running {folder}"
     path, stamp = sweep.served
     if stamp <= unit.entered_at:
         return Claim(
             "deploy",
-            "Daemon serves the code on disk",
+            label,
             "state",
             None,
-            f"active since {_local(unit.entered_at)}",
+            measured,
             "match",
             "",
-            _unserved_detail(sweep.unserved, unit.entered_at),
+            _unserved_detail(sweep.unserved, unit.entered_at, folder)
+            + _work_folder_detail(folder, unit.entered_at),
         )
     remedy = f"kill -TERM {unit.main_pid}" if unit.main_pid not in ("", "0") else "restart it"
     return Claim(
         "deploy",
-        "Daemon serves the code on disk",
+        label,
         "state",
         None,
-        f"active since {_local(unit.entered_at)}",
+        measured,
         "mismatch",
         f"the running process predates the newest source edit — {remedy} "
         "(Restart=always brings it straight back, no sudo while it is up — "
         "SNAG-SYSD-007)",
-        (f"{path.relative_to(REPO_ROOT)} written {_local(stamp)}",),
+        (f"{path.relative_to(folder)} written {_local(stamp)}",)
+        + _work_folder_detail(folder, unit.entered_at),
+    )
+
+
+def _work_folder_detail(
+    folder: Path, entered_at: float, work_root: Path | None = None
+) -> tuple[str, ...]:
+    """Name a work-folder edit the daemon will not see on a restart.
+
+    Empty when the daemon runs this checkout, since the sweep has
+    already judged it, and when nothing in the work folder's import
+    graph is newer than the start.  Otherwise the newest such module,
+    and what it waits on: the merge, then ``live-update`` moving the
+    live folder.  A walk that fails here says nothing rather than
+    turning the claim unknown, because it is not the population the
+    verdict is drawn from.
+    """
+    work_root = work_root or REPO_ROOT
+    if folder.resolve() == work_root.resolve():
+        return ()
+    newest = sweep_sources(work_root / PACKAGE).served
+    if newest is None or newest[1] <= entered_at:
+        return ()
+    path, stamp = newest
+    return (
+        f"{path.relative_to(work_root)} in the work folder written {_local(stamp)} — "
+        f"the daemon runs {folder}, so it serves this after the merge and "
+        "live-update, not on a restart",
     )
 
 
 def _unserved_detail(
-    unserved: tuple[Path, float] | None, entered_at: float
+    unserved: tuple[Path, float] | None, entered_at: float, folder: Path
 ) -> tuple[str, ...]:
     """Name a newer module the daemon does not import, or say nothing.
 
@@ -2216,7 +2282,7 @@ def _unserved_detail(
         return ()
     path, stamp = unserved
     return (
-        f"{path.relative_to(REPO_ROOT)} written {_local(stamp)} is outside the "
+        f"{path.relative_to(folder)} written {_local(stamp)} is outside the "
         f"daemon's import graph — read fresh by its own process, so no restart "
         f"is owed for it",
     )
