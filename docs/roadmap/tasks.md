@@ -10,20 +10,19 @@
 
 ---
 
-## Session 498: the deploy check reads the live folder (2026-12-08)
+## Session 500: the boot races' fixes, read at the next boot (2026-12-08)
 
-- [x] **Account for the two alert rows that opened after the boot of
-      2026-12-08 06:34:59 in STATUS.md's Alerts paragraph**:
-      `Log error: alfred-backend.service — Failed to start Alfred
-      backend (FastAPI/uvicorn).` at `warning` (06:36:17 UTC) and
-      `dotfiles-live-timer critical` (06:40:17 UTC). Found by the
-      claims check; a second concern, not worked here. Default
-      meanwhile: the two alert lines read red at preflight.
-      *Done by Session 499: both had closed on their own (06:45 and
-      06:52) and are boot races, named in a paragraph of their own with
-      the venture row that follows 5 of the last 12 boots; filed at Alfred
-      (`6fd235af-d29e-4d2b-a092-94410841584a`) and dotfiles
-      (`72c77c82-6ddc-45a5-b66c-f71f1b55b89b`).*
+- [ ] **At the next boot, read whether the two boot rows still open**,
+      from the close notes on Session 499's filings. Alfred's
+      (`6fd235af-d29e-4d2b-a092-94410841584a`): `alfred-backend.service`
+      now waits on `wait-for-deps` before its migration, live at 07:47.
+      Dotfiles' (`72c77c82-6ddc-45a5-b66c-f71f1b55b89b`): `live-update`
+      retries its fetch five times; it lands after the owner's push of
+      dotfiles `cba2c9b` and the timer's next run. Trigger: the next
+      boot. If neither `Log error: alfred-backend.service` nor
+      `dotfiles-live-timer critical` opens, drop them from STATUS.md's
+      boot paragraph ("Each boot opens rows that close on their own").
+      Default meanwhile: the paragraph stands.
 
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 
@@ -78,11 +77,22 @@ move itself is the question-23 row under Session 459.
       (`check_schema`, "Live schema at packaged head") is justified by
       the daemon's next restart but reads the work folder's Alembic
       head, so it belongs to this row; left as it is.*
-- [ ] **A box test asking `:8500` about a branch's new behaviour fails
+- **A box test asking `:8500` about a branch's new behaviour fails
       at push until the merge**, because the daemon serves the live
-      folder. None does today, as far as Session 498 knows; it did not
-      sweep for one. Default meanwhile: such a test lands with the merge
-      that serves it, or is marked to skip until then.
+      folder. Default: such a test lands with the merge that serves it,
+      or is marked to skip until then. *Checkbox removed by Session 500
+      (2026-12-08): the sweep is done and found none, so what is left is
+      a standing rule. Population from `pytest -m box --collect-only`:
+      123 tests in 14 files. Only two reach `:8500`, and only for
+      `/health` and `/api/health`, which every commit serves:
+      `check_all` in `sysadmin/ops_claims.py` (its test passes whether
+      or not the daemon answers), and `snag_claims`' health probes. The
+      rest go to `:8400` or call the handlers in-process. No branch is
+      ahead: the live folder sits at `main`'s `d982968`, and every
+      unmerged local and remote branch reads +0 under `git cherry`. Not
+      swept: box tests that read rows the daemon wrote (stored unit
+      sweeps, `agent_runs`, the journal), which fail the same way before
+      a merge.*
 
 ## Session 479: the estate's scheduled sessions, logged to declare and judge (2026-12-03)
 
