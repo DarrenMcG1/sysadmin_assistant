@@ -10,6 +10,11 @@
 
 ## Open Issues
 
+- [P4] SNAG-SYSD-013: **the deploy check's work-folder line is keyed on mtime, so after a branch hop it can name a merged module as waiting on the merge** (2026-12-08, opened by Session 498 as the stated limit of its own fix)
+  - **Symptom**: since Session 498 the deploy line names the newest work-folder module in the daemon's import graph that is newer than the daemon's start, saying it reaches the daemon after the merge and `live-update`. `git switch`, a rebase or a stash pop rewrites mtimes, so on `main` after a hop the line can name a module whose bytes the live folder already holds and serves.
+  - **Why it is left**: it never moves the verdict, which reads the live folder alone, and the line names one file a reader can check with `git diff main`. Reasoned, not driven.
+  - **Fix options**: skip a work-folder file whose bytes equal the live folder's copy at the same relative path, comparing content where the sweep now compares mtimes.
+
 - [P4] SNAG-SYSD-012: **`live-update` reports a seeded range as a failed follow-up** (2026-12-07, opened by Session 496; **CLOSED 2026-12-07 by Session 497**, the line names both causes)
   - **Symptom**: the timer's first run after `scripts/install-live.sh` printed `RETRY    9c9320d..49147fc, 11 paths; a follow-up after 9c9320d failed`, though nothing had failed: the installer seeds `refs/sysadmin/live-settled` at what the daemon runs before it moves the folder, on purpose, so the first run acts on the merged range.
   - **Why it is left**: the action is right (the range was acted on, the run exited 0 and settled at `49147fc`); only the line's reason is wrong, and it is printed once per install. Under the freeze it is fixed when it misleads someone.

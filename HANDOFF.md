@@ -1,8 +1,8 @@
-# Handoff — 2026-12-07 (Session 497)
+# Handoff — 2026-12-08 (Session 498)
 
 ## Next action
 
-Point the preflight's daemon claims at the live folder, not the work folder (Session 496's last row in tasks.md), to finish the live-folder move. *(For: session)*
+Account in STATUS.md's Alerts paragraph for the two rows that opened after this morning's boot: alfred-backend's failed start and dotfiles-live-timer's critical. *(For: session)*
 
 ## Scheduled action
 
@@ -16,6 +16,38 @@ Point the preflight's daemon claims at the live folder, not the work folder (Ses
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 498: the deploy check reads the live folder
+
+The handoff's Next action. On branch `session-498-deploy-claim-live`
+cut from `main` at `4dfd2d5`.
+
+- **The preflight's deploy line** (`check_deploy` in
+  `sysadmin/ops_claims.py`) sweeps the folder `sysadmin.service` names
+  as its `WorkingDirectory`, read off `systemctl show`, not the work
+  folder. It reads `unknown` when the unit names no absolute folder.
+  A work-folder module in the daemon's import graph that is newer than
+  the start is named in the detail as waiting on the merge.
+- **Fork**: the folder comes from the unit, not from `.project.yaml`'s
+  `live_folder` or a constant. Rejected those because
+  `install-live.sh`'s rollback points the unit back at the work folder,
+  and the claim should follow it.
+- **Driven** at a touched work-folder `sysadmin/main.py`: `main`'s code
+  said "kill -TERM 2325", the branch says ok and names the file as
+  waiting on the merge; the mtime was restored. Mutating the root back
+  to the work folder reds 4 of the 9 new tests.
+- **Left**: the box-test half of the old row (none known; not swept for)
+  and the schema claim, which reads the work folder's Alembic head and
+  belongs to the open migration row. Both are rows under Session 496.
+- **Not this session's**: the Alerts paragraph reads 3 rows where the
+  box holds 5 after the 06:34:59 boot. That is the Next action, and a
+  row under Session 498 in tasks.md.
+- **SNAG-SYSD-013 opened** as the fix's limit: the work-folder line is
+  keyed on mtime, so after a branch hop it can name a merged module as
+  waiting on the merge. It never moves the verdict.
+- **The merge restarts the daemon**: it changes `sysadmin/`, so
+  `live-update` sends TERM within 15 minutes and the Deploy paragraph's
+  start time goes stale. A follow-up pull request records the new one.
 
 ## Session 497, second part: the freeze lifted
 
@@ -443,40 +475,3 @@ Estate message `9022e2fa` from home-manager (its ADR-0002 installed
 - **Estate message `40d9956f`** (estate-auditor, audit I's ruling on the
   daemon's live-folder move) is left open for a later sweep; not this
   session's concern.
-
-## Session 484: phone item 4 built and live
-
-The Next action Session 483 left. Code in pull request #7, merged as
-`1de0771`, `0b96431`, `755e971`, `8f4b202` and `28bc674`; daemon
-restarted 17:02:41 GMT.
-
-- **One critical per run, its id in the title, held 22 hours.** A run's
-  outcome is an event and never clears, so the row closes on a window
-  (`agents.estate_judge.session_run_window_hours`) rather than on
-  recovery. Shipped at 24 first, then moved to 22 (`2ad32c4` before the
-  merge): driven, the hourly pull closed the row exactly 24 hours after
-  the raise, a dead heat with the desk's 24-hour reminder; 22 closes it
-  by 23 hours whatever the pull's phase. Rejected:
-  no window, which leaves a row open for ever and restated daily;
-  deduplicating against resolved rows too, which needs a second query
-  for a re-raise that only a truncated payload could cause.
-- **One kind, `scheduled-session`, for the three outcomes**, since the
-  owner named them one item; the outcome is in the title. Rejected:
-  three kinds, three values for glance to learn with no rule that
-  tells them apart. Announced first as estate message
-  `e1844c6e-2baa-4186-a02d-2d670c9bfaae` (alfred-glance: the new value,
-  who raises it, payload shape unchanged).
-- **The fixture is the producer's route over in-memory rows**, no
-  database opened, since no failed, hung or out-of-usage row has ever
-  existed. A live test pins the route's keys against it.
-- **The owner enabled `estate-manager-sessions.timer` today** (active
-  16:33:08), which turned Session 483's box test red, as it was built
-  to. The `monitor:`/`reason:` pair went in `28bc674`; the entry read
-  `ok` at 17:07:41. How a failed run instance reads stays open under
-  Session 483. Found there: a run whose unit systemd will not start
-  ends its row `failed` and exits the launcher 1, so one fault can page
-  twice, item 4's row and the timer's critical (estate ADR-0264 §9).
-- **Second concern, logged not worked**: `tasks.md` keeps 357 ticked rows
-  against the global rule (Session 484's row).
-- **Estate message `90dc0b76`** (for information) is still left for
-  estate-manager's weekly sweep, as Session 483 recorded.

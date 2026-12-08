@@ -21,6 +21,7 @@ import re
 import subprocess
 import sys
 import time
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
@@ -51,6 +52,7 @@ from sysadmin.ops_claims import (
     Marker,
     SourceSweep,
     UnitState,
+    _work_folder_detail,
     check_alerts,
     check_all,
     check_deploy,
@@ -250,7 +252,13 @@ class TestAlerts:
 
 
 class TestDeploy:
-    UNIT = UnitState(loaded=True, active_state="active", entered_at=1000.0, main_pid="4242")
+    UNIT = UnitState(
+        loaded=True,
+        active_state="active",
+        entered_at=1000.0,
+        main_pid="4242",
+        working_directory=str(REPO_ROOT),
+    )
 
     @staticmethod
     def _sweep(served=None, unserved=None, problem=""):
@@ -351,6 +359,103 @@ class TestDeploy:
         claim = check_deploy(absent)
         assert claim.verdict == "unknown"
         assert claim.measured is None
+
+    def test_it_sweeps_the_folder_the_unit_runs_from(self):
+        """The unit's ``WorkingDirectory`` is the root swept, never the checkout."""
+        live = Path("/srv/live")
+        unit = replace(self.UNIT, working_directory=str(live))
+        with patch(
+            "sysadmin.ops_claims.sweep_sources",
+            return_value=self._sweep(served=(live / "sysadmin" / "main.py", 500.0)),
+        ) as sweep, patch("sysadmin.ops_claims._work_folder_detail", return_value=()):
+            claim = check_deploy(unit)
+        assert sweep.call_args.args == (live / "sysadmin",)
+        assert claim.verdict == "match"
+        assert str(live) in claim.measured
+
+    @pytest.mark.parametrize("folder", ["", "relative/path"])
+    def test_a_unit_naming_no_absolute_folder_is_unknown(self, folder):
+        """Falling back to the work folder would be the defect this fixes."""
+        unit = replace(self.UNIT, working_directory=folder)
+        with patch("sysadmin.ops_claims.sweep_sources") as sweep:
+            claim = check_deploy(unit)
+        assert claim.verdict == "unknown"
+        assert "WorkingDirectory" in claim.note
+        sweep.assert_not_called()
+
+
+class TestDeployFromTheLiveFolder:
+    """The deploy claim at two real trees, neither of them this checkout.
+
+    Not stubbed at ``sweep_sources``, because the stubbed cases above pass
+    paths under ``REPO_ROOT`` and so cannot reach the ``relative_to`` the
+    detail lines render with: a live-folder path made relative to the
+    checkout raises.
+    """
+
+    MAIN = {"main": "from sysadmin.held import thing\n", "held": "thing = 1\n"}
+
+    def _unit(self, folder: Path) -> UnitState:
+        return UnitState(True, "active", 1000.0, "4242", working_directory=str(folder))
+
+    @staticmethod
+    def _age(root: Path, stamp: float) -> None:
+        for path in root.rglob("*.py"):
+            os.utime(path, (stamp, stamp))
+
+    def test_a_live_edit_after_the_start_is_a_restart_owed(self, tmp_path):
+        live = tmp_path / "live"
+        _tree(live, self.MAIN)
+        self._age(live, 2000.0)
+        with patch("sysadmin.ops_claims._work_folder_detail", return_value=()):
+            claim = check_deploy(self._unit(live))
+        assert claim.verdict == "mismatch"
+        assert "kill -TERM 4242" in claim.note
+        assert claim.detail[0].startswith("sysadmin/")
+
+    def test_a_newer_unserved_live_module_is_named_relative_to_the_live_folder(self, tmp_path):
+        live = tmp_path / "live"
+        _tree(live, {**self.MAIN, "tool": "x = 1\n"})
+        self._age(live, 500.0)
+        os.utime(live / "sysadmin" / "tool.py", (2000.0, 2000.0))
+        with patch("sysadmin.ops_claims._work_folder_detail", return_value=()):
+            claim = check_deploy(self._unit(live))
+        assert claim.verdict == "match"
+        assert claim.detail[0].startswith("sysadmin/tool.py")
+        assert "no restart is owed" in claim.detail[0]
+
+    def test_a_branch_edit_in_the_work_folder_is_a_match_that_says_what_it_waits_on(
+        self, tmp_path
+    ):
+        """The original defect: a work-folder edit read as a restart owed."""
+        live, work = tmp_path / "live", tmp_path / "work"
+        _tree(live, self.MAIN)
+        _tree(work, self.MAIN)
+        self._age(live, 500.0)
+        self._age(work, 2000.0)
+        detail = _work_folder_detail(live, 1000.0, work)
+        assert detail and detail[0].startswith("sysadmin/")
+        assert "after the merge and live-update" in detail[0]
+        with patch(
+            "sysadmin.ops_claims._work_folder_detail",
+            side_effect=lambda folder, entered: _work_folder_detail(folder, entered, work),
+        ):
+            claim = check_deploy(self._unit(live))
+        assert claim.verdict == "match"
+        assert claim.detail == detail
+
+    def test_the_work_folder_says_nothing_when_the_daemon_runs_it(self, tmp_path):
+        work = tmp_path / "work"
+        _tree(work, self.MAIN)
+        self._age(work, 2000.0)
+        assert _work_folder_detail(work, 1000.0, work) == ()
+
+    def test_an_older_work_folder_says_nothing(self, tmp_path):
+        live, work = tmp_path / "live", tmp_path / "work"
+        _tree(live, self.MAIN)
+        _tree(work, self.MAIN)
+        self._age(work, 500.0)
+        assert _work_folder_detail(live, 1000.0, work) == ()
 
 
 def _tree(root, modules: dict[str, str]):
@@ -635,6 +740,20 @@ class TestMeasurement:
         assert state.loaded is False
         assert state.entered_at is None
         assert state.problem
+
+    def test_the_working_directory_is_read_off_the_unit(self):
+        shown = (
+            "LoadState=loaded\nActiveState=active\nActiveEnterTimestamp=@1000\n"
+            "MainPID=4242\nWorkingDirectory=/srv/live\n"
+        )
+        with patch("sysadmin.ops_claims.subprocess.run") as run:
+            run.return_value = subprocess.CompletedProcess(
+                args=[], returncode=0, stdout=shown, stderr=""
+            )
+            state = measure_unit()
+        assert "WorkingDirectory" in run.call_args.args[0]
+        assert state.working_directory == "/srv/live"
+        assert state.entered_at == 1000.0
 
     def test_the_route_count_excludes_fastapi_s_own_routes(self):
         """``/openapi.json``, ``/docs``, ``/docs/oauth2-redirect``, ``/redoc``.
@@ -2854,8 +2973,9 @@ class TestTheCollectionInvocation:
         A check must leave the tree as it found it —
         ``check-vacuous-guards.sh``'s posture about its own
         ``coverage.json``.  Here it does a second job: ``sweep_sources``
-        reads mtimes under this checkout to answer the deploy claim, so a
-        cache directory written by one check is an input to another.
+        reads mtimes under this checkout to name its newer modules in the
+        deploy claim, so a cache directory written by one check is an
+        input to another.
         """
         argv = self._argv()
         assert argv[-2:] == ["-p", "no:cacheprovider"]
