@@ -1,8 +1,8 @@
-# Handoff — 2026-12-08 (Session 499)
+# Handoff — 2026-12-08 (Session 500)
 
 ## Next action
 
-Sweep the box tests for any that ask `:8500` about behaviour only a branch has, the Session 496 row in tasks.md, and mark each to skip until its merge. *(For: session)*
+Write the rule for when a session applies its migration, the Session 496 migration row in tasks.md, so a restart before the merge never meets the schema guard. *(For: session)*
 
 ## Scheduled action
 
@@ -16,6 +16,35 @@ Sweep the box tests for any that ask `:8500` about behaviour only a branch has, 
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 500: no box test asks `:8500` about a branch
+
+The handoff's Next action. On branch `session-500-branch-box-sweep`
+cut from `main` at `d982968`. Docs only.
+
+- **Sweep**: `pytest -m box --collect-only` gives 123 tests in 14
+  files. Two reach `:8500`, and only for the health routes every
+  commit serves: `check_all` in `sysadmin/ops_claims.py`, whose test
+  holds whether or not the daemon answers, and `snag_claims`' health
+  probes. The rest dial `:8400` or call handlers in-process. The live
+  folder is at `main`'s `d982968`, and every unmerged branch, local
+  and remote, reads +0 under `git cherry`, so nothing is ahead of the
+  daemon. **Nothing to mark.**
+- **Fork**: the row's checkbox removed and its bullet kept, as a
+  standing rule. A tick would have deleted the default at the next
+  closing commit. Rejected building a skip-until-merge marker: no test
+  needs one, and nothing has failed for want of one.
+- **Not swept**: box tests that read what the daemon wrote (stored
+  unit sweeps, `agent_runs`, the journal). They fail the same way
+  before a merge. Today there is no branch to fail on.
+- **Close notes on Session 499's filings**: Alfred
+  (`6fd235af-d29e-4d2b-a092-94410841584a`) made `alfred-backend.service`
+  wait on `wait-for-deps` before its migration, live at 07:47. Dotfiles
+  (`72c77c82-6ddc-45a5-b66c-f71f1b55b89b`) made `live-update` retry
+  its fetch five times, in their `cba2c9b`, live after the owner's push.
+  Both are proven only at the next boot, so they are a new task under
+  Session 500 in `tasks.md`.
+- Removed Session 498's row, which Session 499 ticked.
 
 ## Session 499: the boot rows accounted for
 
@@ -442,68 +471,3 @@ The Next action Session 487 left; prose only. Pull request on branch
   against `judge_session_runs`: it filters on outcome alone and puts
   the kind into the message as a word, so a failed `timed` run pages
   as "A scheduled timed session"; nothing here needs to change.
-
-## Session 487: tasks.md's ticked rows removed
-
-The Next action Session 486 left; prose only. Pull request on branch
-`tasks-ticked-rows-removed`.
-
-- **361 ticked rows and the 102 sections they emptied went**, 3,349
-  lines to 340. A script cut each `- [x]` row with its continuation
-  lines; every `- [ ]` block before and after was extracted and
-  compared byte for byte, and they match. The file before it is at
-  `51ae4b1`, so the history stays readable there.
-- **Kept on purpose**: Session 376's *Reopen when* (a CI PostgreSQL
-  service, if a push can come from another machine), recorded nowhere
-  else, now naming its two tests itself; Backlog's plain notes and
-  lists. **Dropped with their row**: Backlog's two Conformance notes,
-  which annotated the health-path row done on 2026-09-27; the half
-  they mention is `SNAG-UNITS-003`. Session 378's game-start
-  rejection went too; ADR-0016 holds it.
-- `ideas.md`'s Alfred-window idea pointed at Session 476's removed
-  rows; it now names `51ae4b1`. Older handoff entries that say
-  "logged under Session N in tasks.md" are history, left as written.
-- **Two concerns stacked, logged under Session 487, not worked**: two
-  of Session 459's open rows read as answered (the pull-request trial
-  and the enforced path list both exist now); and the first real
-  item-4 page opened at 20:31 UTC, which also leaves STATUS.md's
-  opening block red on its alert count.
-- Also startable: Session 479's scan-check row. Its trigger has
-  fired: estate message `669dab03` is closed, and the unit succeeded
-  at 21:20 GMT.
-
-## Session 486: STATUS.md's opening block re-measured
-
-The Next action Session 485 left; prose only.
-
-- **Alerts: 3 open rows, all named.** `High disk usage on /` and
-  `Project portfolio next action idle` at `warning`, `Project terrible
-  next action idle` at `info` (opened 08:21 UTC 2026-12-04). The
-  idle-nudge paragraph now lists the two open idle rows, not the four
-  of 2026-11-24.
-- **The 2026-12-01 21:20:45 restart was a reboot that logged no
-  shutdown**: boot −1's journal ends at 21:19:12 mid-schedule, boot 0
-  starts 21:20:12, and journald flagged both journal files uncleanly
-  shut down. No cause is written, since the journal holds none.
-- **The disk prediction came due and missed**: Session 463 said a peak
-  near 85 %; `/` reached 87.0 % at 16:45 UTC 2026-12-05 (about 7 GB a
-  day, source not measured) and fell to 84.4 % at Sunday's backup
-  expiry, 02:00–02:10 UTC 2026-12-06.
-- `./scripts/check-ops-claims.sh` reads every claim `ok`.
-
-## Session 485: home-manager's live-folder timer declared
-
-Estate message `9022e2fa` from home-manager (its ADR-0002 installed
-`home-manager-live.service`/`.timer` on 2026-12-06). Entry in `8b462eb`.
-
-- **`home-manager-live-timer` is alfred-live-timer's shape**: `kind:
-  timer`, user scope, `controllable: false`, no `log:` block, since 4 of
-  4 journal records under `home-manager-live` are PRIORITY=6 and a
-  `warning` filter would store none of its refusal reasons. The
-  frontend's own entry is unchanged, as they said.
-- **Live**: SIGHUP reported `added: home-manager-live-timer`, 58
-  services; the first poll read it `ok` (17:55:24, `last_result`
-  success); `tests/test_services_registry.py` 96 passed, 1 skipped.
-- **Estate message `40d9956f`** (estate-auditor, audit I's ruling on the
-  daemon's live-folder move) is left open for a later sweep; not this
-  session's concern.
