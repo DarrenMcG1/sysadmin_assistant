@@ -42,6 +42,9 @@ The handoff's Next action. On branch `session-499-boot-rows` cut from
   `wait-for-deps` already guards two of their timers, not the backend),
   and at dotfiles, `72c77c82-6ddc-45a5-b66c-f71f1b55b89b`. Not filed:
   the venture heartbeat, which reports what it was built to report.
+  The Alfred filing's detail says the title opened 40 times since
+  2026-08-12; `sysadmin.alerts` holds 37. Not refiled: the boot count
+  it rests on, 12 of 12, is right.
 
 ## Session 498: the deploy check reads the live folder
 
