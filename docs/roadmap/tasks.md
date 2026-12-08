@@ -12,23 +12,18 @@
 
 ## Session 498: the deploy check reads the live folder (2026-12-08)
 
-- [ ] **Account for the two alert rows that opened after the boot of
+- [x] **Account for the two alert rows that opened after the boot of
       2026-12-08 06:34:59 in STATUS.md's Alerts paragraph**:
       `Log error: alfred-backend.service — Failed to start Alfred
       backend (FastAPI/uvicorn).` at `warning` (06:36:17 UTC) and
       `dotfiles-live-timer critical` (06:40:17 UTC). Found by the
       claims check; a second concern, not worked here. Default
       meanwhile: the two alert lines read red at preflight.
-- [x] **Re-measure the Deploy paragraph after this session's merge.**
-      The merge changes `sysadmin/ops_claims.py`, and `live-update`
-      restarts the daemon for any change under `sysadmin/`, so the
-      start time and the live folder's commit in the paragraph go stale
-      within 15 minutes of it. Default meanwhile: Session 498 writes
-      the new reading in a follow-up pull request the same morning.
-      *Done by Session 498: pull request #29 merged as `2eaecf9`;
-      `live-update`, started by hand, restarted the daemon at 06:59:37
-      GMT (PID 568265, healthy) and try-restarted the tray. STATUS.md
-      names the new start.*
+      *Done by Session 499: both had closed on their own (06:45 and
+      06:52) and are boot races, named in a paragraph of their own with
+      the venture row that follows 5 of the last 12 boots; filed at Alfred
+      (`6fd235af-d29e-4d2b-a092-94410841584a`) and dotfiles
+      (`72c77c82-6ddc-45a5-b66c-f71f1b55b89b`).*
 
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 
@@ -83,13 +78,6 @@ move itself is the question-23 row under Session 459.
       (`check_schema`, "Live schema at packaged head") is justified by
       the daemon's next restart but reads the work folder's Alembic
       head, so it belongs to this row; left as it is.*
-- [x] **The preflight's deploy claim took the work folder for what
-      runs.** `sysadmin-check-claims` compared the work folder's files
-      with the daemon's start. *Done by Session 498: the claim sweeps the
-      folder `sysadmin.service` names as its `WorkingDirectory`, is
-      `unknown` when it names none, and names a newer work-folder module
-      as waiting on the merge. Driven at a touched `sysadmin/main.py`:
-      the old code said `kill -TERM`, the new says ok and names it.*
 - [ ] **A box test asking `:8500` about a branch's new behaviour fails
       at push until the merge**, because the daemon serves the live
       folder. None does today, as far as Session 498 knows; it did not
