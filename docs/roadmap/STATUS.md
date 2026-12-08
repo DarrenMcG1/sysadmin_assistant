@@ -8,7 +8,7 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon started at **2026-12-08 06:35:17**
+> **Deploy.** The daemon restarted at **2026-12-08 06:35:17**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`
 > (`4dfd2d5`), 18 seconds after the box booted at 06:34:59; it had been
