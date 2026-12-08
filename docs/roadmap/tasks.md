@@ -4,42 +4,11 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-07
+> **Last Updated**: 2026-12-08
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
 ---
-
-## Session 484: phone item 4 built and live; the sessions timer watched (2026-12-06)
-
-Code in pull request #7, merged as `1de0771` to `28bc674`; the daemon
-restarted at 17:02:41 GMT to load it.
-
-- [x] **Walk the first real item-4 page.** Trigger: the estate's
-      `GET /api/estate/sessions/invariants` counts a `failed`, `hung` or
-      `out_of_usage` row. Read that the alert opened once, at
-      `critical`, with `alert_kind` `scheduled-session`, that the bus
-      carried it (`mqtt_alert_published` in the journal), and that it
-      closed about 22 hours after the run ended. Default meanwhile: the
-      recorded fixture stands in for it.
-      *Walked by Session 488 on run `077085a1` (imbabots, housekeeping,
-      ended `failed` 20:02:23 UTC 2026-12-06 on estate-manager's own
-      `IdleInTransactionSessionTimeout`): one row, `a0a47ffa`, raised
-      20:31:24 at `critical` with `alert_kind` `scheduled-session` and
-      `window_hours` 22.0; `mqtt_alert_published` on
-      `estate/alerts/raised` at 20:31:25; the 21:31 pull raised nothing,
-      so the dedupe held. It paged once: the sessions timer read `ok`
-      (its launcher exited 0), and the failed
-      `estate-manager-session@077085a1-….service` instance is not in the
-      unit sweep of 17:31, which predates it. Left: the close. The
-      window passes 18:02:23 UTC 2026-12-07, so the hourly pull at :31
-      should resolve the row at 18:31 UTC; read `resolved_at` then and
-      tick this.* *Closed: Session 497 read `resolved_at` 18:16:30 UTC
-      2026-12-07, 22 h 14 min after the run ended. It came before the
-      18:31 pull because `sysadmin-assistant-live.timer` restarted the
-      daemon at 18:15:30 after pull request #24 merged, and the estate
-      judge's first run after a start closed it. One row for the fault,
-      opened once and closed once.*
 
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 
@@ -79,29 +48,6 @@ restarted at 17:02:41 GMT to load it.
 Opened on estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`; the
 move itself is the question-23 row under Session 459.
 
-- [x] **The tray and the failure replay still run the work folder.**
-      `sysadmin-tray.service` and `sysadmin-replay-failures.service` are
-      user units naming `~/projects/sysadmin_assistant`; the ruling named
-      the daemon, and the tray needs the `tray` extra, which the live
-      venv does not install. Default meanwhile: they stay, so a branch's
-      tray code is live at the tray's next start.
-      *Picked by the owner on 2026-12-07 as the first work after the
-      freeze (Session 497). The replay imports only `sysadmin.core`, so
-      it needs no extra. A merge alone will not deploy it: `live-update`
-      runs the script it read before the checkout, and syncs only when
-      `pyproject.toml` or `uv.lock` changed, so `install-live.sh` carries
-      the tray extra and the two user units and is re-run after the
-      merge. The units are drift-checked at push, so they are installed
-      before it, on the owner's word.* *Done by Session 497, pull request #27,
-      merged by the owner as `9578103`: both units
-      name the live folder; `live-update` syncs `--extra tray`, installs
-      the two units when they change, and try-restarts the tray on the
-      daemon's paths, `sysadmin_tray/` or its unit; `install-live.sh`
-      does the same for a fresh box, and its rollback points them back at
-      the work folder. On the box at 20:14 GMT, on the owner's yes: tray
-      extra synced into the live venv, both units installed, tray
-      restarted (PID 1850746, cwd the live folder, polling `:8500` with
-      200s), and `tray_token()` reads from the live venv.*
 - [ ] **A migration applied on a branch is ahead of the live daemon
       until the merge.** Nothing applies migrations (`core/schema_guard.py`
       refuses a start against a schema its code was not written for), and
@@ -113,13 +59,22 @@ move itself is the question-23 row under Session 459.
       `live-update`, would starve the branch, whose box tests at push run
       against the box's database and need the schema already applied.
       So the fix is a rule for when a session applies its migration, not
-      code in the script.*
-- [ ] **Two readers still take the work folder for what runs.** The
-      preflight's claims (`sysadmin-check-claims`, `REPO_ROOT` from the
-      work venv) compare the work folder's files with the daemon's start,
-      and a box test asking `:8500` about a branch's new behaviour now
-      fails at push until the merge. Default meanwhile: both stand; read
-      a "restart owed" from the preflight against the live folder.
+      code in the script.* *Session 498: the preflight's schema claim
+      (`check_schema`, "Live schema at packaged head") is justified by
+      the daemon's next restart but reads the work folder's Alembic
+      head, so it belongs to this row; left as it is.*
+- [x] **The preflight's deploy claim took the work folder for what
+      runs.** `sysadmin-check-claims` compared the work folder's files
+      with the daemon's start. *Done by Session 498: the claim sweeps the
+      folder `sysadmin.service` names as its `WorkingDirectory`, is
+      `unknown` when it names none, and names a newer work-folder module
+      as waiting on the merge. Driven at a touched `sysadmin/main.py`:
+      the old code said `kill -TERM`, the new says ok and names it.*
+- [ ] **A box test asking `:8500` about a branch's new behaviour fails
+      at push until the merge**, because the daemon serves the live
+      folder. None does today, as far as Session 498 knows; it did not
+      sweep for one. Default meanwhile: such a test lands with the merge
+      that serves it, or is marked to skip until then.
 
 ## Session 479: the estate's scheduled sessions, logged to declare and judge (2026-12-03)
 

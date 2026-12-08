@@ -84,9 +84,10 @@ fi
 # later — the same split as the schema check above, in the other direction.
 #
 # A red "serves the code on disk" line at the close is the check working:
-# the session changed code and the daemon is still running the old copy, so
-# the sitting owes either a `kill -TERM` or a sub-session line saying it is
-# owed. Both are honest; saying nothing is not.
+# the live folder the daemon runs has newer code than its start, so a
+# `kill -TERM` is owed (`live-update` normally sends it). A branch's own
+# edits never red it: the daemon serves them only after the merge, and the
+# line names a newer work-folder module as waiting on it (Session 498).
 echo -e "\n${BLUE}🔎 Ops claims (STATUS.md against the box):${NC}"
 CLAIMS_STATUS=0
 CLAIMS_OUT=$(./scripts/check-ops-claims.sh 2>&1) || CLAIMS_STATUS=$?
