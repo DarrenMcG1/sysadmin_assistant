@@ -30,7 +30,7 @@ import pytest
 from fastapi.routing import APIRoute
 
 from sysadmin.core.config import REPO_ROOT
-from sysadmin.core.schema_guard import EXIT_STATUS
+from sysadmin.core.schema_guard import EXIT_STATUS, SchemaStatus
 from sysadmin.ops_claims import (
     CHECK_KEYS,
     CLAIM_PATTERNS,
@@ -45,13 +45,16 @@ from sysadmin.ops_claims import (
     MARKER_RE,
     MAX_NAMED_ALERTS,
     PACKAGE,
+    SCHEMA_SCRIPT,
     STATUS_PATH,
     Claim,
     DatabaseFacts,
     FlapReading,
+    FolderSchema,
     Marker,
     SourceSweep,
     UnitState,
+    _schema_work_folder_detail,
     _work_folder_detail,
     check_alerts,
     check_all,
@@ -61,6 +64,7 @@ from sysadmin.ops_claims import (
     check_markers,
     check_open_titles,
     check_rotating,
+    check_schema,
     check_tests,
     claim_sentence,
     code_spans,
@@ -72,6 +76,8 @@ from sysadmin.ops_claims import (
     load_region,
     main,
     measure_database,
+    measure_folder_schema,
+    measure_live_schema,
     measure_routes,
     measure_tests,
     measure_unit,
@@ -456,6 +462,128 @@ class TestDeployFromTheLiveFolder:
         _tree(work, self.MAIN)
         self._age(work, 500.0)
         assert _work_folder_detail(live, 1000.0, work) == ()
+
+
+class TestSchemaFromTheLiveFolder:
+    """The schema claim asks the folder the daemon runs from (Session 502).
+
+    Driven at real stand-in scripts under ``tmp_path`` rather than a
+    patched ``subprocess.run``, so the exit status, the two streams and
+    the executable bit all reach the reader the way the live folder's
+    ``check-migrations.sh`` delivers them.
+    """
+
+    @staticmethod
+    def _folder(root: Path, body: str, mode: int = 0o755) -> Path:
+        script = root / SCHEMA_SCRIPT
+        script.parent.mkdir(parents=True)
+        script.write_text(f"#!/usr/bin/env bash\n{body}\n", encoding="utf-8")
+        script.chmod(mode)
+        return root
+
+    @staticmethod
+    def _unit(folder: Path | str) -> UnitState:
+        return UnitState(True, "active", 1000.0, "4242", working_directory=str(folder))
+
+    WORK_MATCH = SchemaStatus("match", "022", "022", None)
+    WORK_AT_021 = SchemaStatus(
+        "mismatch", "022", "021", "database schema is at revision 021 but this code expects 022"
+    )
+
+    def test_a_match_reads_the_revision_off_the_script(self, tmp_path):
+        folder = self._folder(tmp_path, 'echo "schema at 021 (head)"; exit 0')
+        live = measure_folder_schema(folder)
+        assert live == FolderSchema(folder, "match", revision="021")
+        claim = check_schema(live, SchemaStatus("match", "021", "021", None))
+        assert claim.verdict == "match"
+        assert claim.measured == f"021, the head of {folder}"
+        assert claim.detail == ()
+
+    @pytest.mark.parametrize(("code", "verdict"), [(1, "mismatch"), (2, "unknown")])
+    def test_a_fault_carries_the_script_s_own_sentence(self, tmp_path, code, verdict):
+        folder = self._folder(tmp_path, f'echo "{verdict}: the reason" >&2; exit {code}')
+        live = measure_folder_schema(folder)
+        assert live.verdict == verdict
+        assert live.problem == f"{verdict}: the reason"
+        assert live.revision is None
+
+    def test_an_exit_status_outside_the_three_is_unknown(self, tmp_path):
+        folder = self._folder(tmp_path, "exit 7")
+        live = measure_folder_schema(folder)
+        assert live.verdict == "unknown"
+        assert "exited 7, none of the three" in live.problem
+
+    @pytest.mark.parametrize("mode", [None, 0o644])
+    def test_a_script_that_cannot_run_is_unknown(self, tmp_path, mode):
+        """Missing, and present but not executable: nothing looked."""
+        folder = tmp_path if mode is None else self._folder(tmp_path, "exit 0", mode)
+        live = measure_folder_schema(folder)
+        assert live.verdict == "unknown"
+        assert live.problem.startswith("cannot run")
+
+    def test_a_script_that_hangs_is_unknown(self, tmp_path):
+        folder = self._folder(tmp_path, "exec sleep 5")
+        live = measure_folder_schema(folder, timeout=0.2)
+        assert live.verdict == "unknown"
+        assert "did not answer within 0.2 s" in live.problem
+
+    @pytest.mark.parametrize("folder", ["", "relative/path"])
+    def test_a_unit_naming_no_absolute_folder_runs_nothing(self, folder):
+        """Falling back to the work folder would be the defect this fixes."""
+        with patch("sysadmin.ops_claims.subprocess.run") as run:
+            live = measure_live_schema(self._unit(folder))
+        run.assert_not_called()
+        assert live.verdict == "unknown" and live.folder is None
+        assert "WorkingDirectory" in live.problem
+
+    def test_the_unit_s_folder_is_the_one_asked(self, tmp_path):
+        folder = self._folder(tmp_path / "live", 'echo "schema at 021 (head)"')
+        assert measure_live_schema(self._unit(folder)).folder == folder
+
+    def test_a_branch_migration_applied_before_its_merge_is_a_mismatch(self, tmp_path):
+        """The original defect: the work folder matched, so the claim read green.
+
+        The live folder's script exits 1 because the database is at the
+        branch's ``022`` and the live head is ``021``; the daemon's next
+        restart would meet the guard.  Falsified by restoring the old
+        call, ``check_schema(status.verdict, ...)``, which reads ``match``.
+        """
+        live = FolderSchema(tmp_path / "live", "mismatch", problem="mismatch: at 022, expects 021")
+        claim = check_schema(live, self.WORK_MATCH)
+        assert claim.verdict == "mismatch"
+        assert claim.note == "mismatch: at 022, expects 021"
+        detail = _schema_work_folder_detail(live, self.WORK_MATCH, tmp_path / "work")
+        assert claim.detail == detail
+        assert "applied ahead of its merge" in detail[0]
+        assert "sysadmin-assistant-live.service" in detail[0]
+
+    def test_a_work_folder_behind_the_database_does_not_owe_a_restart(self, tmp_path):
+        live = FolderSchema(tmp_path / "live", "match", revision="021")
+        claim = check_schema(live, self.WORK_AT_021)
+        assert claim.verdict == "match"
+        assert "a commit here is blocked" in claim.detail[0]
+        assert "restart is not affected" in claim.detail[0]
+
+    def test_the_work_folder_says_nothing_when_the_daemon_runs_it(self, tmp_path):
+        live = FolderSchema(tmp_path, "mismatch", problem="x")
+        assert _schema_work_folder_detail(live, self.WORK_MATCH, tmp_path) == ()
+
+    def test_agreeing_folders_say_nothing(self, tmp_path):
+        live = FolderSchema(tmp_path / "live", "match", revision="022")
+        assert _schema_work_folder_detail(live, self.WORK_MATCH, tmp_path / "work") == ()
+
+    def test_check_all_asks_the_unit_s_folder(self, tmp_path):
+        """The wiring: ``check_all`` hands the unit to the schema claim."""
+        folder = self._folder(
+            tmp_path / "live", 'echo "mismatch: from the live folder" >&2; exit 1'
+        )
+        with (
+            patch("sysadmin.ops_claims.measure_unit", return_value=self._unit(folder)),
+            patch("sysadmin.ops_claims.schema_status", return_value=self.WORK_MATCH),
+        ):
+            claims = {claim.key: claim for claim in check_all(Path("/nonexistent/STATUS.md"))}
+        assert claims["schema"].verdict == "mismatch"
+        assert claims["schema"].note == "mismatch: from the live folder"
 
 
 def _tree(root, modules: dict[str, str]):
