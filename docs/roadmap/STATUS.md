@@ -1,5 +1,5 @@
 # Project Status Dashboard
-**Last Updated**: 2026-12-08
+**Last Updated**: 2026-12-10
 
 > **The box as it stands.** This block holds only the claims
 > `scripts/check-ops-claims.sh` re-measures at every preflight, one
@@ -8,14 +8,15 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-08 06:59:37**
+> **Deploy.** The daemon restarted at **2026-12-10 21:45:48**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`
-> (`2eaecf9`, pull request #29). Session 498 started
-> `sysadmin-assistant-live.service` after the merge rather than wait for
-> its timer, and it sent the daemon TERM for the changed `sysadmin/`.
-> The box had booted at 06:34:59. The units have named the live folder
-> since the owner installed them on 2026-12-07 (question 23's ruling,
+> (`e2ae46d`, pull request #34). The live folder's timer moved it from
+> `9f07fb7` at 21:45:35 and sent the daemon TERM for the changed
+> `sysadmin/`; `/api/health` answered from the new process at 21:45:49.
+> The box had booted at 20:44:06, and the daemon first started at
+> 20:44:24. The units have named the live folder since the owner
+> installed them on 2026-12-07 (question 23's ruling,
 > estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`), and the timer
 > moves it to `origin/main` every 15 minutes. A branch checked out in
 > the work folder is not live at a restart: since Session 498 the

@@ -10,6 +10,20 @@
 
 ---
 
+## Session 503: an estate message logged (2026-12-10)
+
+- [ ] **Declare `dotfiles-memory-timer` in `services.yaml` when its
+      units exist.** dotfiles adds `dotfiles-memory.service` and
+      `dotfiles-memory.timer` (oneshot, hourly; their ADR-0018), which
+      commit Claude Code's memory notes to a local git store; a failed
+      run means that history stopped. Estate message
+      `336ba61c-4b98-4b8c-9709-6b0da91ce0ff` suggests `project:
+      dotfiles`, `role: schedule`, `kind: timer`, user scope,
+      `controllable: false`, beside `dotfiles-live-timer`. Trigger:
+      `systemctl --user list-unit-files 'dotfiles-memory*'` lists them,
+      after the owner pushes dotfiles and runs `install.sh`; at
+      2026-12-10 23:33 it lists none. Default meanwhile: undeclared.
+
 ## Session 502: STATUS.md's opening block, stale after the restart (2026-12-10)
 
 - [ ] **Re-measure STATUS.md's opening block.** At 2026-12-10 the
@@ -20,21 +34,12 @@
       Second concern, found while Session 502 measured the test count;
       not worked. Default meanwhile: the preflight names them each
       sitting.
-
-## Session 501: the preflight's schema claim reads the wrong folder (2026-12-08)
-
-- [x] **`check_schema` in `sysadmin/ops_claims.py` reads the work
-      folder's Alembic head, not the live folder's.** Its claim, "Live
-      schema at packaged head", is about the daemon's next restart, and
-      the daemon runs the live folder. Inside the window `CLAUDE.md`'s
-      "When a session applies its migration" names, it reads green while
-      a restart would meet the guard. Fix as `check_deploy` was in
-      Session 498: run the live folder's `scripts/check-migrations.sh`.
-      Default meanwhile: the rule's step 2 runs that command by hand.
-      *Done by Session 502 (2026-12-10, `21462a6`): the claim runs the
-      unit's `WorkingDirectory`'s own script and reads the verdict off
-      its exit status; the detail names the merge when the work folder
-      matches and the live folder does not.*
+      *Done by Session 503 (2026-12-10): the Deploy paragraph names the
+      21:45:48 start, the live folder's timer moving it to `e2ae46d`
+      (pull request #34) and sending TERM; the 20:44:06 boot came
+      first. The alerts needed no edit: `venture-pipeline degraded`
+      closed at 21:55 and `Estate scan stale` at 21:45, and the count
+      read 3 again at 23:31, the three the block names.*
 
 ## Session 500: the boot races' fixes, read at the next boot (2026-12-08)
 

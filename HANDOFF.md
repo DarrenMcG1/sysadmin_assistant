@@ -1,8 +1,8 @@
-# Handoff — 2026-12-10 (Session 502)
+# Handoff — 2026-12-10 (Session 503)
 
 ## Next action
 
-Re-measure STATUS.md's opening block (daemon start, unresolved alerts, open rows named), the Session 502 row in tasks.md. *(For: session)*
+Read Session 500's boot row in tasks.md against the 20:44 boot of 2026-12-10, and drop the two boot titles from STATUS.md if neither opened. *(For: session)*
 
 ## Scheduled action
 
@@ -16,6 +16,31 @@ Re-measure STATUS.md's opening block (daemon start, unresolved alerts, open rows
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 503: STATUS.md's opening block re-measured
+
+The handoff's Next action. On branch
+`session-503-status-deploy-remeasure` cut from `main` at `e2ae46d`.
+Docs only.
+
+- **The restart was the deploy, not a fault.** The box booted at
+  20:44:06; the daemon started at 20:44:24; at 21:45:35 the live
+  folder's timer moved it `9f07fb7..e2ae46d` (pull request #34) and
+  sent TERM, and the new process answered at 21:45:49. The Deploy
+  paragraph says so; every claim reads `ok`.
+- **The alerts needed nothing**: the two extra rows Session 502 saw
+  were boot rows that closed on their own (`Estate scan stale` at
+  21:45, `venture-pipeline degraded` at 21:55), and the count is 3,
+  the three the block names.
+- **Seen, not worked (the Next action)**: of the alerts opened since
+  the 20:44 boot, neither `Log error: alfred-backend.service` nor
+  `dotfiles-live-timer critical` is among them, which is what Session
+  500's row waits on.
+- **Estate message logged**: dotfiles' `336ba61c-4b98-4b8c-9709-6b0da91ce0ff`
+  (a `dotfiles-memory` unit pair for `services.yaml`) is Session 503's
+  row in `tasks.md`, triggered by the units existing; closed, naming
+  the row.
+- Removed Session 501's ticked row; ticked Session 502's.
 
 ## Session 502: the schema claim asks the live folder
 
