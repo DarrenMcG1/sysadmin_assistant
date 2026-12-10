@@ -40,8 +40,9 @@ Six rules, three of them the opposite of the obvious implementation:
 3. **Two kinds of check, and conflating them would have you edit the
    wrong artefact.**  A ``claim`` compares the document against the box —
    a mismatch means the *document* is stale.  A ``state`` check compares
-   the box against this checkout — a mismatch means the *box* is stale,
-   and no wording in STATUS.md would fix it.  They print together because
+   the box against the code the daemon runs — the folder its unit names,
+   the live folder since 2026-12-07 — and a mismatch means the *box* is
+   stale, and no wording in STATUS.md would fix it.  They print together because
    they are read together at the top of a sitting, and they are separate
    fields because the remedies are opposites.
 
@@ -329,7 +330,7 @@ import argparse
 import ast
 import functools
 import re
-import subprocess  # noqa: S404 — a read-only `systemctl show` and a `pytest --collect-only`
+import subprocess  # noqa: S404 — read-only: `systemctl show`, `pytest --collect-only`, the schema check
 import sys
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, replace
@@ -344,6 +345,7 @@ from sysadmin.core.config import REPO_ROOT, get_config
 from sysadmin.core.escalation import humanise_hours
 from sysadmin.core.schema_guard import (
     EXIT_STATUS,
+    SchemaStatus,
     SchemaVerdict,
     schema_status,
 )
@@ -365,6 +367,18 @@ PACKAGE = "sysadmin"
 #: the one fact :func:`daemon_modules` cannot derive: what systemd starts
 #: is stated in the unit file, not in the source.
 DAEMON_ROOT_MODULE = f"{PACKAGE}.main"
+
+#: The script that answers "is the database at this folder's head?", as
+#: a path under the folder.  The schema claim runs the copy in the folder
+#: the daemon runs from, through that folder's own virtualenv, so the
+#: answer is the one the daemon's ``schema_guard`` would give at its next
+#: start rather than this checkout's.
+SCHEMA_SCRIPT = Path("scripts") / "check-migrations.sh"
+
+#: How long the schema script may take.  Measured 2026-12-10 at 0.27 s
+#: against the live folder; the bound is for a database that hangs rather
+#: than refuses, which would otherwise hang the preflight with it.
+SCHEMA_TIMEOUT_SECONDS = 30.0
 
 #: How many open alert titles are printed before the rest are counted.
 #: A cap that drops rows silently is the roll-up defect ``SNAG-ESTATE-001``
@@ -1998,7 +2012,7 @@ def check_migration_head(region: str, region_problem: str, head: str | None) -> 
     Deliberately not the same question as :func:`check_schema` below, and
     the pair is what makes the answer complete: this one catches a
     migration written since the table row was, and that one catches a
-    migration nobody applied.  A document, a checkout and a database are
+    database the daemon's folder does not match.  A document, a checkout and a database are
     three parties and two comparisons.
     """
     documented, doc_problem = (
@@ -2122,24 +2136,160 @@ def check_daemon_start(region: str, region_problem: str, unit: UnitState) -> Cla
     )
 
 
-def check_schema(status_verdict: Verdict, current: str | None, problem: str | None) -> Claim:
-    """Is the live database at this checkout's head — the box, not the block.
+@dataclass(frozen=True)
+class FolderSchema:
+    """What one folder's schema script said about the database.
+
+    Attributes:
+        folder: the folder whose script ran, or ``None`` when the unit
+            named no folder to run it in.
+        verdict: the script's exit status, read back through
+            :data:`EXIT_STATUS`; any other way of not answering is
+            ``unknown``.
+        revision: the revision both sides agree on, only on ``match``.
+        problem: the script's own sentence on a fault, or why it could
+            not be run.  Empty only on ``match``.
+    """
+
+    folder: Path | None
+    verdict: Verdict
+    revision: str | None = None
+    problem: str = ""
+
+
+def unit_folder(unit: UnitState) -> tuple[Path | None, str]:
+    """The absolute folder the unit runs from, or ``None`` and why not.
+
+    Never this checkout by default: a fall back to the work folder is the
+    defect the deploy and schema claims were both fixed for.
+    """
+    folder = Path(unit.working_directory) if unit.working_directory else None
+    if folder is None or not folder.is_absolute():
+        return None, (
+            f"{OWN_UNIT} names no absolute WorkingDirectory "
+            f"({unit.working_directory or 'none'}), so where its code is read from is unmeasured"
+        )
+    return folder, ""
+
+
+#: The three verdicts, typed, for reading an exit status back through
+#: :data:`EXIT_STATUS` (whose keys are plain strings).
+_VERDICTS: tuple[Verdict, ...] = ("match", "mismatch", "unknown")
+
+#: The script's one line on ``match``: ``schema_guard.main``'s wording.
+_SCHEMA_MATCH_LINE = re.compile(r"^schema at (\S+) \(head\)$")
+
+
+def measure_folder_schema(
+    folder: Path, timeout: float = SCHEMA_TIMEOUT_SECONDS
+) -> FolderSchema:
+    """Run ``folder``'s schema script and read its verdict off the exit status.
+
+    The folder's own script and so its own virtualenv, ``alembic/`` and
+    ``config.yaml``: this checkout's ``schema_status()`` reading the live
+    folder's migrations would be a second interpreter answering for the
+    daemon's.  An exit status outside the three, a script that cannot be
+    run and one that does not answer in time are all ``unknown``.
+    """
+    script = folder / SCHEMA_SCRIPT
+    try:
+        result = subprocess.run(  # noqa: S603 — a fixed path under the unit's folder, no shell
+            [str(script)],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return FolderSchema(
+            folder, "unknown", problem=f"{script} did not answer within {timeout:g} s"
+        )
+    except OSError as exc:
+        return FolderSchema(folder, "unknown", problem=f"cannot run {script}: {exc}")
+
+    verdict = next((word for word in _VERDICTS if EXIT_STATUS[word] == result.returncode), None)
+    said = (result.stdout.strip() if verdict == "match" else result.stderr.strip()) or ""
+    if verdict is None:
+        return FolderSchema(
+            folder,
+            "unknown",
+            problem=f"{script} exited {result.returncode}, none of the three statuses"
+            + (f": {said}" if said else ""),
+        )
+    if verdict == "match":
+        found = _SCHEMA_MATCH_LINE.match(said)
+        return FolderSchema(folder, "match", revision=found.group(1) if found else said or None)
+    return FolderSchema(
+        folder, verdict, problem=said or f"{script} exited {result.returncode} and said nothing"
+    )
+
+
+def measure_live_schema(unit: UnitState) -> FolderSchema:
+    """The schema script of the folder ``unit`` runs from."""
+    folder, problem = unit_folder(unit)
+    if folder is None:
+        return FolderSchema(None, "unknown", problem=unit.problem or problem)
+    return measure_folder_schema(folder)
+
+
+def check_schema(live: FolderSchema, work: SchemaStatus) -> Claim:
+    """Is the database at the head of the code the daemon runs — the box, not the block.
 
     ``SNAG-DB-005`` ran for 23 hours because nothing asked this until a
     restart did.  The pre-commit hook blocks on it and postflight warns;
     this is the third moment, and it is the earliest one: a sitting that
     opens with the database behind is a sitting whose first restart kills
     the daemon.
+
+    **The folder asked is the one the unit runs from**, the live folder
+    since 2026-12-07, and the question goes to that folder's own
+    ``scripts/check-migrations.sh``.  Until Session 502 this read the work
+    folder's head, so a branch's migration applied ahead of its merge
+    read ``match`` while the daemon's next restart would meet the guard
+    (``CLAUDE.md``, "When a session applies its migration").  The
+    pre-commit hook and postflight still ask the work folder, which is
+    right for them: they guard a commit, not a restart.  When the two
+    folders answer differently, ``detail`` says which way round.
     """
-    return Claim(
-        "schema",
-        "Live schema at packaged head",
-        "state",
-        None,
-        current,
-        status_verdict,
-        problem or "",
-    )
+    label = "Live schema at packaged head"
+    detail = _schema_work_folder_detail(live, work)
+    if live.verdict == "match":
+        measured = f"{live.revision}, the head of {live.folder}"
+        return Claim("schema", label, "state", None, measured, "match", "", detail)
+    return Claim("schema", label, "state", None, None, live.verdict, live.problem, detail)
+
+
+def _schema_work_folder_detail(
+    live: FolderSchema, work: SchemaStatus, work_root: Path | None = None
+) -> tuple[str, ...]:
+    """Name a disagreement between the daemon's folder and this checkout.
+
+    Empty when the daemon runs this checkout, when the unit named no
+    folder, and when the two verdicts agree.  The window case is the
+    one ``CLAUDE.md`` writes a rule for: the work folder at the
+    database's revision and the live folder not, because a branch's
+    migration is applied and not yet merged.  Its remedy is the merge
+    and the live folder's update, never the ``upgrade`` the script's own
+    sentence names.
+    """
+    work_root = work_root or REPO_ROOT
+    if live.folder is None or live.folder.resolve() == work_root.resolve():
+        return ()
+    if live.verdict == work.verdict:
+        return ()
+    if work.verdict == "match" and live.verdict == "mismatch":
+        return (
+            f"the work folder's head {work.head} is the database's revision — a branch's "
+            "migration applied ahead of its merge: merge it and start "
+            "sysadmin-assistant-live.service, or downgrade on the branch "
+            "(CLAUDE.md, \"When a session applies its migration\")",
+        )
+    if live.verdict == "match" and work.verdict == "mismatch":
+        return (
+            f"the work folder disagrees ({work.problem}) — a commit here is blocked, "
+            "and the daemon's restart is not affected",
+        )
+    return (f"the work folder reads {work.verdict}: {work.problem or 'no reason given'}",)
 
 
 def check_deploy(unit: UnitState) -> Claim:
@@ -2186,18 +2336,9 @@ def check_deploy(unit: UnitState) -> Claim:
             "unknown",
             unit.problem or f"{OWN_UNIT} reports no ActiveEnterTimestamp",
         )
-    folder = Path(unit.working_directory) if unit.working_directory else None
-    if folder is None or not folder.is_absolute():
-        return Claim(
-            "deploy",
-            label,
-            "state",
-            None,
-            None,
-            "unknown",
-            f"{OWN_UNIT} names no absolute WorkingDirectory "
-            f"({unit.working_directory or 'none'}), so where its code is read from is unmeasured",
-        )
+    folder, folder_problem = unit_folder(unit)
+    if folder is None:
+        return Claim("deploy", label, "state", None, None, "unknown", folder_problem)
     root = folder / PACKAGE
     sweep = sweep_sources(root)
     if sweep.problem:
@@ -2816,7 +2957,7 @@ def check_all(path: Path | None = None, now: datetime | None = None) -> list[Cla
     moment = now or datetime.now().astimezone()
 
     return [
-        check_schema(status.verdict, status.current, status.problem),
+        check_schema(measure_live_schema(unit), status),
         check_deploy(unit),
         check_routes(region_text, region_problem),
         check_tests(region_text, region_problem),
