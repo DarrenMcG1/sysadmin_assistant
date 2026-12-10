@@ -4,15 +4,26 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-08
+> **Last Updated**: 2026-12-10
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
 ---
 
+## Session 502: STATUS.md's opening block, stale after the restart (2026-12-10)
+
+- [ ] **Re-measure STATUS.md's opening block.** At 2026-12-10 the
+      preflight's claims read three stale: the daemon start (the block
+      says 2026-12-08 06:59:37, the unit 2026-12-10 20:44:24, a restart
+      nothing recorded), and the unresolved alerts at 5 against 3, with
+      `venture-pipeline degraded` and `Estate scan stale` unnamed.
+      Second concern, found while Session 502 measured the test count;
+      not worked. Default meanwhile: the preflight names them each
+      sitting.
+
 ## Session 501: the preflight's schema claim reads the wrong folder (2026-12-08)
 
-- [ ] **`check_schema` in `sysadmin/ops_claims.py` reads the work
+- [x] **`check_schema` in `sysadmin/ops_claims.py` reads the work
       folder's Alembic head, not the live folder's.** Its claim, "Live
       schema at packaged head", is about the daemon's next restart, and
       the daemon runs the live folder. Inside the window `CLAUDE.md`'s
@@ -20,6 +31,10 @@
       a restart would meet the guard. Fix as `check_deploy` was in
       Session 498: run the live folder's `scripts/check-migrations.sh`.
       Default meanwhile: the rule's step 2 runs that command by hand.
+      *Done by Session 502 (2026-12-10, `21462a6`): the claim runs the
+      unit's `WorkingDirectory`'s own script and reads the verdict off
+      its exit status; the detail names the merge when the work folder
+      matches and the live folder does not.*
 
 ## Session 500: the boot races' fixes, read at the next boot (2026-12-08)
 
@@ -73,24 +88,6 @@
 Opened on estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`; the
 move itself is the question-23 row under Session 459.
 
-- [x] **A migration applied on a branch is ahead of the live daemon
-      until the merge.** Nothing applies migrations (`core/schema_guard.py`
-      refuses a start against a schema its code was not written for), and
-      sessions apply theirs on the branch. Now the daemon runs merged code,
-      so a restart between that and the merge meets the guard. Default
-      meanwhile: no `alembic upgrade` in `live-update`; a known issue
-      until one bites. *Left by Session 497 though the owner's pick
-      named it: applying a migration only at the merge, from
-      `live-update`, would starve the branch, whose box tests at push run
-      against the box's database and need the schema already applied.
-      So the fix is a rule for when a session applies its migration, not
-      code in the script.* *Session 498: the preflight's schema claim
-      (`check_schema`, "Live schema at packaged head") is justified by
-      the daemon's next restart but reads the work folder's Alembic
-      head, so it belongs to this row; left as it is.* *Done by Session
-      501 (2026-12-08): the rule is `CLAUDE.md`'s "When a session applies
-      its migration". The `check_schema` half moved to its own row under
-      Session 501.*
 - **A box test asking `:8500` about a branch's new behaviour fails
       at push until the merge**, because the daemon serves the live
       folder. Default: such a test lands with the merge that serves it,

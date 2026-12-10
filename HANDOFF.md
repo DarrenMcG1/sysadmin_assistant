@@ -1,8 +1,8 @@
-# Handoff — 2026-12-08 (Session 501)
+# Handoff — 2026-12-10 (Session 502)
 
 ## Next action
 
-Make the preflight's schema claim read the live folder's Alembic head, the Session 501 row in tasks.md, as Session 498 did for the deploy claim. *(For: session)*
+Re-measure STATUS.md's opening block (daemon start, unresolved alerts, open rows named), the Session 502 row in tasks.md. *(For: session)*
 
 ## Scheduled action
 
@@ -16,6 +16,39 @@ Make the preflight's schema claim read the live folder's Alembic head, the Sessi
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 502: the schema claim asks the live folder
+
+The handoff's Next action. On branch `session-502-schema-claim-live`
+cut from `main` at `9f07fb7`.
+
+- **The fix** (`21462a6`): `check_schema` in `sysadmin/ops_claims.py`
+  runs `<WorkingDirectory>/scripts/check-migrations.sh`, the unit's
+  folder read by the `unit_folder` helper the deploy claim now shares,
+  and maps exit 0/1/2 back through `EXIT_STATUS`. A unit naming no
+  absolute folder, a script that cannot run, a 30 s timeout and any
+  other exit are `unknown`. Driven live: `021, the head of
+  ~/.local/share/sysadmin-assistant-live`, 0.27 s.
+- **Fork**: the folder's own script, not `packaged_head` called here
+  on the live `alembic/`, which would be this checkout's code and
+  `config.yaml` answering for the daemon's. Checked first that the
+  live venv's `sysadmin` resolves to the live folder, not the work one.
+- **The window's detail**: when the work folder matches and the live
+  folder does not, the claim names the merge and the live unit's start
+  rather than the script's own `alembic upgrade` remedy, which is wrong
+  there. The pre-commit hook and postflight still ask the work folder.
+- **Tests**: 15 in `TestSchemaFromTheLiveFolder`, at real stand-in
+  scripts under `tmp_path`. The wiring test went red when `check_all`
+  was put back on the work folder's verdict, then green on restore.
+- **Second concern, recorded not worked**: STATUS.md's opening block
+  reads stale on the daemon start and the alerts (5 open against 3).
+  Its row is under Session 502 in `tasks.md`, and it is the Next action.
+  The test count, which this change moved, is re-measured at 4867.
+- Removed Session 496's ticked migration row; ticked Session 501's.
+- Estate messages `07b41c2f` (the estate's per-commit scan and 90-day
+  purge) and `671e2471` (a `timed` kind on the sessions runs route,
+  which the judge prints as any other) are flagged no-action: read, not
+  logged; the estate's weekly sweep closes them.
 
 ## Session 501: when a session applies its migration
 
@@ -362,141 +395,3 @@ cut from `main` at `eeb8d79` after pull request #18 merged.
   logged them, so no task here changes.
 - **Sessions 474 and 475 deleted** from HANDOFF.md to keep it under 500
   lines; they are in git at `eeb8d79`.
-
-## Session 491: SNAG-SYSD-011 fixed, the push held by the box half
-
-The Next action Session 490 left. Branch
-`session-491-reset-failed-run`: `f37e38b` (code) and `a46f0ae` (docs),
-**not pushed**.
-
-- **Fixed**: `_failed_run_reset` in `sysadmin/monitor/agent.py`. A
-  timer's triggered unit at rest that exited (`ExecMainCode=1`) with a
-  nonzero status not in `SuccessExitStatus` reads `critical`, with a
-  `reason`; `last_result` stays systemd's raw `Result`, because the
-  advice row prints it as "systemd records Result=…".
-- **The cause is witnessed now, and Session 490's lead was wrong.** A
-  named `reset-failed` on a unit its timer holds gives the live shape
-  (`inactive`, `success`, exit 1/1); a `daemon-reload` alone left the
-  unit `failed`. Who reset the four is still unknown. A unit with no
-  timer is dropped on the reset and reloads with zeros, so it cannot
-  witness this.
-- **Rejected**: reading any nonzero `ExecMainStatus`, because a killed
-  process stores its signal number there; building for `ExecStart=-`,
-  because no declared timer uses one (stated limit in the snag).
-- **Live**: restarted at 09:39:51 GMT (standing ruling of 2026-10-21);
-  the 09:44:51 poll read the four `critical` and opened alerts
-  `030fd5ca`, `1b135fc0`, `c049c3bb` and `501cbb8f`, which close at each
-  unit's next good run. The other 20 timers are unchanged.
-- **Pushed after the owner reran** estate-manager-sweep and -review at
-  10:17 GMT (both exited 0). The second push met two new reds: the
-  README's "~4,100 tests" drifted past 15 % (now ~4,800), and the
-  sweep's JSON witness, because the sweep `print`s its summary after
-  logging it, so its newest record is plain text by design. Put to the
-  owner unmarked (`docs/conventions/leans/2026-12-07-sweep-json-witness.md`,
-  this repository's first option-trial record); he picked narrowing the
-  witness here (`d98b522`). Estate-manager told for information,
-  `91ca27df-9605-4428-a5d3-78b6a22ba77b`.
-- **The first push was refused** on the two known `SNAG-TEST-024` reds
-  (estate-manager-sweep and -review's JSON witnesses); everything else
-  passed: 4590 in the blind half, ruff, mypy. Estate message
-  `31cee4cb-de3f-42ec-9f24-711ddc0b1523` is still open; the reruns are
-  theirs or the owner's. Default meanwhile: the branch waits, and the
-  2026-12-14 06:00 runs clear it if nobody reruns sooner.
-- **The daemon runs this branch's code, unmerged.** A restart from
-  `main` drops the fix: the four would read `ok` again and their alerts
-  close as recovered. A session before the merge (tonight's 18:31 UTC
-  reading included) branches from `main`, not from this tip, or its
-  push carries `f37e38b` into the same red box half. The hashes here
-  change at the rebase merge, as earlier entries' did.
-- **Pull request #18 stays open for the owner's review**:
-  `sysadmin/monitor/systemd.py` is on estate-manager's enforced-path
-  list, so no session merges it.
-- **Opened `SNAG-SVC-009`** (P3): `/api/services/actions`' timer row
-  still keys on `Result` alone.
-- **Close note on `478ab8a7-5d46-4b47-9a93-369cadb65a43`**
-  (estate-auditor): logged on their task to make the progress run wait
-  for Postgres, then rerun the week of 2026-11-30. It names where they
-  logged it, so no task here changes.
-- **Sessions 472 and 473 deleted** from HANDOFF.md to keep it under 500 lines;
-  it is in git at `44c8658`.
-
-## Session 490: the first 06:00 runs read, and four failures masked
-
-The Next action Session 489 left; prose only. Pull request on branch
-`session-490-first-0600-runs`.
-
-- **Both runs failed, and we read them `ok`.** The box was off at
-  06:00, so `Persistent=true` ran both at boot, 07:54:10 GMT, before
-  PostgreSQL came up at 07:54:17; each exited 1. So did
-  `estate-manager-review` and `go-to-market-advance`. All four read
-  `ok` with `triggered_exit_status: "1"`, because the units' `Result`
-  was reset to `success` before our first poll. Likely cause, not
-  witnessed: `startplasma-wayland` carries `ResetFailed` and asked for
-  a manager reload at 07:54:21. Recorded as `SNAG-SYSD-011` (P2) and a
-  task under Session 490; not fixed here, one concern.
-- **Session 480's row ticked** with that reading; `unmonitored` is 0.
-  The sweep had no tasks.md row (Session 477's check lived only here),
-  so its reading is this entry: declared, not `unmonitored`, its run
-  failed.
-- **The box half is red on two JSON witnesses**, the sweep and the
-  review, both on `SNAG-TEST-024`'s misleading wording: the runs
-  crashed, the declarations are not stale. Clears at their next good
-  run (2026-12-14 06:00, or a manual start by their owner). A code push
-  before then meets this red.
-- **Filed** at the three owners: estate-auditor
-  `478ab8a7-5d46-4b47-9a93-369cadb65a43`, estate-manager
-  `31cee4cb-de3f-42ec-9f24-711ddc0b1523`, go-to-market
-  `18298d32-b1a6-42c1-a36b-892240358029`. Rerunning is theirs.
-- **Session 471 deleted from HANDOFF.md** to keep it under 500 lines;
-  it is in git at `c841be7`.
-- **Tidied tasks.md**: removed the rows Session 489 ticked, and ticked
-  the enforced-path row it marked done but left unboxed.
-
-## Session 489: Session 459's two open rows read and ticked
-
-The Next action Session 488 left; prose only. Pull request on branch
-`session-459-rows-read`.
-
-- **The pull-request trial row was answered**: this repository is on
-  dotfiles' trial list (`7cf77ef`, 2026-11-27, their ADR-0016), one of
-  seven, and sessions merged pull requests #10 to #14 here yesterday.
-- **The enforced path list row was answered**: estate-manager's list
-  names seven paths here, the live-folder copy matches the work tree,
-  and dotfiles' `no-listed-merge.sh` is wired. It departs from this
-  repository's recommendation: `services.yaml` and `monitor/agent.py`
-  (the `auto_restart` branch) are not on it, so they merge on trust;
-  `sysadmin/units/**`, `core/auth.py` and `core/api_token.py` are on
-  it. Recorded in the row, not refiled: the list is the owner's.
-- **The handoff was 515 lines**, over Rule 2's 500; Sessions 469 and
-  470 were deleted, as Session 482 logged the rule now asks. They are
-  in git at `674429d`.
-- **Moved here from Scheduled action, now due** (06:00 has passed):
-  `GET /api/sysadmin/status` should read
-  `estate-auditor-progress-timer` `ok` (task under Session 480); and
-  `uv run pytest -m box tests/test_services_registry.py -k sweep`
-  should pass rather than skip, with `GET /api/units/status` no longer
-  listing `estate-manager-sweep` `unmonitored`.
-
-## Session 488: the first real item-4 page walked, three limbs of four
-
-The Next action Session 487 left; prose only. Pull request on branch
-`item-4-walk`.
-
-- **It paged once, as built.** Run `077085a1` (imbabots housekeeping)
-  ended `failed` at 20:02:23 UTC; alert `a0a47ffa` opened at 20:31:24,
-  `critical`, `alert_kind` `scheduled-session`; the bus carried it at
-  20:31:25; the 21:31 pull raised nothing. The timer read `ok`, so the
-  double page Session 484 feared did not happen for this kind of
-  failure: the launcher exited 0 and only the run instance failed.
-- **The fault is estate-manager's and visible to them**: their launcher
-  held a transaction open while the session ran and PostgreSQL ended
-  it (`IdleInTransactionSessionTimeout` on the `branch` update). The
-  run's row says so, so nothing was filed.
-- **Left**: the close, due 18:31 UTC 2026-12-07 (Scheduled action).
-  STATUS.md's alert count (4 against 3) mends itself then, so it was
-  not edited.
-- Estate message `671e2471` (for information: a new run kind, `timed`)
-  is left for estate-manager's weekly sweep, as `90dc0b76` was. Read
-  against `judge_session_runs`: it filters on outcome alone and puts
-  the kind into the message as a word, so a failed `timed` run pages
-  as "A scheduled timed session"; nothing here needs to change.

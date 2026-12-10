@@ -36,9 +36,9 @@ Six rules, three of them the opposite of the obvious implementation:
    database that will not answer, and a unit systemd has never heard of.
 3. **Two kinds of check, because the remedies are opposites.** A `claim`
    compares the document against the box, so a mismatch means the
-   *document* is stale; a `state` check compares the box against this
-   checkout, so a mismatch means the *box* is, and no wording would fix
-   it. The state checks run even when STATUS.md cannot be read at all.
+   *document* is stale; a `state` check compares the box against the
+   code the daemon runs, the folder its unit names, so a mismatch means
+   the *box* is, and no wording would fix it. The state checks run even when STATUS.md cannot be read at all.
 4. **The deploy check compares file mtimes, never commit times**, and the
    obvious version was wrong on the day it was written: the daemon
    entered active at 09:58:28 and the newest commit touching `sysadmin/`
@@ -80,7 +80,16 @@ Six rules, three of them the opposite of the obvious implementation:
    restart owed that the restart could not serve. A unit naming no
    folder is `unknown`, and a newer work-folder module is named on the
    `match` as waiting on the merge (`SNAG-SYSD-013` is that line's
-   limit).
+   limit). **The schema check asks the same folder** (Session 502,
+   2026-12-10): it runs that folder's own `scripts/check-migrations.sh`,
+   through its own virtualenv, and reads the verdict off the exit
+   status. It read the work folder's head until then, so a branch's
+   migration applied ahead of its merge read `match` while the next
+   restart would meet `schema_guard`. Calling `packaged_head` on the
+   live folder's `alembic/` from here was rejected: it would be this
+   checkout's code and config answering for the daemon's. The pre-commit
+   hook and postflight still ask the work folder, since they guard a
+   commit, and the claim's detail names the two folders disagreeing.
 5. **A *fall* in the unresolved-alert count is the founding case.**
    Equality, or a rise, is the rule anyone would write. This snag exists
    because `SNAG-DB-002`'s eight collation rows resolved themselves at
