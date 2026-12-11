@@ -1,5 +1,5 @@
 # Project Status Dashboard
-**Last Updated**: 2026-12-10
+**Last Updated**: 2026-12-11
 
 > **The box as it stands.** This block holds only the claims
 > `scripts/check-ops-claims.sh` re-measures at every preflight, one
@@ -72,20 +72,15 @@
 > turn over most mornings, so the count and names above will drift, and
 > the preflight reports each drift.
 >
-> **Each boot opens rows that close on their own.** After the 06:35
-> boot on 2026-12-08, `Log error: alfred-backend.service — Failed to
-> start Alfred backend (FastAPI/uvicorn).` opened at `warning` at 06:36
-> UTC and closed at 06:52. The unit's pre-start migration tried
-> PostgreSQL at 06:35:09, five seconds before it listened, and the
-> restart at 06:35:15 came up. The same title followed each of the last
-> 12 boots. `dotfiles-live-timer critical` opened at 06:40 and closed at
-> 06:45: all five live updaters fetched before DNS resolved, and only
-> dotfiles' exits 1 on a failed fetch. `venture-pipeline degraded`
-> followed 5 of the last 12 boots and closes about an hour after it
-> opens: venture-assistant's dedupe heartbeat goes stale while the box
-> is off. The fixes are the units' owners': filed at Alfred as message
-> `6fd235af-d29e-4d2b-a092-94410841584a` and at dotfiles as
-> `72c77c82-6ddc-45a5-b66c-f71f1b55b89b`.
+> **A boot opens a row that closes on its own.** `venture-pipeline
+> degraded` followed 5 of 12 boots up to 2026-12-08, and the 20:44 boot
+> on 2026-12-10, where it opened at 20:59 UTC and closed at 21:55:
+> venture-assistant's dedupe heartbeat goes stale while the box is off.
+> The two other boot rows stopped at that boot, their owners' fixes
+> in place: `alfred-backend.service` waited 6 s for PostgreSQL before
+> its migration, and dotfiles' live updater met the same DNS failure,
+> retried and finished, so neither `Log error: alfred-backend.service`
+> nor `dotfiles-live-timer critical` opened.
 >
 > **Two titles flap and are set aside from that count.** `High VRAM
 > usage on AMD Radeon RX 7900 XTX` is declared flapping
