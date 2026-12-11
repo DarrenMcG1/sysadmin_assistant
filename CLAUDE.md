@@ -579,11 +579,14 @@ measured to settle them.
 `~/projects/estate-manager/docs/conventions/session-brief.md`**, section
 "Cross-repo friction is filed, not absorbed" (owner's ruling 2026-08-25,
 estate ADR-0041 and ADR-0042). The global `~/.claude/CLAUDE.md` now
-carries a short section of its own ("File cross-repo friction; do not
-absorb it") — this read "deliberately **not** in the global" until
-2026-09-23, which was true when written and stopped being true when the
-estate wrote the caps there (their ADR-0190). This is a pointer too, and
-the headline is all that belongs here.
+carries a rule of its own under *During the session*, "Cross-repo
+friction is filed, not absorbed", which leaves the recipe, the caps and
+the receiver default to the brief's §1. This read "deliberately **not**
+in the global" until 2026-09-23, when the estate wrote the caps there
+(their ADR-0190), and quoted that section as "File cross-repo friction;
+do not absorb it" until 2026-12-11 (estate-auditor's message
+`ae4a6fdb`, audit P). This is a pointer too, and the headline is all
+that belongs here.
 
 Headline: when a sitting hits friction crossing a repository boundary —
 another repository's state it could not read, a decision it could not
