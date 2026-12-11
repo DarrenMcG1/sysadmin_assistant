@@ -132,6 +132,31 @@ modelling an omission rather than a phantom. None retired. Previously 3892 + 8 o
 
 ## Recently Completed
 
+### Session 507 — the short journal window was Steam's (2026-12-11)
+
+- `Short journal window` opened at 08:15 UTC on 2026-12-11 (6.6 days
+  against the 7-day floor) and **closed at 17:47:39 by ageing, not by a
+  fix**: the journal's oldest record stayed at 2026-12-04 17:45:37, so
+  the window passed 7.0 days on its own. It reopens when the next flood
+  makes journald vacuum again.
+- **The cause is Steam's web helper.** It logs one line,
+  `eglGetMscRateANGLE: glXGetMscRateOML failed`, about 600,000 times an
+  hour, under the `steam` identifier in its `app-steam@….service`
+  user unit: 13,396,653 lines from 2026-12-04 to 2026-12-11. It ran
+  overnight on three nights: 23:00 on the 4th to about 11:00 on the
+  5th, 23:00 on the 5th to about 10:00 on the 6th, and 00:00 to about
+  08:15 on the 11th. What starts it is not established; powerdevil's
+  display events do not line up with its start or end.
+- Measured from the journal files' own headers, deduplicated by path:
+  the user files whose first record falls on the 5th and 6th hold
+  5.59 M entries each, 64 of the 90 files. Steam wrote 5.45 M and
+  5.53 M lines on those days. Each of those days took 32 files of about
+  92 MB, roughly 2.9 GB or a third of journald's 8G cap (set by Session
+  416 for a window near 30 days); the 9th, a quiet day, took 4.
+- Stopping it is the owner's call (`tasks.md`, Session 507).
+  `LogFilterPatterns=` cannot do it: `systemd.exec(5)` says it works
+  only in system services, and Steam is a per-user one.
+
 ### Session 498 — the deploy check reads the live folder (2026-12-08)
 
 - `sysadmin-check-claims`' deploy line sweeps the folder

@@ -10,29 +10,44 @@
 
 ---
 
+## Session 507: two concerns found while finding the short journal (2026-12-11)
+
+- [ ] **Owner: rule on stopping Steam's overnight journal flood.**
+      Steam's web helper logs `eglGetMscRateANGLE: glXGetMscRateOML
+      failed` about 600,000 times an hour on some nights (13.4 M lines,
+      2026-12-04 to 2026-12-11; STATUS.md, Session 507), and each such
+      day takes about a third of journald's 8G cap, so `Short journal
+      window` reopens. `LogFilterPatterns=` cannot help: `systemd.exec(5)`
+      says it works only in system services. Options to check before
+      choosing: leave it and accept the shorter window; a user drop-in
+      for `app-steam@.service` that quietens its standard error, if
+      systemd applies a template drop-in to KDE's transient
+      `app-steam@<id>.service`; or a Steam launch option that stops the
+      web helper logging. This repository does not write Steam's or the
+      session's unit config. Default meanwhile: the flood continues and
+      the window row opens and closes on its own.
+- [ ] **Account for `llama-server degraded` in STATUS.md's Alerts
+      paragraph.** Opened at `warning` at 21:44 UTC on 2026-12-11: 1.8 GiB
+      of `alfred-inference.service`'s VRAM evicted to GTT, the third such
+      row since 2026-11-28. The block names 3 rows and 4 are open, so the
+      preflight's alerts and open-titles checks read `no`. Second
+      concern, found by Session 507's ops-claims run; not worked.
+      Default meanwhile: the preflight names it each sitting.
+
 ## Session 504: an estate message logged (2026-12-11)
 
-- [x] **Fix CLAUDE.md's quote of the global friction heading.** The
-      section "Cross-repo friction is filed, not absorbed — a pointer"
-      quotes the global `~/.claude/CLAUDE.md` heading as "File
-      cross-repo friction; do not absorb it", which no longer exists;
-      the global now names it "Cross-repo friction is filed, not
-      absorbed". Fix the quote and keep the `POST …/api/estate/messages`
-      call, which carries this repository's sender id. From
-      estate-auditor's message `ae4a6fdb-42c7-46fa-9765-07e75eeffb95`
-      (audit P, the owner's ruling of 2026-12-11, cut list line 12).
-      Default meanwhile: the stale quote stands.
-      *Done by Session 506 (2026-12-11, `0aa59b2`): the pointer section
-      now names the global's rule "Cross-repo friction is filed, not
-      absorbed" under *During the session*, and records the old quote
-      as history; the POST recipe is unchanged.*
-- [ ] **Account for `Short journal window` in STATUS.md's Alerts
+- [x] **Account for `Short journal window` in STATUS.md's Alerts
       paragraph, or find why the journal is short.** Opened at
       `warning` at 08:15 UTC on 2026-12-11: the journal reaches back
       6.6 days, to 2026-12-04 17:45, under the 7-day floor; the block
       names 3 rows and 4 are open. Second concern, found by Session
       504's ops-claims run; not worked. Default meanwhile: the
       preflight names it each sitting.
+      *Done by Session 507 (2026-12-11): Steam's web helper logged
+      13.4 M copies of one EGL error line over three nights, filling
+      journald's 8G cap; written up in STATUS.md's Session 507 entry.
+      The row closed at 17:47:39 by ageing past 7.0 days, not by a fix,
+      so the Alerts paragraph owes it nothing now.*
 
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 
