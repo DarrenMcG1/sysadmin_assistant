@@ -1,8 +1,8 @@
-# Handoff — 2026-12-11 (Session 504)
+# Handoff — 2026-12-11 (Session 505)
 
 ## Next action
 
-Declare `dotfiles-memory-timer` in services.yaml as Session 503's row in tasks.md suggests, its units now enabled per dotfiles' message e3cdedae. *(For: session)*
+Fix CLAUDE.md's quote of the global friction heading, Session 504's first row in tasks.md, from estate-auditor's message ae4a6fdb. *(For: session)*
 
 ## Scheduled action
 
@@ -16,6 +16,25 @@ Declare `dotfiles-memory-timer` in services.yaml as Session 503's row in tasks.m
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 505: `dotfiles-memory-timer` declared
+
+The handoff's Next action. On branch `session-505-dotfiles-memory-timer`
+cut from `main` at `4431895`.
+
+- **The entry** (`b22fe74`): `dotfiles-memory-timer` in `services.yaml`,
+  in the shape dotfiles' message `336ba61c` suggested and beside
+  `dotfiles-live-timer`: `kind: timer`, user scope, `controllable:
+  false`. Before writing it: `list-unit-files` listed both units, the
+  timer active since 08:27, and the 19:00 run ended `status=0/SUCCESS`.
+- **No `log:` block**, the choice `planning-manager-pings-timer` made:
+  the script's 13 journal lines that day were all PRIORITY=6, so a
+  `warning` filter would store none. A failed run still shows, through
+  the unit's Result.
+- **Checked**: the 162 tests that read `services.yaml` pass, and
+  `load_services` against the live registry reads 61 services with the
+  new one resolved to project `dotfiles`.
+- Ticked Session 503's row; removed Session 500's ticked row.
 
 ## Session 504: the two boot rows dropped from STATUS.md
 

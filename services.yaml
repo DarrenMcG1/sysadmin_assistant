@@ -1056,6 +1056,21 @@ services:
     systemd: { unit: dotfiles-live.timer, scope: user }
     controllable: false
 
+  # Claude Code's auto-memory committed to a local git store every hour
+  # (dotfiles ADR-0018), declared on their estate message 336ba61c once
+  # e3cdedae said the units were enabled (install.sh, 2026-12-11 08:27).
+  # A oneshot, so the timer is watched and `kind: timer` reads the
+  # service's Result; a failure fails the unit, so a failed run means the
+  # memory history has stopped. An hour with no change exits 0. No `log:`
+  # block: the script prints COMMITTED and CURRENT at PRIORITY=6, 13 of
+  # 13 lines on 2026-12-11, so a `warning` filter would store none.
+  - project: dotfiles
+    name: dotfiles-memory-timer
+    role: schedule
+    kind: timer
+    systemd: { unit: dotfiles-memory.timer, scope: user }
+    controllable: false
+
   # --- Host services --------------------------------------------------
   # No `project:`. These belong to the machine rather than to any
   # repository, which is what the unit sweep already calls a host unit.
