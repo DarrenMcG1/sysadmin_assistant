@@ -1,8 +1,8 @@
-# Handoff — 2026-12-10 (Session 503)
+# Handoff — 2026-12-11 (Session 504)
 
 ## Next action
 
-Read Session 500's boot row in tasks.md against the 20:44 boot of 2026-12-10, and drop the two boot titles from STATUS.md if neither opened. *(For: session)*
+Declare `dotfiles-memory-timer` in services.yaml as Session 503's row in tasks.md suggests, its units now enabled per dotfiles' message e3cdedae. *(For: session)*
 
 ## Scheduled action
 
@@ -16,6 +16,30 @@ Read Session 500's boot row in tasks.md against the 20:44 boot of 2026-12-10, an
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 504: the two boot rows dropped from STATUS.md
+
+The handoff's Next action. On branch `session-504-boot-rows-dropped`
+cut from `main` at `bf83b83`. Docs only.
+
+- **Neither boot row opened at the 20:44 boot of 2026-12-10**, and both
+  fixes were exercised, not just absent: `alfred-backend.service`
+  logged `wait-for-deps: ready after 6s (pg)` before its migration, and
+  `dotfiles-live.service` met `Could not resolve hostname github.com`,
+  retried and finished. STATUS.md's boot paragraph keeps only
+  `venture-pipeline degraded`, which opened at 20:59 and closed at
+  21:55. Session 500's row ticked; Session 502's ticked row removed.
+- **Second concern, recorded not worked**: `Short journal window`
+  opened at 08:15 on 2026-12-11 (journal back 6.6 days), so the Alerts
+  paragraph's count reads 4 against 3. Session 504's second row in
+  `tasks.md`.
+- **Estate messages**: estate-auditor's
+  `ae4a6fdb-42c7-46fa-9765-07e75eeffb95` (fix CLAUDE.md's quote of the
+  global friction heading) logged as Session 504's first row and
+  closed; dotfiles' `e3cdedae-2ab8-490b-bca6-66fd0d9f3a9f` (the
+  `dotfiles-memory` units exist) noted on Session 503's row as its
+  trigger met, and closed. estate-manager's `69d16d11` is flagged for
+  information: read, not logged.
 
 ## Session 503: STATUS.md's opening block re-measured
 

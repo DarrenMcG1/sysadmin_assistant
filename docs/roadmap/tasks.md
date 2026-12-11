@@ -4,11 +4,31 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-10
+> **Last Updated**: 2026-12-11
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
 ---
+
+## Session 504: an estate message logged (2026-12-11)
+
+- [ ] **Fix CLAUDE.md's quote of the global friction heading.** The
+      section "Cross-repo friction is filed, not absorbed — a pointer"
+      quotes the global `~/.claude/CLAUDE.md` heading as "File
+      cross-repo friction; do not absorb it", which no longer exists;
+      the global now names it "Cross-repo friction is filed, not
+      absorbed". Fix the quote and keep the `POST …/api/estate/messages`
+      call, which carries this repository's sender id. From
+      estate-auditor's message `ae4a6fdb-42c7-46fa-9765-07e75eeffb95`
+      (audit P, the owner's ruling of 2026-12-11, cut list line 12).
+      Default meanwhile: the stale quote stands.
+- [ ] **Account for `Short journal window` in STATUS.md's Alerts
+      paragraph, or find why the journal is short.** Opened at
+      `warning` at 08:15 UTC on 2026-12-11: the journal reaches back
+      6.6 days, to 2026-12-04 17:45, under the 7-day floor; the block
+      names 3 rows and 4 are open. Second concern, found by Session
+      504's ops-claims run; not worked. Default meanwhile: the
+      preflight names it each sitting.
 
 ## Session 503: an estate message logged (2026-12-10)
 
@@ -23,27 +43,14 @@
       `systemctl --user list-unit-files 'dotfiles-memory*'` lists them,
       after the owner pushes dotfiles and runs `install.sh`; at
       2026-12-10 23:33 it lists none. Default meanwhile: undeclared.
-
-## Session 502: STATUS.md's opening block, stale after the restart (2026-12-10)
-
-- [ ] **Re-measure STATUS.md's opening block.** At 2026-12-10 the
-      preflight's claims read three stale: the daemon start (the block
-      says 2026-12-08 06:59:37, the unit 2026-12-10 20:44:24, a restart
-      nothing recorded), and the unresolved alerts at 5 against 3, with
-      `venture-pipeline degraded` and `Estate scan stale` unnamed.
-      Second concern, found while Session 502 measured the test count;
-      not worked. Default meanwhile: the preflight names them each
-      sitting.
-      *Done by Session 503 (2026-12-10): the Deploy paragraph names the
-      21:45:48 start, the live folder's timer moving it to `e2ae46d`
-      (pull request #34) and sending TERM; the 20:44:06 boot came
-      first. The alerts needed no edit: `venture-pipeline degraded`
-      closed at 21:55 and `Estate scan stale` at 21:45, and the count
-      read 3 again at 23:31, the three the block names.*
+      *Trigger met: dotfiles' message
+      `e3cdedae-2ab8-490b-bca6-66fd0d9f3a9f` says both units exist and
+      are enabled (install.sh, 2026-12-11 08:27; a manual run succeeded),
+      and the suggested entry stands.*
 
 ## Session 500: the boot races' fixes, read at the next boot (2026-12-08)
 
-- [ ] **At the next boot, read whether the two boot rows still open**,
+- [x] **At the next boot, read whether the two boot rows still open**,
       from the close notes on Session 499's filings. Alfred's
       (`6fd235af-d29e-4d2b-a092-94410841584a`): `alfred-backend.service`
       now waits on `wait-for-deps` before its migration, live at 07:47.
@@ -54,6 +61,11 @@
       `dotfiles-live-timer critical` opens, drop them from STATUS.md's
       boot paragraph ("Each boot opens rows that close on their own").
       Default meanwhile: the paragraph stands.
+      *Done by Session 504 (2026-12-11): at the 20:44 boot of 2026-12-10
+      neither opened. `alfred-backend.service` logged `wait-for-deps:
+      ready after 6s (pg)` and started; `dotfiles-live.service` met
+      `Could not resolve hostname github.com`, retried and finished.
+      The boot paragraph keeps only `venture-pipeline degraded`.*
 
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 
