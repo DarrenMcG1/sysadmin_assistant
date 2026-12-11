@@ -8,13 +8,16 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-10 21:45:48**
+> **Deploy.** The daemon restarted at **2026-12-11 19:54:47**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`
-> (`e2ae46d`, pull request #34). The live folder's timer moved it from
-> `9f07fb7` at 21:45:35 and sent the daemon TERM for the changed
-> `sysadmin/`; `/api/health` answered from the new process at 21:45:49.
-> The box had booted at 20:44:06, and the daemon first started at
+> (`8b2867b`, pull request #37). Session 505 started the live folder's
+> update by hand after the merge: it moved `4431895..8b2867b` at 19:54:34
+> and sent the daemon TERM for the changed `services.yaml`;
+> `/api/health` answered from the new process at 19:54:48. The restart
+> before it, at 13:02:33, was a `sudo systemctl restart sysadmin.service`
+> typed in a terminal in estate-manager's folder, a clean stop. The box
+> booted at 2026-12-10 20:44:06, and the daemon first started at
 > 20:44:24. The units have named the live folder since the owner
 > installed them on 2026-12-07 (question 23's ruling,
 > estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`), and the timer
