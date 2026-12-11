@@ -12,7 +12,7 @@
 
 ## Session 504: an estate message logged (2026-12-11)
 
-- [ ] **Fix CLAUDE.md's quote of the global friction heading.** The
+- [x] **Fix CLAUDE.md's quote of the global friction heading.** The
       section "Cross-repo friction is filed, not absorbed — a pointer"
       quotes the global `~/.claude/CLAUDE.md` heading as "File
       cross-repo friction; do not absorb it", which no longer exists;
@@ -22,6 +22,10 @@
       estate-auditor's message `ae4a6fdb-42c7-46fa-9765-07e75eeffb95`
       (audit P, the owner's ruling of 2026-12-11, cut list line 12).
       Default meanwhile: the stale quote stands.
+      *Done by Session 506 (2026-12-11, `0aa59b2`): the pointer section
+      now names the global's rule "Cross-repo friction is filed, not
+      absorbed" under *During the session*, and records the old quote
+      as history; the POST recipe is unchanged.*
 - [ ] **Account for `Short journal window` in STATUS.md's Alerts
       paragraph, or find why the journal is short.** Opened at
       `warning` at 08:15 UTC on 2026-12-11: the journal reaches back
@@ -29,28 +33,6 @@
       names 3 rows and 4 are open. Second concern, found by Session
       504's ops-claims run; not worked. Default meanwhile: the
       preflight names it each sitting.
-
-## Session 503: an estate message logged (2026-12-10)
-
-- [x] **Declare `dotfiles-memory-timer` in `services.yaml` when its
-      units exist.** dotfiles adds `dotfiles-memory.service` and
-      `dotfiles-memory.timer` (oneshot, hourly; their ADR-0018), which
-      commit Claude Code's memory notes to a local git store; a failed
-      run means that history stopped. Estate message
-      `336ba61c-4b98-4b8c-9709-6b0da91ce0ff` suggests `project:
-      dotfiles`, `role: schedule`, `kind: timer`, user scope,
-      `controllable: false`, beside `dotfiles-live-timer`. Trigger:
-      `systemctl --user list-unit-files 'dotfiles-memory*'` lists them,
-      after the owner pushes dotfiles and runs `install.sh`; at
-      2026-12-10 23:33 it lists none. Default meanwhile: undeclared.
-      *Trigger met: dotfiles' message
-      `e3cdedae-2ab8-490b-bca6-66fd0d9f3a9f` says both units exist and
-      are enabled (install.sh, 2026-12-11 08:27; a manual run succeeded),
-      and the suggested entry stands.*
-      *Done by Session 505 (2026-12-11, `b22fe74`): declared in the
-      suggested shape beside `dotfiles-live-timer`, with no `log:` block
-      (the script's 13 journal lines that day were all PRIORITY=6).
-      `load_services` against the live registry read 61 services.*
 
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 

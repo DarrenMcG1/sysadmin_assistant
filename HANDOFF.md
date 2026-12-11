@@ -1,8 +1,8 @@
-# Handoff — 2026-12-11 (Session 505)
+# Handoff — 2026-12-11 (Session 506)
 
 ## Next action
 
-Fix CLAUDE.md's quote of the global friction heading, Session 504's first row in tasks.md, from estate-auditor's message ae4a6fdb. *(For: session)*
+Account for `Short journal window` in STATUS.md's Alerts paragraph or find why the journal is short, Session 504's open row in tasks.md. *(For: session)*
 
 ## Scheduled action
 
@@ -16,6 +16,21 @@ Fix CLAUDE.md's quote of the global friction heading, Session 504's first row in
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 506: the global friction rule quoted by its current name
+
+The handoff's Next action. On branch `session-506-friction-quote` cut
+from `main` at `5b6ee45`. Docs only.
+
+- **The fix** (`0aa59b2`): CLAUDE.md's pointer section quoted the
+  global as carrying "File cross-repo friction; do not absorb it"; the
+  global's rule is now "Cross-repo friction is filed, not absorbed",
+  a one-line rule under *During the session* that leaves the recipe,
+  caps and receiver default to the brief's §1 (checked: the brief's
+  section of that name sits inside its §1). The old quote is kept as
+  history with its end date; the POST recipe and its `sender` are
+  unchanged, as the message asked.
+- Ticked Session 504's first row; removed Session 503's ticked row.
 
 ## Session 505: `dotfiles-memory-timer` declared
 
