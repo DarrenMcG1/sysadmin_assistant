@@ -35,6 +35,17 @@ cut from `main` at `4431895`.
   `load_services` against the live registry reads 61 services with the
   new one resolved to project `dotfiles`.
 - Ticked Session 503's row; removed Session 500's ticked row.
+- **Merged as pull request #37** (`8b2867b`), then the live folder's
+  update started by hand: it moved `4431895..8b2867b` at 19:54:34 and
+  restarted the daemon for the changed `services.yaml`.
+  The daemon's first reading of `dotfiles-memory-timer`, at 19:59:47,
+  was `ok`, Result `success` from the 19:00 run.
+- **STATUS.md's Deploy paragraph re-measured** on a second branch,
+  `session-505-deploy-remeasure`: the postflight's one issue was its
+  start time, stale since a restart at 13:02:33 that nothing recorded.
+  The journal says it was a `sudo systemctl restart sysadmin.service`
+  typed in a terminal in estate-manager's folder, a clean stop; the
+  paragraph now names it and the 19:54:47 deploy.
 
 ## Session 504: the two boot rows dropped from STATUS.md
 
