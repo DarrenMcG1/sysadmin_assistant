@@ -32,7 +32,7 @@
 
 ## Session 503: an estate message logged (2026-12-10)
 
-- [ ] **Declare `dotfiles-memory-timer` in `services.yaml` when its
+- [x] **Declare `dotfiles-memory-timer` in `services.yaml` when its
       units exist.** dotfiles adds `dotfiles-memory.service` and
       `dotfiles-memory.timer` (oneshot, hourly; their ADR-0018), which
       commit Claude Code's memory notes to a local git store; a failed
@@ -47,25 +47,10 @@
       `e3cdedae-2ab8-490b-bca6-66fd0d9f3a9f` says both units exist and
       are enabled (install.sh, 2026-12-11 08:27; a manual run succeeded),
       and the suggested entry stands.*
-
-## Session 500: the boot races' fixes, read at the next boot (2026-12-08)
-
-- [x] **At the next boot, read whether the two boot rows still open**,
-      from the close notes on Session 499's filings. Alfred's
-      (`6fd235af-d29e-4d2b-a092-94410841584a`): `alfred-backend.service`
-      now waits on `wait-for-deps` before its migration, live at 07:47.
-      Dotfiles' (`72c77c82-6ddc-45a5-b66c-f71f1b55b89b`): `live-update`
-      retries its fetch five times; it lands after the owner's push of
-      dotfiles `cba2c9b` and the timer's next run. Trigger: the next
-      boot. If neither `Log error: alfred-backend.service` nor
-      `dotfiles-live-timer critical` opens, drop them from STATUS.md's
-      boot paragraph ("Each boot opens rows that close on their own").
-      Default meanwhile: the paragraph stands.
-      *Done by Session 504 (2026-12-11): at the 20:44 boot of 2026-12-10
-      neither opened. `alfred-backend.service` logged `wait-for-deps:
-      ready after 6s (pg)` and started; `dotfiles-live.service` met
-      `Could not resolve hostname github.com`, retried and finished.
-      The boot paragraph keeps only `venture-pipeline degraded`.*
+      *Done by Session 505 (2026-12-11, `b22fe74`): declared in the
+      suggested shape beside `dotfiles-live-timer`, with no `log:` block
+      (the script's 13 journal lines that day were all PRIORITY=6).
+      `load_services` against the live registry read 61 services.*
 
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 
