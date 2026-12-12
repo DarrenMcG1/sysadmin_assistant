@@ -10,27 +10,47 @@
 
 ---
 
-## Session 510: what the full disk left armed (2026-12-12)
+## Session 511: the Steam drop-in, and two manifest edits (2026-12-12)
 
-- [x] **Owner: uninstall, in Steam, the four games whose files are
-      gone.** Their manifests still read installed (`StateFlags 4`), so
-      a patch to any of them makes Steam download the whole game again,
-      which is what filled `/` at 04:52 on 2026-12-12: Baldur's Gate 3
-      (144.9 GiB, folder deleted 2026-12-12), Oblivion Remastered
-      (119.2, folder missing), Total War: Warhammer III (84.3, folder
-      empty) and Armored Core VI (60.5, folder empty), 408.9 GiB against
-      about 220 GiB free. Steam's *Uninstall* removes the manifest; a
-      folder deleted by hand leaves it. Found by Session 510 in
-      `~/.local/share/Steam/steamapps/appmanifest_*.acf`. Default
-      meanwhile: nothing is changed, and `Critical disk usage on /`
-      fires if it happens again.
-      *Done by the owner (2026-12-12): all four uninstalled; a sweep of
-      every manifest against its folder finds none missing or empty, and
-      `/` has 231 GiB free.*
+- [ ] **Owner: place the Steam drop-in, then quit and reopen Steam when
+      no game is running.** His ruling of 2026-12-12 on Session 507's
+      row. The command, in the lean record
+      (`docs/conventions/leans/2026-12-12-steam-journal-flood.md`),
+      writes `~/.config/systemd/user/app-steam@.service.d/quiet.conf`
+      with `Environment=STEAM_RUNTIME_LOGGER=0`, `StandardOutput=null`
+      and `StandardError=null`, then reloads the user manager. Both
+      halves are needed: Steam's logger `srt-logger` opens a journal
+      stream of its own, so null output alone still stored 200 of 200
+      lines on a stand-in, and `LogRateLimit*` and `LogLevelMax` load on
+      a user unit and are ignored. This repository does not write
+      Steam's unit config. Default meanwhile: the flood continues and
+      `Short journal window` opens and closes on its own.
+- [ ] **Check the drop-in on real Steam**, once the row above is done:
+      `systemctl --user show 'app-steam@*' -p DropInPaths -p Environment`
+      names `quiet.conf`, and `journalctl --user -g glXGetMscRateOML
+      --since <Steam's start>` finds nothing. The stand-in only mimicked
+      `steam.sh` line 199, which skips the logger on
+      `STEAM_RUNTIME_LOGGER=0`. If lines still come, read `steam.sh`
+      again: Steam's update may have moved that check.
+- [ ] **Declare `aim: none` in `.project.yaml`**, estate message
+      `4f6bec9d-d3ce-423e-8fb9-8f9185dce5df` from estate-manager. The
+      estate's reading of `~/.claude/USER.md`, to check: this repository
+      is estate tooling, which "is not an aim in itself". Add a
+      `decisions:` entry saying why. Check: the board
+      (`:8400/api/projects/board`) shows the row's aim after the next
+      scan.
+- [ ] **Write the freeze's lift as `lifted: 2026-12-07`** in
+      `.project.yaml`, estate message
+      `88251b9e-c3fe-4d04-8f9a-16912d7f8c32` from project-manager: today
+      `until: 2026-12-07` carries the lift in a comment, so the board
+      reads the freeze as holding with its review not held. Estate
+      ADR-0270 and `monitorable-project.md`'s `freeze` paragraph ask for
+      `until` put back to the review as written; the handoff names
+      2027-02-01 as the reading date.
 
 ## Session 507: two concerns found while finding the short journal (2026-12-11)
 
-- [ ] **Owner: rule on stopping Steam's overnight journal flood.**
+- [x] **Owner: rule on stopping Steam's overnight journal flood.**
       Steam's web helper logs `eglGetMscRateANGLE: glXGetMscRateOML
       failed` about 600,000 times an hour on some nights (13.4 M lines,
       2026-12-04 to 2026-12-11; STATUS.md, Session 507), and each such
@@ -44,6 +64,10 @@
       web helper logging. This repository does not write Steam's or the
       session's unit config. Default meanwhile: the flood continues and
       the window row opens and closes on its own.
+      *Ruled by the owner (2026-12-12, Session 511): the drop-in for
+      Steam, because he does not need Steam's logs
+      (`docs/conventions/leans/2026-12-12-steam-journal-flood.md`).
+      Placing it is the row under Session 511.*
 
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 

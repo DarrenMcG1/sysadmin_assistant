@@ -211,6 +211,20 @@ modelling an omission rather than a phantom. None retired. Previously 3892 + 8 o
   alfred-glance's report of `/` full at 11:05. Both are rows in
   `tasks.md`, Session 508.
 
+### Session 511 — the owner ruled on the Steam flood (2026-12-12)
+
+- The flood is not only overnight: 367,206 lines in the 17:00 hour on
+  2026-12-12. Lines a day: 4.6 M on the 5th, 5.5 M on the 6th, near
+  none the 7th to the 10th, 2.1 M on the 11th.
+- On a stand-in transient unit, a template drop-in loads, but
+  `LogRateLimit*` and `LogLevelMax` are ignored for a user unit, and
+  null output alone does not stop Steam's logger, which opens a journal
+  stream of its own. `STEAM_RUNTIME_LOGGER=0`, which `steam.sh` reads
+  to skip the logger, with null output stored 0 of 200 lines.
+- The owner picked that drop-in. It is his to place; until he does, the
+  flood continues and `Short journal window` opens and closes on its
+  own (`tasks.md`, Session 511).
+
 ### Session 507 — the short journal window was Steam's (2026-12-11)
 
 - `Short journal window` opened at 08:15 UTC on 2026-12-11 (6.6 days
