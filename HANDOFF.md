@@ -37,6 +37,15 @@ from `main` at `8b8f7d7`. Docs only.
   folder; and estate message `9e11dc47` from alfred-glance, `/` full at
   11:05, with this repository's own readings of the morning added.
   The message is closed, its note naming the task.
+- **The inbox emptied, at the owner's ask.** Estate-manager's
+  `2b4bba67`, the same `uv sync` failure seen from the launcher, is
+  cited in that task row with what it adds, and closed. The three
+  for-information messages were read and closed rather than logged as
+  tasks, since they ask nothing: `07b41c2f` (the scan runs on each
+  commit; a `purge:` error is the 04:30 snapshot purge failing),
+  `671e2471` (a `timed` run kind, which our judge prints as it prints
+  any other) and `69d16d11` (`freeze.lifted`; its window closed when
+  the daemon restarted at 19:54 on 2026-12-11, after the merge at 11:17).
 - **The claims check still reads `no`** on alerts and open titles,
   for the critical row; it is the Next action.
 - Ticked Session 507's second row; removed Session 504's, ticked by
