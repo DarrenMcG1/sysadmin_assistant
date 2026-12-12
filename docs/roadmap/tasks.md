@@ -10,36 +10,24 @@
 
 ---
 
+## Session 510: what the full disk left armed (2026-12-12)
+
+- [ ] **Owner: uninstall, in Steam, the four games whose files are
+      gone.** Their manifests still read installed (`StateFlags 4`), so
+      a patch to any of them makes Steam download the whole game again,
+      which is what filled `/` at 04:52 on 2026-12-12: Baldur's Gate 3
+      (144.9 GiB, folder deleted 2026-12-12), Oblivion Remastered
+      (119.2, folder missing), Total War: Warhammer III (84.3, folder
+      empty) and Armored Core VI (60.5, folder empty), 408.9 GiB against
+      about 220 GiB free. Steam's *Uninstall* removes the manifest; a
+      folder deleted by hand leaves it. Found by Session 510 in
+      `~/.local/share/Steam/steamapps/appmanifest_*.acf`. Default
+      meanwhile: nothing is changed, and `Critical disk usage on /`
+      fires if it happens again.
+
 ## Session 508: two concerns found while accounting for `llama-server degraded` (2026-12-12)
 
-- [x] **Find why this repository's scheduled session cannot build its
-      clone, and account for its `critical` row.** `Scheduled session
-      failed: sysadmin-assistant (b8446709)` opened at 11:55 UTC on
-      2026-12-12: the run ended at 11:30:21 when `uv sync --all-extras
-      --frozen` exited 2, `Distribution not found at:
-      file:///home/gaddi/.local/share/.local/share/estate-manager-live/lib`.
-      `pyproject.toml` names estate-lib as
-      `../../.local/share/estate-manager-live/lib`, which resolves only
-      from a folder two levels under the home folder, and a scheduled run's
-      clone sits elsewhere. The block names 3 rows and 4 are open, so
-      the preflight's alerts and open-titles checks read `no`. Second
-      concern, found by Session 508's ops-claims run; not worked.
-      Default meanwhile: scheduled sessions here fail at the build.
-      Estate message `2b4bba67-2410-4041-886a-005dbb93855d`, from
-      estate-manager, reports the same failure: the clone sits at
-      `~/.local/share/estate-sessions/sysadmin_assistant` (a second run
-      one level deeper), `uv.lock` records the same relative path, and
-      this is 1 of 14 scheduled repositories with it; Alfred names the
-      library by its absolute path and sets up in a clone. The estate
-      will not mend it from its side, and the fix has to keep CI working:
-      `ci.yml` links the same relative layout without `sudo`. The next
-      housekeeping run here starts no earlier than 2026-12-19 11:30.
-      *Done by Session 509 (2026-12-12): estate-lib is named by its
-      absolute path (`6732972`) and CI links that path with `sudo`; the
-      launcher's step passes in a fresh clone. STATUS.md's Alerts block
-      names the critical row, which closes on its own about 09:30 UTC on
-      2026-12-13.*
-- [ ] **Estate message `9e11dc47-4bcd-44f0-ad6d-de086b96d84a`, from
+- [x] **Estate message `9e11dc47-4bcd-44f0-ad6d-de086b96d84a`, from
       alfred-glance: `/` was full at 11:05 UTC on 2026-12-12.** Its
       scheduled run's Gradle tests failed on `No space left on device`,
       with 1 MB available; it removed its own 622 MB of build output and
@@ -53,6 +41,16 @@
       "opened at 12:34 UTC on 2026-11-09" is no longer true. Logged by
       Session 508; not worked. Default meanwhile: clearing the disk
       stays the owner's choice.
+      *Done by Session 510 (2026-12-12): Steam filled it twice. Baldur's
+      Gate 3's scheduled update found its files missing and downloaded
+      the whole game, 144.9 GiB, from 04:52 to 05:12; a Path of Exile 2
+      update staged a full 135 GB copy from 10:35, and `/` read 100.0 %
+      (not 99.7 %) from 10:54 to 11:04. The owner deleted the Baldur's
+      Gate 3 folder by hand at about 11:07:57, most likely from
+      Filelight (inferred), freeing 155.2 GiB with about 10 GiB of that
+      unaccounted for; Path of Exile 2's commit at 11:26:50 freed the
+      rest. STATUS.md's disk paragraph has the figures and no longer
+      dates the open row to 2026-11-09.*
 
 ## Session 507: two concerns found while finding the short journal (2026-12-11)
 

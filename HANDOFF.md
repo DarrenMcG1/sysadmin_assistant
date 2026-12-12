@@ -1,8 +1,8 @@
-# Handoff — 2026-12-12 (Session 509)
+# Handoff — 2026-12-12 (Session 510)
 
 ## Next action
 
-Measure what filled `/` to 99.7 % on 2026-12-12 and what freed it (alfred-glance's estate message 9e11dc47), Session 508's open row in tasks.md. *(For: session)*
+Uninstall in Steam the four games whose folders are gone (tasks.md, Session 510's row), so a patch cannot make Steam refill `/`. *(For: owner, ~5 min)*
 
 ## Scheduled action
 
@@ -16,6 +16,30 @@ Measure what filled `/` to 99.7 % on 2026-12-12 and what freed it (alfred-glance
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 510: Steam filled `/`, and four games can do it again
+
+The handoff's Next action, estate message `9e11dc47` from alfred-glance.
+On branch `session-510-disk-full` cut from `main` at `269daa8`. Docs only.
+
+- **What filled it** (Steam's `logs/content_log.txt` against
+  `resource_snapshots`): Baldur's Gate 3's scheduled update at 04:52 UTC
+  found its files missing and re-downloaded the whole game, exactly
+  144.9 GiB; Path of Exile 2's update from 10:35 staged a full 135 GB
+  copy beside the install, and `/` read 100.0 % from 10:54 to 11:04.
+- **What freed it**: the Baldur's Gate 3 folder was deleted by hand at
+  about 11:07:57, while Filelight was open, with Steam's manifest left
+  behind (155.2 GiB, about 10 GiB of it unaccounted for); Path of Exile
+  2's commit at 11:26:50 deleted its old copy (84.4 GiB). The actor is
+  inferred: the owner's shell history and every Claude transcript in
+  that window show no delete.
+- **Left armed**: four manifests claim games whose folders are gone or
+  empty, 408.9 GiB in all; the owner's row in `tasks.md`. Rejected:
+  editing or removing the manifests from here, which changes the
+  owner's Steam library; and a new check, because `Critical disk usage
+  on /` fired at 05:04 and again at 11:24 as built.
+- STATUS.md's disk paragraph now dates the open row to 11:29:47 on
+  2026-12-12, not 2026-11-09; the claims check reads `ok` throughout.
 
 ## Session 509: a scheduled clone can build this repository
 
