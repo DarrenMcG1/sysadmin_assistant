@@ -8,15 +8,15 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-11 19:54:47**
+> **Deploy.** The daemon restarted at **2026-12-12 17:18:48**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`
-> (`8b2867b`, pull request #37). Session 505 started the live folder's
-> update by hand after the merge: it moved `4431895..8b2867b` at 19:54:34
-> and sent the daemon TERM for the changed `services.yaml`;
-> `/api/health` answered from the new process at 19:54:48. The restart
-> before it, at 13:02:33, was a `sudo systemctl restart sysadmin.service`
-> typed in a terminal in estate-manager's folder, a clean stop. The box
+> (`a935676`, pull request #44). Session 509 started the live folder's
+> update by hand after the merge: it synced the venv for the changed
+> `uv.lock` and sent the daemon TERM at 17:18:36; `/api/health` answered
+> from the new process at 17:18:50. The restart before it, at
+> 2026-12-11 19:54:47, was Session 505's live update for pull request
+> #37's `services.yaml`. The box
 > booted at 2026-12-10 20:44:06, and the daemon first started at
 > 20:44:24. The units have named the live folder since the owner
 > installed them on 2026-12-07 (question 23's ruling,
