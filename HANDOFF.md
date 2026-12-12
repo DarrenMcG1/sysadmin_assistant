@@ -1,8 +1,8 @@
-# Handoff — 2026-12-11 (Session 506)
+# Handoff — 2026-12-11 (Session 507)
 
 ## Next action
 
-Account for `Short journal window` in STATUS.md's Alerts paragraph or find why the journal is short, Session 504's open row in tasks.md. *(For: session)*
+Account for `llama-server degraded` in STATUS.md's Alerts paragraph, Session 507's second open row in tasks.md. *(For: session)*
 
 ## Scheduled action
 
@@ -16,6 +16,30 @@ Account for `Short journal window` in STATUS.md's Alerts paragraph or find why t
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 507: the short journal window was Steam's
+
+The handoff's Next action. On branch `session-507-journal-window` cut
+from `main` at `32bb93d`. Docs only.
+
+- **The cause**: Steam's web helper logs `eglGetMscRateANGLE:
+  glXGetMscRateOML failed` about 600,000 times an hour on some nights,
+  13.4 M lines from 2026-12-04 to 2026-12-11, and each such day took
+  about a third of journald's 8G cap. Written up in STATUS.md's
+  Session 507 entry.
+- **The row closed by ageing**, at 17:47:39, the head still at
+  2026-12-04 17:45:37; nothing was fixed, so it will reopen.
+- **What starts the flood is not established**: powerdevil's display
+  events do not line up with its start or end. Rejected claiming the
+  screen sleeping as the trigger for that reason.
+- **`LogFilterPatterns=` is ruled out** by `systemd.exec(5)`: system
+  services only. The remedy is an owner's ruling, recorded as Session
+  507's first row in `tasks.md` with the options still to check.
+- **Two things found and left**: `SNAG-LOG-023`, no early row for a log
+  flood, only for core-dump loops (a v2 detector); and a new open row,
+  `llama-server degraded` at 21:44, that the Alerts paragraph does not
+  name, Session 507's second row and the Next action.
+- Ticked Session 504's row; removed its first row, ticked by Session 506.
 
 ## Session 506: the global friction rule quoted by its current name
 
