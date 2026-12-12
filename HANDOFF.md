@@ -1,8 +1,8 @@
-# Handoff — 2026-12-12 (Session 507)
+# Handoff — 2026-12-12 (Session 508)
 
 ## Next action
 
-Account for `llama-server degraded` in STATUS.md's Alerts paragraph, Session 507's second open row in tasks.md. *(For: session)*
+Fix the scheduled session's failed `uv sync` (estate-lib's relative path in pyproject.toml), Session 508's first open row in tasks.md. *(For: session)*
 
 ## Scheduled action
 
@@ -16,6 +16,32 @@ Account for `llama-server degraded` in STATUS.md's Alerts paragraph, Session 507
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 508: `llama-server degraded` follows Deadlock
+
+The handoff's Next action. On branch `session-508-llama-evictions` cut
+from `main` at `8b8f7d7`. Docs only.
+
+- **The finding**: all 10 eviction rows since `game_spans` began on
+  2026-11-12 opened while Deadlock was running, measured by joining
+  each row's `created_at` to the spans covering it with no margin; the
+  11th row since then (01:09 on 2026-11-23) was a GPU context older
+  than a reset. The row closes on its own; STATUS.md's Alerts block
+  now has a paragraph saying so, written as the boot rows' paragraph
+  is. Rejected declaring the title flapping: that only sets an open row
+  aside from the count, and the row is closed now.
+- **Two concerns found and logged, not worked**, as Session 508's rows
+  in `tasks.md`: a `critical` row for this repository's scheduled
+  session, whose clone failed `uv sync` because `pyproject.toml` names
+  estate-lib by a path relative to a folder two levels under the home
+  folder; and estate message `9e11dc47` from alfred-glance, `/` full at
+  11:05, with this repository's own readings of the morning added.
+  The message is closed, its note naming the task.
+- **The claims check still reads `no`** on alerts and open titles,
+  for the critical row; it is the Next action.
+- Ticked Session 507's second row; removed Session 504's, ticked by
+  Session 507. Sessions 496 to 492 deleted from this file to keep it
+  under 500 lines; they are in git at `8b8f7d7`.
 
 ## Session 507: the short journal window was Steam's
 
@@ -341,175 +367,3 @@ The handoff's Next action. On branch `session-497-item4-close` cut from
   narrowed to the double-page case. Rejected: ticking it whole, which
   would drop that case unobserved.
 
-## Session 496: the daemon runs from the live folder
-
-The owner's request: act on estate message
-`40d9956f-73f3-49cf-a703-0fcd173f932f` (estate-auditor: audit I's
-ruling, question 23 kept, the sudo step his). On branch
-`session-496-live-folder` cut from `main` at `9c9320d`.
-
-- **Built on home-manager's pattern**: `scripts/live-update` (moves
-  `~/.local/share/sysadmin-assistant-live` to `origin/main`, restarts
-  the daemon by TERM to its MainPID only for code, config or venv
-  inputs, and only while `/etc`'s unit names the live folder),
-  `scripts/install-live.sh`, and the user oneshot and 15-minute timer
-  `sysadmin-assistant-live.{service,timer}`. `sysadmin.service` and
-  `sysadmin-failed.service` name the live folder.
-- **The venv fork**: the lock names estate-lib by a path relative to
-  the work folder, which does not resolve from the live folder, so the
-  sync leaves estate-lib out and installs the estate's `lib` and
-  `service` editable. Rejected: an absolute path in `pyproject.toml`
-  (Alfred's way), which changes the lock and CI's link step for a
-  problem only the live folder has. Pinned to Python 3.12; a bare sync
-  picked 3.14.
-- **The order was forced**: the push-time drift check compares `/etc`
-  with the branch's `systemd/`, so the owner installed the units before
-  the push. The daemon has run the live folder since **17:28:25**
-  (cwd, venv and `/api/health` checked; no error in the journal).
-  Other branches' pushes fail that check until the pull request merges.
-- **Not moved** (rows under Session 496 in tasks.md): the tray and the
-  failure replay, migrations, and two readers that take the work
-  folder for what runs.
-- **Merged and installed**: the owner merged pull request #23 as
-  `49147fc` at 17:52 UTC; `scripts/install-live.sh` moved the live
-  folder onto it and enabled `sysadmin-assistant-live.timer`, declared
-  in `services.yaml` the same day. The estate message is closed.
-
-## Session 495: estate message 90dc0b76 closed, nothing changed
-
-The owner's request: act on estate message
-`90dc0b76-b7e5-4f6e-b887-60e417964f9b` (estate-manager, flagged
-`no_action`: the brief's filing recipe now names the optional
-`no_action` key, for a message that asks the receiver nothing). On
-branch `session-495-no-action-close` cut from `main` at `95bc976`.
-
-- **Closed now rather than left for the weekly sweep**, as Sessions 483
-  and 484 had left it: the owner asked for it acted on.
-- **CLAUDE.md's filing section left as it is** (the fork): it is a
-  pointer to the brief, whose headline is all it keeps, and the message
-  says the restated recipe stays true. Rejected: adding the key there,
-  a second copy of the brief's rule.
-- **HANDOFF.md trimmed** from 526 lines to under the estate's 500 by
-  deleting Sessions 478–480, which git keeps.
-
-## Session 494: the library's worktree rule, and SNAG-TEST-025 closed
-
-The owner's request: act on estate message
-`526f9623-df28-4b2a-b6d3-78c8d2a3e835` (estate-manager: `estate.registry`
-discovery now skips a linked git worktree). On branch
-`session-494-worktree-discovery` cut from `main` at `de7c38e`. The Next
-action above is untouched; it is not due until 18:31 UTC.
-
-- **Driven** in the scratchpad: a repository with a manifest and a
-  linked worktree beside it. A strict `load_registry` found 1 and
-  refused 0; with `is_linked_worktree` patched off it raised
-  `DuplicateProjectIdError`, `SNAG-TEST-025`'s symptom. So the push
-  test, which imports the live folder's library, no longer reds on a
-  worktree. **`SNAG-TEST-025` closed.**
-- **Daemon not restarted** (the fork): it started 11:35:37 GMT with the
-  old library. Rejected: a restart now, which costs about five minutes
-  of the sysadmin agent looking dead for no reading that changes, since
-  no linked worktree stands under `~/projects` (swept at depth 4) and a
-  strict load reads 48 found, 0 refused. It takes the rule at its next
-  start; until then a new worktree would refuse its project there.
-- **Stated limit**: a worktree of a bare repository is still counted,
-  the library's choice; none exists.
-- **Close note on `2438f7db-bc4d-4bd9-a7ce-16107b0d202c`**
-  (planning-manager): logged in their handoff (`14717fd`, pull request
-  28). They want no `<4>` prefix and no `log:` block: a parity
-  difference is often drift, and an alert on it would be noise. It
-  names where they logged it, so no task here changes.
-- Removed Session 492's task block, ticked by Session 493.
-
-## Session 493: planning-manager-pings-timer declared
-
-The Next action Session 492 left, on branch `session-493-pings-timer`
-cut from `main` at `bcde9f9`.
-
-- **Precondition read first**: the worktree `planning-manager-digest`
-  was gone by 12:18 (estate-manager's close note), and a fresh
-  `load_registry` at the daemon's depth read `refused` 0 of 48.
-- **Declared** in `services.yaml` beside `home-manager-live-timer`, in
-  the shape planning-manager suggested (`4f08b3a4`): `kind: timer`,
-  user scope, `controllable: false`. **No `log:` block**: the job logs
-  through `logging.basicConfig` to stderr, so its WARNING lines (a
-  parity difference) reach the journal at PRIORITY=6, and the `-p`
-  read a `warning` filter makes would store none. Rejected: a `log:`
-  block at `info`, which would store every tick's INFO line for a
-  signal the entry cannot tell apart. So this entry sees exit 1
-  (Alfred unreadable) and never a parity difference; planning-manager
-  told for information, `2438f7db-bc4d-4bd9-a7ce-16107b0d202c`.
-- **Live by SIGHUP, not restart**: `POST /api/sysadmin/reload` answered
-  401 (no token here), so `kill -HUP` on the daemon (it runs as
-  `gaddi`). At 12:28:55 `registry_loaded` read `refused` 0 of 48, and
-  `configuration_reloaded` added the entry, 59 services. The daemon's
-  start is unchanged, 11:35:37. The first poll, 12:30:37, read the
-  entry `ok`: last run 12:27:00, exit 0, next 12:32:00.
-- **The two `Project manifest … refused` rows are still open**; the
-  judge's next pull should close them. STATUS.md's Alerts paragraph
-  still names them, correctly until then.
-- **`SNAG-TEST-025` gained a line**: `services.yaml` now names
-  planning-manager, so a worktree of it reds the push on an id the test
-  depends on.
-- **Close note on `e7c73aa4-740d-4294-865f-ba6d07b8d7fe`**
-  (estate-manager): logged as their Session 614 task, keeping a git
-  worktree out of `estate.registry` discovery; they will say when the
-  library changes, since this daemon holds it until a restart. It names
-  where they logged it, so no task here changes.
-- **Sessions 476 and 477 deleted** from HANDOFF.md to keep it under 500
-  lines; they are in git at `bcde9f9`.
-- **tasks.md**: removed the three rows earlier commits had ticked
-  (Sessions 490, 480 and 459's) and the two sections left empty.
-
-## Session 492: STATUS.md's Alerts paragraph re-measured
-
-The Next action Session 491 left, on branch `session-492-status-alerts`
-cut from `main` at `eeb8d79` after pull request #18 merged.
-
-- **Rewritten in place**: the Deploy and Alerts paragraphs, the
-  critical-row paragraph (the 2026-11-16 broker account went, two
-  critical rows are open now), the disk figure and the idle-nudge
-  paragraph. `check-ops-claims.sh` reads `ok` on all 13 claims: 7 rows,
-  7 named. The four test files that read STATUS.md pass, 666.
-- **Written before the 18:31 UTC close, not after** (the row said
-  after): the estate-auditor row's close date is unknown whichever way,
-  so "done once" could not hold. Rejected: waiting, which would leave
-  the block wrong for seven hours and still drift. The 18:31 reading
-  now carries the 7-to-6 edit (Scheduled action).
-- **Restarted the daemon at 11:35:37** (`kill -TERM`, standing ruling
-  of 2026-10-21) so it serves `main`. The 09:39:51 start ran the
-  branch, and `e7d93a9` changed `agent.py`'s docstring after it, so
-  the deploy check read a restart owed once the file times were
-  honest. My `git switch` to the stale local `main` had rewritten
-  twelve files first; I stamped them back, code files at their author
-  times. The restarted daemon still reads
-  `estate-auditor-progress-timer` `critical` (11:34 and later polls).
-- **Found at the restart, filed, not worked**: the registry refused 2
-  of 47 repositories, `planning-manager` and its worktree
-  `planning-manager-digest` (made 11:34 by a planning-manager session),
-  for one project id; estate-lib's `discovery.py` counts any `.git`
-  entry, a worktree's file included, as a repository. The judge opened
-  two `warning` rows for it at 11:36:37; they close when the worktree
-  goes. Filed at estate-manager,
-  `e7c73aa4-740d-4294-865f-ba6d07b8d7fe`.
-- **The first push was refused** on
-  `test_every_service_that_names_a_project_resolves`, which loads the
-  live registry strictly and so meets the same duplicate id; opened
-  `SNAG-TEST-025` (P4), and told the planning-manager session holding
-  the worktree, for information. It answered that the worktree went
-  at 11:43:28 after its pull request merged; the second push passed.
-- **Logged** planning-manager's `4f08b3a4-6f16-46ef-848c-f35f90717fe3`
-  (declare `planning-manager-pings-timer`) as Session 492's row in
-  `tasks.md`, blocked on the refusal above, and closed it.
-- **Close notes on messages this repository sent**:
-  `18298d32-b1a6-42c1-a36b-892240358029` (go-to-market): fixed in their
-  `3b13362`, the unit now waits on `pg_isready` up to 120 s; the missed
-  run was redone at 09:56 UTC and exited 0.
-  `31cee4cb-de3f-42ec-9f24-711ddc0b1523` (estate-manager): logged as
-  their Session 612 task to wait for PostgreSQL, then rerun.
-  `91ca27df-9605-4428-a5d3-78b6a22ba77b` (estate-manager): logged on
-  their Session 613 row, fixed in their pull request 47 (`883c96d`,
-  `upgrade_to_head` waits up to 120 s). These name where the receivers
-  logged them, so no task here changes.
-- **Sessions 474 and 475 deleted** from HANDOFF.md to keep it under 500
-  lines; they are in git at `eeb8d79`.

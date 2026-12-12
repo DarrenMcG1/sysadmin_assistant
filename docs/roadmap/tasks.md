@@ -4,11 +4,41 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-11
+> **Last Updated**: 2026-12-12
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
 ---
+
+## Session 508: two concerns found while accounting for `llama-server degraded` (2026-12-12)
+
+- [ ] **Find why this repository's scheduled session cannot build its
+      clone, and account for its `critical` row.** `Scheduled session
+      failed: sysadmin-assistant (b8446709)` opened at 11:55 UTC on
+      2026-12-12: the run ended at 11:30:21 when `uv sync --all-extras
+      --frozen` exited 2, `Distribution not found at:
+      file:///home/gaddi/.local/share/.local/share/estate-manager-live/lib`.
+      `pyproject.toml` names estate-lib as
+      `../../.local/share/estate-manager-live/lib`, which resolves only
+      from a folder two levels under the home folder, and a scheduled run's
+      clone sits elsewhere. The block names 3 rows and 4 are open, so
+      the preflight's alerts and open-titles checks read `no`. Second
+      concern, found by Session 508's ops-claims run; not worked.
+      Default meanwhile: scheduled sessions here fail at the build.
+- [ ] **Estate message `9e11dc47-4bcd-44f0-ad6d-de086b96d84a`, from
+      alfred-glance: `/` was full at 11:05 UTC on 2026-12-12.** Its
+      scheduled run's Gradle tests failed on `No space left on device`,
+      with 1 MB available; it removed its own 622 MB of build output and
+      looked no further. This repository saw it: `/` went from 86.4 % at
+      04:34 to 95.8 % by 05:24, held there, reached 99.7 % (4.9 GB free)
+      by 10:49, then fell to 85.6 % (222 GB free) by 11:39, far more than
+      622 MB. `Critical disk usage on /` was open from 05:04:48 to
+      11:09:51. What filled `/` and what freed it are not measured. The
+      2026-11-09 warning row closed when the critical opened, and the
+      warning now open dates from 11:29:47, so the Alerts paragraph's
+      "opened at 12:34 UTC on 2026-11-09" is no longer true. Logged by
+      Session 508; not worked. Default meanwhile: clearing the disk
+      stays the owner's choice.
 
 ## Session 507: two concerns found while finding the short journal (2026-12-11)
 
@@ -26,28 +56,17 @@
       web helper logging. This repository does not write Steam's or the
       session's unit config. Default meanwhile: the flood continues and
       the window row opens and closes on its own.
-- [ ] **Account for `llama-server degraded` in STATUS.md's Alerts
+- [x] **Account for `llama-server degraded` in STATUS.md's Alerts
       paragraph.** Opened at `warning` at 21:44 UTC on 2026-12-11: 1.8 GiB
       of `alfred-inference.service`'s VRAM evicted to GTT, the third such
       row since 2026-11-28. The block names 3 rows and 4 are open, so the
       preflight's alerts and open-titles checks read `no`. Second
       concern, found by Session 507's ops-claims run; not worked.
       Default meanwhile: the preflight names it each sitting.
-
-## Session 504: an estate message logged (2026-12-11)
-
-- [x] **Account for `Short journal window` in STATUS.md's Alerts
-      paragraph, or find why the journal is short.** Opened at
-      `warning` at 08:15 UTC on 2026-12-11: the journal reaches back
-      6.6 days, to 2026-12-04 17:45, under the 7-day floor; the block
-      names 3 rows and 4 are open. Second concern, found by Session
-      504's ops-claims run; not worked. Default meanwhile: the
-      preflight names it each sitting.
-      *Done by Session 507 (2026-12-11): Steam's web helper logged
-      13.4 M copies of one EGL error line over three nights, filling
-      journald's 8G cap; written up in STATUS.md's Session 507 entry.
-      The row closed at 17:47:39 by ageing past 7.0 days, not by a fix,
-      so the Alerts paragraph owes it nothing now.*
+      *Done by Session 508 (2026-12-12): all 10 eviction rows since
+      `game_spans` began on 2026-11-12 opened while Deadlock was
+      running, and the row closes on its own; a paragraph in the Alerts
+      block says so.*
 
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 
