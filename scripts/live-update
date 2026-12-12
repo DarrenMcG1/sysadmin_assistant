@@ -114,9 +114,9 @@ settle() {
   fail "could not record ${1:0:7} at $SETTLED; a failed follow-up would not be retried"
 }
 
-# The lock file names estate-lib by a path relative to the work folder
-# (../../.local/share/estate-manager-live/lib, which CI links), and that path
-# does not resolve from here. So the sync leaves estate-lib out, keeps what
+# The lock file named estate-lib by a path relative to the work folder until
+# 6732972 made it absolute, and that path did not resolve from here. So the
+# sync leaves estate-lib out (still correct, no longer needed), keeps what
 # is installed (--inexact), and the estate's two packages are installed
 # editable from their own live folder, as the work folder's venv has them.
 sync_env() {

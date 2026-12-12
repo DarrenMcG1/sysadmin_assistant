@@ -85,12 +85,15 @@ sysadmin-check-snags = "sysadmin.snag_claims:main"
 sysadmin-backfill-messages = "sysadmin.monitor.message_backfill:main"
 
 [tool.uv.sources]
-# Editable relative path, deliberately unversioned: one box, one committer,
+# Editable path, deliberately unversioned: one box, one committer,
 # a change reaches this service at its next restart (estate ADR-0006 §4).
 # It names estate-manager's live folder, ~/.local/share/estate-manager-live,
 # which follows origin/main, never its work folder (their ADR-0262 §3.5).
-# Relative, so CI can link the same layout without sudo (ci.yml).
-estate-lib = { path = "../../.local/share/estate-manager-live/lib", editable = true }
+# Absolute, as Alfred names it: this tree is built from the work folder,
+# the live folder and the estate's scheduled clones, each at a different
+# depth under the home folder, and a relative path resolves from one of
+# them (estate message 2b4bba67). CI links the same path (ci.yml).
+estate-lib = { path = "/home/gaddi/.local/share/estate-manager-live/lib", editable = true }
 
 [build-system]
 requires = ["hatchling"]
