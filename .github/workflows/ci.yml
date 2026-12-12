@@ -23,9 +23,9 @@ jobs:
       UV_PYTHON: "3.12.12"
     # actions/checkout will not write outside the workspace, so both
     # repositories are checked out as siblings inside it (SNAG-TEST-015).
-    # pyproject.toml resolves estate-lib at
-    # ../../.local/share/estate-manager-live/lib, the box's live folder, so
-    # a step links that path to the sibling checkout.
+    # pyproject.toml resolves estate-lib at the absolute path
+    # /home/gaddi/.local/share/estate-manager-live/lib, the box's live
+    # folder, so a step links that path to the sibling checkout.
     defaults:
       run:
         working-directory: sysadmin_assistant
@@ -60,12 +60,13 @@ jobs:
             libegl1 libgl1 libxkbcommon0 libdbus-1-3 \
             libfontconfig1 libglib2.0-0
 
-      # Two levels up from this checkout is outside the workspace but still
-      # the runner's own directory, so no sudo is needed.
+      # The box's home folder does not exist on the runner, so sudo makes
+      # it and hands it to the runner's user, as the apt step above uses it.
       - name: Link estate-manager where pyproject.toml expects the live folder
         run: |
-          mkdir -p ../../.local/share
-          ln -s "$GITHUB_WORKSPACE/estate-manager" ../../.local/share/estate-manager-live
+          sudo mkdir -p /home/gaddi/.local/share
+          sudo chown -R "$(id -u):$(id -g)" /home/gaddi
+          ln -s "$GITHUB_WORKSPACE/estate-manager" /home/gaddi/.local/share/estate-manager-live
 
       - name: Install dependencies
         run: uv sync --extra dev --extra tray
@@ -76,7 +77,7 @@ jobs:
       # installs it, from the live folder's path like estate-lib, and the
       # steps below run with --no-sync.
       - name: Install estate_service for the cross-repo pins
-        run: uv pip install --no-deps -e ../../.local/share/estate-manager-live/service
+        run: uv pip install --no-deps -e /home/gaddi/.local/share/estate-manager-live/service
 
       - name: Ruff
         run: uv run --no-sync ruff check .
