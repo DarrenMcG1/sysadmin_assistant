@@ -12,7 +12,7 @@
 
 ## Session 508: two concerns found while accounting for `llama-server degraded` (2026-12-12)
 
-- [ ] **Find why this repository's scheduled session cannot build its
+- [x] **Find why this repository's scheduled session cannot build its
       clone, and account for its `critical` row.** `Scheduled session
       failed: sysadmin-assistant (b8446709)` opened at 11:55 UTC on
       2026-12-12: the run ended at 11:30:21 when `uv sync --all-extras
@@ -34,6 +34,11 @@
       will not mend it from its side, and the fix has to keep CI working:
       `ci.yml` links the same relative layout without `sudo`. The next
       housekeeping run here starts no earlier than 2026-12-19 11:30.
+      *Done by Session 509 (2026-12-12): estate-lib is named by its
+      absolute path (`6732972`) and CI links that path with `sudo`; the
+      launcher's step passes in a fresh clone. STATUS.md's Alerts block
+      names the critical row, which closes on its own about 09:30 UTC on
+      2026-12-13.*
 - [ ] **Estate message `9e11dc47-4bcd-44f0-ad6d-de086b96d84a`, from
       alfred-glance: `/` was full at 11:05 UTC on 2026-12-12.** Its
       scheduled run's Gradle tests failed on `No space left on device`,
@@ -65,17 +70,6 @@
       web helper logging. This repository does not write Steam's or the
       session's unit config. Default meanwhile: the flood continues and
       the window row opens and closes on its own.
-- [x] **Account for `llama-server degraded` in STATUS.md's Alerts
-      paragraph.** Opened at `warning` at 21:44 UTC on 2026-12-11: 1.8 GiB
-      of `alfred-inference.service`'s VRAM evicted to GTT, the third such
-      row since 2026-11-28. The block names 3 rows and 4 are open, so the
-      preflight's alerts and open-titles checks read `no`. Second
-      concern, found by Session 507's ops-claims run; not worked.
-      Default meanwhile: the preflight names it each sitting.
-      *Done by Session 508 (2026-12-12): all 10 eviction rows since
-      `game_spans` began on 2026-11-12 opened while Deadlock was
-      running, and the row closes on its own; a paragraph in the Alerts
-      block says so.*
 
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 

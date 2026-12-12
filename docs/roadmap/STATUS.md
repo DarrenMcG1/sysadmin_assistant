@@ -28,12 +28,25 @@
 > **200** <!--check:health-->, and the live schema is at the packaged
 > head <!--check:schema-->.
 >
-> **Alerts.** `alerts` holds **3** unresolved rows <!--check:alerts-->,
+> **Alerts.** `alerts` holds **4** unresolved rows <!--check:alerts-->,
 > not counting the two flapping titles below:
+> `Scheduled session failed: sysadmin-assistant (b8446709)` at `critical`;
 > `High disk usage on /` at `warning`;
 > and `Project terrible next action idle` and
 > `Project ImbaBots next action idle` at `info`
 > <!--check:open_titles-->.
+>
+> The critical row opened at 11:55 UTC on 2026-12-12 for the estate's
+> scheduled run of this repository, which failed at its first setup
+> step, `uv sync --all-extras --frozen`, at 11:30 UTC. `pyproject.toml`
+> named estate-lib by a path relative to the work folder, which does not
+> resolve from the run's clone four levels under the home folder.
+> Session 509 made the path absolute (`6732972`), and the same sync
+> passed in a fresh clone. The row closes on its own 22 hours after the
+> run ended, at the first pull after about 09:30 UTC on 2026-12-13
+> (`judge_session_runs`), and the count above then drops by one. The
+> next scheduled run here, no earlier than 11:30 on 2026-12-19, is the
+> first real test of the fix.
 >
 > The disk row opened at 12:34 UTC on 2026-11-09 with `/` at 80.1 %,
 > against a warning line of 80 %. A World of Warcraft install under

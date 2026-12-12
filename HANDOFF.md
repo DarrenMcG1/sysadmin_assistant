@@ -1,8 +1,8 @@
-# Handoff — 2026-12-12 (Session 508)
+# Handoff — 2026-12-12 (Session 509)
 
 ## Next action
 
-Fix the scheduled session's failed `uv sync` (estate-lib's relative path in pyproject.toml), Session 508's first open row in tasks.md. *(For: session)*
+Measure what filled `/` to 99.7 % on 2026-12-12 and what freed it (alfred-glance's estate message 9e11dc47), Session 508's open row in tasks.md. *(For: session)*
 
 ## Scheduled action
 
@@ -16,6 +16,40 @@ Fix the scheduled session's failed `uv sync` (estate-lib's relative path in pypr
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 509: a scheduled clone can build this repository
+
+The handoff's Next action. On branch `session-509-estate-lib-path` cut
+from `main` at `a44bbc1`.
+
+- **The fix** (`6732972`): `pyproject.toml` and `uv.lock` name
+  estate-lib by the absolute path
+  `/home/gaddi/.local/share/estate-manager-live/lib`, as Alfred does.
+  Rejected: keeping it relative, since this tree is built at four
+  depths under the home folder (work folder, live folder, scheduled
+  clone, second-run clone) and one relative path reaches the library
+  from one of them; an estate-side link or a changed setup step, which
+  estate-manager declined in message `2b4bba67` and which would be a
+  write into another repository's runtime config.
+- **CI** now makes `/home/gaddi` on the runner with `sudo` and links
+  the estate-manager checkout there. The old "without sudo" reason was
+  a preference: the workflow already runs `sudo apt-get`.
+- **Tested**: in a fresh clone seven levels under the scratchpad,
+  `uv sync --all-extras --frozen` (the launcher's exact step) exits 0
+  on the branch and `estate` imports from the live folder; `main` in the
+  same clone exits 2 with the scheduled run's `Distribution not found`.
+  The pull request's CI is the test of the runner link.
+- **The critical row** `Scheduled session failed: sysadmin-assistant
+  (b8446709)` is now named in STATUS.md's Alerts block, with a
+  paragraph. It closes on its own about 09:30 UTC on 2026-12-13, 22
+  hours after the run ended (`judge_session_runs`), and the block's
+  count then reads one high until a session moves it. The claims check
+  read `ok` on every line after the edit.
+- `scripts/live-update` and `install-live.sh` still leave estate-lib
+  out of the sync and install it with `uv pip`; that is still correct
+  and is no longer needed. Only the comment changed (`84bcc16`).
+- The first real test is the next housekeeping run here, no earlier
+  than 11:30 on 2026-12-19.
 
 ## Session 508: `llama-server degraded` follows Deadlock
 
