@@ -25,6 +25,15 @@
       the preflight's alerts and open-titles checks read `no`. Second
       concern, found by Session 508's ops-claims run; not worked.
       Default meanwhile: scheduled sessions here fail at the build.
+      Estate message `2b4bba67-2410-4041-886a-005dbb93855d`, from
+      estate-manager, reports the same failure: the clone sits at
+      `~/.local/share/estate-sessions/sysadmin_assistant` (a second run
+      one level deeper), `uv.lock` records the same relative path, and
+      this is 1 of 14 scheduled repositories with it; Alfred names the
+      library by its absolute path and sets up in a clone. The estate
+      will not mend it from its side, and the fix has to keep CI working:
+      `ci.yml` links the same relative layout without `sudo`. The next
+      housekeeping run here starts no earlier than 2026-12-19 11:30.
 - [ ] **Estate message `9e11dc47-4bcd-44f0-ad6d-de086b96d84a`, from
       alfred-glance: `/` was full at 11:05 UTC on 2026-12-12.** Its
       scheduled run's Gradle tests failed on `No space left on device`,
