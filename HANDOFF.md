@@ -1,8 +1,8 @@
-# Handoff — 2026-12-12 (Session 510)
+# Handoff — 2026-12-12 (Session 511)
 
 ## Next action
 
-Rule on stopping Steam's overnight journal flood, choosing among the options in Session 507's row in tasks.md. *(For: owner, ~15 min)*
+Place the Steam drop-in with the command in Session 511's row in tasks.md, then quit and reopen Steam when no game is running. *(For: owner, ~3 min)*
 
 ## Scheduled action
 
@@ -10,12 +10,40 @@ Rule on stopping Steam's overnight journal flood, choosing among the options in 
   (`docs/conventions/option-trial.md`, the first row).
 - 2027-01-07: ask the owner whether the first pick after the freeze
   held up (`docs/conventions/option-trial.md`, the second row).
+- 2027-01-12: ask the owner whether the Steam drop-in pick held up
+  (`docs/conventions/option-trial.md`, the third row).
 - 2026-12-20 03:00 UTC: STATUS.md's timed prediction comes due; the
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 511: the owner ruled on Steam's journal flood
+
+The handoff's Next action, Session 507's owner row. On branch
+`session-511-steam-flood-ruling` cut from `main` at `ec95da0`. Docs only.
+
+- **The ruling**: the drop-in for Steam, because he does not need
+  Steam's logs. Lean was the Steam setting (GPU rendering in web views
+  off), at 2 of 4; result disagree
+  (`docs/conventions/leans/2026-12-12-steam-journal-flood.md`).
+- **What decided the drop-in's shape**, driven on a stand-in transient
+  unit `app-floodtest@…`, removed after: a template drop-in loads on a
+  transient instance; `LogRateLimit*` and `LogLevelMax` load and are
+  ignored for a user unit (2,000 of 2,000 and 500 of 500 stored); null
+  output alone leaves Steam's logger `srt-logger` writing 200 of 200,
+  since it opens a journal stream of its own, and no `SRT_*` variable
+  stops it; `STEAM_RUNTIME_LOGGER=0`, which `steam.sh` line 199 reads
+  to skip the logger, with null output stored 0 of 200.
+- **Rejected**: writing the drop-in from here, since this repository
+  does not write Steam's unit config; restarting Steam to test it, since
+  a game scope was running.
+- **Not yet driven on real Steam**; the check is a task row.
+- **Estate messages**: `4f6bec9d` (declare `aim:`) and `88251b9e`
+  (write the freeze's `lifted:`) logged as tasks; `d9d34301` read and
+  closed with nothing to do, since `sysadmin.service` restarted at 19:59
+  after the `aim` key went live.
 
 ## Session 510: Steam filled `/`, and four games can do it again
 
