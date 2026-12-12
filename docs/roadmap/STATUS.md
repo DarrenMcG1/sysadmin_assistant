@@ -48,12 +48,15 @@
 > next scheduled run here, no earlier than 11:30 on 2026-12-19, is the
 > first real test of the fix.
 >
-> The disk row opened at 12:34 UTC on 2026-11-09 with `/` at 80.1 %,
-> against a warning line of 80 %. A World of Warcraft install under
+> The disk row open now opened at 11:29:47 UTC on 2026-12-12, with `/`
+> at 85.6 %, after `/` filled that morning (below). The one before it
+> opened at 12:34 UTC on 2026-11-09 with `/` at 80.1 %, against a
+> warning line of 80 %. A World of Warcraft install under
 > `~/Games/battlenet` wrote about 75 GB between 16:24 on 2026-11-04 and
 > 02:54 the next morning, taking `/` from 76 % to 81 %. The row has
-> opened three times since 2026-11-05 and closed twice, and it has
-> stayed open since 2026-11-09 because `/` has kept climbing, from
+> opened three times from 2026-11-05 and closed twice, and it stayed
+> open from 2026-11-09 to 05:04 UTC on 2026-12-12, when the critical
+> row replaced it, because `/` kept climbing, from
 > 79.9 % that day to 87.0 % on 2026-11-26. Session 463 measured what
 > fills it: pgBackRest's WAL archive in `/var/lib/pgbackrest`. That
 > directory is unreadable to this user, so the figure is inferred: `du`
@@ -74,6 +77,36 @@
 > 2026-11-29, and what filled it was not measured. Sunday's full backup
 > took it to 84.4 % between 02:00 and 02:10 UTC on 2026-12-06, and it
 > read 84.9 % at 11:34 UTC on 2026-12-07.
+>
+> **`/` filled twice on 2026-12-12, both times by Steam** (Session 510,
+> Steam's `logs/content_log.txt` read against `resource_snapshots`,
+> whose `used_gb` is GiB). At 04:52:58 UTC Steam's scheduled update of
+> Baldur's Gate 3, unplayed since May 2025, found the game's files
+> missing and downloaded all of it again: 155,606,497,931 bytes staged,
+> exactly the 144.9 GiB `/` gained by 05:14, from 86.4 % to 95.8 %. At
+> 10:35:46 an update of Path of Exile 2 staged a whole 135 GB copy
+> beside the 144 GiB install (Steam's *Single File Mode*). `/` read
+> 100.0 %, 0.5 GiB free, from 10:54 to 11:04, Steam's writes failed with
+> `errno 28` (no space left) from 10:50:41, and alfred-glance's Gradle
+> run failed on the same full disk at 11:05. Between 11:04:47 and
+> 11:09:47 `/` lost 155.2 GiB. The Baldur's Gate 3 folder is gone,
+> `steamapps/common` last changed at 11:07:57, the game's Steam manifest
+> was left as it was (so Steam did not uninstall it), and the Trash
+> holds nothing of it. Filelight, KDE's disk-usage map, was open from
+> 11:07:45 to 11:10:25. So the owner deleted the folder by hand, most
+> likely from Filelight: inferred, not measured. About 10 GiB of that
+> drop is not accounted for; Steam re-requested 11,789 MB of Path of
+> Exile 2's partial download when it resumed at 11:08:56, which may be
+> part of it. Path of Exile 2's commit at 11:26:50 deleted the old copy:
+> −84.4 GiB by 11:29, to 85.6 %.
+>
+> **The morning's first fill is armed four times over.** Four Steam
+> manifests still read installed (`StateFlags 4`) for folders that are
+> gone or empty: Baldur's Gate 3 (144.9 GiB), Oblivion Remastered
+> (119.2), Total War: Warhammer III (84.3) and Armored Core VI (60.5),
+> 408.9 GiB against about 220 GiB free. A patch to any of them makes
+> Steam download the whole game again, as at 04:52. Uninstalling them
+> in Steam removes the manifests.
 > Clearing the disk is the owner's choice, not this repository's.
 >
 > **The idle-nudge rows are counted, no longer set aside.** Two are
