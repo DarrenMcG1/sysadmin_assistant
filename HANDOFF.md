@@ -50,6 +50,10 @@ from `main` at `a44bbc1`.
   and is no longer needed. Only the comment changed (`84bcc16`).
 - The first real test is the next housekeeping run here, no earlier
   than 11:30 on 2026-12-19.
+- **Merged** as pull request #44 (`a935676`), CI green. The live
+  folder's update, started by hand, synced its venv and restarted the
+  daemon at 17:18:48; STATUS.md's Deploy paragraph says so (pull request
+  #45), and estate message `2b4bba67` is marked done.
 
 ## Session 508: `llama-server degraded` follows Deadlock
 
