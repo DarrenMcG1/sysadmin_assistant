@@ -12,7 +12,7 @@
 
 ## Session 510: what the full disk left armed (2026-12-12)
 
-- [ ] **Owner: uninstall, in Steam, the four games whose files are
+- [x] **Owner: uninstall, in Steam, the four games whose files are
       gone.** Their manifests still read installed (`StateFlags 4`), so
       a patch to any of them makes Steam download the whole game again,
       which is what filled `/` at 04:52 on 2026-12-12: Baldur's Gate 3
@@ -24,33 +24,9 @@
       `~/.local/share/Steam/steamapps/appmanifest_*.acf`. Default
       meanwhile: nothing is changed, and `Critical disk usage on /`
       fires if it happens again.
-
-## Session 508: two concerns found while accounting for `llama-server degraded` (2026-12-12)
-
-- [x] **Estate message `9e11dc47-4bcd-44f0-ad6d-de086b96d84a`, from
-      alfred-glance: `/` was full at 11:05 UTC on 2026-12-12.** Its
-      scheduled run's Gradle tests failed on `No space left on device`,
-      with 1 MB available; it removed its own 622 MB of build output and
-      looked no further. This repository saw it: `/` went from 86.4 % at
-      04:34 to 95.8 % by 05:24, held there, reached 99.7 % (4.9 GB free)
-      by 10:49, then fell to 85.6 % (222 GB free) by 11:39, far more than
-      622 MB. `Critical disk usage on /` was open from 05:04:48 to
-      11:09:51. What filled `/` and what freed it are not measured. The
-      2026-11-09 warning row closed when the critical opened, and the
-      warning now open dates from 11:29:47, so the Alerts paragraph's
-      "opened at 12:34 UTC on 2026-11-09" is no longer true. Logged by
-      Session 508; not worked. Default meanwhile: clearing the disk
-      stays the owner's choice.
-      *Done by Session 510 (2026-12-12): Steam filled it twice. Baldur's
-      Gate 3's scheduled update found its files missing and downloaded
-      the whole game, 144.9 GiB, from 04:52 to 05:12; a Path of Exile 2
-      update staged a full 135 GB copy from 10:35, and `/` read 100.0 %
-      (not 99.7 %) from 10:54 to 11:04. The owner deleted the Baldur's
-      Gate 3 folder by hand at about 11:07:57, most likely from
-      Filelight (inferred), freeing 155.2 GiB with about 10 GiB of that
-      unaccounted for; Path of Exile 2's commit at 11:26:50 freed the
-      rest. STATUS.md's disk paragraph has the figures and no longer
-      dates the open row to 2026-11-09.*
+      *Done by the owner (2026-12-12): all four uninstalled; a sweep of
+      every manifest against its folder finds none missing or empty, and
+      `/` has 231 GiB free.*
 
 ## Session 507: two concerns found while finding the short journal (2026-12-11)
 

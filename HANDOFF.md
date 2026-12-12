@@ -2,7 +2,7 @@
 
 ## Next action
 
-Uninstall in Steam the four games whose folders are gone (tasks.md, Session 510's row), so a patch cannot make Steam refill `/`. *(For: owner, ~5 min)*
+Rule on stopping Steam's overnight journal flood, choosing among the options in Session 507's row in tasks.md. *(For: owner, ~15 min)*
 
 ## Scheduled action
 
@@ -40,6 +40,12 @@ On branch `session-510-disk-full` cut from `main` at `269daa8`. Docs only.
   on /` fired at 05:04 and again at 11:24 as built.
 - STATUS.md's disk paragraph now dates the open row to 11:29:47 on
   2026-12-12, not 2026-11-09; the claims check reads `ok` throughout.
+- **The owner uninstalled the four games** the same evening (pull
+  request #46 then merged); a sweep of every manifest against its
+  folder finds none missing or empty, and `/` has 231 GiB free.
+- The daemon restarted at 19:59:00 from `sudo systemctl restart
+  sysadmin.service` in a terminal in estate-manager's folder, not from a
+  deploy; STATUS.md's Deploy paragraph now says so.
 
 ## Session 509: a scheduled clone can build this repository
 
