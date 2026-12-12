@@ -8,13 +8,17 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-12 17:18:48**
+> **Deploy.** The daemon restarted at **2026-12-12 19:59:00**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`
-> (`a935676`, pull request #44). Session 509 started the live folder's
+> (`1731361`, pull request #46). It was not a deploy: `sudo systemctl
+> restart sysadmin.service` ran at 19:58:57 from a terminal in
+> estate-manager's folder, and the live folder's last move, at 19:45,
+> brought docs only. The restart before it, at 17:18:48, was pull
+> request #44 (`a935676`): Session 509 started the live folder's
 > update by hand after the merge: it synced the venv for the changed
 > `uv.lock` and sent the daemon TERM at 17:18:36; `/api/health` answered
-> from the new process at 17:18:50. The restart before it, at
+> from the new process at 17:18:50. The one before that, at
 > 2026-12-11 19:54:47, was Session 505's live update for pull request
 > #37's `services.yaml`. The box
 > booted at 2026-12-10 20:44:06, and the daemon first started at
@@ -100,13 +104,16 @@
 > part of it. Path of Exile 2's commit at 11:26:50 deleted the old copy:
 > −84.4 GiB by 11:29, to 85.6 %.
 >
-> **The morning's first fill is armed four times over.** Four Steam
+> **The morning's first fill was armed four times over, until the owner
+> uninstalled them.** Four Steam
 > manifests still read installed (`StateFlags 4`) for folders that are
 > gone or empty: Baldur's Gate 3 (144.9 GiB), Oblivion Remastered
 > (119.2), Total War: Warhammer III (84.3) and Armored Core VI (60.5),
-> 408.9 GiB against about 220 GiB free. A patch to any of them makes
-> Steam download the whole game again, as at 04:52. Uninstalling them
-> in Steam removes the manifests.
+> 408.9 GiB against about 220 GiB free. A patch to any of them made
+> Steam download the whole game again, as at 04:52. The owner
+> uninstalled all four in Steam the same evening, which removed the
+> manifests; a sweep of every manifest against its folder then found
+> none missing or empty, with 231 GiB free.
 > Clearing the disk is the owner's choice, not this repository's.
 >
 > **The idle-nudge rows are counted, no longer set aside.** Two are
