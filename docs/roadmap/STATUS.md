@@ -1,5 +1,5 @@
 # Project Status Dashboard
-**Last Updated**: 2026-12-11
+**Last Updated**: 2026-12-12
 
 > **The box as it stands.** This block holds only the claims
 > `scripts/check-ops-claims.sh` re-measures at every preflight, one
@@ -85,6 +85,19 @@
 > retried and finished, so neither `Log error: alfred-backend.service`
 > nor `dotfiles-live-timer critical` opened.
 >
+> **Deadlock opens a row that closes on its own.** `llama-server
+> degraded` reads `warning` when part of `alfred-inference.service`'s
+> VRAM has been evicted to GTT, system memory the card reaches over
+> PCIe, so the server still answers. It has opened 20 times since
+> 2026-09-30, most recently at 21:44 UTC on 2026-12-11 (1.8 GiB evicted,
+> closed at 08:24 on the 12th) and at 13:14 on 2026-12-12 (0.6 GiB,
+> closed at 14:24). `game_spans` has recorded games since 2026-11-12,
+> and 10 of the 11 rows opened since then opened while Deadlock was
+> running, 0.3 to 2.4 GiB evicted each time. The eleventh, at 01:09 on
+> 2026-11-23, had another cause: a GPU context created before a reset.
+> Whether inference should give way to a game is the owner's choice,
+> not this repository's.
+>
 > **Two titles flap and are set aside from that count.** `High VRAM
 > usage on AMD Radeon RX 7900 XTX` is declared flapping
 > <!--check:flapping-->. `Unusual CPU usage` is declared flapping
@@ -131,6 +144,19 @@ modelling an omission rather than a phantom. None retired. Previously 3892 + 8 o
 ---
 
 ## Recently Completed
+
+### Session 508 — `llama-server degraded` follows Deadlock (2026-12-12)
+
+- The Alerts paragraph now accounts for `llama-server degraded`. By
+  the time this sitting measured it, the row had closed on its own,
+  opened again at 13:14 UTC and closed again at 14:24.
+- Every eviction row since `game_spans` began on 2026-11-12, 10 of 10,
+  opened while Deadlock was running, measured by joining each row's
+  `created_at` to the game spans covering it with no margin.
+- Found and left: a `critical` row for this repository's scheduled
+  session, which failed at `uv sync` on a doubled path, and
+  alfred-glance's report of `/` full at 11:05. Both are rows in
+  `tasks.md`, Session 508.
 
 ### Session 507 — the short journal window was Steam's (2026-12-11)
 
