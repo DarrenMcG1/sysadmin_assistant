@@ -2,7 +2,7 @@
 
 ## Next action
 
-Merge pull request #63, SNAG-FILES-004's untruncated group count on an enforced path; a session then reads the first stored count (tasks.md, Session 522). *(For: owner, ~10 min)*
+Pick with the owner the next post-freeze work from the open snags, tasks.md's rows and ideas.md's v2 list. *(For: owner, ~15 min)*
 
 ## Scheduled action
 
@@ -28,7 +28,12 @@ Merge pull request #63, SNAG-FILES-004's untruncated group count on an enforced 
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
 
-## Session 523: the duplicate group count built, merge pending
+## Session 523: the duplicate group count built, merged, SNAG-FILES-004 closed
+
+The owner merged pull request #63 as `a049db0`. Live update by hand at
+21:59:57, daemon up at 22:00:09; the first scan after it, at 22:03:33,
+stored 24,269 against 200 before. `findings_count` 29,615 → 53,684.
+Snag closed, Session 522's row ticked (remove it next closing commit).
 
 The handoff's Next action. One branch,
 `session-523-duplicate-group-count`, cut from `main` at `053a620`;
@@ -59,7 +64,9 @@ estate-manager's enforced paths.
 - Postflight: suite green under the vacuous-guard gate; STATUS.md's
   test count moved to 4891. Left stale: its Alerts paragraph, which
   names 3 open rows while `llama-server degraded` opened at 20:24 UTC
-  (Session 508's Deadlock pattern), not this session's concern.
+  (Session 508's Deadlock pattern) and `Estate scan could not reach
+  sources` at 22:01:09, a minute after this session's restart; not
+  read, not this session's concern.
 - Estate messages: `8223d8b2` and `91fc535c` still open, for
   information, not logged.
 

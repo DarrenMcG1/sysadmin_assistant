@@ -8,15 +8,17 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-13 19:09:48**
+> **Deploy.** The daemon restarted at **2026-12-13 22:00:09**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`:
-> Session 521's live update by hand at 19:09:34 moved it
-> `6d9708e..01c9292` (pull request #60, the scan's true duplicate
-> figures) and sent the daemon TERM; `/api/health` answered from the new
-> process at 19:09:49. The restart before it, at 14:49:38, was the
+> Session 523's live update by hand at 21:59:57 moved it
+> `053a620..a049db0` (pull request #63, the untruncated duplicate group
+> count) and sent the daemon TERM; `/api/health` answered from the new
+> process at 22:00:11. The restart before it, at 19:09:48, was Session
+> 521's live update by hand to `01c9292` (pull request #60, the scan's
+> true duplicate figures). The one before that, at 14:49:38, was the
 > timer's live update to `a62e2c5` (pull request #56, Session 517's
-> journal flood detector). The one before that, at 2026-12-12 19:59:00,
+> journal flood detector). The one before those, at 2026-12-12 19:59:00,
 > was not a deploy: `sudo systemctl restart sysadmin.service` ran at
 > 19:58:57 from a terminal in estate-manager's folder. The box
 > booted at 2026-12-10 20:44:06, and the daemon first started at
