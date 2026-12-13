@@ -1,8 +1,8 @@
-# Handoff — 2026-12-13 (Session 522)
+# Handoff — 2026-12-13 (Session 523)
 
 ## Next action
 
-Build SNAG-FILES-004, storing the untruncated duplicate group count, as the row under Session 522 in tasks.md says. *(For: session)*
+Merge pull request #63, SNAG-FILES-004's untruncated group count on an enforced path; a session then reads the first stored count (tasks.md, Session 522). *(For: owner, ~10 min)*
 
 ## Scheduled action
 
@@ -27,6 +27,34 @@ Build SNAG-FILES-004, storing the untruncated duplicate group count, as the row 
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 523: the duplicate group count built, merge pending
+
+The handoff's Next action. One branch,
+`session-523-duplicate-group-count`, cut from `main` at `053a620`;
+pull request #63, left open because `sysadmin/files/**` is on
+estate-manager's enforced paths.
+
+- Measured first, as the row asked: every reader of
+  `duplicate_groups_count` wants the full figure (recommendations,
+  disk review, five routes, the tray, the briefing). No repository
+  outside this one reads `duplicate_groups` by name, so nothing filed.
+- Code in `896b20c`: `_scan` returns `duplicate_groups_total`, taken
+  before the cut to 200; `_execute` stores it. Four tests drive 201
+  groups through `_execute`; two go red at 200 on the old line.
+- Driven from the branch, not stored: 200 listed, 24,269 counted.
+- Expected after the merge: the run's `findings_count` rises by about
+  24,000, and the first disk review and `/report/delta` show a one-off
+  step from 200. Not suppressed (`docs/design/files.md`, last section).
+- Rejected: a column for the reclaim total over all groups, which needs
+  a migration and was not in the row.
+- Second concern, recorded not worked: `SNAG-FILES-005`, the same
+  defect in `empty_dirs_count` (200), `similar_folders_count` (100) and
+  `stale_files_count` (500); a row under Session 523 in `tasks.md`.
+- Sessions 506 and 507's sections dropped to keep the handoff under 500
+  lines (git keeps them).
+- Estate messages: `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
 
 ## Session 522: the duplicate group count, picked
 
@@ -454,42 +482,3 @@ from `main` at `8b8f7d7`. Docs only.
 - Ticked Session 507's second row; removed Session 504's, ticked by
   Session 507. Sessions 496 to 492 deleted from this file to keep it
   under 500 lines; they are in git at `8b8f7d7`.
-
-## Session 507: the short journal window was Steam's
-
-The handoff's Next action. On branch `session-507-journal-window` cut
-from `main` at `32bb93d`. Docs only.
-
-- **The cause**: Steam's web helper logs `eglGetMscRateANGLE:
-  glXGetMscRateOML failed` about 600,000 times an hour on some nights,
-  13.4 M lines from 2026-12-04 to 2026-12-11, and each such day took
-  about a third of journald's 8G cap. Written up in STATUS.md's
-  Session 507 entry.
-- **The row closed by ageing**, at 17:47:39, the head still at
-  2026-12-04 17:45:37; nothing was fixed, so it will reopen.
-- **What starts the flood is not established**: powerdevil's display
-  events do not line up with its start or end. Rejected claiming the
-  screen sleeping as the trigger for that reason.
-- **`LogFilterPatterns=` is ruled out** by `systemd.exec(5)`: system
-  services only. The remedy is an owner's ruling, recorded as Session
-  507's first row in `tasks.md` with the options still to check.
-- **Two things found and left**: `SNAG-LOG-023`, no early row for a log
-  flood, only for core-dump loops (a v2 detector); and a new open row,
-  `llama-server degraded` at 21:44, that the Alerts paragraph does not
-  name, Session 507's second row and the Next action.
-- Ticked Session 504's row; removed its first row, ticked by Session 506.
-
-## Session 506: the global friction rule quoted by its current name
-
-The handoff's Next action. On branch `session-506-friction-quote` cut
-from `main` at `5b6ee45`. Docs only.
-
-- **The fix** (`0aa59b2`): CLAUDE.md's pointer section quoted the
-  global as carrying "File cross-repo friction; do not absorb it"; the
-  global's rule is now "Cross-repo friction is filed, not absorbed",
-  a one-line rule under *During the session* that leaves the recipe,
-  caps and receiver default to the brief's §1 (checked: the brief's
-  section of that name sits inside its §1). The old quote is kept as
-  history with its end date; the POST recipe and its `sender` are
-  unchanged, as the message asked.
-- Ticked Session 504's first row; removed Session 503's ticked row.
