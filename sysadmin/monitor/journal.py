@@ -527,6 +527,11 @@ async def _run(cmd: list[str], unit: str) -> str | None:
     """Run a journalctl command, returning stdout or ``None`` on failure.
 
     Return code 1 means "no entries", which is not a failure.
+
+    Decoded with ``errors="replace"``: ``-o json`` is always valid UTF-8,
+    but ``-o cat`` prints a field's raw bytes, and one record with a
+    non-UTF-8 ``SYSLOG_IDENTIFIER`` raised ``UnicodeDecodeError`` out of
+    the whole agent run until it aged out of the window (Session 517).
     """
     try:
         proc = await asyncio.create_subprocess_exec(
@@ -549,4 +554,4 @@ async def _run(cmd: list[str], unit: str) -> str | None:
         )
         return None
 
-    return stdout.decode()
+    return stdout.decode(errors="replace")

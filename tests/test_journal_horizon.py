@@ -5,6 +5,11 @@ Measured 2026-10-23 21:50: both scopes' oldest records were 2026-10-20
 loop wrote about 207k dumps into the shared 4G cap.  The flood's worst
 hour held 11,963 dumps from ``/usr/lib/kf6/baloo_file_extractor``; the
 24 hours to the measurement held three, from three executables.
+
+Session 517 added the flood family (``SNAG-LOG-023``).  Measured
+2026-12-13 as a trailing hour at five-minute polls over the retained
+journal: venture's ``llama-server`` peaked at 112,538 lines, Steam's
+flood at 682,662.
 """
 
 import json
@@ -19,10 +24,13 @@ from sysadmin.monitor import journal_horizon
 from sysadmin.monitor.agent import RESOLVABLE_TITLE_PATTERNS, SysAdminAgent
 from sysadmin.monitor.journal_horizon import (
     COREDUMP_DETAIL_KEY,
+    FLOOD_DETAIL_KEY,
     HORIZON_DETAIL_KEY,
     WINDOW_SUBJECT,
     WINDOW_TITLE,
     Window,
+    flood_title,
+    floods_from,
     is_short,
     loop_title,
     loops_from,
@@ -30,6 +38,8 @@ from sysadmin.monitor.journal_horizon import (
 
 NOW = datetime(2026, 10, 23, 20, 50, tzinfo=UTC)
 BALOO = "/usr/lib/kf6/baloo_file_extractor"
+STEAM_PEAK = 682_662
+LLAMA_PEAK = 112_538
 
 
 def _like(pattern: str, value: str) -> bool:
@@ -52,6 +62,9 @@ class TestTitlesAreNotSweptByTheServiceResolve:
         loop_title(BALOO),
         loop_title("/opt/chrome/chrome"),
         loop_title("/tmp/.mount_x/usr/lib/webkit2gtk-4.1/WebKitWebProcess"),
+        flood_title("steam"),
+        flood_title("llama-server"),
+        flood_title("discord"),
     ])
     def test_no_resolvable_pattern_matches(self, title):
         matched = [p for p in RESOLVABLE_TITLE_PATTERNS if _like(p, title)]
@@ -111,6 +124,35 @@ class TestLoops:
         assert loops_from(counts, 10, 60) == []
 
 
+# ── Rule 5: floods, per identifier ───────────────────────────────────
+
+
+class TestFloods:
+    def test_the_busiest_ordinary_program_is_not_a_flood(self):
+        counts = {"llama-server": LLAMA_PEAK, "discord": 3_308}
+        assert floods_from(counts, 250_000, 60) == []
+
+    def test_steams_peak_is_a_flood(self):
+        [flood] = floods_from({"steam": STEAM_PEAK, "discord": 40}, 250_000, 60)
+        assert flood.title == "Journal flood from steam"
+        assert flood.details == {FLOOD_DETAIL_KEY: "steam",
+                                 "lines": STEAM_PEAK, "window_minutes": 60}
+        assert HORIZON_DETAIL_KEY not in flood.details
+        assert "682,662" in flood.message
+
+    def test_the_line_is_inclusive(self):
+        assert [f.count for f in floods_from({"x": 250_000}, 250_000, 60)] \
+            == [250_000]
+
+    def test_quiet_programs_are_not_summed(self):
+        counts = {f"p{i}": 10_000 for i in range(50)}
+        assert floods_from(counts, 250_000, 60) == []
+
+    def test_the_default_line_sits_between_the_two_populations(self):
+        line = JournalHorizonConfig().flood_lines
+        assert LLAMA_PEAK * 2 < line < STEAM_PEAK / 2
+
+
 # ── The reads ────────────────────────────────────────────────────────
 
 
@@ -148,6 +190,30 @@ class TestReads:
         monkeypatch.setattr(journal_horizon, "_run", AsyncMock(return_value=None))
         assert await journal_horizon.read_dump_counts(60) is None
 
+    async def test_lines_are_counted_per_identifier(self, monkeypatch):
+        run = AsyncMock(return_value="steam\nsteam\n\nkernel\nsteam\n")
+        monkeypatch.setattr(journal_horizon, "_run", run)
+
+        counts = await journal_horizon.read_identifier_counts(60, now=NOW)
+
+        assert counts == {"steam": 3, "kernel": 1}
+        cmd = run.await_args.args[0]
+        assert "--user" not in cmd  # rule 6: one read, both scopes
+        assert cmd[cmd.index("-o") + 1] == "cat"
+        assert "--output-fields=SYSLOG_IDENTIFIER" in cmd
+        assert cmd[cmd.index("--since") + 1] == f"@{int(NOW.timestamp()) - 3600}"
+
+    async def test_a_non_utf8_identifier_is_counted_not_raised(self):
+        """``-o cat`` prints raw bytes; ``_run`` replaces what it cannot
+        decode, so one odd record does not fail the agent's run."""
+        from sysadmin.monitor.journal import _run
+
+        assert await _run(["printf", r"st\xffeam\n"], "x") == "st\ufffdeam\n"
+
+    async def test_a_failed_line_read_is_none_not_empty(self, monkeypatch):
+        monkeypatch.setattr(journal_horizon, "_run", AsyncMock(return_value=None))
+        assert await journal_horizon.read_identifier_counts(60) is None
+
 
 # ── The agent method ─────────────────────────────────────────────────
 
@@ -165,10 +231,12 @@ def _open(details, alert_id):
     return row
 
 
-def _agent(monkeypatch, window: Window, dumps, open_rows=()):
+def _agent(monkeypatch, window: Window, dumps, open_rows=(), lines=None):
     monkeypatch.setattr(journal_horizon, "read_window", AsyncMock(return_value=window))
     monkeypatch.setattr(journal_horizon, "read_dump_counts",
                         AsyncMock(return_value=dumps))
+    monkeypatch.setattr(journal_horizon, "read_identifier_counts",
+                        AsyncMock(return_value={} if lines is None else lines))
     agent = SysAdminAgent()
     agent.raise_alert = AsyncMock()
     agent._resolve_alert_ids = AsyncMock()
@@ -193,7 +261,8 @@ class TestCheckJournalHorizon:
         assert call.kwargs["severity"] == "warning"
         assert call.kwargs["details"][HORIZON_DETAIL_KEY] == WINDOW_SUBJECT
         assert agent._journal_horizon_counts == {
-            "window_days": 3.4, "loops": 0, "raised": 1, "resolved": 0,
+            "window_days": 3.4, "loops": 0, "floods": 0, "raised": 1,
+            "resolved": 0,
         }
 
     async def test_an_open_window_row_is_held(self, monkeypatch):
@@ -241,6 +310,60 @@ class TestCheckJournalHorizon:
         await stopped._check_journal_horizon(session, _agent_config())
         stopped._resolve_alert_ids.assert_awaited_once_with(session, ["b"])
 
+    async def test_a_flood_opens_while_the_window_is_still_long(
+        self, monkeypatch
+    ):
+        """The done test: the cause, before the symptom."""
+        agent = _agent(monkeypatch, _window(15.0, 15.0), {},
+                       lines={"steam": STEAM_PEAK, "llama-server": LLAMA_PEAK})
+
+        raised = await agent._check_journal_horizon(MagicMock(), _agent_config())
+
+        assert raised == 1
+        call = agent.raise_alert.await_args
+        assert call.kwargs["title"] == "Journal flood from steam"
+        assert call.kwargs["severity"] == "warning"
+        assert call.kwargs["details"][FLOOD_DETAIL_KEY] == "steam"
+        assert agent._journal_horizon_counts == {
+            "window_days": 15.0, "loops": 0, "floods": 1, "raised": 1,
+            "resolved": 0,
+        }
+
+    async def test_a_flood_is_raised_once_and_resolved_when_it_stops(
+        self, monkeypatch
+    ):
+        row = _open({FLOOD_DETAIL_KEY: "steam", "lines": STEAM_PEAK}, "s")
+        held = _agent(monkeypatch, _window(15.0), {}, [row],
+                      lines={"steam": 400_000})
+        assert await held._check_journal_horizon(MagicMock(), _agent_config()) == 0
+        held.raise_alert.assert_not_awaited()
+
+        session = MagicMock()
+        stopped = _agent(monkeypatch, _window(15.0), {}, [row],
+                         lines={"steam": 1_200})
+        await stopped._check_journal_horizon(session, _agent_config())
+        stopped._resolve_alert_ids.assert_awaited_once_with(session, ["s"])
+
+    async def test_a_failed_line_read_holds_an_open_flood(self, monkeypatch):
+        """Rule 2, for the flood family."""
+        row = _open({FLOOD_DETAIL_KEY: "steam"}, "s")
+        agent = _agent(monkeypatch, _window(15.0), {}, [row])
+        journal_horizon.read_identifier_counts.return_value = None
+        session = MagicMock()
+
+        assert await agent._check_journal_horizon(session, _agent_config()) == 0
+        agent._resolve_alert_ids.assert_awaited_once_with(session, [])
+
+    async def test_a_flood_row_is_not_claimed_by_the_window(self, monkeypatch):
+        row = _open({FLOOD_DETAIL_KEY: "steam"}, "s")
+        agent = _agent(monkeypatch, _window(15.0), {}, [row],
+                       lines={"steam": STEAM_PEAK})
+        session = MagicMock()
+
+        await agent._check_journal_horizon(session, _agent_config())
+
+        agent._resolve_alert_ids.assert_awaited_once_with(session, [])
+
     async def test_other_families_rows_are_ignored(self, monkeypatch):
         rows = [_open({"collation_database": "projects"}, "c")]
         agent = _agent(monkeypatch, _window(15.0), {}, rows)
@@ -273,3 +396,5 @@ async def test_this_box_answers_both_heads():
     assert window.user_head is not None
     assert window.days is not None and window.days > 0
     assert await journal_horizon.read_dump_counts(60) is not None
+    counts = await journal_horizon.read_identifier_counts(60)
+    assert counts  # the daemon itself logs every poll
