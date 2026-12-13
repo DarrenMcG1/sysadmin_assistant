@@ -21,7 +21,7 @@
 Picked by the owner from four options
 (`docs/conventions/leans/2026-12-13-fourth-work-after-the-freeze.md`).
 
-- [ ] **Build `SNAG-FILES-004`: the audit row stores the untruncated
+- [x] **Build `SNAG-FILES-004`: the audit row stores the untruncated
       duplicate group count.** `_scan` in `sysadmin/files/agent.py`
       returns `duplicates[:200]`, and `_execute` stores
       `len(findings["duplicates"])`, so every row reads 200 (24,378 true
@@ -44,7 +44,8 @@ Picked by the owner from four options
         `docs/design/files.md`. Driven from the branch: 200 listed,
         24,269 counted. **Left**: after the owner merges, read the first
         live scan's `duplicate_groups_count` beside 200, then close
-        `SNAG-FILES-004`.
+        `SNAG-FILES-004`. **Done**: merged as `a049db0`; the 22:03:33
+        scan stored 24,269 against 200; snag closed.
 
 ## Session 512: the Steam drop-in, corrected and checked (2026-12-13)
 
