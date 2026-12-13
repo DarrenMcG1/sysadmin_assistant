@@ -1,8 +1,8 @@
-# Handoff — 2026-12-13 (Session 514)
+# Handoff — 2026-12-13 (Session 515)
 
 ## Next action
 
-Tick the box-half row under Session 479 in tasks.md: its trigger fired (message 669dab03 closed 2026-12-04) and its scan-check test passes. *(For: session)*
+Pick with the owner the next post-freeze work from the open snags, tasks.md's rows and ideas.md's v2 list. *(For: owner, ~15 min)*
 
 ## Scheduled action
 
@@ -21,6 +21,26 @@ Tick the box-half row under Session 479 in tasks.md: its trigger fired (message 
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 515: the box-half row ticked
+
+The handoff's Next action, the open row under Session 479. One branch,
+`session-515-box-half-ticked`, cut from `main` at `2d7b62a`. Docs only.
+
+- Ticked on four readings, not one: message `669dab03` closed by
+  estate-manager at 08:03 UTC on 2026-12-04, with no close note;
+  alert `49e35714` resolved at 07:55 that morning;
+  `estate-manager-scan-check.service`'s newest run (09:40 GMT today)
+  ended `success`, status 0; and the box test `-k scan-check` passed.
+- Removed Session 511's section, whose only row Session 514 ticked.
+- Left open: `SNAG-TEST-024`, the witness's misleading wording when a
+  run crashes before its logging starts. It is its own entry.
+- The Next action goes to the owner: every open row left waits on a
+  date, an event or another repository, and post-freeze work is picked
+  with the owner (`CLAUDE.md`, the freeze section).
+- Estate messages: `91fc535c` still open, for information, not logged.
+- The handoff passed 500 lines; Session 499's section was dropped
+  (git keeps it).
 
 ## Session 514: the freeze's lift written as `lifted`
 
@@ -460,32 +480,3 @@ cut from `main` at `d982968`. Docs only.
   Both are proven only at the next boot, so they are a new task under
   Session 500 in `tasks.md`.
 - Removed Session 498's row, which Session 499 ticked.
-
-## Session 499: the boot rows accounted for
-
-The handoff's Next action. On branch `session-499-boot-rows` cut from
-`main` at `ba4613e`.
-
-- **The premise had moved**: both rows the task named had closed on
-  their own (dotfiles' at 06:45, Alfred's at 06:52 UTC). The claims
-  check was red on a third, `venture-pipeline degraded`, opened 06:50.
-  **Fork**: written as boot transients in an unmarked paragraph under
-  the idle-nudge one, not named in the marked sentence, which holds
-  only open rows. Rejected naming the venture row there: its past
-  episodes closed about an hour after opening, so the block would have
-  read red again within the hour.
-- **Causes, measured**: Alfred's pre-start `alembic upgrade head`
-  refused at 06:35:09 (`Connect call failed … 5432`), PostgreSQL
-  listened at 06:35:14, the restart at 06:35:15 came up; the same title
-  followed each of the last 12 boots. All five live updaters failed
-  their boot fetch on DNS at 06:35:08; only dotfiles' exits 1 (also at
-  the 2026-12-07 boot, with no row then). The venture row is
-  `dedupe_overdue`: the last dedupe ran at 20:33, before the 21:08
-  shutdown; it followed 5 of the last 12 boots.
-- **Filed** at Alfred, `6fd235af-d29e-4d2b-a092-94410841584a` (their
-  `wait-for-deps` already guards two of their timers, not the backend),
-  and at dotfiles, `72c77c82-6ddc-45a5-b66c-f71f1b55b89b`. Not filed:
-  the venture heartbeat, which reports what it was built to report.
-  The Alfred filing's detail says the title opened 40 times since
-  2026-08-12; `sysadmin.alerts` holds 37. Not refiled: the boot count
-  it rests on, 12 of 12, is right.
