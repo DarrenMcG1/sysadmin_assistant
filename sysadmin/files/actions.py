@@ -44,7 +44,6 @@ evidence, and any document-ish filename marker wins immediately.
 from __future__ import annotations
 
 import errno
-import hashlib
 import logging
 import os
 import re
@@ -58,6 +57,12 @@ from urllib.parse import quote
 from sysadmin.core.config import FileActionsConfig, FileOrganiserConfig
 from sysadmin.core.contracts import FileActionResponse, FileFlag, FileOperation
 from sysadmin.files.agent import FILE_CATEGORIES, file_hash
+
+# Shared with the scan, which confirms its duplicate groups the same way
+# (SNAG-FILES-003).  Bound here under the planner's own names, which its
+# tests patch.
+from sysadmin.files.agent import confirmed_groups as _confirmed_groups
+from sysadmin.files.agent import inode_of as _inode_of
 
 logger = logging.getLogger(__name__)
 
@@ -605,55 +610,6 @@ def plan_duplicate_cleanup(
 
     response.message = f"retaining the {strategy} copy of each duplicate group"
     return _finalise(response)
-
-
-def _inode_of(path: Path) -> tuple[int, int] | None:
-    """``(st_dev, st_ino)`` of a path, or ``None`` when it cannot be read."""
-    try:
-        stat = path.lstat()
-    except OSError:
-        return None
-    return (stat.st_dev, stat.st_ino)
-
-
-def _full_digest(path: Path) -> str | None:
-    """SHA-256 of a file's whole content, or ``None`` when it cannot be read."""
-    hasher = hashlib.sha256()
-    try:
-        with open(path, "rb") as f:
-            for chunk in iter(lambda: f.read(1024 * 1024), b""):
-                hasher.update(chunk)
-    except OSError:
-        return None
-    return hasher.hexdigest()
-
-
-def _confirmed_groups(candidates: list[Path]) -> list[list[Path]]:
-    """Split one fingerprint group into groups whose whole content matches.
-
-    Each file is hashed once per inode, so the links of one hardlinked
-    file cost one read.  A group survives only when it holds at least two
-    distinct inodes: links to one file are one copy, not duplicates.  A
-    file that cannot be read is left out, never planned.
-    """
-    by_inode: dict[tuple[int, int], list[Path]] = defaultdict(list)
-    for path in candidates:
-        inode = _inode_of(path)
-        if inode is not None:
-            by_inode[inode].append(path)
-
-    by_content: dict[str, list[tuple[int, int]]] = defaultdict(list)
-    for inode, links in by_inode.items():
-        digest = _full_digest(links[0])
-        if digest is not None:
-            by_content[digest].append(inode)
-
-    return [
-        sorted(path for inode in inodes for path in by_inode[inode])
-        for _, inodes in sorted(by_content.items())
-        if len(inodes) >= 2
-    ]
-
 
 
 def _pick_keeper(members: list[Path], strategy: str) -> Path:

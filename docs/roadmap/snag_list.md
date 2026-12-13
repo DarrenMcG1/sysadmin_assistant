@@ -79,11 +79,19 @@
   - **Why it is left**: it bit once, on a one-off cut-over, and it closes by itself at the first judge run after the next audit. Under the freeze it is a known issue until it bites again.
   - **Fix options**: hold the comparison as unread while the file's mtime is newer than `audit_finished_at`, which the payload already carries.
 
+- [P4] SNAG-FILES-004: **`duplicate_groups_count` reads 200 on every scan, because the scan truncates its duplicate list before the agent counts it** (2026-12-13, opened by Session 520, found while building `SNAG-FILES-003` and not worked)
+  - **Symptom**: every audit row since at least 2026-12-10 stores 200; the scan of 2026-12-13 found 24,378 true groups. `recommendations.py` calls the column "the only duplicate figure the audit row stores untruncated", so the recommendation's title reads "Deduplicate 200 groups".
+  - **Cause**: `_scan` returns `duplicates[:200]` and `_execute` sets `duplicate_groups_count=len(findings["duplicates"])` from that list.
+  - **Fix options**: return the untruncated count from `_scan` beside the list and store that. The reclaim total over all groups (9.06 GB on 2026-12-13) has no column today and would need one.
+  - **Why it is left**: a second concern for Session 520. The bytes figure, which is what misled, is fixed there; this is the group count.
+
 - [P3] SNAG-FILES-003: **the scan's duplicate report still groups by fingerprint and counts hardlinks, so `/api/files/duplicates` and the "frees at least 7.9 GB" figure overstate what a clean would free** (2026-11-12, opened by Session 445 as the half of finding H2 it left)
   - **Symptom**: the file organiser's duplicate groups and the bytes it says they would free. The review (`docs/review/bug-review.md`, H2) found 5 of 49 stored groups with different content and at least 14 that are hardlink pairs.
   - **Cause**: `sysadmin/files/agent.py` groups by `file_hash`, which is size plus an MD5 of the first 1 MB, and never compares inodes.
   - **Why it is left**: the report only displays. `/clean/duplicates`, which acts, was fixed in `a31c077`; it confirms each group by full content and leaves links to the keeper alone. Under the freeze this is a known issue until it misleads a decision. **Picked by the owner on 2026-12-13** (Session 519, `docs/conventions/leans/2026-12-13-third-work-after-the-freeze.md`); the build is the row under Session 519 in `tasks.md`.
   - **Fix options**: reuse the planner's `_confirmed_groups` in the scan, at the cost of a full read of every candidate on each weekly scan.
+  - **Correction, 2026-12-13 (Session 520)**: the scan is not weekly. It runs every 24 hours and after each daemon start, so the full read is at least daily.
+  - **Status:** Built 2026-12-13 by Session 520 in `95f1d59`, on branch `session-520-true-duplicates`; its pull request waits on the owner, because `sysadmin/files/**` is an enforced path. Each fingerprint group is confirmed by full content and split by inode; symlinks are skipped. Priced first: 19.8 GB of full reads, 18 s warm. Driven from the branch, the stored top 50 sum to 5,975 MB against 7,011 MB pre-fix the same day. Close once a live scan after the merge has stored its figure (`tasks.md`, Session 519's row). Reasoning: `docs/design/files.md`, the last section.
 
 - [P2] SNAG-TEST-022: **the pre-push gate's blind half fails 7 arc tests, because coverage.py 7.17.0 reports arcs the rules do not expect and the drive fetches coverage unpinned** (2026-10-30, opened by Session 430 while running the push-stage checks; **CLOSED 2026-10-30 by Session 431**: the cause was the interpreter, not coverage)
   - **Symptom**: `pre-commit run --hook-stage pre-push` on 2026-10-30, over the docs-only `73bd82d`: `7 failed, 4545 passed`, all in `tests/test_vacuous_guards_live.py`, e.g. `assert (-3, 3) in {…}` and `assert (20, 18) in {(18, 18), (20, 20)}`.
