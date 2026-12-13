@@ -86,6 +86,60 @@ def file_hash(filepath: Path, size: int) -> str | None:
         return None
 
 
+def inode_of(path: Path) -> tuple[int, int] | None:
+    """``(st_dev, st_ino)`` of a path, or ``None`` when it cannot be read."""
+    try:
+        stat = path.lstat()
+    except OSError:
+        return None
+    return (stat.st_dev, stat.st_ino)
+
+
+def full_digest(path: Path) -> str | None:
+    """SHA-256 of a file's whole content, or ``None`` when it cannot be read."""
+    hasher = hashlib.sha256()
+    try:
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                hasher.update(chunk)
+    except OSError:
+        return None
+    return hasher.hexdigest()
+
+
+def confirmed_groups_by_digest(candidates: list[Path]) -> dict[str, list[Path]]:
+    """Split one fingerprint group into groups whose whole content matches.
+
+    Keyed by the full-content SHA-256.  Each file is hashed once per
+    inode, so the links of one hardlinked file cost one read.  A group
+    survives only when it holds at least two distinct inodes: links to
+    one file are one copy, not duplicates.  A file that cannot be read is
+    left out, never counted.
+    """
+    by_inode: dict[tuple[int, int], list[Path]] = defaultdict(list)
+    for path in candidates:
+        inode = inode_of(path)
+        if inode is not None:
+            by_inode[inode].append(path)
+
+    by_content: dict[str, list[tuple[int, int]]] = defaultdict(list)
+    for inode, links in by_inode.items():
+        digest = full_digest(links[0])
+        if digest is not None:
+            by_content[digest].append(inode)
+
+    return {
+        digest: sorted(path for inode in inodes for path in by_inode[inode])
+        for digest, inodes in sorted(by_content.items())
+        if len(inodes) >= 2
+    }
+
+
+def confirmed_groups(candidates: list[Path]) -> list[list[Path]]:
+    """:func:`confirmed_groups_by_digest` without its keys, in digest order."""
+    return list(confirmed_groups_by_digest(candidates).values())
+
+
 class FileOrganiserAgent(BaseAgent):
     """Filesystem audit agent with trending and DB storage."""
 
@@ -258,8 +312,11 @@ class FileOrganiserAgent(BaseAgent):
                         "size_mb": round(stat.st_size / (1024 * 1024), 1),
                     })
 
-                # Duplicate check (files > 1KB)
-                if stat.st_size >= 1024:
+                # Duplicate check (files > 1KB).  A symlink is skipped,
+                # as ``walk_files`` skips it for the cleanup: ``stat``
+                # follows it, so it would fingerprint as its target and
+                # read as a second copy that trashing it would not free.
+                if stat.st_size >= 1024 and not filepath.is_symlink():
                     file_hash = self._get_file_hash(filepath, stat.st_size)
                     if file_hash:
                         file_hashes[file_hash].append(str(filepath))
@@ -270,23 +327,32 @@ class FileOrganiserAgent(BaseAgent):
             all_dirs, scan_root, similarity_threshold
         )
 
-        # Duplicates.  ``reclaimable_mb`` prices the group at "delete all
-        # but one copy" — the same rule ``/api/files/clean/duplicates``
-        # applies — so the recommendations can rank on real megabytes
-        # rather than on a group count.
-        duplicates: list[dict[str, Any]] = [
-            {
-                "hash": h,
-                "files": paths,
-                "count": len(paths),
-                "size_mb": round(hash_sizes.get(h, 0) / (1024 * 1024), 1),
-                "reclaimable_mb": round(
-                    hash_sizes.get(h, 0) * (len(paths) - 1) / (1024 * 1024), 1
-                ),
-            }
-            for h, paths in file_hashes.items()
-            if len(paths) > 1
-        ]
+        # Duplicates.  The fingerprint is only a pre-filter, so each of
+        # its groups is confirmed by full content and split by inode, as
+        # ``/api/files/clean/duplicates`` confirms before it plans
+        # (SNAG-FILES-003).  ``hash`` is then the full-content SHA-256,
+        # since one fingerprint can split into several true groups;
+        # ``count`` is the distinct copies (inodes), so a hardlink beside
+        # a copy is listed in ``files`` and never priced.
+        # ``reclaimable_mb`` prices the group at "delete all but one
+        # copy" so the recommendations can rank on real megabytes.
+        duplicates: list[dict[str, Any]] = []
+        for h, paths in file_hashes.items():
+            if len(paths) < 2:
+                continue
+            size = hash_sizes.get(h, 0)
+            groups = confirmed_groups_by_digest([Path(p) for p in paths])
+            for digest, members in groups.items():
+                copies = len({inode_of(p) for p in members} - {None})
+                duplicates.append({
+                    "hash": digest,
+                    "files": [str(p) for p in members],
+                    "count": copies,
+                    "size_mb": round(size / (1024 * 1024), 1),
+                    "reclaimable_mb": round(
+                        size * (copies - 1) / (1024 * 1024), 1
+                    ),
+                })
 
         return {
             "similar_folders": similar_folders,

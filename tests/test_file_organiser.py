@@ -210,6 +210,70 @@ class TestDuplicates:
         assert len(findings["duplicates"]) == 0
 
 
+class TestOnlyTrueCopiesAreDuplicates:
+    """SNAG-FILES-003: the fingerprint is a pre-filter, never the report."""
+
+    MB = 1024 * 1024
+
+    def test_a_hardlink_pair_is_one_copy(self, agent, scan_config, tmp_path):
+        original = tmp_path / "a" / "same.bin"
+        original.parent.mkdir()
+        original.write_bytes(b"once" * 1024)
+        (tmp_path / "b").mkdir()
+        os.link(original, tmp_path / "b" / "same.bin")
+
+        assert agent._scan(scan_config)["duplicates"] == []
+
+    def test_a_shared_first_megabyte_is_not_a_copy(
+        self, agent, scan_config, tmp_path
+    ):
+        head = b"h" * self.MB
+        (tmp_path / "a").mkdir()
+        (tmp_path / "b").mkdir()
+        (tmp_path / "a" / "one.bin").write_bytes(head + b"1" * 4096)
+        (tmp_path / "b" / "two.bin").write_bytes(head + b"2" * 4096)
+
+        assert agent._scan(scan_config)["duplicates"] == []
+
+    def test_a_symlink_is_not_a_copy(self, agent, scan_config, tmp_path):
+        target = tmp_path / "a" / "real.bin"
+        target.parent.mkdir()
+        target.write_bytes(b"real" * 1024)
+        (tmp_path / "b").mkdir()
+        (tmp_path / "b" / "link.bin").symlink_to(target)
+
+        assert agent._scan(scan_config)["duplicates"] == []
+
+    def test_a_link_beside_a_copy_is_listed_and_not_priced(
+        self, agent, scan_config, tmp_path
+    ):
+        content = b"c" * (2 * self.MB)
+        for d in ("a", "b"):
+            (tmp_path / d).mkdir()
+            (tmp_path / d / "same.bin").write_bytes(content)
+        os.link(tmp_path / "a" / "same.bin", tmp_path / "a" / "link.bin")
+
+        (group,) = agent._scan(scan_config)["duplicates"]
+
+        assert len(group["files"]) == 3
+        assert group["count"] == 2
+        assert group["reclaimable_mb"] == 2.0
+
+    def test_one_fingerprint_splits_into_its_true_groups(
+        self, agent, scan_config, tmp_path
+    ):
+        head = b"h" * self.MB
+        for d in ("a", "b", "c", "d"):
+            (tmp_path / d).mkdir()
+        for d, tail in (("a", b"1"), ("b", b"1"), ("c", b"2"), ("d", b"2")):
+            (tmp_path / d / "f.bin").write_bytes(head + tail * 4096)
+
+        groups = agent._scan(scan_config)["duplicates"]
+
+        assert sorted(g["count"] for g in groups) == [2, 2]
+        assert len({g["hash"] for g in groups}) == 2
+
+
 # ---------------------------------------------------------------------------
 # Stale project directories
 # ---------------------------------------------------------------------------
