@@ -12,7 +12,7 @@
 
 ## Session 517: the journal flood detector, built (2026-12-13)
 
-- [ ] **Second concern, found by the measurement: tell venture-assistant
+- [x] **Second concern, found by the measurement: tell venture-assistant
       that `venture-chat-large.service`'s `llama-server` writes about
       100,000 journal lines an hour during its nightly run.** 2.6 M lines
       from 2026-12-05 to 2026-12-13, about a sixth of the journal, and
@@ -21,25 +21,11 @@
       flood line, so no row opens. File it as an estate message to
       `venture-assistant` (for information; the log level is theirs),
       naming `SYSLOG_IDENTIFIER=llama-server` and the hourly peak.
-
-## Session 516: the journal flood detector, picked (2026-12-13)
-
-The owner's pick of the second post-freeze work
-(`docs/conventions/leans/2026-12-13-second-work-after-the-freeze.md`).
-
-- [x] **Build `SNAG-LOG-023`'s detector**: a `Journal flood from
-      <identifier>` family in `sysadmin/monitor/journal_horizon.py`,
-      counted per `SYSLOG_IDENTIFIER` over the last hour. Measure first:
-      the busiest ordinary identifier's hourly rate over a quiet week,
-      since the snag gives only the box's total quiet rate (about 8,000
-      lines an hour) and Steam's flood (about 600,000); the line sits
-      between them. Done when a test drives a synthetic flood and the
-      row opens while the window is still above its floor, and the
-      family resolves its own rows (the module's rule 3).
-      *Session 517: built (`4c74892`, `868a233`). The busiest ordinary
-      identifier was venture's `llama-server`, 112,538 in a trailing
-      hour, not a quiet one; the line is 250,000, with Steam at
-      682,662. `SNAG-LOG-023` carries the measurement.*
+      *Session 518: filed, message
+      `33a638a3-efc1-4f76-bfd3-a7316418716c`, `no_action`. Re-measured
+      per unit: `venture-chat-large` 1,189,334 lines since 2026-12-05,
+      peak 110,928 in 2026-12-09 00:00 UTC, 63 % of that hour the cache
+      dump; `venture-chat` 1,101,242 more, peak 37,176.*
 
 ## Session 512: the Steam drop-in, corrected and checked (2026-12-13)
 
