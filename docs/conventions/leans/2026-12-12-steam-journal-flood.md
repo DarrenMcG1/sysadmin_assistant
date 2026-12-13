@@ -74,3 +74,65 @@ Not yet driven against real Steam: the stand-in mimicked `steam.sh`
 line 199. The check is `systemctl --user show 'app-steam@*' -p
 DropInPaths` naming the file, and no `glXGetMscRateOML` line in the
 journal after Steam's restart.
+
+## 2026-12-13: the check on real Steam (Session 512)
+
+Written after his pick; everything above stands as written.
+
+He placed the file with the command above at 05:52:30 UTC and opened
+Steam at 05:52:59 (`app-steam@b349a5e2….service`).
+
+- **It loaded.** `DropInPaths` names `quiet.conf`, the unit's
+  environment holds `STEAM_RUNTIME_LOGGER=0`, and both outputs read
+  `null`. Steam's logger was skipped: no `srt-logger` process, and 0
+  lines under `SYSLOG_IDENTIFIER=steam`.
+- **Lines still came.** 112 from the unit in its first 33 seconds and
+  146 in five minutes, against 165 from the 20-second run at 05:40
+  with no drop-in. Of 137 read at 05:54, 123 were on a journal stream
+  named `pressure-vessel-wrap`, Steam's container launcher, 12 on one
+  named `steam-runtime-launch-client`, and 2 were GTK-module warnings
+  the web helper sends by the journal's own interface, which no output
+  setting reaches. 28 lines were the web helper's, the flood's source.
+  The Dota 2 scope (`app-steam-app570-….scope`) stored 197 more.
+- **Why.** Standard error of the Steam client and of the web helper
+  was a journal socket (`/proc/<pid>/fd/2` reads `socket:`), while the
+  start script's own was `/dev/null`. Somewhere in the launcher chain
+  `/dev/null` is swapped for a journal stream.
+- **Why the stand-in above passed.** It mimicked `steam.sh` line 199
+  with a shell and never ran the launcher.
+
+Driven on throwaway transient units (`systemd-run --user`, no drop-in
+file, none left behind), each running a shell that writes 200 numbered
+lines to standard error:
+
+| What ran the shell | Settings | Stored |
+|---|---|---|
+| `steam-runtime-supervisor` | the file as placed | 0 of 200 |
+| `pv-adverb` | the file as placed | 0 of 200 |
+| `srt-client-container`, the launcher real Steam uses | the file as placed | 200 of 200, three times |
+| the same | plus `SRT_LOG_TO_JOURNAL=0` | 200 of 200 |
+| the same | `file:/dev/zero` for both outputs | 0 of 200 |
+| a plain shell | null output | 0 of 200 |
+
+The first two rows did not reproduce the fault, so they decide
+nothing; only the launcher itself does it. The session's stale
+`JOURNAL_STREAM` variable, which Steam inherits from the desktop, made
+no difference (200 of 200 with and without it). A last pair, with 200
+lines on each output: the file as placed stored 200 of 400, all of
+standard error and none of standard output, as on real Steam; with
+`file:/dev/zero` for both, 0 of 400, twice.
+
+A reading of those counts, not read in the launcher's code: it swaps in
+the journal only when it finds `/dev/null`. `/dev/zero` discards writes
+the same way and is left alone.
+
+The corrected command handed over, the same file with both outputs
+changed, then quit and reopen Steam when no game is running:
+
+    mkdir -p ~/.config/systemd/user/app-steam@.service.d && printf '[Service]\nEnvironment=STEAM_RUNTIME_LOGGER=0\nStandardOutput=file:/dev/zero\nStandardError=file:/dev/zero\n' > ~/.config/systemd/user/app-steam@.service.d/quiet.conf && systemctl --user daemon-reload
+
+Not yet driven on real Steam: the launcher was run directly, not
+through `steam.sh` and Steam's bootstrap, the same kind of gap the
+first stand-in had. The check is the second row under Session 512 in
+`docs/roadmap/tasks.md`. Dota 2 was running, so Steam could not be
+restarted in the sitting.

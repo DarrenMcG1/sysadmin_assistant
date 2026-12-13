@@ -4,15 +4,50 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-12
+> **Last Updated**: 2026-12-13
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
 ---
 
+## Session 512: the drop-in as placed still stores Steam's lines (2026-12-13)
+
+- [ ] **Owner: replace the Steam drop-in with the corrected one, then
+      quit and reopen Steam when no game is running.** The file he
+      placed on 2026-12-13 loads and skips Steam's logger, but with
+      output on `null` Steam's container launcher
+      (`pressure-vessel-wrap`) opens a journal stream of its own: 146
+      lines from the Steam unit in five minutes, 28 of them the web
+      helper's, the flood's source. The corrected command, in the lean
+      record's 2026-12-13 section
+      (`docs/conventions/leans/2026-12-12-steam-journal-flood.md`),
+      writes the same file with `StandardOutput=file:/dev/zero` and
+      `StandardError=file:/dev/zero`. On the real launcher, with a shell
+      in place of the Steam client, that stored 0 of 400 lines, twice,
+      against 200 of 400 for the file as placed. This repository does
+      not write Steam's unit config. Default meanwhile: the flood
+      continues under the name `pressure-vessel-wrap`, and `Short
+      journal window` opens and closes on its own.
+- [ ] **Check the corrected drop-in on real Steam**, once the row above
+      is done. It was Session 511's check row; its first run, on
+      2026-12-13, failed. Four readings, on a Steam unit whose id is
+      not `b349a5e2…`: `systemctl --user show <unit> -p DropInPaths -p
+      StandardOutput -p StandardError` names `quiet.conf` and
+      `file:/dev/zero`; `/proc/<pid>/fd/2` of the Steam client and of
+      the web helper reads `/dev/zero`, not `socket:`; `journalctl
+      --user _SYSTEMD_USER_UNIT=<unit> --since <its start>` counts 0,
+      or only the web helper's two GTK-module lines, which come by the
+      journal's own interface and not by standard error, against 112
+      in the first 33 seconds on 2026-12-13; and the lines of any game
+      scope (`app-steam-app<id>-….scope`) are counted and recorded, not
+      gated on. The launcher was driven directly, not through
+      `steam.sh` and Steam's bootstrap, so this is the first run of the
+      whole chain. `systemctl --user show 'app-steam@*'` prints nothing
+      and exits 0 when no instance is loaded: find the instance first.
+
 ## Session 511: the Steam drop-in, and two manifest edits (2026-12-12)
 
-- [ ] **Owner: place the Steam drop-in, then quit and reopen Steam when
+- [x] **Owner: place the Steam drop-in, then quit and reopen Steam when
       no game is running.** His ruling of 2026-12-12 on Session 507's
       row. The command, in the lean record
       (`docs/conventions/leans/2026-12-12-steam-journal-flood.md`),
@@ -25,13 +60,10 @@
       a user unit and are ignored. This repository does not write
       Steam's unit config. Default meanwhile: the flood continues and
       `Short journal window` opens and closes on its own.
-- [ ] **Check the drop-in on real Steam**, once the row above is done:
-      `systemctl --user show 'app-steam@*' -p DropInPaths -p Environment`
-      names `quiet.conf`, and `journalctl --user -g glXGetMscRateOML
-      --since <Steam's start>` finds nothing. The stand-in only mimicked
-      `steam.sh` line 199, which skips the logger on
-      `STEAM_RUNTIME_LOGGER=0`. If lines still come, read `steam.sh`
-      again: Steam's update may have moved that check.
+      *Placed by the owner at 05:52:30 UTC on 2026-12-13, and Steam
+      reopened at 05:52:59 (Session 512). The file as handed over
+      does not stop the lines; the corrected one is Session 512's
+      row, and so is the check.*
 - [ ] **Declare `aim: none` in `.project.yaml`**, estate message
       `4f6bec9d-d3ce-423e-8fb9-8f9185dce5df` from estate-manager. The
       estate's reading of `~/.claude/USER.md`, to check: this repository
@@ -47,27 +79,6 @@
       ADR-0270 and `monitorable-project.md`'s `freeze` paragraph ask for
       `until` put back to the review as written; the handoff names
       2027-02-01 as the reading date.
-
-## Session 507: two concerns found while finding the short journal (2026-12-11)
-
-- [x] **Owner: rule on stopping Steam's overnight journal flood.**
-      Steam's web helper logs `eglGetMscRateANGLE: glXGetMscRateOML
-      failed` about 600,000 times an hour on some nights (13.4 M lines,
-      2026-12-04 to 2026-12-11; STATUS.md, Session 507), and each such
-      day takes about a third of journald's 8G cap, so `Short journal
-      window` reopens. `LogFilterPatterns=` cannot help: `systemd.exec(5)`
-      says it works only in system services. Options to check before
-      choosing: leave it and accept the shorter window; a user drop-in
-      for `app-steam@.service` that quietens its standard error, if
-      systemd applies a template drop-in to KDE's transient
-      `app-steam@<id>.service`; or a Steam launch option that stops the
-      web helper logging. This repository does not write Steam's or the
-      session's unit config. Default meanwhile: the flood continues and
-      the window row opens and closes on its own.
-      *Ruled by the owner (2026-12-12, Session 511): the drop-in for
-      Steam, because he does not need Steam's logs
-      (`docs/conventions/leans/2026-12-12-steam-journal-flood.md`).
-      Placing it is the row under Session 511.*
 
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 
