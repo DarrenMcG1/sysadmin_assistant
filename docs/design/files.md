@@ -252,3 +252,42 @@ file alone. The stored top 50 sum to 5,975 MB, against 7,011 MB from
 the same day's pre-fix scan and the 7.9 GB of 2026-11-12. The stored
 `duplicate_groups_count` still reads 200, because the scan truncates
 before counting (`SNAG-FILES-004`).
+
+## The stored group count is taken before the cut (2026-12-13)
+
+**`duplicate_groups_count` counts every true group since Session 523**
+(`SNAG-FILES-004`). `_scan` sorts its duplicate groups by reclaim and
+cuts the list to 200, and `_serialise_findings` cuts it again to 50
+for the row's `findings` blob. `_execute` counted the 200-long list, so
+the column read 200 on every row while the scan of 2026-12-13 found
+24,378 groups. `_scan` now returns `duplicate_groups_total`, taken
+before the cut, and `_execute` stores that. The list keeps its cuts:
+the blob is for showing the largest groups, the column for counting.
+
+**Every reader wants the full figure**, measured before the build:
+`recommendations.py`'s title ("Deduplicate N groups", whose comment
+already called the column untruncated), `review.py`'s trend and true
+counts, the `/status`, `/report/delta`, `/trends`, `/duplicates` and
+`/actions` routes, the tray's files summary, and the briefing's disk
+section. No repository outside this one reads `duplicate_groups` by
+name, so the figure's audience is this repository's own.
+
+**Two consequences, both one-off or expected**:
+
+1. **The run's `findings_count` rises by about 24,000**, because
+   `_execute` sums the column into it. Its readers are the stored
+   `agent_runs` row and the `agent_run_completed` log line; nothing
+   judges it.
+2. **The first scans after the merge step from 200 to about 24,000.**
+   The disk review compares the latest row against one up to a week
+   old, and `/report/delta` against the one before, so both will show
+   the step as growth until the baseline is a post-merge row. Not
+   suppressed: it happens once and the review's own baseline clears it.
+
+**Driven from the branch, not stored** (the merge waits on the owner):
+200 listed, 24,269 counted. **Not the same defect fixed everywhere**:
+`empty_dirs_count`, `similar_folders_count` and `stale_files_count`
+count lists cut at 200, 100 and 500 and read exactly those figures on
+every row, which is `SNAG-FILES-005`. So `router.py`'s comment that the
+count columns "hold the real totals" is true of four columns, not
+seven.
