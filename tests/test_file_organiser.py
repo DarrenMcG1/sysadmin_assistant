@@ -274,6 +274,61 @@ class TestOnlyTrueCopiesAreDuplicates:
         assert len({g["hash"] for g in groups}) == 2
 
 
+class TestTheStoredGroupCountIsUntruncated:
+    """SNAG-FILES-004: the scan lists 200 groups and the row counts them all.
+
+    ``_scan`` cuts its duplicate list to 200, and ``_execute`` counted
+    that list, so every audit row stored 200 against 24,378 true groups
+    on 2026-12-13.  Driven through ``_execute``, because the count is
+    taken there.
+    """
+
+    GROUPS = 201
+
+    @pytest.fixture
+    def stored(self, agent, scan_config, tmp_path):
+        import asyncio
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        for d in ("a", "b"):
+            (tmp_path / d).mkdir()
+        for i in range(self.GROUPS):
+            content = i.to_bytes(4, "big") * 512  # 2 KB, distinct per group
+            (tmp_path / "a" / f"f{i}.bin").write_bytes(content)
+            (tmp_path / "b" / f"f{i}.bin").write_bytes(content)
+
+        added: list = []
+        session = SimpleNamespace(add=added.append)
+        config = SimpleNamespace(
+            agents=SimpleNamespace(file_organiser=scan_config)
+        )
+        with patch("sysadmin.files.agent.get_config", return_value=config):
+            result = asyncio.run(agent._execute(session))
+        (audit,) = added
+        return audit, result
+
+    def test_the_row_counts_every_group(self, stored):
+        audit, _ = stored
+        assert audit.duplicate_groups_count == self.GROUPS
+
+    def test_the_stored_list_is_still_cut(self, stored):
+        audit, _ = stored
+        assert len(audit.findings["duplicates"]) == 50
+
+    def test_the_run_sums_the_full_count(self, stored):
+        audit, result = stored
+        assert result.findings_count >= self.GROUPS
+        assert result.details["total_issues"] == result.findings_count
+
+    def test_the_scan_lists_200_and_totals_the_rest(
+        self, agent, scan_config, stored
+    ):
+        findings = agent._scan(scan_config)
+        assert len(findings["duplicates"]) == 200
+        assert findings["duplicate_groups_total"] == self.GROUPS
+
+
 # ---------------------------------------------------------------------------
 # Stale project directories
 # ---------------------------------------------------------------------------

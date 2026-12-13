@@ -166,7 +166,11 @@ class FileOrganiserAgent(BaseAgent):
             ),
             old_downloads_count=len(findings.get("old_downloads", [])),
             large_files_count=len(findings.get("large_files", [])),
-            duplicate_groups_count=len(findings.get("duplicates", [])),
+            # The list is cut to 200 in ``_scan``; the count is taken
+            # before the cut (SNAG-FILES-004).
+            duplicate_groups_count=findings.get(
+                "duplicate_groups_total", len(findings.get("duplicates", []))
+            ),
             empty_dirs_count=len(findings.get("empty_dirs", [])),
             stale_project_dirs_count=len(findings.get("stale_project_dirs", [])),
             stale_files_count=len(findings.get("stale_files", [])),
@@ -366,6 +370,9 @@ class FileOrganiserAgent(BaseAgent):
             "duplicates": sorted(
                 duplicates, key=lambda x: -float(x["reclaimable_mb"])
             )[:200],
+            # Counted before the cut above, so the audit row stores every
+            # true group and not the 200 listed (SNAG-FILES-004).
+            "duplicate_groups_total": len(duplicates),
             "empty_dirs": empty_dirs[:200],
             "stale_project_dirs": sorted(stale_project_dirs, key=lambda x: -x["size_mb"]),
             "stale_project_dirs_total_bytes": stale_total_bytes,

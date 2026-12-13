@@ -10,6 +10,12 @@
 
 ---
 
+## Session 523: three more count columns cut before counting (2026-12-13)
+
+- [ ] **`SNAG-FILES-005`**: `empty_dirs_count`, `similar_folders_count`
+      and `stale_files_count` store the length of a cut list. A second
+      concern found while building `SNAG-FILES-004`; not picked.
+
 ## Session 522: the duplicate group count, picked (2026-12-13)
 
 Picked by the owner from four options
@@ -31,6 +37,14 @@ Picked by the owner from four options
         the merge is set beside 200; `docs/design/files.md` says why.
       - **Merge waits on the owner**: `sysadmin/files/**` is on
         estate-manager's `docs/conventions/enforced-paths.yaml`.
+      - **Built 2026-12-13 by Session 523** in `896b20c`, on branch
+        `session-523-duplicate-group-count`: every reader measured and
+        wanting the full figure; four tests drive 201 groups through
+        `_execute`, two red at 200 on the old line; the reasoning is in
+        `docs/design/files.md`. Driven from the branch: 200 listed,
+        24,269 counted. **Left**: after the owner merges, read the first
+        live scan's `duplicate_groups_count` beside 200, then close
+        `SNAG-FILES-004`.
 
 ## Session 512: the Steam drop-in, corrected and checked (2026-12-13)
 
