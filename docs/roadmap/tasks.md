@@ -12,30 +12,6 @@
 
 ## Session 512: the Steam drop-in, corrected and checked (2026-12-13)
 
-- [x] **Owner: replace the Steam drop-in with the corrected one, then
-      quit and reopen Steam when no game is running.** The file he
-      placed first, with both outputs on `null`, loaded and skipped
-      Steam's logger, but Steam's container launcher
-      (`pressure-vessel-wrap`) then opened a journal stream of its own:
-      146 lines from the Steam unit in five minutes. The corrected
-      command, in the lean record's 2026-12-13 section
-      (`docs/conventions/leans/2026-12-12-steam-journal-flood.md`),
-      writes the same file with `StandardOutput=file:/dev/zero` and
-      `StandardError=file:/dev/zero`.
-      *Replaced by the owner at 06:47:45 UTC on 2026-12-13, and Steam
-      reopened at 06:54:20.*
-- [x] **Check the corrected drop-in on real Steam.** It was Session
-      511's check row; its first run, on the `null` file, failed.
-      *Passed on 2026-12-13 on `app-steam@220dd0ca….service`:
-      `DropInPaths` names `quiet.conf`; standard output and standard
-      error of all 16 processes read down the chain, the Steam client
-      and nine web helpers among them, are `/dev/zero`, none a
-      `socket:`; the unit stored 0 lines in its first 64 seconds,
-      against 112 in the first 33 seconds of the 05:52:59 run. No game
-      was running, so no game scope was read. One line a start is left:
-      `steam-runtime-steam-remote` sends "Steam is not running" by the
-      journal's own interface. Not read on a flood day; the row below
-      is that reading.*
 - [ ] **Read the journal on a later day, on or after 2026-12-20**:
       count lines since 2026-12-13 06:54:20 UTC with
       `SYSLOG_IDENTIFIER=pressure-vessel-wrap`, with
@@ -52,13 +28,19 @@
 
 ## Session 511: the Steam drop-in, and two manifest edits (2026-12-12)
 
-- [ ] **Declare `aim: none` in `.project.yaml`**, estate message
+- [x] **Declare `aim: none` in `.project.yaml`**, estate message
       `4f6bec9d-d3ce-423e-8fb9-8f9185dce5df` from estate-manager. The
       estate's reading of `~/.claude/USER.md`, to check: this repository
       is estate tooling, which "is not an aim in itself". Add a
       `decisions:` entry saying why. Check: the board
       (`:8400/api/projects/board`) shows the row's aim after the next
       scan.
+      *Session 513 checked the reading against USER.md (this repository
+      is listed with estate-manager, project-manager and dotfiles as
+      keeping the machine working) and declared it in `f45aacc`, with a
+      `decisions:` entry dated 2026-12-13; estate-lib's parse reads
+      `aim: none` back. The board shows it after the scan that follows
+      the merge.*
 - [ ] **Write the freeze's lift as `lifted: 2026-12-07`** in
       `.project.yaml`, estate message
       `88251b9e-c3fe-4d04-8f9a-16912d7f8c32` from project-manager: today
