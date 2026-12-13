@@ -28,7 +28,9 @@ File venture-chat-large's journal volume at venture-assistant as an estate messa
 
 The handoff's Next action. One branch, `session-517-journal-flood`,
 cut from `main` at `fbd04da`. Code in `4c74892` (module), `868a233`
-(agent, config, tests) and `bf528f0` (fixture).
+(agent, config, tests), `bf528f0` (fixture) and the lenient decode `d225525` in
+`_run` (`sysadmin/monitor/journal.py`), which the `-o cat` read needed:
+a non-UTF-8 identifier raised out of the agent's whole run.
 
 - `SNAG-LOG-023` closed: `Journal flood from <identifier>`, `warning`,
   at 250,000 lines an hour from one `SYSLOG_IDENTIFIER`.
