@@ -1,4 +1,4 @@
-"""How far back the journal reaches, and the core-dump loops that shorten it.
+"""How far back the journal reaches, and the loops and floods that shorten it.
 
 Session 414 found the gap.  journald runs on its defaults here, so the
 system and user files share one 4G cap.  baloo's crash loop wrote about
@@ -9,7 +9,7 @@ nightly drain found 10-17 to 10-20 gone (estate message ``4a35a2e7``).
 estate-manager's ADR-0185 places the box's disk disposition with this
 repository, so the watch is here.
 
-Two families, one per cause a reader can act on:
+Three families, one per cause a reader can act on:
 
 - ``Short journal window`` — the oldest retained record is younger than
   ``min_window_days``.  This is the symptom every journal reader pays
@@ -18,8 +18,14 @@ Two families, one per cause a reader can act on:
   times or more in the last ``loop_window_minutes``.  This is the cause
   seen hours before the window collapses: baloo's loop ran for two and
   a half days before anyone looked.
+- ``Journal flood from <identifier>`` — one ``SYSLOG_IDENTIFIER`` wrote
+  ``flood_lines`` lines or more in the last ``flood_window_minutes``.
+  The same early cause for a program that only logs too much, which
+  dumps no core and so never reached the loop family: Steam's web
+  helper wrote 13.4 M lines in three nights from 2026-12-04, and the
+  window row opened on 2026-12-11, after the damage (``SNAG-LOG-023``).
 
-Four rules.
+Six rules.
 
 1. **The window is the shorter of the two scopes.**  The daemon reads
    both: the system journal, and its user's own with ``--user``.
@@ -33,13 +39,38 @@ Four rules.
 3. **Raised once per open row; this family resolves its own rows.**  It
    stays out of :data:`sysadmin.monitor.agent.RESOLVABLE_TITLE_PATTERNS`
    for collation's rule-4 reason: a second owner closes a row while the
-   first still holds it true.  Both titles end in a word none of those
-   patterns ends in, and a test pins that.
+   first still holds it true.  The window title ends in a word none of those
+   patterns ends in, and a test pins that.  The loop and flood titles
+   end in a program's name, so an executable or identifier named for
+   one of the service kinds (``critical``, ``unreachable``) would be
+   matched; no such program exists here, and the test pins the names
+   measured.
 4. **A loop is counted per executable, never in total.**  The remedy is
    per program (disable it, fix it), and a total would sum three
    unrelated browser crashes into one false loop.  Measured over the
    24 hours to 2026-10-23 21:50: three dumps from three executables.
    The flood's worst hour held 11,963 from ``baloo_file_extractor``.
+5. **A flood is counted per identifier too, and its line sits between
+   two measured populations.**  Measured 2026-12-13 over the whole
+   retained journal (2026-12-05 02:49 to 14:00 that day, 16.2 M lines,
+   159 identifiers), as a trailing hour at every five-minute poll: the
+   busiest program that is not a fault, venture's ``llama-server``
+   (``venture-chat-large.service``, a per-request prompt-cache dump
+   during its nightly run), peaked at 112,538; Steam's flood peaked at
+   682,662.  Every other identifier stayed under 3,400 in any clock
+   hour.  The default of 250,000 leaves 2.2 times below it and 2.7
+   above, and each of Steam's four floods crossed it 25 to 110 minutes
+   after it began, days before the window fell under its floor.
+6. **One read, both scopes, values only.**  An unflagged ``journalctl``
+   run as the daemon's user merges the system journal with that user's
+   own, so a ``--user`` read beside it would count Steam twice.
+   ``-o cat --output-fields=SYSLOG_IDENTIFIER`` prints one identifier
+   per record and nothing for a record without one (2 of 941,900 in
+   the day to 2026-12-13 14:00), and it read Steam's worst hour in
+   1.75 s where JSON took 7 s.  **Stated limit**: a flood near ten
+   million lines an hour would outrun :func:`_run`'s 30 s timeout, the
+   read would return ``None``, and rule 2 would raise nothing.  The
+   window row still opens when the cap fills.
 """
 
 from __future__ import annotations
@@ -60,6 +91,10 @@ WINDOW_SUBJECT = "window"
 #: ``details`` key naming the executable a loop row is about.
 COREDUMP_DETAIL_KEY = "coredump_exe"
 
+#: ``details`` key naming the identifier a flood row is about.  Distinct
+#: from :data:`HORIZON_DETAIL_KEY`, or the window branch would claim it.
+FLOOD_DETAIL_KEY = "journal_flood_identifier"
+
 #: Both families are ``warning``, for collation's reason: ``critical``
 #: breaks through DND and ``info`` is below the tray's notify floor.
 HORIZON_SEVERITY = "warning"
@@ -75,6 +110,11 @@ WINDOW_TITLE = "Short journal window"
 def loop_title(exe: str) -> str:
     """The title for a dump loop in ``exe``, its basename last."""
     return f"Core dump loop in {os.path.basename(exe)}"
+
+
+def flood_title(identifier: str) -> str:
+    """The title for a journal flood from ``identifier``."""
+    return f"Journal flood from {identifier}"
 
 
 @dataclass(frozen=True)
@@ -134,6 +174,38 @@ class Loop:
         }
 
 
+@dataclass(frozen=True)
+class Flood:
+    """One ``SYSLOG_IDENTIFIER`` that wrote at least ``flood_lines`` lines."""
+
+    identifier: str
+    count: int
+    window_minutes: int
+
+    @property
+    def title(self) -> str:
+        return flood_title(self.identifier)
+
+    @property
+    def message(self) -> str:
+        return (
+            f"{self.identifier} wrote {self.count:,} journal lines in the "
+            f"last {self.window_minutes} minutes. The journal keeps a fixed "
+            f"size, so a flood pushes out older records until the window "
+            f"falls short. Find what it repeats with journalctl "
+            f"SYSLOG_IDENTIFIER={self.identifier} -n 20, then quieten or "
+            f"fix the program."
+        )
+
+    @property
+    def details(self) -> dict[str, Any]:
+        return {
+            FLOOD_DETAIL_KEY: self.identifier,
+            "lines": self.count,
+            "window_minutes": self.window_minutes,
+        }
+
+
 def window_message(window: Window, min_days: float) -> str:
     """The window row's sentence, stating both instants and the floor."""
     head = window.head
@@ -143,7 +215,8 @@ def window_message(window: Window, min_days: float) -> str:
         f"{head.astimezone():%Y-%m-%d %H:%M}, under the {min_days:g}-day "
         f"floor. Records older than that are gone, so a reader that "
         f"looks further back finds nothing. Usual cause: something "
-        f"flooding the journal (see any open core dump loop row); "
+        f"flooding the journal (see any open core dump loop or "
+        f"journal flood row); "
         f"journalctl --disk-usage shows the cap."
     )
 
@@ -176,6 +249,18 @@ def loops_from(
         if n >= loop_count
     ]
     return sorted(found, key=lambda loop: (-loop.count, loop.exe))
+
+
+def floods_from(
+    identifier_counts: dict[str, int], flood_lines: int, window_minutes: int
+) -> list[Flood]:
+    """Identifiers at or over ``flood_lines``, most lines first — rule 5."""
+    found = [
+        Flood(identifier=ident, count=n, window_minutes=window_minutes)
+        for ident, n in identifier_counts.items()
+        if n >= flood_lines
+    ]
+    return sorted(found, key=lambda flood: (-flood.count, flood.identifier))
 
 
 def _epoch_head(stdout: str | None) -> datetime | None:
@@ -237,4 +322,25 @@ async def read_dump_counts(
             continue
         if isinstance(exe, str) and exe:
             counts[exe] = counts.get(exe, 0) + 1
+    return counts
+
+
+async def read_identifier_counts(
+    window_minutes: int, now: datetime | None = None
+) -> dict[str, int] | None:
+    """Journal lines per ``SYSLOG_IDENTIFIER`` in the last ``window_minutes``.
+
+    ``None`` when the read failed — rule 2.  One unflagged read covers
+    both scopes, and a record with no identifier prints nothing — rule 6.
+    """
+    since = (now or datetime.now(UTC)) - timedelta(minutes=window_minutes)
+    cmd = ["journalctl", "--since", since_timestamp(since), "-o", "cat",
+           "--output-fields=SYSLOG_IDENTIFIER", "--no-pager", "-q"]
+    stdout = await _run(cmd, "journal-flood")
+    if stdout is None:
+        return None
+    counts: dict[str, int] = {}
+    for line in stdout.splitlines():
+        if line:
+            counts[line] = counts.get(line, 0) + 1
     return counts
