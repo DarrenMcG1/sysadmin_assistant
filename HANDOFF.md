@@ -26,6 +26,16 @@ Merge pull request #60, SNAG-FILES-003's true duplicate figures on an enforced p
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
 
+## Session 521: the cold cost of the full read
+
+Started from `main`'s handoff, whose Next action still named the build:
+Session 520's closing records sit on its unmerged branch. Found the
+branch and pull request #60 before writing code, so nothing was built
+twice. Added the one figure Session 520 left unmeasured, on its branch:
+the full read near cold takes 27.4 s, against 9.2 s warm by the same
+script (`docs/design/files.md`, the last section). The scan's own runs
+take 116 to 146 s.
+
 ## Session 520: true duplicate figures built, merge pending
 
 The handoff's Next action. One branch, `session-520-true-duplicates`,
@@ -34,7 +44,7 @@ cut from `main` at `6d9708e`; pull request #60, left open because
 
 - Priced before building, by driving the agent's own walk: 26,522
   fingerprint groups, 63,318 inodes, 19.8 GB of full reads, 18 s with a
-  warm page cache. The cold cost was not measured. The row said the
+  warm page cache; the cold cost is Session 521's. The row said the
   scan is weekly; it runs every 24 hours and after each daemon start.
 - Code in `95f1d59`: the scan confirms each fingerprint group with the
   planner's helper, moved into `agent.py` to avoid an import cycle;

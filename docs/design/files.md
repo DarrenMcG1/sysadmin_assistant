@@ -236,8 +236,13 @@ Four rules, each the opposite of what the old shape implied:
 agent's own walk: 26,522 fingerprint groups, 63,318 distinct inodes,
 19.8 GB of full reads (15.9 GB of it past the first megabyte), 18 s with
 159 GB of page cache warm. The scan runs every 24 hours and after each
-daemon start, so that read is at least daily, not weekly. The cold cost
-was not measured. The driven scan took 53 s before the change and 36 s
+daemon start, so that read is at least daily, not weekly. **The cold
+cost, measured the same evening by Session 521**: 65,509 candidate files
+dropped from the page cache with `posix_fadvise(POSIX_FADV_DONTNEED)`,
+then the confirmation over every candidate took 27.4 s at 36 % CPU,
+against 9.2 s at 99 % CPU for the same script warm. `DONTNEED` leaves
+pages another process has mapped, so this is near cold, not certainly
+cold. The driven scan took 53 s before the change and 36 s
 after it, both warm, against 116 to 146 s for the daemon's own runs.
 
 **What it changed, driven from the branch** (not stored, the merge being
