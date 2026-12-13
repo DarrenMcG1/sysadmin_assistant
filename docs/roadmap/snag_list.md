@@ -81,7 +81,7 @@
 
 - [P4] SNAG-FILES-005: **`empty_dirs_count`, `similar_folders_count` and `stale_files_count` read 200, 100 and 500 on every scan, because each counts a list cut before counting** (2026-12-13, opened by Session 523, found while building `SNAG-FILES-004` and not worked)
   - **Symptom**: every audit row from 2026-12-11 to 2026-12-13 stores exactly 200, 100 and 500. Driven from the branch on 2026-12-13, the scan listed 200 empty directories with the cut in place; the true counts are not measured.
-  - **Cause**: `_scan` in `sysadmin/files/agent.py` returns `empty_dirs[:200]` and `stale_files[:500]`, and `_find_similar_folders` returns `similar[:100]`; `_execute` stores `len()` of each. `router.py`'s comment that the count columns "hold the real totals" is therefore false for these three.
+  - **Cause**: `_scan` in `sysadmin/files/agent.py` returns `empty_dirs[:200]` and `stale_files[:500]`, and `_find_similar_folders` returns `similar[:100]`; `_execute` stores `len()` of each. `router.py`'s comment that its `true_counts` columns "hold the real totals" is therefore false for `empty_dirs` and `similar_folders`; `stale_files_count` is not in that list, but `/status` and `/report/delta` serve it.
   - **Why it is left**: a second concern for Session 523, whose concern was the duplicate group count.
   - **Fix options**: the `SNAG-FILES-004` shape for each: return the count taken before the cut beside the list and store that. Measure each column's readers first; the empty-directory and similar-folder counts feed the run's `findings_count` as well.
 

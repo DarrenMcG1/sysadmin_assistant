@@ -269,8 +269,13 @@ the blob is for showing the largest groups, the column for counting.
 already called the column untruncated), `review.py`'s trend and true
 counts, the `/status`, `/report/delta`, `/trends`, `/duplicates` and
 `/actions` routes, the tray's files summary, and the briefing's disk
-section. No repository outside this one reads `duplicate_groups` by
-name, so the figure's audience is this repository's own.
+section. **One reader is outside this repository**: Alfred passes the
+briefing's metrics through unchanged into the owner's morning digest,
+where alfred-glance shows the line, and planning-manager's fixtures
+record the old 200. The shape is unchanged, so the filing at Alfred is
+for information (`1242c2d2-4f08-47e7-b402-4cadca65b037`), made before
+the merge. The code commit's message says no outside reader exists;
+that sweep missed two repositories' paths and is corrected here.
 
 **Two consequences, both one-off or expected**:
 
@@ -289,5 +294,7 @@ name, so the figure's audience is this repository's own.
 `empty_dirs_count`, `similar_folders_count` and `stale_files_count`
 count lists cut at 200, 100 and 500 and read exactly those figures on
 every row, which is `SNAG-FILES-005`. So `router.py`'s comment that the
-count columns "hold the real totals" is true of four columns, not
-seven.
+count columns in its `true_counts` "hold the real totals" is true of
+five of its seven: `empty_dirs` and `similar_folders` are not, and
+`stale_files_count`, which `/status` and `/report/delta` serve, is not
+in that list at all.

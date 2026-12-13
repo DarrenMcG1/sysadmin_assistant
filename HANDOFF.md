@@ -37,8 +37,11 @@ estate-manager's enforced paths.
 
 - Measured first, as the row asked: every reader of
   `duplicate_groups_count` wants the full figure (recommendations,
-  disk review, five routes, the tray, the briefing). No repository
-  outside this one reads `duplicate_groups` by name, so nothing filed.
+  disk review, five routes, the tray, the briefing). Outside, Alfred
+  passes the briefing metric into the morning digest; filed for
+  information before the merge, `1242c2d2-4f08-47e7-b402-4cadca65b037`.
+  `896b20c`'s message says no outside reader exists: its sweep missed
+  two repositories' paths, and the message stands as pushed.
 - Code in `896b20c`: `_scan` returns `duplicate_groups_total`, taken
   before the cut to 200; `_execute` stores it. Four tests drive 201
   groups through `_execute`; two go red at 200 on the old line.
@@ -53,6 +56,10 @@ estate-manager's enforced paths.
   `stale_files_count` (500); a row under Session 523 in `tasks.md`.
 - Sessions 506 and 507's sections dropped to keep the handoff under 500
   lines (git keeps them).
+- Postflight: suite green under the vacuous-guard gate; STATUS.md's
+  test count moved to 4891. Left stale: its Alerts paragraph, which
+  names 3 open rows while `llama-server degraded` opened at 20:24 UTC
+  (Session 508's Deadlock pattern), not this session's concern.
 - Estate messages: `8223d8b2` and `91fc535c` still open, for
   information, not logged.
 
