@@ -38,6 +38,5 @@ His pick: 1, True duplicate figures.
 His reason, asked before the lean was told: "It already bit" (one of
 two reasons offered in the dialog; the other was "Smallest fix").
 Result: disagree.
-Note: the snag's own entry says it had not yet misled a decision; what
-bit was the review that found it (`docs/review/bug-review.md`, H2) and
-the 84 % root disk the figure is read against. Recorded as given.
+Note: the snag's own entry says it had not yet misled a decision. The
+reason is recorded as given.

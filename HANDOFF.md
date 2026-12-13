@@ -41,10 +41,13 @@ from `main` at `e09dd2f`. Docs only.
 - Not built here: the pick was this session's concern. The row under
   Session 519 in `tasks.md` holds the measurement owed first (the cost
   of a full read per weekly scan) and the done test.
-- Rejected from the list: the Session 470 row (three readers of
+- Left off the list: the Session 470 row (three readers of
   estate-manager's work folder), the Alfred updater window and the P4
-  snags; none has bitten. Audit J's 18 old snags wait on 2027-02-01.
+  snags opened since November, none of which has bitten. Older open
+  snags were not re-read this session; audit J's 18 wait on 2027-02-01.
 - `tasks.md`: Session 517's row, ticked last session, removed.
+- STATUS.md's deploy claim refreshed for the postflight: the daemon
+  restarted at 14:49:38 on the timer's live update to `a62e2c5`.
 - Estate messages: `8223d8b2` and `91fc535c` still open, for
   information, not logged.
 - Session 502's section dropped to keep the handoff under 500 lines

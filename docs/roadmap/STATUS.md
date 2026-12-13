@@ -8,19 +8,17 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-12 19:59:00**
+> **Deploy.** The daemon restarted at **2026-12-13 14:49:38**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
-> `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`
-> (`1731361`, pull request #46). It was not a deploy: `sudo systemctl
-> restart sysadmin.service` ran at 19:58:57 from a terminal in
-> estate-manager's folder, and the live folder's last move, at 19:45,
-> brought docs only. The restart before it, at 17:18:48, was pull
-> request #44 (`a935676`): Session 509 started the live folder's
-> update by hand after the merge: it synced the venv for the changed
-> `uv.lock` and sent the daemon TERM at 17:18:36; `/api/health` answered
-> from the new process at 17:18:50. The one before that, at
-> 2026-12-11 19:54:47, was Session 505's live update for pull request
-> #37's `services.yaml`. The box
+> `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`:
+> the timer's live update at 14:49:25 moved it `fbd04da..a62e2c5`
+> (pull request #56, Session 517's journal flood detector) and sent the
+> daemon TERM; `/api/health` answered from the new process at 14:49:39.
+> The folder's later moves brought docs only. The restart before it, at
+> 2026-12-12 19:59:00, was not a deploy: `sudo systemctl restart
+> sysadmin.service` ran at 19:58:57 from a terminal in estate-manager's
+> folder. The one before that, at 17:18:48, was pull request #44
+> (`a935676`), Session 509's live update by hand. The box
 > booted at 2026-12-10 20:44:06, and the daemon first started at
 > 20:44:24. The units have named the live folder since the owner
 > installed them on 2026-12-07 (question 23's ruling,
