@@ -198,7 +198,7 @@ modelling an omission rather than a phantom. None retired. Previously 3892 + 8 o
 
 ## Recently Completed
 
-### Session 512 — the drop-in as placed still stores Steam's lines (2026-12-13)
+### Session 512 — the Steam drop-in, corrected and checked (2026-12-13)
 
 - The owner placed the drop-in and reopened Steam at 05:52:59 UTC. It
   loaded and Steam's logger was skipped, but the unit stored 146 lines
@@ -209,9 +209,12 @@ modelling an omission rather than a phantom. None retired. Previously 3892 + 8 o
   file as placed stored 200 of 400 lines, the launcher's own switch
   `SRT_LOG_TO_JOURNAL=0` changed nothing, and `file:/dev/zero` for
   both outputs stored 0 of 400, twice.
-- The corrected file is the owner's to place, and Steam restarts when
-  no game is running; until then the flood continues under the
-  launcher's name (`tasks.md`, Session 512).
+- The owner placed the corrected file and reopened Steam at 06:54:20
+  UTC. Standard error of the Steam client and of every web helper
+  reads `/dev/zero`, and the unit stored 0 lines in its first 64
+  seconds, against 112 in 33 seconds on the first file.
+- Not read on a flood day: the flood came on four of the eight days
+  measured, so a later reading is a row in `tasks.md`, Session 512.
 
 ### Session 508 — `llama-server degraded` follows Deadlock (2026-12-12)
 

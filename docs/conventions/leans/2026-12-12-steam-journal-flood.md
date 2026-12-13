@@ -91,8 +91,9 @@ Steam at 05:52:59 (`app-steam@b349a5e2….service`).
   with no drop-in. Of 137 read at 05:54, 123 were on a journal stream
   named `pressure-vessel-wrap`, Steam's container launcher, 12 on one
   named `steam-runtime-launch-client`, and 2 were GTK-module warnings
-  the web helper sends by the journal's own interface, which no output
-  setting reaches. 28 lines were the web helper's, the flood's source.
+  the web helper sent by the journal's own interface; they stopped
+  too once standard error left the journal (below). 28 lines were the
+  web helper's, the flood's source.
   The Dota 2 scope (`app-steam-app570-….scope`) stored 197 more.
 - **Why.** Standard error of the Steam client and of the web helper
   was a journal socket (`/proc/<pid>/fd/2` reads `socket:`), while the
@@ -136,3 +137,27 @@ through `steam.sh` and Steam's bootstrap, the same kind of gap the
 first stand-in had. The check is the second row under Session 512 in
 `docs/roadmap/tasks.md`. Dota 2 was running, so Steam could not be
 restarted in the sitting.
+
+### The corrected file on real Steam, the same morning
+
+He placed the corrected file at 06:47:45 UTC, after Dota 2 closed, and
+reopened Steam at 06:54:20 (`app-steam@220dd0ca….service`).
+
+- `DropInPaths` names `quiet.conf`, and the unit's environment holds
+  `STEAM_RUNTIME_LOGGER=0`.
+- Standard output and standard error read `/dev/zero` on all 16
+  processes read down the chain: the start script, both `steam`
+  processes, the launcher's four helpers and nine web helpers. None
+  reads `socket:`.
+- The unit stored 0 lines in its first 64 seconds, against 112 in the
+  first 33 seconds of the 05:52:59 run and 119 in its first 71. Nothing
+  arrived under `pressure-vessel-wrap`, `steam-runtime-launch-client`
+  or `steam` from any unit.
+- One line a start is left, as at 05:40 and 05:52:
+  `steam-runtime-steam-remote` sends "E: Steam is not running" by the
+  journal's own interface.
+
+So the whole chain, `steam.sh` and Steam's bootstrap included, is now
+driven. Not read: a game scope, since no game was running, and a flood
+day. The flood came on four of the eight days measured above, so the
+later reading is a row under Session 512 in `docs/roadmap/tasks.md`.
