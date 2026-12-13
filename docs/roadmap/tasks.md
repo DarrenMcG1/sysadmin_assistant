@@ -30,6 +30,9 @@ Picked by the owner from four options
         different-content pair through the scan and gets no group for
         either; the stored figure after a live scan is set beside
         the 7.9 GB of 2026-11-12; `docs/design/files.md` says why.
+      - **Merge waits on the owner**: `sysadmin/files/**` is on
+        estate-manager's `docs/conventions/enforced-paths.yaml`, so the
+        build's pull request stays open for him.
 
 ## Session 512: the Steam drop-in, corrected and checked (2026-12-13)
 
