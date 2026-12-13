@@ -10,42 +10,27 @@
 
 ---
 
-## Session 519: true duplicate figures, picked (2026-12-13)
+## Session 522: the duplicate group count, picked (2026-12-13)
 
 Picked by the owner from four options
-(`docs/conventions/leans/2026-12-13-third-work-after-the-freeze.md`).
+(`docs/conventions/leans/2026-12-13-fourth-work-after-the-freeze.md`).
 
-- [x] **Build `SNAG-FILES-003`: the scan's duplicate report counts only
-      true copies.** `sysadmin/files/agent.py` groups by `file_hash`
-      (size plus an MD5 of the first 1 MB) and never compares inodes, so
-      `/api/files/duplicates` and the "frees at least" figure count
-      hardlink pairs and same-prefix files. The snag's fix option reuses
-      `_confirmed_groups` from `sysadmin/files/actions.py`, which
-      `/clean/duplicates` already trusts.
-      - **Measure first**: the bytes a full read of every candidate
-        group would cost on one weekly scan, from the latest stored
-        scan, and the scan's run time now; the option is priced by that
-        read.
-      - **Done when**: a test drives a hardlink pair and a same-prefix,
-        different-content pair through the scan and gets no group for
-        either; the stored figure after a live scan is set beside
-        the 7.9 GB of 2026-11-12; `docs/design/files.md` says why.
+- [ ] **Build `SNAG-FILES-004`: the audit row stores the untruncated
+      duplicate group count.** `_scan` in `sysadmin/files/agent.py`
+      returns `duplicates[:200]`, and `_execute` stores
+      `len(findings["duplicates"])`, so every row reads 200 (24,378 true
+      groups on 2026-12-13). The snag's fix option: return the full
+      count beside the list and store that.
+      - **Measure first**: every reader of `duplicate_groups_count`
+        (`recommendations.py`, `review.py`, `router.py`, and the
+        `total_findings` sum in `agent.py`, which would jump by about
+        24,000 and is the run's `findings_count`); say for each whether
+        the larger figure is what it wants.
+      - **Done when**: a test drives more than 200 true groups through
+        the scan and stores the full count; the first live scan after
+        the merge is set beside 200; `docs/design/files.md` says why.
       - **Merge waits on the owner**: `sysadmin/files/**` is on
-        estate-manager's `docs/conventions/enforced-paths.yaml`, so the
-        build's pull request stays open for him.
-      - **Built 2026-12-13 by Session 520** in `95f1d59`. Measured: 19.8
-        GB of full reads over 63,318 inodes, 18 s warm; the scan runs
-        daily, not weekly. The tests and the design note are done; the
-        stored figure is owed. Driven from the branch, the top 50 sum to
-        5,975 MB against 7,011 MB pre-fix.
-- [x] **After the owner merges Session 520's pull request**: read the
-      first audit row the live daemon stores and set its top-50
-      `reclaimable_mb` sum beside 7.9 GB and 5,975 MB; then tick the row
-      above and close `SNAG-FILES-003`. The live update restarts the
-      daemon, and the scan runs once its first-run delay has passed.
-      - **Done 2026-12-13 by Session 521**: merged as `01c9292`, live
-        at 19:09:48; the 19:13:22 scan stored 5,975 MB for the top 50,
-        against 7.9 GB on 2026-11-12. `SNAG-FILES-003` closed.
+        estate-manager's `docs/conventions/enforced-paths.yaml`.
 
 ## Session 512: the Steam drop-in, corrected and checked (2026-12-13)
 

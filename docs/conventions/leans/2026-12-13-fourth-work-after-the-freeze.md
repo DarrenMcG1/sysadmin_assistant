@@ -36,3 +36,9 @@ days), and the defect is in the push gate every later change passes
 through. The other three are display, second-reader or pre-emptive work
 that has misled no decision yet.
 Lean at: 4 of 4 (drawn with shuf).
+
+His pick: 2, Duplicate group count.
+His reason, asked before the lean was told: "Finishes the last work"
+(one of two reasons offered in the dialog; the other was "Smallest
+fix").
+Result: disagree.

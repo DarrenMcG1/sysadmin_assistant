@@ -11,7 +11,7 @@ Counted from the rows below. Chance figures are the sum of 1/N.
 
 | | Rows | Agree | Disagree | Own | No lean | Picked first | Held | Changed | Regretted |
 |---|---|---|---|---|---|---|---|---|---|
-| **Trial** (unmarked, lean placed at random) | 5 | 2 (chance 1.5) | 3 | 0 | 0 | 3 of 5 (chance 1.5) | 0 | 0 | 0 |
+| **Trial** (unmarked, lean placed at random) | 6 | 2 (chance 1.75) | 4 | 0 | 0 | 3 of 6 (chance 1.75) | 0 | 0 | 0 |
 
 ## Rows
 
@@ -22,3 +22,4 @@ Counted from the rows below. Chance figures are the sum of 1/N.
 | 2026-12-12 | sysadmin-assistant | Session 511's ruling, [record](leans/2026-12-12-steam-journal-flood.md) | Stopping Steam's journal flood | no | 4 | 2 | 3 | disagree | given | 2027-01-12 | |
 | 2026-12-13 | sysadmin-assistant | Session 516's pick, [record](leans/2026-12-13-second-work-after-the-freeze.md) | The second work after the freeze | no | 4 | 4 | 4 | agree | given | 2027-01-13 | |
 | 2026-12-13 | sysadmin-assistant | Session 519's pick, [record](leans/2026-12-13-third-work-after-the-freeze.md) | The third work after the freeze | no | 4 | 2 | 1 | disagree | given | 2027-01-13 | |
+| 2026-12-13 | sysadmin-assistant | Session 522's pick, [record](leans/2026-12-13-fourth-work-after-the-freeze.md) | The fourth work after the freeze | no | 4 | 4 | 2 | disagree | given | 2027-01-13 | |
