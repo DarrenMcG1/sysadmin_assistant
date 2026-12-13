@@ -7,7 +7,8 @@
       "nine_ended_runs"
     ],
     "method": "estate_service.sessions.router.list_runs, the route function itself, called in estate-manager's own venv with live=false and limit=MAX_LIMIT, on SessionRun objects held in memory behind a stub session standing in for the WHERE, ORDER BY and LIMIT; no write of any kind and no database opened. Every reason is composed by the producer's own writer: run.R_UNLANDED, run.R_WEEKLY, run.R_NOT_STARTED, run.R_EOF and launcher.ending for the hung row. The rows are synthetic because no failed, hung or out_of_usage row had ever existed (by_outcome 0, 0, 0 at capture).",
-    "scope": "Nine ended rows, every outcome of ADR-0264 §8.2 at least once: four judged rows inside a 24-hour window (failed, hung, out_of_usage, and a failed tap), one failed row ended 30 hours before generated_at, and merged, waiting, no_change and a skipped row with no repo or kind."
+    "scope": "Nine ended rows, every outcome of ADR-0264 §8.2 at least once: four judged rows inside a 24-hour window (failed, hung, out_of_usage, and a failed tap), one failed row ended 30 hours before generated_at, and merged, waiting, no_change and a skipped row with no repo or kind.",
+    "amended": "Amended 2026-12-13 by Session 517, by hand: final_message_chars: null added to every run, the key estate-manager's route gained after capture (estate message 8223d8b2-3936-4487-b434-518975c104d9, int or null); null because no recorded run reached a final message. The judge reads no such key."
   },
   "_provenance_live": {
     "captured_at": "2026-12-06T16:41:22.427235+00:00",
@@ -15,7 +16,8 @@
     "applies_to": [
       "live_2026_12_06"
     ],
-    "method": "GET http://127.0.0.1:8400/api/estate/sessions/runs?live=false&limit=500 off the wire, no write of any kind; the timer was still installed disabled, so its one row is a manual firing that skipped."
+    "method": "GET http://127.0.0.1:8400/api/estate/sessions/runs?live=false&limit=500 off the wire, no write of any kind; the timer was still installed disabled, so its one row is a manual firing that skipped.",
+    "amended": "Amended 2026-12-13 by Session 517, by hand: final_message_chars: null added to every run, the key estate-manager's route gained after capture (estate message 8223d8b2-3936-4487-b434-518975c104d9, int or null); null because no recorded run reached a final message. The judge reads no such key."
   },
   "nine_ended_runs": {
     "runs": [
@@ -38,7 +40,8 @@
         "five_hour_at_end": null,
         "seven_day_at_end": null,
         "usage_readings": [],
-        "hook_event_count": 0
+        "hook_event_count": 0,
+        "final_message_chars": null
       },
       {
         "id": "40831bb3-c087-4017-81c0-5d2ba29d0b39",
@@ -59,7 +62,8 @@
         "five_hour_at_end": 0.2,
         "seven_day_at_end": 0.44,
         "usage_readings": [],
-        "hook_event_count": 0
+        "hook_event_count": 0,
+        "final_message_chars": null
       },
       {
         "id": "bf3e59fb-5802-473b-90a9-42d7e00e28bb",
@@ -80,7 +84,8 @@
         "five_hour_at_end": null,
         "seven_day_at_end": null,
         "usage_readings": [],
-        "hook_event_count": 0
+        "hook_event_count": 0,
+        "final_message_chars": null
       },
       {
         "id": "42a5aec3-bb1b-4745-ba80-d5a72211b1d4",
@@ -101,7 +106,8 @@
         "five_hour_at_end": 0.3,
         "seven_day_at_end": 0.76,
         "usage_readings": [],
-        "hook_event_count": 0
+        "hook_event_count": 0,
+        "final_message_chars": null
       },
       {
         "id": "a4c5a26f-0e4d-4ab3-8bcf-387652fc5917",
@@ -122,7 +128,8 @@
         "five_hour_at_end": null,
         "seven_day_at_end": null,
         "usage_readings": [],
-        "hook_event_count": 0
+        "hook_event_count": 0,
+        "final_message_chars": null
       },
       {
         "id": "fd9b935a-fc5e-4715-9407-c6ebba407cbc",
@@ -143,7 +150,8 @@
         "five_hour_at_end": null,
         "seven_day_at_end": null,
         "usage_readings": [],
-        "hook_event_count": 0
+        "hook_event_count": 0,
+        "final_message_chars": null
       },
       {
         "id": "30a4271b-345e-4ddb-b225-000d29e848ae",
@@ -164,7 +172,8 @@
         "five_hour_at_end": null,
         "seven_day_at_end": null,
         "usage_readings": [],
-        "hook_event_count": 0
+        "hook_event_count": 0,
+        "final_message_chars": null
       },
       {
         "id": "79ae8a10-ba32-4831-91a0-d02e8ec8cd46",
@@ -185,7 +194,8 @@
         "five_hour_at_end": null,
         "seven_day_at_end": null,
         "usage_readings": [],
-        "hook_event_count": 0
+        "hook_event_count": 0,
+        "final_message_chars": null
       },
       {
         "id": "f928320c-5d43-4c21-92a0-32f70cff41f1",
@@ -206,7 +216,8 @@
         "five_hour_at_end": null,
         "seven_day_at_end": null,
         "usage_readings": [],
-        "hook_event_count": 0
+        "hook_event_count": 0,
+        "final_message_chars": null
       }
     ],
     "count": 9,
@@ -237,7 +248,8 @@
         "five_hour_at_end": null,
         "seven_day_at_end": null,
         "usage_readings": [],
-        "hook_event_count": 0
+        "hook_event_count": 0,
+        "final_message_chars": null
       }
     ],
     "count": 1,
