@@ -1,8 +1,8 @@
-# Handoff — 2026-12-13 (Session 512)
+# Handoff — 2026-12-13 (Session 513)
 
 ## Next action
 
-Declare `aim: none` in `.project.yaml` with a `decisions:` entry saying why, the first open row under Session 511 in tasks.md. *(For: session)*
+Write the freeze's lift as `lifted: 2026-12-07` in `.project.yaml` with `until` back at 2027-02-01, the open row under Session 511 in tasks.md. *(For: session)*
 
 ## Scheduled action
 
@@ -21,6 +21,30 @@ Declare `aim: none` in `.project.yaml` with a `decisions:` entry saying why, the
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 513: `aim: none` declared
+
+The handoff's Next action, the first open row under Session 511, from
+estate message `4f6bec9d-d3ce-423e-8fb9-8f9185dce5df`. One branch,
+`session-513-aim-none`, cut from `main` at `bd15b80`.
+
+- `.project.yaml` declares `aim: none` (`f45aacc`), with a comment
+  naming the message and a `decisions:` entry dated 2026-12-13, the
+  first entry this manifest carries. The estate's reading was checked
+  rather than copied: `~/.claude/USER.md` lists this repository with
+  the tooling that keeps the machine working, "not an aim in itself",
+  and `CLAUDE.md` already said none of its work moves an aim.
+  estate-manager and dotfiles declared the same word with a comment
+  and no entry; the entry here is because the task asked for one.
+- Checked: estate-lib's parse in this checkout reads `aim: none` and
+  the new entry back; the 464 tests that read the manifest pass. Not
+  yet checked: the board's row, which moves at the scan after the
+  merge (`curl -s http://127.0.0.1:8400/api/projects/board`).
+- Rejected: writing the freeze's `lifted` key in the same commit. It
+  is the second open row under Session 511, from another message, and
+  now the Next action.
+- The handoff was 522 lines, over the estate's 500-line bound; the
+  sections for Sessions 497 and 498 were dropped (git keeps them).
 
 ## Session 512: the Steam drop-in, corrected and checked
 
@@ -433,90 +457,3 @@ The handoff's Next action. On branch `session-499-boot-rows` cut from
   The Alfred filing's detail says the title opened 40 times since
   2026-08-12; `sysadmin.alerts` holds 37. Not refiled: the boot count
   it rests on, 12 of 12, is right.
-
-## Session 498: the deploy check reads the live folder
-
-The handoff's Next action. On branch `session-498-deploy-claim-live`
-cut from `main` at `4dfd2d5`.
-
-- **The preflight's deploy line** (`check_deploy` in
-  `sysadmin/ops_claims.py`) sweeps the folder `sysadmin.service` names
-  as its `WorkingDirectory`, read off `systemctl show`, not the work
-  folder. It reads `unknown` when the unit names no absolute folder.
-  A work-folder module in the daemon's import graph that is newer than
-  the start is named in the detail as waiting on the merge.
-- **Fork**: the folder comes from the unit, not from `.project.yaml`'s
-  `live_folder` or a constant. Rejected those because
-  `install-live.sh`'s rollback points the unit back at the work folder,
-  and the claim should follow it.
-- **Driven** at a touched work-folder `sysadmin/main.py`: `main`'s code
-  said "kill -TERM 2325", the branch says ok and names the file as
-  waiting on the merge; the mtime was restored. Mutating the root back
-  to the work folder reds 4 of the 9 new tests.
-- **Left**: the box-test half of the old row (none known; not swept for)
-  and the schema claim, which reads the work folder's Alembic head and
-  belongs to the open migration row. Both are rows under Session 496.
-- **Not this session's**: the Alerts paragraph reads 3 rows where the
-  box holds 5 after the 06:34:59 boot. That is the Next action, and a
-  row under Session 498 in tasks.md.
-- **SNAG-SYSD-013 opened** as the fix's limit: the work-folder line is
-  keyed on mtime, so after a branch hop it can name a merged module as
-  waiting on the merge. It never moves the verdict.
-- **The merge restarts the daemon**: it changes `sysadmin/`, so
-  `live-update` sends TERM within 15 minutes and the Deploy paragraph's
-  start time goes stale. A follow-up pull request records the new one.
-- **Merged**: pull request #29 as `2eaecf9` (commits `7703e14`,
-  `f7aa764`, `6247bb4`, `d2a659d`), CI green. `live-update`, started by
-  hand, restarted the daemon at 06:59:37 GMT onto it.
-
-## Session 497, second part: the freeze lifted
-
-The owner's word after the first part's close: "feature freeze can be
-lifted if theres stuff we can do". On branch `session-497-freeze-lifted`.
-
-- **Read as a full lift**, opening v2: `CLAUDE.md`'s freeze section,
-  the manifest's `freeze.until` (2026-12-07, the day v2 opened, as the
-  estate's contract words it) and `ideas.md`'s v2 heading say so. The
-  2027-02-01 reading of audit J's items stands.
-- **His first pick, finishing the live-folder move**, put unmarked with
-  the lean placed at random (agree; `docs/conventions/leans/`). His
-  reason: "Finish what's started".
-- **`live_folder` declared** in `.project.yaml`: the estate's `ports`
-  audit counts a port as ours only when its holder works in our tree or
-  that folder, and 8500's has worked in the live folder since 17:28. The
-  last audit ran at 07:55, so nothing was flagged yet.
-- **SNAG-SYSD-012 closed**: `live-update`'s line is `BEHIND` and names
-  both causes.
-- **Left**: migration ordering (the row under Session 496 says why).
-- **The tray and the failure replay moved to the live folder**, pull
-  request #27, merged by the owner as `9578103`.
-  On his yes the box went first: tray extra synced into the live venv,
-  both user units installed, the tray restarted from the live folder at
-  20:14 GMT. No `install-live.sh` run is owed after the merge: the first
-  run after it executes the old script, which syncs nothing new, but the
-  venv and units it would bring are already in place.
-  Fork: the tray restarts on the daemon's whole path set plus
-  `sysadmin_tray/`, not on a list of what it imports, which would rot.
-
-## Session 497: item 4's first page closed, the counts moved
-
-The handoff's Next action. On branch `session-497-item4-close` cut from
-`main` at `e0a946d`. Docs only.
-
-- **Alert `a0a47ffa` closed at 18:16:30 UTC**, 22 h 14 min after run
-  `077085a1` ended, not at the 18:31 pull predicted: the live timer
-  restarted the daemon at 18:15:30 after pull request #24 merged, and
-  the estate judge's first run after a start closed it. Session 484's
-  *Walk* row is ticked.
-- **STATUS.md's Alerts count is 3, not 5**: the estate-auditor-progress
-  row had closed at 12:30:40 and both manifest rows at 12:36:37, before
-  Session 496 wrote 7. The two paragraphs explaining those rows are
-  gone; the Deploy paragraph names the 18:15:30 restart. The claims
-  check reads all green.
-- **Session 483's sweep limb answered by the code, not the box**: no
-  sweep ran while the failed instance was loaded (the box was down
-  from 22:20), but `discover_units` reads unit files and skips
-  templates, so an instance can never be listed. The row stays open,
-  narrowed to the double-page case. Rejected: ticking it whole, which
-  would drop that case unobserved.
-
