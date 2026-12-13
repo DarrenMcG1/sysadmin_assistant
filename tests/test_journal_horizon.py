@@ -203,6 +203,13 @@ class TestReads:
         assert "--output-fields=SYSLOG_IDENTIFIER" in cmd
         assert cmd[cmd.index("--since") + 1] == f"@{int(NOW.timestamp()) - 3600}"
 
+    async def test_a_non_utf8_identifier_is_counted_not_raised(self):
+        """``-o cat`` prints raw bytes; ``_run`` replaces what it cannot
+        decode, so one odd record does not fail the agent's run."""
+        from sysadmin.monitor.journal import _run
+
+        assert await _run(["printf", r"st\xffeam\n"], "x") == "st\ufffdeam\n"
+
     async def test_a_failed_line_read_is_none_not_empty(self, monkeypatch):
         monkeypatch.setattr(journal_horizon, "_run", AsyncMock(return_value=None))
         assert await journal_horizon.read_identifier_counts(60) is None
