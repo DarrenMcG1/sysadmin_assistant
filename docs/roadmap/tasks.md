@@ -10,60 +10,44 @@
 
 ---
 
-## Session 512: the drop-in as placed still stores Steam's lines (2026-12-13)
+## Session 512: the Steam drop-in, corrected and checked (2026-12-13)
 
-- [ ] **Owner: replace the Steam drop-in with the corrected one, then
+- [x] **Owner: replace the Steam drop-in with the corrected one, then
       quit and reopen Steam when no game is running.** The file he
-      placed on 2026-12-13 loads and skips Steam's logger, but with
-      output on `null` Steam's container launcher
-      (`pressure-vessel-wrap`) opens a journal stream of its own: 146
-      lines from the Steam unit in five minutes, 28 of them the web
-      helper's, the flood's source. The corrected command, in the lean
-      record's 2026-12-13 section
+      placed first, with both outputs on `null`, loaded and skipped
+      Steam's logger, but Steam's container launcher
+      (`pressure-vessel-wrap`) then opened a journal stream of its own:
+      146 lines from the Steam unit in five minutes. The corrected
+      command, in the lean record's 2026-12-13 section
       (`docs/conventions/leans/2026-12-12-steam-journal-flood.md`),
       writes the same file with `StandardOutput=file:/dev/zero` and
-      `StandardError=file:/dev/zero`. On the real launcher, with a shell
-      in place of the Steam client, that stored 0 of 400 lines, twice,
-      against 200 of 400 for the file as placed. This repository does
-      not write Steam's unit config. Default meanwhile: the flood
-      continues under the name `pressure-vessel-wrap`, and `Short
-      journal window` opens and closes on its own.
-- [ ] **Check the corrected drop-in on real Steam**, once the row above
-      is done. It was Session 511's check row; its first run, on
-      2026-12-13, failed. Four readings, on a Steam unit whose id is
-      not `b349a5e2…`: `systemctl --user show <unit> -p DropInPaths -p
-      StandardOutput -p StandardError` names `quiet.conf` and
-      `file:/dev/zero`; `/proc/<pid>/fd/2` of the Steam client and of
-      the web helper reads `/dev/zero`, not `socket:`; `journalctl
-      --user _SYSTEMD_USER_UNIT=<unit> --since <its start>` counts 0,
-      or only the web helper's two GTK-module lines, which come by the
-      journal's own interface and not by standard error, against 112
-      in the first 33 seconds on 2026-12-13; and the lines of any game
-      scope (`app-steam-app<id>-….scope`) are counted and recorded, not
-      gated on. The launcher was driven directly, not through
-      `steam.sh` and Steam's bootstrap, so this is the first run of the
-      whole chain. `systemctl --user show 'app-steam@*'` prints nothing
-      and exits 0 when no instance is loaded: find the instance first.
+      `StandardError=file:/dev/zero`.
+      *Replaced by the owner at 06:47:45 UTC on 2026-12-13, and Steam
+      reopened at 06:54:20.*
+- [x] **Check the corrected drop-in on real Steam.** It was Session
+      511's check row; its first run, on the `null` file, failed.
+      *Passed on 2026-12-13 on `app-steam@220dd0ca….service`:
+      `DropInPaths` names `quiet.conf`; standard output and standard
+      error of all 16 processes read down the chain, the Steam client
+      and nine web helpers among them, are `/dev/zero`, none a
+      `socket:`; the unit stored 0 lines in its first 64 seconds,
+      against 112 in the first 33 seconds of the 05:52:59 run. No game
+      was running, so no game scope was read. One line a start is left:
+      `steam-runtime-steam-remote` sends "Steam is not running" by the
+      journal's own interface. Not read on a flood day; the row below
+      is that reading.*
+- [ ] **Read the journal on a later day, on or after 2026-12-20**:
+      count lines since 2026-12-13 06:54:20 UTC with
+      `SYSLOG_IDENTIFIER=pressure-vessel-wrap`, with
+      `SYSLOG_IDENTIFIER=steam`, and with `-g glXGetMscRateOML`. 0 of
+      each says the drop-in held across Steam's restarts, its updates
+      and game sessions; the flood came on four of the eight days
+      Session 511 measured, so one quiet morning does not show it. A
+      count above 0 names the stream to read next. It feeds the
+      2027-01-12 question in the handoff's Scheduled action.
 
 ## Session 511: the Steam drop-in, and two manifest edits (2026-12-12)
 
-- [x] **Owner: place the Steam drop-in, then quit and reopen Steam when
-      no game is running.** His ruling of 2026-12-12 on Session 507's
-      row. The command, in the lean record
-      (`docs/conventions/leans/2026-12-12-steam-journal-flood.md`),
-      writes `~/.config/systemd/user/app-steam@.service.d/quiet.conf`
-      with `Environment=STEAM_RUNTIME_LOGGER=0`, `StandardOutput=null`
-      and `StandardError=null`, then reloads the user manager. Both
-      halves are needed: Steam's logger `srt-logger` opens a journal
-      stream of its own, so null output alone still stored 200 of 200
-      lines on a stand-in, and `LogRateLimit*` and `LogLevelMax` load on
-      a user unit and are ignored. This repository does not write
-      Steam's unit config. Default meanwhile: the flood continues and
-      `Short journal window` opens and closes on its own.
-      *Placed by the owner at 05:52:30 UTC on 2026-12-13, and Steam
-      reopened at 05:52:59 (Session 512). The file as handed over
-      does not stop the lines; the corrected one is Session 512's
-      row, and so is the check.*
 - [ ] **Declare `aim: none` in `.project.yaml`**, estate message
       `4f6bec9d-d3ce-423e-8fb9-8f9185dce5df` from estate-manager. The
       estate's reading of `~/.claude/USER.md`, to check: this repository

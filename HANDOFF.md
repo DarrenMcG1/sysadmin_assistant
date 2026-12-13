@@ -2,7 +2,7 @@
 
 ## Next action
 
-Replace the Steam drop-in with the corrected command in Session 512's row in tasks.md, then quit and reopen Steam when no game is running. *(For: owner, ~3 min)*
+Declare `aim: none` in `.project.yaml` with a `decisions:` entry saying why, the first open row under Session 511 in tasks.md. *(For: session)*
 
 ## Scheduled action
 
@@ -19,10 +19,12 @@ Replace the Steam drop-in with the corrected command in Session 512's row in tas
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
 
-## Session 512: the drop-in as placed still stores Steam's lines
+## Session 512: the Steam drop-in, corrected and checked
 
-The handoff's Next action, Session 511's owner row. On branch
-`session-512-steam-drop-in-check` cut from `main` at `532e776`. Docs only.
+The handoff's Next action, Session 511's owner row. Two branches cut
+from `main`: `session-512-steam-drop-in-check` at `532e776`, merged as
+pull request 49, and `session-512-steam-drop-in-holds` at `3922627`.
+Docs only.
 
 - **Placed and checked**: the owner wrote `quiet.conf` at 05:52:30 UTC
   on 2026-12-13 and opened Steam at 05:52:59. The drop-in loaded and
@@ -45,11 +47,16 @@ The handoff's Next action, Session 511's owner row. On branch
 - **Handed over**: the corrected command, the same file with
   `file:/dev/zero` for both outputs
   (`docs/conventions/leans/2026-12-12-steam-journal-flood.md`, the
-  2026-12-13 section). Dota 2 was running, so Steam could not be
-  restarted in the sitting.
-- **Not yet driven on real Steam**: the launcher was run directly, not
-  through `steam.sh` and Steam's bootstrap. The check row in
-  `tasks.md` names four readings.
+  2026-12-13 section).
+- **Driven on real Steam**: the owner placed it at 06:47:45, after
+  Dota 2 closed, and reopened Steam at 06:54:20. Standard output and
+  standard error read `/dev/zero` on all 16 processes read down the
+  chain, and the unit stored 0 lines in its first 64 seconds, against
+  112 in 33 seconds on the first file. One line a start is left,
+  `steam-runtime-steam-remote`'s "Steam is not running".
+- **Not read**: a game scope, and a flood day. The flood came on four
+  of the eight days Session 511 measured; the later reading is a row
+  in `tasks.md`, on or after 2026-12-20.
 - **Rejected**: writing the file from here, as in Session 511; ticking
   Session 511's check row, since the check ran and failed, so it moved
   to Session 512 rewritten; two lighter stand-ins,
