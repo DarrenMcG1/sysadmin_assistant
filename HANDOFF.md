@@ -2,7 +2,7 @@
 
 ## Next action
 
-Write the freeze's lift as `lifted: 2026-12-07` in `.project.yaml` with `until` back at 2027-02-01, the open row under Session 511 in tasks.md. *(For: session)*
+Write the freeze's lift as `lifted: 2026-12-07` in `.project.yaml` with `until` put back to the review date, the open row under Session 511 in tasks.md. *(For: session)*
 
 ## Scheduled action
 
