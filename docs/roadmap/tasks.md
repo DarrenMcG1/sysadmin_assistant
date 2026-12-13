@@ -10,6 +10,21 @@
 
 ---
 
+## Session 516: the journal flood detector, picked (2026-12-13)
+
+The owner's pick of the second post-freeze work
+(`docs/conventions/leans/2026-12-13-second-work-after-the-freeze.md`).
+
+- [ ] **Build `SNAG-LOG-023`'s detector**: a `Journal flood from
+      <identifier>` family in `sysadmin/monitor/journal_horizon.py`,
+      counted per `SYSLOG_IDENTIFIER` over the last hour. Measure first:
+      the busiest ordinary identifier's hourly rate over a quiet week,
+      since the snag gives only the box's total quiet rate (about 8,000
+      lines an hour) and Steam's flood (about 600,000); the line sits
+      between them. Done when a test drives a synthetic flood and the
+      row opens while the window is still above its floor, and the
+      family resolves its own rows (the module's rule 3).
+
 ## Session 512: the Steam drop-in, corrected and checked (2026-12-13)
 
 - [ ] **Read the journal on a later day, on or after 2026-12-20**:

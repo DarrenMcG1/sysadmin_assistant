@@ -1,8 +1,8 @@
-# Handoff — 2026-12-13 (Session 515)
+# Handoff — 2026-12-13 (Session 516)
 
 ## Next action
 
-Pick with the owner the next post-freeze work from the open snags, tasks.md's rows and ideas.md's v2 list. *(For: owner, ~15 min)*
+Build SNAG-LOG-023's journal flood detector, measuring the busiest ordinary identifier's hourly rate first (tasks.md, the row under Session 516). *(For: session)*
 
 ## Scheduled action
 
@@ -12,6 +12,8 @@ Pick with the owner the next post-freeze work from the open snags, tasks.md's ro
   held up (`docs/conventions/option-trial.md`, the second row).
 - 2027-01-12: ask the owner whether the Steam drop-in pick held up
   (`docs/conventions/option-trial.md`, the third row).
+- 2027-01-13: ask the owner whether the journal flood detector pick
+  held up (`docs/conventions/option-trial.md`, the fourth row).
 - 2026-12-20: read the journal for Steam's lines since the corrected
   drop-in went in (`docs/roadmap/tasks.md`, the open row under
   Session 512).
@@ -21,6 +23,29 @@ Pick with the owner the next post-freeze work from the open snags, tasks.md's ro
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 516: the journal flood detector picked
+
+The handoff's Next action. One branch, `session-516-next-pick`, cut
+from `main` at `a91e4a2`. Docs only.
+
+- Four options put to the owner unmarked: `SNAG-TEST-023` (database
+  tests no push half runs), the v2 certificate-expiry alert,
+  `SNAG-FILES-003` (duplicate figures counting hardlinks) and
+  `SNAG-LOG-023` (a per-program journal flood row). Lean 4, drawn into
+  slot 4; the owner picked 4, "It already bit". Record:
+  `docs/conventions/leans/2026-12-13-second-work-after-the-freeze.md`.
+- Not built here: the pick was this session's concern, and the build
+  (module, agent wiring, config, tests, design notes) is its own
+  sitting. The row under Session 516 in `tasks.md` holds its done test
+  and the measurement owed first: the snag names no per-identifier
+  line, only the box's total quiet rate and Steam's flood rate.
+- Rejected from the list: the Session 470 row (three readers of
+  estate-manager's work folder), the Alfred updater window and
+  `SNAG-SVC-009`; none has bitten.
+- Estate messages: `91fc535c` still open, for information, not logged.
+- Session 500's section dropped to keep the handoff under 500 lines
+  (git keeps it).
 
 ## Session 515: the box-half row ticked
 
@@ -451,32 +476,3 @@ from `main` at `afccef6`. Docs only.
 - Estate message `07b41c2f` (estate-manager's scan runs on each commit
   and prunes snapshots older than 90 days) is for information: read,
   not logged.
-
-## Session 500: no box test asks `:8500` about a branch
-
-The handoff's Next action. On branch `session-500-branch-box-sweep`
-cut from `main` at `d982968`. Docs only.
-
-- **Sweep**: `pytest -m box --collect-only` gives 123 tests in 14
-  files. Two reach `:8500`, and only for the health routes every
-  commit serves: `check_all` in `sysadmin/ops_claims.py`, whose test
-  holds whether or not the daemon answers, and `snag_claims`' health
-  probes. The rest dial `:8400` or call handlers in-process. The live
-  folder is at `main`'s `d982968`, and every unmerged branch, local
-  and remote, reads +0 under `git cherry`, so nothing is ahead of the
-  daemon. **Nothing to mark.**
-- **Fork**: the row's checkbox removed and its bullet kept, as a
-  standing rule. A tick would have deleted the default at the next
-  closing commit. Rejected building a skip-until-merge marker: no test
-  needs one, and nothing has failed for want of one.
-- **Not swept**: box tests that read what the daemon wrote (stored
-  unit sweeps, `agent_runs`, the journal). They fail the same way
-  before a merge. Today there is no branch to fail on.
-- **Close notes on Session 499's filings**: Alfred
-  (`6fd235af-d29e-4d2b-a092-94410841584a`) made `alfred-backend.service`
-  wait on `wait-for-deps` before its migration, live at 07:47. Dotfiles
-  (`72c77c82-6ddc-45a5-b66c-f71f1b55b89b`) made `live-update` retry
-  its fetch five times, in their `cba2c9b`, live after the owner's push.
-  Both are proven only at the next boot, so they are a new task under
-  Session 500 in `tasks.md`.
-- Removed Session 498's row, which Session 499 ticked.
