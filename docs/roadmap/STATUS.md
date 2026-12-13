@@ -8,17 +8,17 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-13 14:49:38**
+> **Deploy.** The daemon restarted at **2026-12-13 19:09:48**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`:
-> the timer's live update at 14:49:25 moved it `fbd04da..a62e2c5`
-> (pull request #56, Session 517's journal flood detector) and sent the
-> daemon TERM; `/api/health` answered from the new process at 14:49:39.
-> The folder's later moves brought docs only. The restart before it, at
-> 2026-12-12 19:59:00, was not a deploy: `sudo systemctl restart
-> sysadmin.service` ran at 19:58:57 from a terminal in estate-manager's
-> folder. The one before that, at 17:18:48, was pull request #44
-> (`a935676`), Session 509's live update by hand. The box
+> Session 521's live update by hand at 19:09:34 moved it
+> `6d9708e..01c9292` (pull request #60, the scan's true duplicate
+> figures) and sent the daemon TERM; `/api/health` answered from the new
+> process at 19:09:49. The restart before it, at 14:49:38, was the
+> timer's live update to `a62e2c5` (pull request #56, Session 517's
+> journal flood detector). The one before that, at 2026-12-12 19:59:00,
+> was not a deploy: `sudo systemctl restart sysadmin.service` ran at
+> 19:58:57 from a terminal in estate-manager's folder. The box
 > booted at 2026-12-10 20:44:06, and the daemon first started at
 > 20:44:24. The units have named the live folder since the owner
 > installed them on 2026-12-07 (question 23's ruling,
@@ -194,6 +194,16 @@ modelling an omission rather than a phantom. None retired. Previously 3892 + 8 o
 ---
 
 ## Recently Completed
+
+### Session 521 — the true duplicate figure is stored (2026-12-13)
+
+- Pull request #60 merged by the owner as `01c9292` and moved live at
+  19:09:48. The first scan after it, at 19:13:22, stored a top-50 sum
+  of 5,975 MB, matching the branch's drive, with all 50 groups keyed by
+  full-content SHA-256; `/api/files/actions` reads "frees at least
+  5.8 GB", against 7.9 GB on 2026-11-12. The run took 154 s, against
+  116 to 146 s before. `SNAG-FILES-003` closed.
+- The full read near cold: 27.4 s, against 9.2 s warm by one script.
 
 ### Session 520 — the scan's duplicates are true copies, merge pending (2026-12-13)
 

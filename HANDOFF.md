@@ -1,8 +1,8 @@
-# Handoff — 2026-12-13 (Session 520)
+# Handoff — 2026-12-13 (Session 521)
 
 ## Next action
 
-Merge pull request #60, SNAG-FILES-003's true duplicate figures on an enforced path; a session then reads the first stored figure (tasks.md, Session 519). *(For: owner, ~15 min)*
+Pick with the owner the next post-freeze work from the open snags, tasks.md's rows and ideas.md's v2 list. *(For: owner, ~15 min)*
 
 ## Scheduled action
 
@@ -26,7 +26,7 @@ Merge pull request #60, SNAG-FILES-003's true duplicate figures on an enforced p
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
 
-## Session 521: the cold cost of the full read
+## Session 521: the true duplicate figure stored, SNAG-FILES-003 closed
 
 Started from `main`'s handoff, whose Next action still named the build:
 Session 520's closing records sit on its unmerged branch. Found the
@@ -35,6 +35,21 @@ twice. Added the one figure Session 520 left unmeasured, on its branch:
 the full read near cold takes 27.4 s, against 9.2 s warm by the same
 script (`docs/design/files.md`, the last section). The scan's own runs
 take 116 to 146 s.
+
+- The owner merged pull request #60 as `01c9292`. Moved live by hand
+  (`sysadmin-assistant-live.service`) at 19:09:48; the migration check
+  matched at schema 021.
+- The first scan after it, 19:13:22, 154 s: the top 50 groups sum to
+  5,975 MB, the branch's figure exactly, against 7,011 MB from the
+  14:53 scan and 7.9 GB on 2026-11-12; all 50 keyed by SHA-256.
+  `/api/files/actions` reads "frees at least 5.8 GB". `SNAG-FILES-003`
+  closed; both rows under Session 519 in `tasks.md` ticked.
+- Session 505's section dropped to keep the handoff under 500 lines
+  (git keeps it).
+- Left: `SNAG-FILES-004`, the group count still reading 200. The Next
+  action goes to the owner, as after Session 518.
+- Estate messages: `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
 
 ## Session 520: true duplicate figures built, merge pending
 
@@ -456,33 +471,3 @@ from `main` at `5b6ee45`. Docs only.
   history with its end date; the POST recipe and its `sender` are
   unchanged, as the message asked.
 - Ticked Session 504's first row; removed Session 503's ticked row.
-
-## Session 505: `dotfiles-memory-timer` declared
-
-The handoff's Next action. On branch `session-505-dotfiles-memory-timer`
-cut from `main` at `4431895`.
-
-- **The entry** (`b22fe74`): `dotfiles-memory-timer` in `services.yaml`,
-  in the shape dotfiles' message `336ba61c` suggested and beside
-  `dotfiles-live-timer`: `kind: timer`, user scope, `controllable:
-  false`. Before writing it: `list-unit-files` listed both units, the
-  timer active since 08:27, and the 19:00 run ended `status=0/SUCCESS`.
-- **No `log:` block**, the choice `planning-manager-pings-timer` made:
-  the script's 13 journal lines that day were all PRIORITY=6, so a
-  `warning` filter would store none. A failed run still shows, through
-  the unit's Result.
-- **Checked**: the 162 tests that read `services.yaml` pass, and
-  `load_services` against the live registry reads 61 services with the
-  new one resolved to project `dotfiles`.
-- Ticked Session 503's row; removed Session 500's ticked row.
-- **Merged as pull request #37** (`8b2867b`), then the live folder's
-  update started by hand: it moved `4431895..8b2867b` at 19:54:34 and
-  restarted the daemon for the changed `services.yaml`.
-  The daemon's first reading of `dotfiles-memory-timer`, at 19:59:47,
-  was `ok`, Result `success` from the 19:00 run.
-- **STATUS.md's Deploy paragraph re-measured** on a second branch,
-  `session-505-deploy-remeasure`: the postflight's one issue was its
-  start time, stale since a restart at 13:02:33 that nothing recorded.
-  The journal says it was a `sudo systemctl restart sysadmin.service`
-  typed in a terminal in estate-manager's folder, a clean stop; the
-  paragraph now names it and the 19:54:47 deploy.
