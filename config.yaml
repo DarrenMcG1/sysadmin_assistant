@@ -297,6 +297,8 @@ agents:
       min_window_days: 7       # a weekly timer's last run must survive
       loop_count: 10           # dumps from ONE executable in the window
       loop_window_minutes: 60
+      flood_lines: 250000      # lines from ONE identifier in the window
+      flood_window_minutes: 60
     # Per-service reliability scoring — GET /api/services/reliability.
     # Score = 100 - downtime (100 - uptime%, cap 60) - instability
     # (5 per outage episode, cap 25). A gap in the check series means the

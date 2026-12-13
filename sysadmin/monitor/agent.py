@@ -288,7 +288,8 @@ def disk_alert_title(mount: str, critical: bool) -> str:
 #:   scales.  The database name sits last in the title, which keeps it
 #:   clear of the five ``% <kind>`` patterns by construction rather than
 #:   by luck.
-#: - ``Short journal window`` and ``Core dump loop in %`` —
+#: - ``Short journal window``, ``Core dump loop in %`` and
+#:   ``Journal flood from %`` —
 #:   :mod:`sysadmin.monitor.journal_horizon` resolves its own rows by id,
 #:   for the collation reason above.
 RESOLVABLE_TITLE_PATTERNS = tuple(
@@ -331,7 +332,7 @@ _NO_COLLATION: dict[str, int] = {"mismatched": 0, "raised": 0, "resolved": 0}
 #: is ``None`` there and wherever both head reads failed, so "unknown"
 #: never reads as a window of zero days.
 _NO_JOURNAL_HORIZON: dict[str, Any] = {
-    "window_days": None, "loops": 0, "raised": 0, "resolved": 0,
+    "window_days": None, "loops": 0, "floods": 0, "raised": 0, "resolved": 0,
 }
 
 
@@ -2705,7 +2706,7 @@ class SysAdminAgent(BaseAgent):
     # --- Journal horizon ---
 
     async def _check_journal_horizon(self, session, agent_config) -> int:
-        """Alert on a short journal window and on core-dump loops.
+        """Alert on a short journal window, core-dump loops and floods.
 
         Session 414: baloo dumped core about 207k times over two and a
         half days, the journal's 4G cap filled, and its window fell to
@@ -2725,9 +2726,13 @@ class SysAdminAgent(BaseAgent):
 
         window = await journal_horizon.read_window()
         dumps = await journal_horizon.read_dump_counts(cfg.loop_window_minutes)
+        lines = await journal_horizon.read_identifier_counts(
+            cfg.flood_window_minutes
+        )
 
         open_window: list[Any] = []
         open_loops: dict[str, Any] = {}
+        open_floods: dict[str, Any] = {}
         for alert in await self._active_alerts(session):
             details = alert.details or {}
             if journal_horizon.HORIZON_DETAIL_KEY in details:
@@ -2735,6 +2740,9 @@ class SysAdminAgent(BaseAgent):
             exe = details.get(journal_horizon.COREDUMP_DETAIL_KEY)
             if exe:
                 open_loops[exe] = alert.id
+            ident = details.get(journal_horizon.FLOOD_DETAIL_KEY)
+            if ident:
+                open_floods[ident] = alert.id
 
         raised = 0
         resolved: list[Any] = []
@@ -2773,12 +2781,35 @@ class SysAdminAgent(BaseAgent):
                 open_loops[exe] for exe in sorted(set(open_loops) - looping)
             )
 
+        floods: list[journal_horizon.Flood] = []
+        if lines is not None:
+            floods = journal_horizon.floods_from(
+                lines, cfg.flood_lines, cfg.flood_window_minutes
+            )
+            for flood in floods:
+                if flood.identifier in open_floods:
+                    continue
+                await self.raise_alert(
+                    session,
+                    severity=journal_horizon.HORIZON_SEVERITY,
+                    title=flood.title,
+                    message=flood.message,
+                    details=flood.details,
+                )
+                raised += 1
+            flooding = {flood.identifier for flood in floods}
+            resolved.extend(
+                open_floods[ident]
+                for ident in sorted(set(open_floods) - flooding)
+            )
+
         await self._resolve_alert_ids(session, resolved)
 
         days = window.days
         self._journal_horizon_counts = {
             "window_days": round(days, 2) if days is not None else None,
             "loops": len(loops),
+            "floods": len(floods),
             "raised": raised,
             "resolved": len(resolved),
         }

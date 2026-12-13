@@ -274,12 +274,19 @@ class JournalHorizonConfig(BaseModel):
     ``loop_count`` is 10 an hour per executable: three dumps from three
     programs in the day to 2026-10-23, and 11,963 from one in baloo's
     worst hour, so 10 sits far from both.
+
+    ``flood_lines`` is 250,000 an hour per identifier: the busiest
+    program that is not a fault peaked at 112,538 in a trailing hour and
+    Steam's flood at 682,662, measured 2026-12-13 over the whole retained
+    journal (the module's rule 5).
     """
 
     enabled: bool = True
     min_window_days: float = Field(default=7.0, gt=0)
     loop_count: int = Field(default=10, ge=1)
     loop_window_minutes: int = Field(default=60, ge=1)
+    flood_lines: int = Field(default=250_000, ge=1)
+    flood_window_minutes: int = Field(default=60, ge=1)
 
 
 class SysAdminAgentConfig(BaseModel):
