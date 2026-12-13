@@ -1,8 +1,8 @@
-# Handoff — 2026-12-12 (Session 511)
+# Handoff — 2026-12-13 (Session 512)
 
 ## Next action
 
-Place the Steam drop-in with the command in Session 511's row in tasks.md, then quit and reopen Steam when no game is running. *(For: owner, ~3 min)*
+Replace the Steam drop-in with the corrected command in Session 512's row in tasks.md, then quit and reopen Steam when no game is running. *(For: owner, ~3 min)*
 
 ## Scheduled action
 
@@ -18,6 +18,44 @@ Place the Steam drop-in with the command in Session 511's row in tasks.md, then 
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 512: the drop-in as placed still stores Steam's lines
+
+The handoff's Next action, Session 511's owner row. On branch
+`session-512-steam-drop-in-check` cut from `main` at `532e776`. Docs only.
+
+- **Placed and checked**: the owner wrote `quiet.conf` at 05:52:30 UTC
+  on 2026-12-13 and opened Steam at 05:52:59. The drop-in loaded and
+  Steam's logger `srt-logger` was skipped, but the unit stored 112
+  lines in its first 33 seconds and 146 in five minutes, 28 of them
+  the web helper's, on a journal stream named `pressure-vessel-wrap`,
+  Steam's container launcher.
+- **Why**: with standard error on `/dev/null`, the launcher chain
+  opens a journal stream in its place; the Steam client's and the web
+  helper's standard error read `socket:`, the start script's
+  `/dev/null`. Session 511's stand-in mimicked `steam.sh` line 199
+  with a shell and never ran the launcher.
+- **What was driven**, on throwaway transient units with the real
+  launcher `srt-client-container` running a shell in place of the
+  Steam client: the file as placed stored 200 of 200 lines of standard
+  error; with the launcher's switch `SRT_LOG_TO_JOURNAL=0`, 200 of
+  200; with `file:/dev/zero` for both outputs, 0 of 200 and then 0 of
+  400 twice. That the launcher swaps only on `/dev/null` is a reading
+  of those counts, not read in its code.
+- **Handed over**: the corrected command, the same file with
+  `file:/dev/zero` for both outputs
+  (`docs/conventions/leans/2026-12-12-steam-journal-flood.md`, the
+  2026-12-13 section). Dota 2 was running, so Steam could not be
+  restarted in the sitting.
+- **Not yet driven on real Steam**: the launcher was run directly, not
+  through `steam.sh` and Steam's bootstrap. The check row in
+  `tasks.md` names four readings.
+- **Rejected**: writing the file from here, as in Session 511; ticking
+  Session 511's check row, since the check ran and failed, so it moved
+  to Session 512 rewritten; two lighter stand-ins,
+  `steam-runtime-supervisor` and `pv-adverb`, which stored 0 of 200
+  under the file as placed and so did not reproduce the fault.
+- **Estate messages**: none open.
 
 ## Session 511: the owner ruled on Steam's journal flood
 
