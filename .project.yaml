@@ -10,13 +10,17 @@ status: active
 # for the rest, which "is not an aim in itself". The decisions entry below.
 aim: none
 # The owner's ruling of 2026-10-30 (CLAUDE.md, "1.0, then a feature
-# freeze until 2027-02-01"). 1.0 closed that day in e983696, so the
-# freeze began then; on `until` the owner reads the v2 list in
-# docs/roadmap/ideas.md. Shape: estate-manager's message 64a3782e.
+# freeze"). 1.0 closed that day in e983696, so the freeze began then;
+# on `until` the owner reads the v2 list in docs/roadmap/ideas.md, a
+# reading that stands after the lift. The owner lifted it on 2026-12-07
+# ("feature freeze can be lifted if theres stuff we can do"), written as
+# `lifted` with `until` left as the review (estate ADR-0270, message
+# 88251b9e-c3fe-4d04-8f9a-16912d7f8c32). Shape: estate message 64a3782e.
 freeze:
   version: '1.0'
   since: 2026-10-30
-  until: 2026-12-07           # lifted at the owner's word that day; v2 open
+  until: 2027-02-01
+  lifted: 2026-12-07
 # The clone the daemon runs from since 2026-12-07 (Session 496), so the
 # estate's ports audit counts 8500's holder as this repository's.
 live_folder: /home/gaddi/.local/share/sysadmin-assistant-live
