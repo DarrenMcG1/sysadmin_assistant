@@ -1,8 +1,8 @@
-# Handoff — 2026-12-13 (Session 518)
+# Handoff — 2026-12-13 (Session 519)
 
 ## Next action
 
-Pick with the owner the next post-freeze work from the open snags, tasks.md's rows and ideas.md's v2 list. *(For: owner, ~15 min)*
+Build SNAG-FILES-003's true duplicate figures, pricing the full read of each candidate first (tasks.md, the row under Session 519). *(For: session)*
 
 ## Scheduled action
 
@@ -14,6 +14,8 @@ Pick with the owner the next post-freeze work from the open snags, tasks.md's ro
   (`docs/conventions/option-trial.md`, the third row).
 - 2027-01-13: ask the owner whether the journal flood detector pick
   held up (`docs/conventions/option-trial.md`, the fourth row).
+- 2027-01-13: ask the owner whether the true duplicate figures pick
+  held up (`docs/conventions/option-trial.md`, the fifth row).
 - 2026-12-20: read the journal for Steam's lines since the corrected
   drop-in went in (`docs/roadmap/tasks.md`, the open row under
   Session 512).
@@ -23,6 +25,30 @@ Pick with the owner the next post-freeze work from the open snags, tasks.md's ro
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 519: true duplicate figures picked
+
+The handoff's Next action. One branch, `session-519-third-pick`, cut
+from `main` at `e09dd2f`. Docs only.
+
+- Four options put to the owner unmarked: `SNAG-FILES-003` (duplicate
+  figures counting hardlinks), `SNAG-TEST-023` (database tests no push
+  half runs), `SNAG-SVC-009` (no advice row for a failed run whose
+  state was reset) and the v2 certificate-expiry alert. Lean 2,
+  `SNAG-TEST-023`, drawn into slot 2; the owner picked 1, "It already
+  bit". Record:
+  `docs/conventions/leans/2026-12-13-third-work-after-the-freeze.md`.
+- Not built here: the pick was this session's concern. The row under
+  Session 519 in `tasks.md` holds the measurement owed first (the cost
+  of a full read per weekly scan) and the done test.
+- Rejected from the list: the Session 470 row (three readers of
+  estate-manager's work folder), the Alfred updater window and the P4
+  snags; none has bitten. Audit J's 18 old snags wait on 2027-02-01.
+- `tasks.md`: Session 517's row, ticked last session, removed.
+- Estate messages: `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
+- Session 502's section dropped to keep the handoff under 500 lines
+  (git keeps it).
 
 ## Session 518: venture-chat-large's journal volume filed
 
@@ -463,36 +489,3 @@ Docs only.
   row in `tasks.md`, triggered by the units existing; closed, naming
   the row.
 - Removed Session 501's ticked row; ticked Session 502's.
-
-## Session 502: the schema claim asks the live folder
-
-The handoff's Next action. On branch `session-502-schema-claim-live`
-cut from `main` at `9f07fb7`.
-
-- **The fix** (`21462a6`): `check_schema` in `sysadmin/ops_claims.py`
-  runs `<WorkingDirectory>/scripts/check-migrations.sh`, the unit's
-  folder read by the `unit_folder` helper the deploy claim now shares,
-  and maps exit 0/1/2 back through `EXIT_STATUS`. A unit naming no
-  absolute folder, a script that cannot run, a 30 s timeout and any
-  other exit are `unknown`. Driven live: `021, the head of
-  ~/.local/share/sysadmin-assistant-live`, 0.27 s.
-- **Fork**: the folder's own script, not `packaged_head` called here
-  on the live `alembic/`, which would be this checkout's code and
-  `config.yaml` answering for the daemon's. Checked first that the
-  live venv's `sysadmin` resolves to the live folder, not the work one.
-- **The window's detail**: when the work folder matches and the live
-  folder does not, the claim names the merge and the live unit's start
-  rather than the script's own `alembic upgrade` remedy, which is wrong
-  there. The pre-commit hook and postflight still ask the work folder.
-- **Tests**: 15 in `TestSchemaFromTheLiveFolder`, at real stand-in
-  scripts under `tmp_path`. The wiring test went red when `check_all`
-  was put back on the work folder's verdict, then green on restore.
-- **Second concern, recorded not worked**: STATUS.md's opening block
-  reads stale on the daemon start and the alerts (5 open against 3).
-  Its row is under Session 502 in `tasks.md`, and it is the Next action.
-  The test count, which this change moved, is re-measured at 4867.
-- Removed Session 496's ticked migration row; ticked Session 501's.
-- Estate messages `07b41c2f` (the estate's per-commit scan and 90-day
-  purge) and `671e2471` (a `timed` kind on the sessions runs route,
-  which the judge prints as any other) are flagged no-action: read, not
-  logged; the estate's weekly sweep closes them.
