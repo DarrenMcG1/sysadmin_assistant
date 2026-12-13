@@ -43,8 +43,12 @@
       each says the drop-in held across Steam's restarts, its updates
       and game sessions; the flood came on four of the eight days
       Session 511 measured, so one quiet morning does not show it. A
-      count above 0 names the stream to read next. It feeds the
-      2027-01-12 question in the handoff's Scheduled action.
+      count above 0 names the stream to read next. Two readings
+      first, or a 0 means nothing: the journal's oldest entry, since
+      the span counted starts there if it is later than 06:54:20, and
+      systemd's `Started Steam` lines in that span, since Steam must
+      have run. It feeds the 2027-01-12 question in the handoff's
+      Scheduled action, which carries this row's date too.
 
 ## Session 511: the Steam drop-in, and two manifest edits (2026-12-12)
 

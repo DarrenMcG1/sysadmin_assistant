@@ -12,6 +12,9 @@ Declare `aim: none` in `.project.yaml` with a `decisions:` entry saying why, the
   held up (`docs/conventions/option-trial.md`, the second row).
 - 2027-01-12: ask the owner whether the Steam drop-in pick held up
   (`docs/conventions/option-trial.md`, the third row).
+- 2026-12-20: read the journal for Steam's lines since the corrected
+  drop-in went in (`docs/roadmap/tasks.md`, the open row under
+  Session 512).
 - 2026-12-20 03:00 UTC: STATUS.md's timed prediction comes due; the
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
