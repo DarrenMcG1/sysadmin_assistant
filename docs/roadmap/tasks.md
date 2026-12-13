@@ -10,22 +10,26 @@
 
 ---
 
-## Session 517: the journal flood detector, built (2026-12-13)
+## Session 519: true duplicate figures, picked (2026-12-13)
 
-- [x] **Second concern, found by the measurement: tell venture-assistant
-      that `venture-chat-large.service`'s `llama-server` writes about
-      100,000 journal lines an hour during its nightly run.** 2.6 M lines
-      from 2026-12-05 to 2026-12-13, about a sixth of the journal, and
-      most of it now Steam is quiet; nearly all of it is the server's
-      per-request prompt-cache dump (`srv update: - prompt …`). Under the
-      flood line, so no row opens. File it as an estate message to
-      `venture-assistant` (for information; the log level is theirs),
-      naming `SYSLOG_IDENTIFIER=llama-server` and the hourly peak.
-      *Session 518: filed, message
-      `33a638a3-efc1-4f76-bfd3-a7316418716c`, `no_action`. Re-measured
-      per unit: `venture-chat-large` 1,189,334 lines since 2026-12-05,
-      peak 110,928 in 2026-12-09 00:00 UTC, 63 % of that hour the cache
-      dump; `venture-chat` 1,101,242 more, peak 37,176.*
+Picked by the owner from four options
+(`docs/conventions/leans/2026-12-13-third-work-after-the-freeze.md`).
+
+- [ ] **Build `SNAG-FILES-003`: the scan's duplicate report counts only
+      true copies.** `sysadmin/files/agent.py` groups by `file_hash`
+      (size plus an MD5 of the first 1 MB) and never compares inodes, so
+      `/api/files/duplicates` and the "frees at least" figure count
+      hardlink pairs and same-prefix files. The snag's fix option reuses
+      `_confirmed_groups` from `sysadmin/files/actions.py`, which
+      `/clean/duplicates` already trusts.
+      - **Measure first**: the bytes a full read of every candidate
+        group would cost on one weekly scan, from the latest stored
+        scan, and the scan's run time now; the option is priced by that
+        read.
+      - **Done when**: a test drives a hardlink pair and a same-prefix,
+        different-content pair through the scan and gets no group for
+        either; the stored figure after a live scan is set beside
+        the 7.9 GB of 2026-11-12; `docs/design/files.md` says why.
 
 ## Session 512: the Steam drop-in, corrected and checked (2026-12-13)
 
