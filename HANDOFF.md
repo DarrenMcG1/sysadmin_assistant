@@ -1,8 +1,8 @@
-# Handoff — 2026-12-13 (Session 516)
+# Handoff — 2026-12-13 (Session 517)
 
 ## Next action
 
-Build SNAG-LOG-023's journal flood detector, measuring the busiest ordinary identifier's hourly rate first (tasks.md, the row under Session 516). *(For: session)*
+File venture-chat-large's journal volume at venture-assistant as an estate message (tasks.md, the row under Session 517). *(For: session)*
 
 ## Scheduled action
 
@@ -23,6 +23,33 @@ Build SNAG-LOG-023's journal flood detector, measuring the busiest ordinary iden
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 517: the journal flood detector built
+
+The handoff's Next action. One branch, `session-517-journal-flood`,
+cut from `main` at `fbd04da`. Code in `4c74892` (module), `868a233`
+(agent, config, tests) and `bf528f0` (fixture).
+
+- `SNAG-LOG-023` closed: `Journal flood from <identifier>`, `warning`,
+  at 250,000 lines an hour from one `SYSLOG_IDENTIFIER`.
+- The measurement changed the premise. The busiest program that is not
+  a fault is venture's `llama-server` at 112,538 in a trailing hour,
+  not a quiet one near the box's 8,000, so the line sits between it
+  and Steam's 682,662. Rejected: 200,000 (1.8 times above
+  `llama-server`) and a per-identifier exemption list.
+- One `-o cat` read, not JSON: 1.75 s on Steam's worst hour against
+  7 s. Stated limit: a flood near ten million lines an hour times the
+  read out and raises nothing; the window row still opens.
+- Stacked and done: estate-manager's `/api/estate/sessions/runs` gained
+  `final_message_chars` (message `8223d8b2`, for information), which
+  redded `tests/test_session_runs_judge.py`'s live half on clean
+  `main`; the recorded fixture gained the key as null (`bf528f0`).
+- Stacked and recorded, not worked: `llama-server`'s nightly volume,
+  the row under Session 517 in `tasks.md`.
+- Estate messages: `8223d8b2` and `91fc535c` open, both for
+  information, read and not logged.
+- Session 479's emptied section and Session 501's handoff section
+  removed (git keeps both).
 
 ## Session 516: the journal flood detector picked
 
@@ -447,32 +474,3 @@ cut from `main` at `9f07fb7`.
   purge) and `671e2471` (a `timed` kind on the sessions runs route,
   which the judge prints as any other) are flagged no-action: read, not
   logged; the estate's weekly sweep closes them.
-
-## Session 501: when a session applies its migration
-
-The handoff's Next action. On branch `session-501-migration-rule` cut
-from `main` at `afccef6`. Docs only.
-
-- **The rule** is `CLAUDE.md`'s "When a session applies its migration":
-  apply on the branch, late; merge in the same sitting and start
-  `sysadmin-assistant-live.service` by hand; if the pull request cannot
-  merge, push, then `alembic downgrade -1` on the branch before
-  switching to `main`; nothing else merges inside the window. The exit
-  check is the live folder's `scripts/check-migrations.sh`, driven
-  from `/`: `schema at 021 (head)`, exit 0.
-- **Fork**: a rule, not code in `live-update`, as Session 497 found
-  (the box half at push needs the schema applied). Rejected wording it
-  as "never meets the guard": a boot or crash inside the window still
-  does, and the rule says so.
-- **Checked, not assumed**: the guard and `sysadmin-check-schema`
-  compare revision strings, so a database ahead at a revision `main`
-  lacks exits 1 and the pre-commit hook blocks the next commit on
-  `main`; the last three migrations have real `downgrade()` bodies;
-  `CLAUDE.md` is on no enforced path, so the pull request merges.
-- **Second concern, recorded not worked**: Session 498's note that
-  `check_schema` reads the work folder's head moved to its own row
-  under Session 501, so the tick does not delete it. It is the Next
-  action.
-- Estate message `07b41c2f` (estate-manager's scan runs on each commit
-  and prunes snapshots older than 90 days) is for information: read,
-  not logged.

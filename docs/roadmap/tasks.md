@@ -10,12 +10,24 @@
 
 ---
 
+## Session 517: the journal flood detector, built (2026-12-13)
+
+- [ ] **Second concern, found by the measurement: tell venture-assistant
+      that `venture-chat-large.service`'s `llama-server` writes about
+      100,000 journal lines an hour during its nightly run.** 2.6 M lines
+      from 2026-12-05 to 2026-12-13, about a sixth of the journal, and
+      most of it now Steam is quiet; nearly all of it is the server's
+      per-request prompt-cache dump (`srv update: - prompt …`). Under the
+      flood line, so no row opens. File it as an estate message to
+      `venture-assistant` (for information; the log level is theirs),
+      naming `SYSLOG_IDENTIFIER=llama-server` and the hourly peak.
+
 ## Session 516: the journal flood detector, picked (2026-12-13)
 
 The owner's pick of the second post-freeze work
 (`docs/conventions/leans/2026-12-13-second-work-after-the-freeze.md`).
 
-- [ ] **Build `SNAG-LOG-023`'s detector**: a `Journal flood from
+- [x] **Build `SNAG-LOG-023`'s detector**: a `Journal flood from
       <identifier>` family in `sysadmin/monitor/journal_horizon.py`,
       counted per `SYSLOG_IDENTIFIER` over the last hour. Measure first:
       the busiest ordinary identifier's hourly rate over a quiet week,
@@ -24,6 +36,10 @@ The owner's pick of the second post-freeze work
       between them. Done when a test drives a synthetic flood and the
       row opens while the window is still above its floor, and the
       family resolves its own rows (the module's rule 3).
+      *Session 517: built (`4c74892`, `868a233`). The busiest ordinary
+      identifier was venture's `llama-server`, 112,538 in a trailing
+      hour, not a quiet one; the line is 250,000, with Steam at
+      682,662. `SNAG-LOG-023` carries the measurement.*
 
 ## Session 512: the Steam drop-in, corrected and checked (2026-12-13)
 
@@ -95,38 +111,6 @@ move itself is the question-23 row under Session 459.
       swept: box tests that read rows the daemon wrote (stored unit
       sweeps, `agent_runs`, the journal), which fail the same way before
       a merge.*
-
-## Session 479: the estate's scheduled sessions, logged to declare and judge (2026-12-03)
-
-Logged from estate message `80739669-ead5-4491-b765-18bfb3cf4704`
-(estate-manager, 2026-12-03), their ADR-0264 §8.4 and §9: scheduled
-sessions run as three user units from the live folder
-(`~/.local/share/estate-manager-live/service`), no port. Built on their
-branch `session-units`, which lands after six stacked branches; the
-units reach `~/.config/systemd/user/` at the live folder's next update
-after that push. At this session's start none was on the box and
-`GET :8400/api/estate/sessions/runs` answered 404.
-
-- [x] **Second concern, found by the push checks: the box half is red
-      on `estate-manager-scan-check-timer`'s JSON witness.** Every run
-      of `estate-manager-scan-check.service` since 20:00:45 GMT fails in
-      Alembic, `Can't locate revision identified by '0020'`: the live
-      folder's code lacks a migration the database is at, which exists
-      on estate-manager's session branches only. This repository's
-      critical opened at 20:00:45 (alert `49e35714`). The fix is
-      theirs, filed as estate message
-      `669dab03-3d02-42b9-91b1-7b4b8eb8dda1`; the test's misleading
-      wording is `SNAG-TEST-024`. Trigger: their close note, then
-      `uv run pytest -m box tests/test_services_registry.py -k
-      scan-check` should pass. Default meanwhile: the test is left red,
-      because the run it witnesses really fails.
-      *Session 515: the trigger fired. estate-manager closed message
-      `669dab03` at 08:03 UTC on 2026-12-04; alert `49e35714` resolved
-      at 07:55 the same morning; `estate-manager-scan-check.service`'s
-      newest run, 09:40 GMT on 2026-12-13, ended `success` with status
-      0; and `uv run pytest -m box tests/test_services_registry.py -k
-      scan-check` passed. `SNAG-TEST-024`, the test's wording, stays
-      open on its own.*
 
 ## Session 470: estate_service installed from the live folder (2026-11-27)
 
