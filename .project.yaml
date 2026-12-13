@@ -3,6 +3,12 @@ id: sysadmin-assistant
 name: sysadmin_assistant
 category: null
 status: active
+# The owner's aim this repository serves (estate message 4f6bec9d, the key's
+# contract in estate-manager's monitorable-project.md §2.4, from
+# project-manager's ADR-0066 Q1 of 2026-12-12): none, since ~/.claude/USER.md
+# lists sysadmin_assistant with the tooling that keeps the machine working
+# for the rest, which "is not an aim in itself". The decisions entry below.
+aim: none
 # The owner's ruling of 2026-10-30 (CLAUDE.md, "1.0, then a feature
 # freeze until 2027-02-01"). 1.0 closed that day in e983696, so the
 # freeze began then; on `until` the owner reads the v2 list in
@@ -233,4 +239,13 @@ features:
     live_commit: '5e6e6a5'
     retired_commit: '7467d2c'
 
-decisions: []
+decisions:
+  - date: 2026-12-13
+    change: aim declared, none
+    reason: >-
+      The aim key reached .project.yaml on 2026-12-12 (estate message
+      4f6bec9d-d3ce-423e-8fb9-8f9185dce5df). ~/.claude/USER.md lists this
+      repository among the four that keep the machine working for the
+      rest, and says the estate's own tooling is not an aim in itself;
+      CLAUDE.md says none of this repository's work moves one of the
+      owner's aims. So none, as estate-manager and dotfiles declared.
