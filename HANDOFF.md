@@ -1,8 +1,8 @@
-# Handoff — 2026-12-13 (Session 521)
+# Handoff — 2026-12-13 (Session 522)
 
 ## Next action
 
-Pick with the owner the next post-freeze work from the open snags, tasks.md's rows and ideas.md's v2 list. *(For: owner, ~15 min)*
+Build SNAG-FILES-004, storing the untruncated duplicate group count, as the row under Session 522 in tasks.md says. *(For: session)*
 
 ## Scheduled action
 
@@ -16,6 +16,8 @@ Pick with the owner the next post-freeze work from the open snags, tasks.md's ro
   held up (`docs/conventions/option-trial.md`, the fourth row).
 - 2027-01-13: ask the owner whether the true duplicate figures pick
   held up (`docs/conventions/option-trial.md`, the fifth row).
+- 2027-01-13: ask the owner whether the duplicate group count pick
+  held up (`docs/conventions/option-trial.md`, the sixth row).
 - 2026-12-20: read the journal for Steam's lines since the corrected
   drop-in went in (`docs/roadmap/tasks.md`, the open row under
   Session 512).
@@ -25,6 +27,26 @@ Pick with the owner the next post-freeze work from the open snags, tasks.md's ro
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 522: the duplicate group count, picked
+
+The handoff's Next action. Put four options to the owner unmarked, the
+lean written and committed first (`fb4e689`), its place drawn with
+`shuf`: silent failed-timer advice (`SNAG-SVC-009`), the duplicate group
+count (`SNAG-FILES-004`), Alfred's update window (v2), and unseen
+database tests (`SNAG-TEST-023`). The certificate expiry alert was left
+out, offered twice and not picked; the question said so.
+
+- Lean: unseen database tests, at 4 of 4. Pick: the duplicate group
+  count, at 2, reason "Finishes the last work". Disagree; the sixth row
+  of `docs/conventions/option-trial.md`.
+- The build is the row under Session 522 in `tasks.md`; it measures
+  the readers of `duplicate_groups_count` first, because the run's
+  `findings_count` sums it and would jump by about 24,000.
+- Session 519's two ticked rows removed from `tasks.md` (git keeps
+  them, `fd111ce`).
+- Estate messages: `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
 
 ## Session 521: the true duplicate figure stored, SNAG-FILES-003 closed
 

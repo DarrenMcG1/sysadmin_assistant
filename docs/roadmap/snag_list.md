@@ -83,7 +83,7 @@
   - **Symptom**: every audit row since at least 2026-12-10 stores 200; the scan of 2026-12-13 found 24,378 true groups. `recommendations.py` calls the column "the only duplicate figure the audit row stores untruncated", so the recommendation's title reads "Deduplicate 200 groups".
   - **Cause**: `_scan` returns `duplicates[:200]` and `_execute` sets `duplicate_groups_count=len(findings["duplicates"])` from that list.
   - **Fix options**: return the untruncated count from `_scan` beside the list and store that. The reclaim total over all groups (9.06 GB on 2026-12-13) has no column today and would need one.
-  - **Why it is left**: a second concern for Session 520. The bytes figure, which is what misled, is fixed there; this is the group count.
+  - **Why it is left**: a second concern for Session 520. The bytes figure, which is what misled, is fixed there; this is the group count. **Picked by the owner on 2026-12-13** (Session 522, `docs/conventions/leans/2026-12-13-fourth-work-after-the-freeze.md`); the build is the row under Session 522 in `tasks.md`.
 
 - [P3] SNAG-FILES-003: **the scan's duplicate report still groups by fingerprint and counts hardlinks, so `/api/files/duplicates` and the "frees at least 7.9 GB" figure overstate what a clean would free** (2026-11-12, opened by Session 445 as the half of finding H2 it left; **CLOSED 2026-12-13 by Session 521**)
   - **Symptom**: the file organiser's duplicate groups and the bytes it says they would free. The review (`docs/review/bug-review.md`, H2) found 5 of 49 stored groups with different content and at least 14 that are hardlink pairs.
