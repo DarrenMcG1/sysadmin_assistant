@@ -15,7 +15,7 @@
 Picked by the owner from four options
 (`docs/conventions/leans/2026-12-13-third-work-after-the-freeze.md`).
 
-- [ ] **Build `SNAG-FILES-003`: the scan's duplicate report counts only
+- [x] **Build `SNAG-FILES-003`: the scan's duplicate report counts only
       true copies.** `sysadmin/files/agent.py` groups by `file_hash`
       (size plus an MD5 of the first 1 MB) and never compares inodes, so
       `/api/files/duplicates` and the "frees at least" figure count
@@ -38,11 +38,14 @@ Picked by the owner from four options
         daily, not weekly. The tests and the design note are done; the
         stored figure is owed. Driven from the branch, the top 50 sum to
         5,975 MB against 7,011 MB pre-fix.
-- [ ] **After the owner merges Session 520's pull request**: read the
+- [x] **After the owner merges Session 520's pull request**: read the
       first audit row the live daemon stores and set its top-50
       `reclaimable_mb` sum beside 7.9 GB and 5,975 MB; then tick the row
       above and close `SNAG-FILES-003`. The live update restarts the
       daemon, and the scan runs once its first-run delay has passed.
+      - **Done 2026-12-13 by Session 521**: merged as `01c9292`, live
+        at 19:09:48; the 19:13:22 scan stored 5,975 MB for the top 50,
+        against 7.9 GB on 2026-11-12. `SNAG-FILES-003` closed.
 
 ## Session 512: the Steam drop-in, corrected and checked (2026-12-13)
 
