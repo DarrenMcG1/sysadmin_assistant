@@ -1,8 +1,8 @@
-# Handoff — 2026-12-13 (Session 519)
+# Handoff — 2026-12-13 (Session 520)
 
 ## Next action
 
-Build SNAG-FILES-003's true duplicate figures, pricing the full read of each candidate first (tasks.md, the row under Session 519). *(For: session)*
+Merge pull request #60, SNAG-FILES-003's true duplicate figures on an enforced path; a session then reads the first stored figure (tasks.md, Session 519). *(For: owner, ~15 min)*
 
 ## Scheduled action
 
@@ -25,6 +25,39 @@ Build SNAG-FILES-003's true duplicate figures, pricing the full read of each can
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 520: true duplicate figures built, merge pending
+
+The handoff's Next action. One branch, `session-520-true-duplicates`,
+cut from `main` at `6d9708e`; pull request #60, left open because
+`sysadmin/files/**` is on estate-manager's enforced paths.
+
+- Priced before building, by driving the agent's own walk: 26,522
+  fingerprint groups, 63,318 inodes, 19.8 GB of full reads, 18 s with a
+  warm page cache. The cold cost was not measured. The row said the
+  scan is weekly; it runs every 24 hours and after each daemon start.
+- Code in `95f1d59`: the scan confirms each fingerprint group with the
+  planner's helper, moved into `agent.py` to avoid an import cycle;
+  `hash` is the full-content digest, `count` the distinct copies.
+- Found while pricing: 253 candidate paths were symlinks, which the
+  scan's `stat()` follows and the planner's walk skips. The scan now
+  skips them too, so the fix covers symlinks as well as hardlinks.
+- Rejected: skipping the full read for files of 1 MB or less, whose
+  fingerprint already covers the whole file. It saved 1.7 of the 18 s
+  and needs a second code path beside the one the planner trusts.
+- Driven from the branch, not stored: top 50 sum to 5,975 MB against
+  7,011 MB pre-fix today; all groups 9.06 GB against 12.39 GB. The
+  stored reading after the merge is a task under Session 519.
+- Second concern, recorded not worked: `SNAG-FILES-004`, the stored
+  group count is always 200 because the scan truncates before counting.
+- Estate: `33a638a3` (Session 518's filing to venture-assistant) was
+  closed with a note: venture-assistant's `af54e2b` adds `--cache-ram 0`
+  to both chat units, which removes the per-request prompt-cache
+  listing; about 16 info lines per request remain. Nothing to tick:
+  the filing was for information. `8223d8b2` and `91fc535c` still open,
+  for information, not logged.
+- Sessions 503 and 504's sections dropped to keep the handoff under 500 lines
+  (git keeps it).
 
 ## Session 519: true duplicate figures picked
 
@@ -443,52 +476,3 @@ cut from `main` at `4431895`.
   The journal says it was a `sudo systemctl restart sysadmin.service`
   typed in a terminal in estate-manager's folder, a clean stop; the
   paragraph now names it and the 19:54:47 deploy.
-
-## Session 504: the two boot rows dropped from STATUS.md
-
-The handoff's Next action. On branch `session-504-boot-rows-dropped`
-cut from `main` at `bf83b83`. Docs only.
-
-- **Neither boot row opened at the 20:44 boot of 2026-12-10**, and both
-  fixes were exercised, not just absent: `alfred-backend.service`
-  logged `wait-for-deps: ready after 6s (pg)` before its migration, and
-  `dotfiles-live.service` met `Could not resolve hostname github.com`,
-  retried and finished. STATUS.md's boot paragraph keeps only
-  `venture-pipeline degraded`, which opened at 20:59 and closed at
-  21:55. Session 500's row ticked; Session 502's ticked row removed.
-- **Second concern, recorded not worked**: `Short journal window`
-  opened at 08:15 on 2026-12-11 (journal back 6.6 days), so the Alerts
-  paragraph's count reads 4 against 3. Session 504's second row in
-  `tasks.md`.
-- **Estate messages**: estate-auditor's
-  `ae4a6fdb-42c7-46fa-9765-07e75eeffb95` (fix CLAUDE.md's quote of the
-  global friction heading) logged as Session 504's first row and
-  closed; dotfiles' `e3cdedae-2ab8-490b-bca6-66fd0d9f3a9f` (the
-  `dotfiles-memory` units exist) noted on Session 503's row as its
-  trigger met, and closed. estate-manager's `69d16d11` is flagged for
-  information: read, not logged.
-
-## Session 503: STATUS.md's opening block re-measured
-
-The handoff's Next action. On branch
-`session-503-status-deploy-remeasure` cut from `main` at `e2ae46d`.
-Docs only.
-
-- **The restart was the deploy, not a fault.** The box booted at
-  20:44:06; the daemon started at 20:44:24; at 21:45:35 the live
-  folder's timer moved it `9f07fb7..e2ae46d` (pull request #34) and
-  sent TERM, and the new process answered at 21:45:49. The Deploy
-  paragraph says so; every claim reads `ok`.
-- **The alerts needed nothing**: the two extra rows Session 502 saw
-  were boot rows that closed on their own (`Estate scan stale` at
-  21:45, `venture-pipeline degraded` at 21:55), and the count is 3,
-  the three the block names.
-- **Seen, not worked (the Next action)**: of the alerts opened since
-  the 20:44 boot, neither `Log error: alfred-backend.service` nor
-  `dotfiles-live-timer critical` is among them, which is what Session
-  500's row waits on.
-- **Estate message logged**: dotfiles' `336ba61c-4b98-4b8c-9709-6b0da91ce0ff`
-  (a `dotfiles-memory` unit pair for `services.yaml`) is Session 503's
-  row in `tasks.md`, triggered by the units existing; closed, naming
-  the row.
-- Removed Session 501's ticked row; ticked Session 502's.

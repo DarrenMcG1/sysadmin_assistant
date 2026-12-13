@@ -200,3 +200,50 @@ model default takes over) and dropping only the field is loud
 (`config_keys` names the orphan). What survives the block is
 `projects_root` and `discovery_depth`, both measured to have live
 readers.
+
+## The scan's duplicate groups are true copies (2026-12-13)
+
+**The fingerprint is a pre-filter in the scan as well as in the cleanup
+since 2026-12-13** (Session 520, `SNAG-FILES-003`). `file_hash` is the
+size plus an MD5 of the first megabyte, so two files of one size that
+share their first megabyte fingerprint alike, and a hardlink or a
+symlink fingerprints as the file it reaches. `/clean/duplicates`
+confirmed its groups by full content from `a31c077` on; the scan did
+not, so `/api/files/duplicates` and the recommendation's "frees at
+least" figure counted all three. Now each fingerprint group goes through
+`confirmed_groups_by_digest` in `sysadmin/files/agent.py`, the same
+helper the planner calls, which moved there from `actions.py` because
+`actions.py` already imports `agent.py` and the reverse import would be
+a cycle.
+
+Four rules, each the opposite of what the old shape implied:
+
+1. **A group's `hash` is the full-content SHA-256, not the fingerprint.**
+   One fingerprint can split into several true groups, and the only
+   reader of the field is the tray's twelve-character label.
+2. **`count` is distinct copies (inodes), not `len(files)`.** A hardlink
+   beside a copy is listed in `files` and never priced, and
+   `recommendations.py` reads `count - 1` as the copies a clean removes.
+3. **A symlink is skipped by the duplicate check**, as `walk_files`
+   skips it for the cleanup. The scan's `stat()` follows links while
+   `inode_of` does not, so without the skip a link and its target read
+   as two inodes with identical content. 253 candidate paths were links
+   on 2026-12-13.
+4. **Reclaim is the size times (copies − 1)**, the rule the planner
+   applies.
+
+**Its price, measured before the build on 2026-12-13** by driving the
+agent's own walk: 26,522 fingerprint groups, 63,318 distinct inodes,
+19.8 GB of full reads (15.9 GB of it past the first megabyte), 18 s with
+159 GB of page cache warm. The scan runs every 24 hours and after each
+daemon start, so that read is at least daily, not weekly. The cold cost
+was not measured. The driven scan took 53 s before the change and 36 s
+after it, both warm, against 116 to 146 s for the daemon's own runs.
+
+**What it changed, driven from the branch** (not stored, the merge being
+the owner's): over all groups, 24,378 true groups free 9.06 GB where the
+fingerprint claimed 12.39 GB; 2,139 fingerprint groups were links to one
+file alone. The stored top 50 sum to 5,975 MB, against 7,011 MB from
+the same day's pre-fix scan and the 7.9 GB of 2026-11-12. The stored
+`duplicate_groups_count` still reads 200, because the scan truncates
+before counting (`SNAG-FILES-004`).

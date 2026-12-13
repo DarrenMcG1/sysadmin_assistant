@@ -33,6 +33,16 @@ Picked by the owner from four options
       - **Merge waits on the owner**: `sysadmin/files/**` is on
         estate-manager's `docs/conventions/enforced-paths.yaml`, so the
         build's pull request stays open for him.
+      - **Built 2026-12-13 by Session 520** in `95f1d59`. Measured: 19.8
+        GB of full reads over 63,318 inodes, 18 s warm; the scan runs
+        daily, not weekly. The tests and the design note are done; the
+        stored figure is owed. Driven from the branch, the top 50 sum to
+        5,975 MB against 7,011 MB pre-fix.
+- [ ] **After the owner merges Session 520's pull request**: read the
+      first audit row the live daemon stores and set its top-50
+      `reclaimable_mb` sum beside 7.9 GB and 5,975 MB; then tick the row
+      above and close `SNAG-FILES-003`. The live update restarts the
+      daemon, and the scan runs once its first-run delay has passed.
 
 ## Session 512: the Steam drop-in, corrected and checked (2026-12-13)
 
