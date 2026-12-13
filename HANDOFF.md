@@ -1,8 +1,8 @@
-# Handoff — 2026-12-13 (Session 517)
+# Handoff — 2026-12-13 (Session 518)
 
 ## Next action
 
-File venture-chat-large's journal volume at venture-assistant as an estate message (tasks.md, the row under Session 517). *(For: session)*
+Pick with the owner the next post-freeze work from the open snags, tasks.md's rows and ideas.md's v2 list. *(For: owner, ~15 min)*
 
 ## Scheduled action
 
@@ -23,6 +23,26 @@ File venture-chat-large's journal volume at venture-assistant as an estate messa
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 518: venture-chat-large's journal volume filed
+
+The handoff's Next action. One branch, `session-518-venture-filing`,
+cut from `main` at `a62e2c5`. Docs only.
+
+- Filed at venture-assistant as message
+  `33a638a3-efc1-4f76-bfd3-a7316418716c`, flagged `no_action`: the
+  log level is theirs and nothing opens an alert here.
+- Re-measured per unit before filing, so the figures differ from
+  Session 517's identifier-wide count: `venture-chat-large` wrote
+  1,189,334 lines since 2026-12-05, peak 110,928 in the hour from
+  2026-12-09 00:00 UTC, 69,725 of them (63 %) the prompt-cache dump;
+  `venture-chat` wrote 1,101,242, peak 37,176 an hour.
+- Dropped from the draft: a claim about which llama-server flag
+  quietens it, unverified on this build.
+- The Next action goes to the owner, as after Session 515: every open
+  row left waits on a date, an event or another repository.
+- Estate messages: `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
 
 ## Session 517: the journal flood detector built
 
