@@ -2,7 +2,7 @@
 
 ## Next action
 
-Repoint the three readers of estate-manager's work folder to its live folder, the open row under Session 470 in tasks.md, now the freeze is lifted. *(For: session)*
+Tick the box-half row under Session 479 in tasks.md: its trigger fired (message 669dab03 closed 2026-12-04) and its scan-check test passes. *(For: session)*
 
 ## Scheduled action
 
@@ -41,6 +41,16 @@ branch, `session-514-freeze-lifted`, cut from `main` at `cfc7df2`.
   pass. Not yet checked: the board's row, after the next scan.
 - Rejected: a `decisions:` entry. The contract asks for one when the
   aim moves, not for a lift, and the comment carries the why.
+- The Next action first named the Session 470 row (estate-manager's
+  work folder read by path), then was changed: the owner's pick of
+  2026-12-07 covered this repository's own live-folder move, not that
+  row, and post-freeze work is picked with the owner. The box-half row
+  under Session 479 is owed instead: its trigger fired, and
+  `-m box tests/test_services_registry.py -k scan-check` passed here.
+- Message `88251b9e` recorded done; the live folder moved to `20d8ad2`
+  by starting `sysadmin-assistant-live.service`, and the daemon
+  answered `/api/health` 200 after it, with no manifest refusal in its
+  journal.
 - Read and not logged: estate message `91fc535c`, flagged for
   information (transient scopes are not declared in `services.yaml`).
 
