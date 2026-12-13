@@ -26,23 +26,6 @@
       have run. It feeds the 2027-01-12 question in the handoff's
       Scheduled action, which carries this row's date too.
 
-## Session 511: the Steam drop-in, and two manifest edits (2026-12-12)
-
-- [x] **Write the freeze's lift as `lifted: 2026-12-07`** in
-      `.project.yaml`, estate message
-      `88251b9e-c3fe-4d04-8f9a-16912d7f8c32` from project-manager: today
-      `until: 2026-12-07` carries the lift in a comment, so the board
-      reads the freeze as holding with its review not held. Estate
-      ADR-0270 and `monitorable-project.md`'s `freeze` paragraph ask for
-      `until` put back to the review as written; the handoff names
-      2027-02-01 as the reading date.
-      *Session 514 wrote `lifted: 2026-12-07` with `until: 2027-02-01`,
-      the date d59ffe8 first declared, in `a2b940e`. The precondition
-      held: estate-lib gained the key on 2026-12-11 (`fcc34a1`) and
-      `sysadmin.service` last started 2026-12-12 19:59, so the daemon's
-      parse knows it; the live folder's venv reads both dates back. The
-      board shows it after the scan that follows the merge.*
-
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 
 - [ ] **The day the owner enables `estate-manager-sessions.timer`,
@@ -109,7 +92,7 @@ units reach `~/.config/systemd/user/` at the live folder's next update
 after that push. At this session's start none was on the box and
 `GET :8400/api/estate/sessions/runs` answered 404.
 
-- [ ] **Second concern, found by the push checks: the box half is red
+- [x] **Second concern, found by the push checks: the box half is red
       on `estate-manager-scan-check-timer`'s JSON witness.** Every run
       of `estate-manager-scan-check.service` since 20:00:45 GMT fails in
       Alembic, `Can't locate revision identified by '0020'`: the live
@@ -122,6 +105,13 @@ after that push. At this session's start none was on the box and
       `uv run pytest -m box tests/test_services_registry.py -k
       scan-check` should pass. Default meanwhile: the test is left red,
       because the run it witnesses really fails.
+      *Session 515: the trigger fired. estate-manager closed message
+      `669dab03` at 08:03 UTC on 2026-12-04; alert `49e35714` resolved
+      at 07:55 the same morning; `estate-manager-scan-check.service`'s
+      newest run, 09:40 GMT on 2026-12-13, ended `success` with status
+      0; and `uv run pytest -m box tests/test_services_registry.py -k
+      scan-check` passed. `SNAG-TEST-024`, the test's wording, stays
+      open on its own.*
 
 ## Session 470: estate_service installed from the live folder (2026-11-27)
 
