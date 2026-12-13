@@ -1,8 +1,8 @@
-# Handoff — 2026-12-13 (Session 513)
+# Handoff — 2026-12-13 (Session 514)
 
 ## Next action
 
-Write the freeze's lift as `lifted: 2026-12-07` in `.project.yaml` with `until` put back to the review date, the open row under Session 511 in tasks.md. *(For: session)*
+Repoint the three readers of estate-manager's work folder to its live folder, the open row under Session 470 in tasks.md, now the freeze is lifted. *(For: session)*
 
 ## Scheduled action
 
@@ -21,6 +21,28 @@ Write the freeze's lift as `lifted: 2026-12-07` in `.project.yaml` with `until` 
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 514: the freeze's lift written as `lifted`
+
+The handoff's Next action, the open row under Session 511, from estate
+message `88251b9e-c3fe-4d04-8f9a-16912d7f8c32` (project-manager). One
+branch, `session-514-freeze-lifted`, cut from `main` at `cfc7df2`.
+
+- `.project.yaml`'s `freeze:` reads `until: 2027-02-01` and
+  `lifted: 2026-12-07` (`a2b940e`); the comment above it quotes the
+  owner's lift and cites estate ADR-0270. 2027-02-01 is the date
+  `d59ffe8` first declared, so the Scheduled action's line for it is
+  true again.
+- Checked before writing: estate-lib's `Freeze` forbids unknown keys,
+  so a daemon on an older library would refuse the manifest and fail
+  its next start. The key landed on 2026-12-11 (`fcc34a1`) and
+  `sysadmin.service` last started 2026-12-12 19:59. The live folder's
+  venv parses the edited file; the 502 tests that read the manifest
+  pass. Not yet checked: the board's row, after the next scan.
+- Rejected: a `decisions:` entry. The contract asks for one when the
+  aim moves, not for a lift, and the comment carries the why.
+- Read and not logged: estate message `91fc535c`, flagged for
+  information (transient scopes are not declared in `services.yaml`).
 
 ## Session 513: `aim: none` declared
 

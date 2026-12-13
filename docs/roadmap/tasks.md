@@ -28,20 +28,7 @@
 
 ## Session 511: the Steam drop-in, and two manifest edits (2026-12-12)
 
-- [x] **Declare `aim: none` in `.project.yaml`**, estate message
-      `4f6bec9d-d3ce-423e-8fb9-8f9185dce5df` from estate-manager. The
-      estate's reading of `~/.claude/USER.md`, to check: this repository
-      is estate tooling, which "is not an aim in itself". Add a
-      `decisions:` entry saying why. Check: the board
-      (`:8400/api/projects/board`) shows the row's aim after the next
-      scan.
-      *Session 513 checked the reading against USER.md (this repository
-      is listed with estate-manager, project-manager and dotfiles as
-      keeping the machine working) and declared it in `f45aacc`, with a
-      `decisions:` entry dated 2026-12-13; estate-lib's parse reads
-      `aim: none` back. The board shows it after the scan that follows
-      the merge.*
-- [ ] **Write the freeze's lift as `lifted: 2026-12-07`** in
+- [x] **Write the freeze's lift as `lifted: 2026-12-07`** in
       `.project.yaml`, estate message
       `88251b9e-c3fe-4d04-8f9a-16912d7f8c32` from project-manager: today
       `until: 2026-12-07` carries the lift in a comment, so the board
@@ -49,6 +36,12 @@
       ADR-0270 and `monitorable-project.md`'s `freeze` paragraph ask for
       `until` put back to the review as written; the handoff names
       2027-02-01 as the reading date.
+      *Session 514 wrote `lifted: 2026-12-07` with `until: 2027-02-01`,
+      the date d59ffe8 first declared, in `a2b940e`. The precondition
+      held: estate-lib gained the key on 2026-12-11 (`fcc34a1`) and
+      `sysadmin.service` last started 2026-12-12 19:59, so the daemon's
+      parse knows it; the live folder's venv reads both dates back. The
+      board shows it after the scan that follows the merge.*
 
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 
