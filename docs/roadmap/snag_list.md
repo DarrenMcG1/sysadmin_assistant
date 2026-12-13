@@ -12,7 +12,7 @@
 
 - [P3] SNAG-LOG-023: **the journal watch names one cause, core-dump loops, and a program that only logs too much has no row until the window has already collapsed** (2026-12-11, opened by Session 507)
   - **Symptom**: Steam's web helper wrote 13.4 M lines in three nights from 2026-12-04, about 600,000 an hour, and `Short journal window` opened at 08:15 on 2026-12-11, after the damage. `Core dump loop in <exe>` exists to give the cause hours before the window collapses, but it counts `systemd-coredump` records only, so a log flood gives no early row.
-  - **Why it is left**: a new detector is v2 work, picked with the owner. The symptom row does open, and the cause is in STATUS.md's Session 507 entry.
+  - **Why it is left**: a new detector is v2 work, picked with the owner. The symptom row does open, and the cause is in STATUS.md's Session 507 entry. **Picked by the owner on 2026-12-13** (Session 516, `docs/conventions/leans/2026-12-13-second-work-after-the-freeze.md`); the build is the row under Session 516 in `tasks.md`.
   - **Fix options**: a `Journal flood from <identifier>` family in `sysadmin/monitor/journal_horizon.py`, counted per `SYSLOG_IDENTIFIER` over the last hour for rule 4's reason, warning above a line set from the box's quiet rate (about 8,000 lines an hour in total on 2026-12-11 at 23:00).
 
 - [P4] SNAG-SYSD-013: **the deploy check's work-folder line is keyed on mtime, so after a branch hop it can name a merged module as waiting on the merge** (2026-12-08, opened by Session 498 as the stated limit of its own fix)
