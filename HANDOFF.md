@@ -58,6 +58,12 @@ The handoff's Next action, Session 529's row in `tasks.md`.
   the run's outcome and the owner ruled it a push. Mutation-tested: off,
   the one-page test goes red.
 - Not in the enforced paths, so the pull request merges this sitting.
+- Two limits, in `docs/design/services.md`: item 4's page comes up to an
+  hour after the timer's would have (hourly pull), and a crashed
+  launcher can be excused by an unstarted row from `estate-sessions
+  next` in the same half hour (`SNAG-SVC-010`, left).
+- Driven live: the trigger read `@1797280204`, and the predicate matched
+  none of the route's 203 rows over the whole history.
 - Session 483's row ticked with Session 529's: its last limb was this.
 - Estate messages `8223d8b2` and `91fc535c` still open, for
   information, not logged.
