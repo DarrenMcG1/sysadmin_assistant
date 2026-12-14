@@ -62,3 +62,16 @@ the read is passive, and the timer excuse still escalates to a warning
 if a run hangs with the timers stopped, through the existing degraded
 streak.
 Lean at: 1 of 4 (drawn with shuf).
+
+His pick: 3, Alfred deploys through the unit.
+His reason, asked before the lean was told: "One deploy path" (one of
+three reasons offered in the dialog; the others were "Keep Alfred's
+state private" and "Simplest here").
+Result: disagree.
+
+What followed: the ask filed at Alfred the same sitting,
+`1900f73d-829e-43e5-bc88-bf541480e60b`. The hold on
+`alfred-live.service` was built in the same sitting rather than after
+Alfred's answer, because the code does not depend on it: it holds for
+deploys through the unit at once and for by-hand ones once Alfred
+switches.
