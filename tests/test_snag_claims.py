@@ -4446,7 +4446,7 @@ async def findings(session: Any = Depends(get_db_session)) -> dict[str, Any]:
     rows = (
         await session.execute(select(AuditFinding).where(AuditFinding.run_id == run.id))
     ).scalars().all()
-    await session.execute(select(AuditRun.id, AuditRun.started_at))
+    await session.execute(select(AuditRun.id, AuditRun.started_at, AuditRun.check_summary))
     await session.execute(select(AuditFinding.fingerprint, AuditFinding.run_id))
     return {"run": {"run_id": str(run.id)}, "findings": [PAYLOAD(row) for row in rows]}
 """
@@ -4519,7 +4519,8 @@ async def findings(session: Any = Depends(get_db_session)) -> dict[str, Any]:
             "class AuditRun(Base):\n"
             '    __tablename__ = "audit_runs"\n'
             "    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)\n"
-            "    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))\n\n\n"
+            "    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))\n"
+            "    check_summary: Mapped[dict] = mapped_column(JSONB)\n\n\n"
             "class AuditFinding(Base):\n"
             '    __tablename__ = "audit_findings"\n'
             "    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)\n"
@@ -4819,7 +4820,8 @@ async def findings(session: Any = Depends(get_db_session)) -> dict[str, Any]:
         router = stub / "estate_service" / "audit" / "router.py"
         router.write_text(
             router.read_text(encoding="utf-8").replace(
-                "await session.execute(select(AuditRun.id, AuditRun.started_at))",
+                "await session.execute("
+                "select(AuditRun.id, AuditRun.started_at, AuditRun.check_summary))",
                 "await session.execute(select(AuditFinding.subject))",
             ),
             encoding="utf-8",
@@ -4832,6 +4834,24 @@ async def findings(session: Any = Depends(get_db_session)) -> dict[str, Any]:
         found = snag_claims.check_audit_code_unpublished()
         assert found.verdict == "unknown"
         assert "the audit route asked for" in found.note
+
+    @pytest.mark.box
+    def test_the_stand_in_answers_the_live_routes_current_queries(self):
+        """The stub above is this repository's copy of their route, so it
+        cannot notice their route moving on.  This drives the probe at the
+        live folder ``estate-manager-api`` runs from, which is how the
+        third column went unseen from 2026-11-18 to Session 528: every
+        stub test stayed green while the real entry read ``unknown``.
+        """
+        if not snag_claims.ESTATE_PYTHON.exists():
+            pytest.skip("estate-manager's live folder is not on this box")
+        payload, problem = snag_claims.estate_probe(
+            snag_claims.AUDIT_CODE_PROBE.format(
+                service=str(snag_claims.ESTATE_SERVICE), code=snag_claims.AUDIT_FINDING_CODE
+            )
+        )
+        assert payload is not None, problem
+        assert payload.get("served") == 1
 
     def test_no_interpreter_is_unknown_and_never_a_skip(self, tmp_path, monkeypatch):
         """Which is what CI is, and what a moved checkout is."""
