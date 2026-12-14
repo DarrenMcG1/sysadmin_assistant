@@ -10,29 +10,23 @@
 
 ---
 
-## Session 527: estate-manager's live folder, read (2026-12-14)
+## Session 529: the seventh pick after the freeze (2026-12-14)
 
-Session 526's row, built in `a034dd5` and `86aa0e6`.
+The owner picked from four
+(`docs/conventions/leans/2026-12-14-seventh-work-after-the-freeze.md`).
 
-- [x] **Teach the `SNAG-ESTATE-006` probe's stand-in session the
-      audit route's third column.** `AUDIT_CODE_PROBE` in
-      `sysadmin/snag_claims.py` answers `("id", "started_at")` and
-      raises on anything else; the estate's `_streak_starts` now asks
-      for `("id", "started_at", "check_summary")` (likely since their
-      `c37e6a9`, 2026-11-18, "an errored check keeps a streak"), so
-      the entry reads `?? not measured` and `snag_claims` exits 2.
-      Found re-measuring for Session 526's row: it fails the same at
-      `e9a3939` in either estate folder, so it is not the repoint's.
-      Done when the entry reads a verdict again and a test pins the
-      stand-in against the route's current query. Default meanwhile:
-      the entry stays unmeasured, as it has been since that commit.
-      - **Done 2026-12-14** (Session 528, `2fe1553`): the stand-in
-        answers the three-column query and the two-column answer went;
-        the entry reads `ok ... still holds`. The stub follows the live
-        shape, and a box test drives the probe at the live folder, red
-        on the old probe and green on the new. `snag_claims` still exits
-        2, on its two coverage lines (20 of 40 open entries carry no
-        check, 6 declare no disposition), not on this entry.
+- [ ] **Quieten the double page on a failed estate session run.** When
+      an `estate-manager-session@<row id>.service` launcher exits 1, the
+      timer's `critical` and phone item 4's failed row can both page for
+      one fault; the run's outcome is its row, so this repository's
+      reading is the one to quieten (Session 483's row below holds the
+      trigger and what is already known: `discover_units` lists no
+      template instance). No failed instance exists yet, so mint one
+      first (`systemd-run` or a stub unit, never a real failed run) and
+      read which check raises on it. Done when a failed launcher gives
+      one page, and a test pins it. Default meanwhile: both may page.
+      If the fix touches `sysadmin/units/**`, an enforced path, its pull
+      request waits on the owner.
 
 ## Session 525: the Alfred update window, built (2026-12-14)
 

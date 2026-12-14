@@ -1,8 +1,8 @@
-# Handoff — 2026-12-14 (Session 528)
+# Handoff — 2026-12-14 (Session 529)
 
 ## Next action
 
-Pick with the owner the next post-freeze work from the open snags, tasks.md's rows and ideas.md's v2 list. *(For: owner, ~15 min)*
+Mint a failed estate-manager-session@ instance, read which check pages for it, and quieten this repository's page (Session 529's row in tasks.md). *(For: session)*
 
 ## Scheduled action
 
@@ -24,6 +24,8 @@ Pick with the owner the next post-freeze work from the open snags, tasks.md's ro
   pick held up (`docs/conventions/option-trial.md`, the eighth row).
 - 2027-01-14: ask the owner whether the sixth work pick held up
   (`docs/conventions/option-trial.md`, the ninth row).
+- 2027-01-14: ask the owner whether the seventh work pick held up
+  (`docs/conventions/option-trial.md`, the tenth row).
 - 2026-12-19, after 11:30: the first scheduled housekeeping run since
   Session 509's absolute estate-lib path (`6732972`); its clone's
   `uv sync --all-extras --frozen` exiting 0 is the live test.
@@ -36,6 +38,27 @@ Pick with the owner the next post-freeze work from the open snags, tasks.md's ro
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 529: the seventh pick after the freeze
+
+The handoff's Next action. Docs only.
+
+- Slate of four, order drawn with shuf: the double page on a failed
+  session run, `SNAG-TEST-024`'s wording, `SNAG-CFG-009` and the
+  nudge rung. Left out as offered twice and not picked:
+  `SNAG-FILES-005` and `SNAG-SYSD-013`, beside the three left out
+  before. The other open entries are decided with no sitting owed;
+  audit J's wait for 2027-02-01.
+- The nudge rung was re-measured before asking: terrible and ImbaBots
+  are `info` here and `warning` at `:8400/api/projects/attention`.
+- The owner picked 1, the double page ("Something different"); the
+  lean was 2, `SNAG-TEST-024`. Recorded in
+  `docs/conventions/leans/2026-12-14-seventh-work-after-the-freeze.md`
+  and the tally's tenth row; the build is Session 529's row in
+  `tasks.md`.
+- Session 527's ticked row removed from `tasks.md`.
+- Estate messages `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
 
 ## Session 528: the audit probe's third column
 
