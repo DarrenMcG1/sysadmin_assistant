@@ -563,6 +563,23 @@ true, and the streak reaches the desk as a warning on the third poll if
 the next firing, 30 minutes on, has not cleared it. The phone hears
 only `critical`.
 
+Two limits, stated:
+
+- **The one page left is slower.** The timer check paged within a
+  300 s poll; the estate judge behind item 4 pulls hourly, so the
+  owner hears of an unstarted slot run up to an hour later.
+- **A row the launcher did not write can excuse it.** `estate-sessions
+  next`, a set-time run's `ExecStopPost`, writes unstarted `failed`
+  rows through the same slot code. One landing after the trigger
+  quietens a launcher that crashed for its own reason in the same half
+  hour. Bounding it needs the launcher's exit time, a property
+  `monitor/systemd.py` (an enforced path) does not read today.
+
+Driven live on 2026-12-14 against the timer and `:8400`: the trigger
+read `@1797280204`, the route served 203 rows, and the predicate matched
+none of them over the whole history; both real failed runs
+(`b8446709`, `077085a1`) started and ended at different instants.
+
 A failed instance of the template pages nothing, measured: the unit
 sweep reads only unit files and skips templates, no `services.yaml`
 entry names one, and the log aggregator stored no row for a minted
