@@ -100,8 +100,9 @@ import pytest
 
 from sysadmin.units import ports as ours
 
-#: The checkout, not the import — rule 5.
-ESTATE_TREE = Path("/home/gaddi/projects/estate-manager")
+#: The checkout, not the import — rule 5.  Their **live folder** since
+#: 2026-12-14 (Session 527), the tree ``estate-manager-api`` runs from.
+ESTATE_TREE = Path("/home/gaddi/.local/share/estate-manager-live")
 ESTATE_PORTS_CHECK = (
     ESTATE_TREE / "service" / "estate_service" / "audit" / "checks" / "ports.py"
 )

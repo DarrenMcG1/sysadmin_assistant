@@ -1246,15 +1246,18 @@ def test_a_bool_in_the_list_is_not_port_one():
 # (2026-09-13, ``SNAG-PORT-006``); the path it held is
 # ``tests/test_estate_port_join_live.py``'s now.  A constant parsed and
 # read by nothing is ``SNAG-CFG-001``'s shape at the size of a name.
+# Both paths name estate-manager's **live folder** since 2026-12-14
+# (Session 527), the tree ``estate-manager-api`` runs from, rather than
+# its work folder, which a session there may have on a branch.
 ESTATE_AUDIT_CONFIG = (
-    "/home/gaddi/projects/estate-manager/service/estate_service/audit/config.py"
+    "/home/gaddi/.local/share/estate-manager-live/service/estate_service/audit/config.py"
 )
 #: The block their **live** audit reads.  Their code default and this
 #: file are two statements of one fact, pinned on their side by
 #: ``test_the_shipped_ranges_and_the_code_default_agree`` — which is
 #: exactly the kind of guarantee this module may not lean on, so both
 #: are read here.
-ESTATE_AUDIT_YAML = "/home/gaddi/projects/estate-manager/service/audit.yaml"
+ESTATE_AUDIT_YAML = "/home/gaddi/.local/share/estate-manager-live/service/audit.yaml"
 
 #: What both repositories govern, as of estate-manager's ``e5c639c``
 #: (2026-08-27, their ADR-0056).  Stated once here and compared against
