@@ -1,8 +1,8 @@
-# Handoff — 2026-12-14 (Session 527)
+# Handoff — 2026-12-14 (Session 528)
 
 ## Next action
 
-Teach `AUDIT_CODE_PROBE`'s stand-in session in `snag_claims` the audit route's new `check_summary` column (`tasks.md`, Session 527's row). *(For: session)*
+Pick with the owner the next post-freeze work from the open snags, tasks.md's rows and ideas.md's v2 list. *(For: owner, ~15 min)*
 
 ## Scheduled action
 
@@ -36,6 +36,27 @@ Teach `AUDIT_CODE_PROBE`'s stand-in session in `snag_claims` the audit route's n
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 528: the audit probe's third column
+
+The handoff's Next action, Session 527's row in `tasks.md`.
+
+- Cause, read in the live folder at `e9a3939`: `_streak_starts` selects
+  `AuditRun.check_summary` as a third column so an errored check keeps
+  a streak; the stand-in answered only `("id", "started_at")` and
+  raised.
+- Built (`2fe1553`): the stand-in answers the three-column query, and
+  the two-column answer went rather than stay beside it, since the
+  only estate read is the live folder. The stub route and model follow
+  the live shape. A box test drives the probe at the live folder, the
+  check the stubs could not make: it is red on the old probe, green on
+  the new. `SNAG-ESTATE-006` reads `ok ... still holds` again.
+- `snag_claims` still exits 2, on its two coverage lines (20 of 40 open
+  entries carry no check, 6 declare no disposition). Session 527's
+  note that the probe alone made it exit 2 was too narrow.
+- Session 526's and Session 470's ticked rows removed from `tasks.md`.
+- Estate messages `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
 
 ## Session 527: estate-manager's live folder, read
 
