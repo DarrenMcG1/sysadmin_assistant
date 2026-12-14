@@ -25,6 +25,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 import httpx
@@ -53,6 +54,23 @@ SURFACE_PATHS: dict[str, str] = {
 
 #: Every surface id, in the order a reader would want them reported.
 SURFACES: tuple[str, ...] = tuple(SURFACE_PATHS)
+
+#: The three outcomes of ADR-0264 §8.2 that page the owner: his ruling of
+#: 2026-11-25 (working-weeks question 14), "a scheduled session failed,
+#: hung or ran out of usage", and §8.4 hands the judgement to this
+#: repository because the estate does not alert on its own runs.  The
+#: other four (``merged``, ``waiting``, ``no_change``, ``skipped``) are
+#: the scheduler working; a ``waiting`` pull request reaches him through
+#: the Review tab, not a page.
+#:
+#: **Stated here, not in the judge, because two readers need it**: phone
+#: item 4 (:func:`sysadmin.estate.judgements.judge_session_runs`), which
+#: pages on these, and the launcher's ``kind: timer`` check, which stays
+#: quiet when item 4 already pages its firing
+#: (:func:`runs_ended_unstarted_since`).  The monitor agent imports this
+#: module and never the judge, so the constant came to the module both
+#: already import rather than being said twice.
+JUDGED_SESSION_OUTCOMES: tuple[str, ...] = ("failed", "hung", "out_of_usage")
 
 
 @dataclass(frozen=True)
@@ -360,3 +378,77 @@ async def read_arbitrated_stops(
         lease_id=lease_id,
         profile=profile if isinstance(profile, str) else None,
     )
+
+
+async def read_session_runs(
+    client: httpx.AsyncClient, base_url: str
+) -> tuple[dict[str, Any] | None, str | None]:
+    """The ended runs, as phone item 4 reads them: ``(payload, error)``.
+
+    The same path :func:`pull_all` reads for the judge, so the launcher's
+    timer check and item 4 look at one list.  Never raises.
+    """
+    return await _fetch_object(
+        client,
+        f"{base_url.rstrip('/')}{SURFACE_PATHS['session_runs']}",
+        "session_runs",
+    )
+
+
+def _run_instant(value: Any) -> datetime | None:
+    """An offset-carrying ISO instant from a runs row, or ``None``."""
+    if not isinstance(value, str):
+        return None
+    try:
+        moment = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return moment if moment.tzinfo is not None else None
+
+
+def runs_ended_unstarted_since(
+    payload: dict[str, Any], since: datetime
+) -> tuple[str, ...]:
+    """Ids of paging runs a firing at or after ``since`` ended without starting.
+
+    The launcher's double page (Session 529).  When systemd will not start
+    a set-time run's unit, the estate ends that row ``failed`` and, if it
+    was the last the slot could try, exits the launcher 1 (its
+    ``fire_once``), so phone item 4 pages for the row and the
+    ``kind: timer`` check for the exit: one fault, two pages.  This finds
+    the rows that make the second one redundant.  Three conditions, each
+    the opposite of a case that must keep its page:
+
+    1. **A paging outcome.**  An ordinary firing whose unit will not start
+       ends its row ``skipped``, which item 4 does not judge, so the
+       timer's critical is that fault's only page.
+    2. **Started and ended at one instant.**  The estate stamps both from
+       the firing's one ``now`` for a row it never started.  A run the
+       firing's reconcile ended (``hung``, or ``failed`` off its unit's
+       end) started at an earlier firing, so a launcher that then crashed
+       is not excused by it.
+    3. **At or after ``since``**, the timer's last trigger.  Rows of an
+       earlier firing belong to a launcher exit already read.
+
+    ``since`` is truncated to the second (``@<epoch>``), which moves it
+    earlier, so the comparison errs toward finding the row.  An
+    unparseable instant drops the row, which keeps the critical: two
+    pages are better than none.
+    """
+    ids: list[str] = []
+    for run in payload.get("runs") or ():
+        if not isinstance(run, dict):
+            continue
+        if run.get("outcome") not in JUDGED_SESSION_OUTCOMES:
+            continue
+        run_id = run.get("id")
+        if not isinstance(run_id, str) or not run_id:
+            continue
+        started = _run_instant(run.get("started_at"))
+        ended = _run_instant(run.get("ended_at"))
+        if started is None or ended is None or started != ended:
+            continue
+        if started < since:
+            continue
+        ids.append(run_id)
+    return tuple(ids)

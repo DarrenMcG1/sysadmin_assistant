@@ -204,6 +204,14 @@ modelling an omission rather than a phantom. None retired. Previously 3892 + 8 o
 
 ## Recently Completed
 
+### Session 530 — the launcher's double page, quietened (2026-12-14)
+
+- A set-time run that systemd would not start paged twice: its `failed`
+  row through phone item 4 and the launcher's exit 1 through the timer
+  check. The launcher's entry declares `failure_paged_by:
+  session_runs`; its check reads `degraded` when the last firing ended
+  a paging row without starting it, and stays `critical` otherwise.
+
 ### Session 527 — estate-manager's live folder, read (2026-12-14)
 
 - `snag_claims` and four test files read estate-manager's code from

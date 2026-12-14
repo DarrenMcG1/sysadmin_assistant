@@ -281,6 +281,17 @@ class ServiceEntry(BaseModel):
     #: ``activating`` (a ``Type=simple`` service) simply never holds, which
     #: is the safe failure.
     updated_by: str | None = None
+    #: The estate surface whose row already pages this timer's failed run:
+    #: ``session_runs``, phone item 4, the one value.  Declared on
+    #: ``estate-manager-sessions-timer`` alone (Session 529): when systemd
+    #: will not start a set-time run's unit, the estate ends the row
+    #: ``failed`` and exits the launcher 1, so item 4 and this check both
+    #: paged for one fault.  With the key, a failed launcher whose last
+    #: firing ended a paging row without starting it reads ``degraded``,
+    #: which reaches the desk at the streak and never the phone; any other
+    #: failure, an unreadable estate included, stays ``critical``
+    #: (:meth:`~sysadmin.monitor.agent.SysAdminAgent._paged_by_its_run`).
+    failure_paged_by: Literal["session_runs"] | None = None
 
     @field_validator("updated_by")
     @classmethod
@@ -345,6 +356,13 @@ class ServiceEntry(BaseModel):
                 f"and it needs the unit's start instant; got kind "
                 f"{self.kind} with systemd "
                 f"{'declared' if self.systemd else 'absent'}"
+            )
+        if self.failure_paged_by and self.kind != "timer":
+            # One reader, the triggered unit's failed Result, which only a
+            # timer check reads: `holds_vram`'s refusal, for its reason.
+            raise ValueError(
+                f"{self.name}: failure_paged_by is read only for kind timer, "
+                f"got kind {self.kind}"
             )
         if self.updated_by and not (self.kind == "timer" or self.auto_restart):
             # Two readers: the excuse on an inactive timer and the hold

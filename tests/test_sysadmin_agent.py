@@ -1003,3 +1003,190 @@ class TestUpdatedByDeclaration:
                 systemd={"unit": "job.timer", "scope": "user"},
                 updated_by="updater.timer",
             )
+
+
+# ---------------------------------------------------------------------------
+# The launcher's double page: `failure_paged_by` (Session 529)
+# ---------------------------------------------------------------------------
+
+#: The launcher's last trigger, 2026-12-14 20:30:04 UTC, as systemd renders
+#: it under ``--timestamp=unix`` (read off the live timer that evening).
+_TRIGGER_EPOCH = 1797280204
+_FIRING_NOW = "2026-12-14T20:30:05.120000+00:00"
+_LAUNCHER_ARMED = {
+    "is_active": True, "ActiveState": "active",
+    "Unit": "launcher.service", "LastTriggerUSec": f"@{_TRIGGER_EPOCH}",
+}
+_LAUNCHER_FAILED = {
+    "ActiveState": "failed", "Result": "exit-code",
+    "ExecMainCode": "1", "ExecMainStatus": "1",
+}
+_SLOT_RUN_ID = "5e1f0c2a-9b7d-4c1e-8f3a-2d6b9e0a7c41"
+
+
+def _run_row(**overrides) -> dict:
+    """One row in the live route's shape (``GET /api/estate/sessions/runs``)."""
+    row = {
+        "id": _SLOT_RUN_ID, "kind": "timed", "repo": "gitfit",
+        "started_at": _FIRING_NOW, "ended_at": _FIRING_NOW,
+        "outcome": "failed",
+        "reason": "unit not started: systemctl start exited 5",
+        "next_action": None, "base_commit": None, "branch": None,
+        "pull_request": None,
+        "unit": f"estate-manager-session-timed@{_SLOT_RUN_ID}.service",
+        "session_name": None, "usage_readings": [],
+        "hook_event_count": 0, "final_message_chars": None,
+    }
+    row.update(overrides)
+    return row
+
+
+def _runs(*rows: dict) -> dict:
+    return {
+        "generated_at": "2026-12-14T20:35:00.000000+00:00",
+        "runs": list(rows), "truncated": False,
+    }
+
+
+class TestLauncherDoublePage:
+    @pytest.fixture
+    def launcher(self):
+        return ServiceEntry(
+            name="launcher-timer", kind="timer",
+            systemd={"unit": "launcher.timer", "scope": "user"},
+            controllable=False, failure_paged_by="session_runs",
+        )
+
+    @staticmethod
+    def _answer(http_client, payload: dict) -> None:
+        url = "http://127.0.0.1:8400/api/estate/sessions/runs"
+        http_client.get.return_value = httpx.Response(
+            200, json=payload, request=httpx.Request("GET", url)
+        )
+
+    async def _check(self, agent, svc):
+        """The box's renderings: ``LastTriggerUSec`` is ``@<epoch>`` only
+        when ``start_instant`` asks for ``--timestamp=unix``, and the wall
+        clock otherwise, so a read that dropped the flag parses nothing."""
+
+        async def fake(unit, user=False, *, start_instant=False):
+            if unit == "launcher.service":
+                return _LAUNCHER_FAILED
+            trigger = (
+                f"@{_TRIGGER_EPOCH}" if start_instant
+                else "Mon 2026-12-14 20:30:04 GMT"
+            )
+            return {**_LAUNCHER_ARMED, "LastTriggerUSec": trigger}
+
+        with patch("sysadmin.monitor.agent.get_unit_status", side_effect=fake):
+            return await agent._check_service(svc)
+
+    @pytest.mark.asyncio
+    async def test_a_slot_run_systemd_would_not_start_pages_once(
+        self, agent, launcher, http_client
+    ):
+        """The double page: the row is item 4's critical, so the timer's
+        reading is the quiet one, and the two together page once."""
+        from sysadmin.estate.judgements import judge_session_runs
+
+        payload = _runs(_run_row())
+        self._answer(http_client, payload)
+        status, _, details = await self._check(agent, launcher)
+
+        assert status == "degraded"
+        assert details["paged_by"] == [_SLOT_RUN_ID]
+        assert "5e1f0c2a" in details["reason"]
+        assert details["last_result"] == "exit-code"
+        item_four = judge_session_runs(payload, 22.0)
+        pages = [j for j in item_four if j.severity == "critical"]
+        pages += [status] if status == "critical" else []
+        assert len(pages) == 1
+
+    @pytest.mark.asyncio
+    async def test_an_ordinary_start_ends_skipped_and_the_timer_still_pages(
+        self, agent, launcher, http_client
+    ):
+        """``begin`` ends an unstarted ordinary run ``skipped``, which item
+        4 does not judge: the timer's critical is that fault's one page."""
+        self._answer(http_client, _runs(_run_row(outcome="skipped", kind="coding")))
+        status, _, details = await self._check(agent, launcher)
+
+        assert status == "critical"
+        assert "paged_by" not in details
+
+    @pytest.mark.asyncio
+    async def test_a_launcher_that_crashed_after_a_reconcile_still_pages(
+        self, agent, launcher, http_client
+    ):
+        """A run the firing's reconcile ended started at an earlier firing,
+        so it does not excuse a launcher that then raised."""
+        reconciled = _run_row(
+            outcome="hung", started_at="2026-12-14T18:30:04.000000+00:00"
+        )
+        self._answer(http_client, _runs(reconciled))
+        status, _, _ = await self._check(agent, launcher)
+
+        assert status == "critical"
+
+    @pytest.mark.asyncio
+    async def test_an_earlier_firings_row_does_not_excuse_this_one(
+        self, agent, launcher, http_client
+    ):
+        earlier = "2026-12-14T20:00:04.500000+00:00"
+        self._answer(http_client, _runs(_run_row(started_at=earlier, ended_at=earlier)))
+        status, _, _ = await self._check(agent, launcher)
+
+        assert status == "critical"
+
+    @pytest.mark.asyncio
+    async def test_the_trigger_second_itself_counts(
+        self, agent, launcher, http_client
+    ):
+        """``@<epoch>`` truncates to the second, so a row stamped inside the
+        trigger's own second is this firing's."""
+        same_second = "2026-12-14T20:30:04.000000+00:00"
+        self._answer(
+            http_client, _runs(_run_row(started_at=same_second, ended_at=same_second))
+        )
+        status, _, _ = await self._check(agent, launcher)
+
+        assert status == "degraded"
+
+    @pytest.mark.asyncio
+    async def test_an_unread_estate_keeps_the_critical(
+        self, agent, launcher, http_client
+    ):
+        http_client.get.side_effect = httpx.ConnectError("refused")
+        status, _, _ = await self._check(agent, launcher)
+
+        assert status == "critical"
+
+    @pytest.mark.asyncio
+    async def test_an_undeclared_timer_never_asks_the_estate(
+        self, agent, http_client
+    ):
+        plain = ServiceEntry(
+            name="launcher-timer", kind="timer",
+            systemd={"unit": "launcher.timer", "scope": "user"}, controllable=False,
+        )
+        self._answer(http_client, _runs(_run_row()))
+        status, _, _ = await self._check(agent, plain)
+
+        assert status == "critical"
+        http_client.get.assert_not_called()
+
+    def test_refused_where_nothing_reads_it(self):
+        with pytest.raises(ValueError, match="failure_paged_by is read only"):
+            ServiceEntry(
+                name="web", kind="http", url="http://localhost/health",
+                failure_paged_by="session_runs",
+            )
+
+    def test_declared_on_the_launcher_alone(self):
+        from pathlib import Path
+
+        from sysadmin.monitor.services import load_services
+
+        live = Path(__file__).parent.parent / "services.yaml"
+        declared = [s.name for s in load_services(live).services if s.failure_paged_by]
+        assert declared == ["estate-manager-sessions-timer"]

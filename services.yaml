@@ -1023,12 +1023,20 @@ services:
   # 16:33:08 GMT); it was `monitor: false` while installed disabled,
   # because an inactive timer reads `critical` on every poll. No `log:`
   # block: its one firing so far left 8 journal records, all PRIORITY=6.
+  #
+  # `failure_paged_by` (Session 529): a set-time run whose unit systemd
+  # will not start ends its row `failed` and, as the slot's last, exits
+  # the launcher 1, so phone item 4 and this check paged for one fault.
+  # A failed launcher whose last firing ended such a row now reads
+  # `degraded`; an ordinary start ends its row `skipped`, which item 4
+  # does not judge, so that failure, and a crash, stay `critical`.
   - project: estate-manager
     name: estate-manager-sessions-timer
     role: schedule
     kind: timer
     systemd: { unit: estate-manager-sessions.timer, scope: user }
     controllable: false
+    failure_paged_by: session_runs
 
   # --- estate-auditor -------------------------------------------------
   # The weekly progress read, Mondays 06:00 Europe/London, Persistent:

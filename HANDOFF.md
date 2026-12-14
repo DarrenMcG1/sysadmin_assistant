@@ -1,8 +1,8 @@
-# Handoff — 2026-12-14 (Session 529)
+# Handoff — 2026-12-14 (Session 530)
 
 ## Next action
 
-Mint a failed estate-manager-session@ instance, read which check pages for it, and quieten this repository's page (Session 529's row in tasks.md). *(For: session)*
+Pick with the owner the next post-freeze work from the open snags, tasks.md's rows and ideas.md's v2 list. *(For: owner, ~15 min)*
 
 ## Scheduled action
 
@@ -38,6 +38,35 @@ Mint a failed estate-manager-session@ instance, read which check pages for it, a
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 530: the launcher's double page
+
+The handoff's Next action, Session 529's row in `tasks.md`.
+
+- Minted `estate-manager-session@mint-session-529.service` from the
+  real template: a non-UUID instance exits 2 in argparse before the
+  estate's database. One monitor poll (22:35:19) and the log
+  aggregator later, nothing raised; cleared by a named `reset-failed`.
+- Read in estate-manager's live folder: only a set-time slot whose last
+  run systemd would not start pages twice (row `failed` plus launcher
+  exit 1). An ordinary start ends `skipped`, which item 4 does not
+  judge, so the timer's page there is the only one.
+- Built (`3646f0f`, `3bec1bc`): `failure_paged_by: session_runs` on the
+  launcher's entry; its check reads `degraded` when the last firing
+  ended a paging row without starting it, else `critical`. Quietening
+  the timer was chosen over dropping item 4's row, because the row is
+  the run's outcome and the owner ruled it a push. Mutation-tested: off,
+  the one-page test goes red.
+- Not in the enforced paths, so the pull request merges this sitting.
+- Two limits, in `docs/design/services.md`: item 4's page comes up to an
+  hour after the timer's would have (hourly pull), and a crashed
+  launcher can be excused by an unstarted row from `estate-sessions
+  next` in the same half hour (`SNAG-SVC-010`, left).
+- Driven live: the trigger read `@1797280204`, and the predicate matched
+  none of the route's 203 rows over the whole history.
+- Session 483's row ticked with Session 529's: its last limb was this.
+- Estate messages `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
 
 ## Session 529: the seventh pick after the freeze
 

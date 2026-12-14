@@ -1537,6 +1537,61 @@ class SysAdminAgent(BaseAgent):
                 self._updaters[key] = False
         return self._updaters[key]
 
+    async def _paged_by_its_run(self, svc: ServiceEntry) -> dict | None:
+        """Why a failed run of ``svc``'s timer already pages, or ``None``.
+
+        Session 529, the launcher's double page.  Read only for an entry
+        declaring ``failure_paged_by: session_runs`` and only once its
+        triggered unit has failed, so it costs nothing on a healthy poll.
+        Two reads, the timer's last trigger as ``@<epoch>`` and the
+        estate's ended runs, then
+        :func:`~sysadmin.estate.client.runs_ended_unstarted_since`.
+
+        **Every way of not knowing keeps the critical.**  An unreadable
+        timer, a trigger that does not parse, an unread 8400 or no
+        matching row each answer ``None``: a launcher that crashed before
+        writing any row has the timer's critical as its only page, and
+        two pages beat none.  The trigger is asked for again with
+        ``start_instant`` rather than added to the first read, because
+        that flag re-renders ``LastTriggerUSec`` and the stored token
+        must not change (:func:`~sysadmin.monitor.systemd.get_unit_status`).
+        """
+        if svc.failure_paged_by != "session_runs" or not svc.systemd_unit:
+            return None
+        try:
+            timer = await get_unit_status(
+                svc.systemd_unit, user=svc.user, start_instant=True
+            )
+        except Exception as e:  # noqa: BLE001 - unread keeps the critical
+            logger.warning(
+                "paged_by_run_unread",
+                extra={"service": svc.name, "what": "timer", "error": str(e)},
+            )
+            return None
+        since = parse_start_instant(timer.get("LastTriggerUSec"))
+        if since is None:
+            return None
+        base_url = get_config().agents.estate_judge.base_url
+        async with self._http.borrow() as http:
+            payload, error = await estate_client.read_session_runs(http, base_url)
+        if payload is None:
+            logger.warning(
+                "paged_by_run_unread",
+                extra={"service": svc.name, "what": "session_runs", "error": error},
+            )
+            return None
+        ids = estate_client.runs_ended_unstarted_since(payload, since)
+        if not ids:
+            return None
+        shown = ", ".join(run_id[:8] for run_id in ids)
+        return {
+            "reason": (
+                f"its last firing ended run {shown} without starting it, "
+                "and that run's row pages (phone item 4)"
+            ),
+            "paged_by": list(ids),
+        }
+
     async def _check_systemd(
         self,
         svc: ServiceEntry,
@@ -1649,16 +1704,21 @@ class SysAdminAgent(BaseAgent):
                         },
                     )
                     return "error", elapsed_ms, status_info
+                failed: dict | None = None
                 if status_info.get("last_result") != "success":
-                    return "critical", elapsed_ms, status_info
-                # `last_result` stays systemd's raw `Result`: the
-                # recommendation row prints it as "systemd records
-                # Result=…", which a rewritten value would make false.
-                reset = _failed_run_reset(status_info)
-                if reset is not None:
-                    return "critical", elapsed_ms, {
-                        **status_info, "reason": reset
-                    }
+                    failed = status_info
+                else:
+                    # `last_result` stays systemd's raw `Result`: the
+                    # recommendation row prints it as "systemd records
+                    # Result=…", which a rewritten value would make false.
+                    reset = _failed_run_reset(status_info)
+                    if reset is not None:
+                        failed = {**status_info, "reason": reset}
+                if failed is not None:
+                    paged = await self._paged_by_its_run(svc)
+                    if paged is not None:
+                        return "degraded", elapsed_ms, {**failed, **paged}
+                    return "critical", elapsed_ms, failed
 
             return "ok", elapsed_ms, status_info
         except SystemdQueryError as e:

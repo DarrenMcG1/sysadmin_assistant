@@ -128,6 +128,7 @@ from typing import Any, TypeGuard
 
 from sysadmin.core.escalation import SEVERITY_ORDER
 from sysadmin.core.text import truncate_at_word
+from sysadmin.estate import client as estate_client
 from sysadmin.monitor.mqtt_alerts import ALERT_KIND_DETAIL, SCHEDULED_SESSION_KIND
 
 #: How much of a project's stated next action reaches a nudge's message.
@@ -2592,14 +2593,10 @@ def judge_queue_invariants(
 
 # --- scheduled sessions --------------------------------------------------
 
-#: The three outcomes of ADR-0264 §8.2 that page the owner: his ruling of
-#: 2026-11-25 (working-weeks question 14), "a scheduled session failed,
-#: hung or ran out of usage", and §8.4 hands the judgement to this
-#: repository because the estate does not alert on its own runs.  The
-#: other four (``merged``, ``waiting``, ``no_change``, ``skipped``) are
-#: the scheduler working; a ``waiting`` pull request reaches him through
-#: the Review tab, not a page.
-JUDGED_SESSION_OUTCOMES: tuple[str, ...] = ("failed", "hung", "out_of_usage")
+#: The outcomes that page, stated in :mod:`sysadmin.estate.client` since
+#: 2026-12-14 so the launcher's timer check can read them without
+#: importing this module; see that constant for the ruling behind it.
+JUDGED_SESSION_OUTCOMES = estate_client.JUDGED_SESSION_OUTCOMES
 
 #: How the outcome reads in a title, a sentence for a human.
 _SESSION_OUTCOME_WORDS = {
