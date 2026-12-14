@@ -63,6 +63,14 @@ The handoff's Next action, Session 526's row in `tasks.md`.
   action.
 - Session 526's and Session 470's rows ticked; remove them next
   closing commit.
+- Merged as pull request #69 (`4be6409`); the live update by hand
+  restarted the daemon onto it at 20:34:38, and STATUS's deploy line
+  moved in a docs pull request after it.
+- Seen at that preflight, not this session's: `llama-server degraded`
+  opened 20:33:56 (0.3 GiB of `alfred-inference`'s VRAM evicted to
+  GTT, the alert's remedy a restart of that unit), so STATUS's Alerts
+  paragraph reads 7 against its 6. Left for the owner or a later
+  sitting; restarting Alfred's inference unit is not this repository's.
 - Estate messages `8223d8b2` and `91fc535c` still open, for
   information, not logged.
 
