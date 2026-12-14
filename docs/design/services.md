@@ -475,8 +475,9 @@ alfred-live.service`, and two readers honour it:
    because the row is still true (the timer is stopped) and because the
    `degraded` streak bounds the excuse: a run that hangs with the timers
    stopped reaches a warning on the third poll, where `skipped` would
-   never say anything. Reliability is unmoved: `degraded` counts as a
-   fault there exactly as `critical` did (`STATUS_READINGS`).
+   never say anything. Reliability is unmoved: `degraded` and
+   `critical` are both in `reliability.DOWN_STATUSES`, so the downtime
+   and the episode count are what they were.
 2. **An `auto_restart` is held while the updater runs**
    (`_handle_status`). Held, not spent: the critical row is still
    written, the failure count keeps rising and nothing enters

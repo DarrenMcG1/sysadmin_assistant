@@ -22,8 +22,10 @@ asked as estate message `1900f73d-829e-43e5-bc88-bf541480e60b`.
 - [ ] **When Alfred closes `1900f73d`, read the first deploy through
       the unit.** Trigger: the message's close note, or Alfred's
       `CLAUDE.md` naming `systemctl --user start alfred-live.service`.
-      Then `journalctl --user -u alfred-live.service | grep PAUSED`
-      shows by-hand deploys gone, and a poll inside a pause reads
+      Then by-hand deploys are gone when the count of `Stopped` lines
+      on `alfred-evaluate.timer` (`journalctl --user -u
+      alfred-evaluate.timer`, less shutdowns) equals the count of
+      `PAUSED   alfred-evaluate.timer` in the unit's journal, and a poll inside a pause reads
       `degraded` with reason "stopped while alfred-live.service runs"
       in `sysadmin.service_health` rather than a `critical` in
       `sysadmin.alerts`. Default meanwhile: a by-hand deploy behaves as
