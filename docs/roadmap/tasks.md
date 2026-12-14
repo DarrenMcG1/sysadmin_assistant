@@ -10,6 +10,32 @@
 
 ---
 
+## Session 526: the sixth work after the freeze, picked (2026-12-14)
+
+Picked by the owner from four options
+(`docs/conventions/leans/2026-12-14-sixth-work-after-the-freeze.md`),
+Session 470's row below.
+
+- [ ] **Repoint the three readers of estate-manager's work folder at
+      its live folder** (Session 470's row, which this row discharges):
+      `ESTATE_SERVICE` and `ESTATE_PYTHON` in `sysadmin/snag_claims.py`,
+      `ESTATE_AUDIT_CONFIG` and `ESTATE_AUDIT_YAML` in
+      `tests/test_unit_ports.py`, `ESTATE_TREE` in
+      `tests/test_estate_port_join_live.py`.
+      - **Measure first**: the live folder's path and layout (it is what
+        `estate-manager-api` runs from; read its unit's
+        `WorkingDirectory`), that each of the five targets exists there,
+        and whether any other reader names the work folder (sweep for
+        `projects/estate-manager` across `sysadmin/`, `tests/` and
+        `scripts/`, not only these three files).
+      - **Done when**: the five constants name the live folder, the
+        suite and `snag_claims` re-measure green against it, and the
+        Session 470 row is ticked.
+      - **Merge**: read estate-manager's
+        `docs/conventions/enforced-paths.yaml` before merging; if one
+        of the three files is on it, the pull request waits on the
+        owner.
+
 ## Session 525: the Alfred update window, built (2026-12-14)
 
 The measurement Session 524's row asked for: the script still pauses
@@ -19,9 +45,11 @@ the same three timers; 23 of 24 pauses since 2026-12-05 were by-hand
 unit (`docs/conventions/leans/2026-12-14-alfred-update-window-signal.md`);
 asked as estate message `1900f73d-829e-43e5-bc88-bf541480e60b`.
 
-- [ ] **When Alfred closes `1900f73d`, read the first deploy through
-      the unit.** Trigger: the message's close note, or Alfred's
-      `CLAUDE.md` naming `systemctl --user start alfred-live.service`.
+- [ ] **When Alfred marks `1900f73d` done, read the first deploy
+      through the unit.** Alfred closed it 2026-12-14 17:41 UTC only to
+      log it (their `tasks.md` row 574, `3ff5185a`), not built. Trigger:
+      the message's done note, or Alfred's `CLAUDE.md` naming
+      `systemctl --user start alfred-live.service`.
       Then by-hand deploys are gone when the count of `Stopped` lines
       on `alfred-evaluate.timer` (`journalctl --user -u
       alfred-evaluate.timer`, less shutdowns) equals the count of
@@ -31,45 +59,6 @@ asked as estate message `1900f73d-829e-43e5-bc88-bf541480e60b`.
       `sysadmin.alerts`. Default meanwhile: a by-hand deploy behaves as
       before; the chance a poll lands in a pause is about 2 % a deploy
       (6 s of 300).
-
-## Session 524: the Alfred update window, picked (2026-12-14)
-
-Picked by the owner from four options
-(`docs/conventions/leans/2026-12-14-fifth-work-after-the-freeze.md`),
-the v2 line in `ideas.md`. The judgement it builds on is Session 476's
-two readings, readable at `51ae4b1` in this file.
-
-- [x] **Build the Alfred update window: while `alfred-live.service` is
-      active, an inactive Alfred timer it stopped is not read as an
-      outage, and `auto_restart` on `alfred` holds.** Done 2026-12-14,
-      Session 525, `2492508`: `updated_by` in `services.yaml`, the
-      reasoning in `docs/design/services.md`, *The update window*. The
-      measurement changed the signal question; see Session 525 below. Today an inactive
-      timer reads `critical` at once (the `is_active` branch of the
-      systemd check in `sysadmin/monitor/agent.py`), so a poll landing
-      in a backend deploy can open up to three criticals; the restart
-      (3 failed polls, `sysadmin/monitor/services.py`) can meet only a
-      failed deploy.
-      - **Measure first**: which timers Alfred's live-update script
-        stops today (Session 476 read three: `alfred-evaluate.timer`,
-        `alfred-evaluate-frequent.timer`, `alfred-career-mail.timer`;
-        read the script in `~/.local/share/alfred-live`, not the count
-        above); how many deploys since 2026-12-02 opened a critical on
-        one of them (`sysadmin.alerts`); and whether the hold belongs
-        on a `services.yaml` declaration (the idea says "a declared
-        updater"), so estate-manager's live timer could use it too.
-      - **Done when**: a test drives an inactive Alfred timer while the
-        updater is active and gets no critical, and the same timer with
-        the updater inactive still reads critical; a test holds the
-        restart while the updater is active; the reasoning is in the
-        matching `docs/design/` file.
-      - **Merge**: waits on the owner if the change touches
-        `sysadmin/monitor/systemd.py`, `sysadmin/units/**` or another
-        path on estate-manager's `docs/conventions/enforced-paths.yaml`.
-      - **Residue Session 476 kept**: holding our restart closes only
-        one order of the restart/retry race, and nothing enforces that
-        a future Alfred migration is safe to interrupt; say what the
-        build leaves.
 
 ## Session 523: three more count columns cut before counting (2026-12-13)
 
@@ -164,7 +153,8 @@ the live folder's service tree is safe to install from. Code in `501d2d7`.
       meanwhile: they stay, because repointing them is a second change
       the message did not ask for, and the freeze builds a known issue
       only when it bites. The live folder does hold a `service/.venv`,
-      so `ESTATE_PYTHON` has a target there.
+      so `ESTATE_PYTHON` has a target there. **Picked by the owner on
+      2026-12-14** (Session 526); the build is its row above.
 
 ## Session 468: self-restart-three merged and live (2026-11-26)
 
