@@ -52,3 +52,9 @@ and driven for the duplicate count on 2026-12-13. `SNAG-TEST-024` is
 second: it has misled, but only a session at a push, never a reading.
 Lean at: 3 of 4 (drawn with shuf; the other three's order drawn with
 shuf too).
+
+His pick: 1, Estate work-folder paths.
+His reason, asked before the lean was told: "Something different" (one
+of three reasons offered in the dialog; the others were "Wrong figure
+today" and "Least effort").
+Result: disagree.
