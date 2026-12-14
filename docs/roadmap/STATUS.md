@@ -202,6 +202,13 @@ modelling an omission rather than a phantom. None retired. Previously 3892 + 8 o
 
 ## Recently Completed
 
+### Session 527 — estate-manager's live folder, read (2026-12-14)
+
+- `snag_claims` and four test files read estate-manager's code from
+  `~/.local/share/estate-manager-live`, the tree its API runs from,
+  rather than its work folder; estate-lib already came from there.
+  Seven constants in all, two of them found by the sweep.
+
 ### Session 525 — the Alfred update window (2026-12-14)
 
 - `updated_by: alfred-live.service` on Alfred's five entries: an

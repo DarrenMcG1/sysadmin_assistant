@@ -82,14 +82,17 @@ OWN_NAME = "sysadmin_assistant"
 
 #: estate-manager's checkout.  Gated on the **tree**, never on an import —
 #: ``importorskip`` would disarm the pin the day the module moved.
-#: Overridable for falsification only; the default is the live checkout.
+#: Overridable for falsification only; the default is their **live
+#: folder** since 2026-12-14 (Session 527), the tree ``estate-manager-api``
+#: runs from, rather than their work folder.
 #: The guards in :class:`TestPortsIsRefusedOnAPropertyTheVocabularyCannotMove`
 #: assert things about a tree this repository does not own, so the only way
 #: to drive them at a producer that has changed is to point them at a copy
 #: that has — ``scripts/check-estate-docs.sh``'s own ``ESTATE_PROJECTS_ROOT``
 #: idiom, one seam along.  A no-op mutation is not a control.
 ESTATE_TREE = Path(
-    os.environ.get("ESTATE_TREE_OVERRIDE") or (Path.home() / "projects" / "estate-manager")
+    os.environ.get("ESTATE_TREE_OVERRIDE")
+    or (Path.home() / ".local" / "share" / "estate-manager-live")
 )
 ESTATE_DOCS_CHECK = ESTATE_TREE / "service" / "estate_service" / "audit" / "checks" / "docs.py"
 

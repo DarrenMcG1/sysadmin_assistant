@@ -1356,16 +1356,18 @@ class TestAgainstTheOwningParser:
        estate-manager on it, the other is this pin having quietly stopped
        pinning — and collapsing them is ``ports_checked``'s rule at the
        level of a test.  The skip is now reachable **only** when
-       estate-manager is not beside this checkout at all.
+       estate-manager's live folder is not on this box at all.
     """
 
     #: Where the reader has lived.  Newest first, so a box carrying both
     #: is measured against the surface the owner publishes today.
-    ESTATE_ROOT = Path.home() / "projects" / "estate-manager"
+    #: Their **live folder** since 2026-12-14 (Session 527), the tree
+    #: ``estate-manager-api`` runs from, rather than their work folder.
+    ESTATE_ROOT = Path.home() / ".local" / "share" / "estate-manager-live"
 
     def _read_snags(self):
         if not self.ESTATE_ROOT.exists():
-            pytest.skip("estate-manager is not beside this checkout")
+            pytest.skip("estate-manager's live folder is not on this box")
 
         reasons = []
         try:
@@ -1605,7 +1607,7 @@ class TestEstateModuleState:
         than claiming the stronger one.
         """
         if not snag_claims.ESTATE_SERVICE.exists():
-            pytest.skip("estate-manager is not beside this checkout")
+            pytest.skip("estate-manager's live folder is not on this box")
         state = snag_claims.estate_module_state(snag_claims.ESTATE_AUDIT_MODULES)
         assert "could not be read" not in state
         if "uncommitted" not in state:
@@ -1648,7 +1650,7 @@ class TestTheCodeSpanCheck:
     #: *behaviour* is being moved, so a test says which limb it is
     #: simulating — patching ``strip_markdown`` alone moves the resolved
     #: source file too, and would be simulating a local copy instead.
-    LIBRARY = "/home/gaddi/projects/estate-manager/lib/estate/text.py"
+    LIBRARY = "/home/gaddi/.local/share/estate-manager-live/lib/estate/text.py"
 
     @staticmethod
     def _fixed(pattern: str):
@@ -4396,7 +4398,7 @@ class TestTheQueueCheckAgainstTheRealProducer:
         pool = snag_claims.ESTATE_SERVICE / "estate_service" / "db.py"
         engine = snag_claims.ESTATE_SERVICE / "estate_service" / "projects" / "db.py"
         if not pool.exists() or not engine.exists():
-            pytest.skip("estate-manager is not beside this checkout")
+            pytest.skip("estate-manager's live folder is not on this box")
         assert "timezone=utc" in engine.read_text(encoding="utf-8")
         assert "timezone=utc" not in pool.read_text(encoding="utf-8")
 

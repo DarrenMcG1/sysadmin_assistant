@@ -746,7 +746,12 @@ REVIEW_SCHEDULE_LEAVES = frozenset({"review_hour", "review_minute"})
 #: as a package root rather than as one module path because the check that
 #: first needed it — ``SNAG-ROADMAP-001``'s, removed with its entry on
 #: 2026-08-26 — was about a single module and its successors span several.
-ESTATE_SERVICE = Path.home() / "projects" / "estate-manager" / "service"
+#: The **live folder**, not the work folder, since 2026-12-14 (Session
+#: 527): ``estate-manager-api`` runs from its ``service/``, and
+#: ``estate-lib`` was already installed from it (``pyproject.toml``), so a
+#: claim about their code is measured against the tree that is deployed
+#: rather than one a session there may have on a branch.
+ESTATE_SERVICE = Path.home() / ".local" / "share" / "estate-manager-live" / "service"
 ESTATE_PYTHON = ESTATE_SERVICE / ".venv" / "bin" / "python"
 ESTATE_PROBE_TIMEOUT = 60
 
@@ -1263,6 +1268,14 @@ def estate_module_state(modules: Iterable[Path]) -> str:
     judging it here is the second owner the estate rules exist to
     prevent, so it is named and never measured.
 
+    **Since 2026-12-14 the tree read is the live folder** (Session 527),
+    so the gap narrowed rather than closed: the checkout is the one
+    ``estate-manager-api`` runs from, but the daemon serves the code it
+    started with, which may predate the checkout.  The wording keeps that
+    half.  ``--no-optional-locks`` because their deploy timer writes this
+    folder, and a ``git status`` that refreshed the index would take the
+    lock a checkout there needs.
+
     The dirty paths are **named** rather than counted, this document's own
     rule about a roll-up that cannot say what it swallowed.  Read-only,
     and never a reason to fail — an unanswerable question yields a
@@ -1273,7 +1286,16 @@ def estate_module_state(modules: Iterable[Path]) -> str:
         return "no estate-manager module was named, so its checkout state was not read"
     try:
         result = subprocess.run(  # noqa: S603 — a read-only `git status` over there
-            ["git", "-C", str(ESTATE_SERVICE), "status", "--porcelain", "--", *paths],
+            [
+                "git",
+                "--no-optional-locks",
+                "-C",
+                str(ESTATE_SERVICE),
+                "status",
+                "--porcelain",
+                "--",
+                *paths,
+            ],
             capture_output=True,
             text=True,
             timeout=ESTATE_PROBE_TIMEOUT,
@@ -1286,11 +1308,12 @@ def estate_module_state(modules: Iterable[Path]) -> str:
     dirty = sorted({line[3:].strip() for line in result.stdout.splitlines() if line[3:].strip()})
     if not dirty:
         return (
-            "measured against estate-manager's committed tree — committed, which is not "
-            "the same as deployed on 8400"
+            "measured against estate-manager's live folder, the commit 8400 runs from — "
+            "checked out, which is not the same as deployed until the daemon restarts onto it"
         )
     return (
-        "measured against uncommitted edits in estate-manager's tree — not released: "
+        "measured against uncommitted edits in estate-manager's live folder, which "
+        "its deploy never makes — not released: "
         + ", ".join(dirty)
     )
 
@@ -7780,7 +7803,16 @@ def instrument_state(read_snags: Callable[..., object]) -> str:
             check=False,
         )
         dirty = subprocess.run(  # noqa: S603 — a read-only `git status` over there
-            ["git", "-C", str(path.parent), "status", "--porcelain", "--", str(path)],
+            [
+                "git",
+                "--no-optional-locks",
+                "-C",
+                str(path.parent),
+                "status",
+                "--porcelain",
+                "--",
+                str(path),
+            ],
             capture_output=True,
             text=True,
             timeout=GIT_TIMEOUT,

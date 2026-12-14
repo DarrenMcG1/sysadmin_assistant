@@ -10,13 +10,30 @@
 
 ---
 
+## Session 527: estate-manager's live folder, read (2026-12-14)
+
+Session 526's row, built in `a034dd5` and `86aa0e6`.
+
+- [ ] **Teach the `SNAG-ESTATE-006` probe's stand-in session the
+      audit route's third column.** `AUDIT_CODE_PROBE` in
+      `sysadmin/snag_claims.py` answers `("id", "started_at")` and
+      raises on anything else; the estate's `_streak_starts` now asks
+      for `("id", "started_at", "check_summary")` (likely since their
+      `c37e6a9`, 2026-11-18, "an errored check keeps a streak"), so
+      the entry reads `?? not measured` and `snag_claims` exits 2.
+      Found re-measuring for Session 526's row: it fails the same at
+      `e9a3939` in either estate folder, so it is not the repoint's.
+      Done when the entry reads a verdict again and a test pins the
+      stand-in against the route's current query. Default meanwhile:
+      the entry stays unmeasured, as it has been since that commit.
+
 ## Session 526: the sixth work after the freeze, picked (2026-12-14)
 
 Picked by the owner from four options
 (`docs/conventions/leans/2026-12-14-sixth-work-after-the-freeze.md`),
 Session 470's row below.
 
-- [ ] **Repoint the three readers of estate-manager's work folder at
+- [x] **Repoint the three readers of estate-manager's work folder at
       its live folder** (Session 470's row, which this row discharges):
       `ESTATE_SERVICE` and `ESTATE_PYTHON` in `sysadmin/snag_claims.py`,
       `ESTATE_AUDIT_CONFIG` and `ESTATE_AUDIT_YAML` in
@@ -35,6 +52,16 @@ Session 470's row below.
         `docs/conventions/enforced-paths.yaml` before merging; if one
         of the three files is on it, the pull request waits on the
         owner.
+      - **Done 2026-12-14** (Session 527, `a034dd5`): the five name
+        `~/.local/share/estate-manager-live`. The sweep found two more,
+        `ESTATE_ROOT` in `tests/test_snag_claims.py` and `ESTATE_TREE`
+        in `tests/test_estate_docs_notice.py`, repointed in `86aa0e6`.
+        Left on purpose: journal specimens, dated capture comments and
+        the guide link in `sysadmin/core/config.py`, which read no
+        code. 528 passed, 0 skipped, before and after; `snag_claims`
+        gives the same verdicts either side but exits 2 both times, on
+        the probe logged under Session 527. None of the files is on
+        `enforced-paths.yaml`.
 
 ## Session 525: the Alfred update window, built (2026-12-14)
 
@@ -143,7 +170,7 @@ Opened on estate message `e2d363cf-7e9c-4b87-9ecd-dacd62847d95`
 (estate-manager, 2026-11-26), which answered Session 469's open task:
 the live folder's service tree is safe to install from. Code in `501d2d7`.
 
-- [ ] **Three readers still name estate-manager's work folder by path**,
+- [x] **Three readers still name estate-manager's work folder by path**,
       so "one commit" holds for imports only: `ESTATE_SERVICE` and
       `ESTATE_PYTHON` in `sysadmin/snag_claims.py` (claims re-measured
       with their interpreter), `ESTATE_AUDIT_CONFIG` and
