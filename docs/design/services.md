@@ -522,3 +522,49 @@ and the ask is message `1900f73d-829e-43e5-bc88-bf541480e60b`. Until
 Alfred's sessions switch, a by-hand deploy behaves as before.
 
 estate-manager's `live-update` stops no timers, so it declares nothing.
+
+## The launcher's double page (`failure_paged_by`, Session 530, 2026-12-14)
+
+estate-manager's session launcher (`estate-manager-sessions.service`,
+behind its timer) exits 1 after a run's unit would not start, and phone
+item 4 (`judge_session_runs`) pages on a `failed` row. Read in the
+estate's live folder at `e9a3939`, the two meet on one path only:
+
+- **An ordinary firing** ends the unstarted row `skipped` (`run.begin`),
+  which item 4 does not judge. The timer's `critical` is the one page.
+- **A set-time slot** ends each unstarted row `failed` (`run.start_slot`)
+  and exits 1 when the last it tried did not start. Two pages, one
+  fault.
+- **A slot where a later run starts**, or `estate-sessions next` from a
+  run's `ExecStopPost`, ends the row `failed` and exits 0, or fails an
+  instance no check reads. The row is the one page.
+
+So no single key quietens it: the launcher's `Result` alone would
+silence the ordinary path's only page, and the row's reason alone the
+third path's. The entry declares `failure_paged_by: session_runs`, and
+on a failed triggered unit `SysAdminAgent._paged_by_its_run` reads the
+timer's `LastTriggerUSec` as `@<epoch>` and the runs route, and the
+check reads `degraded` when
+`estate.client.runs_ended_unstarted_since` finds a paging row that
+firing ended without starting. Three rules:
+
+- **Started and ended at one instant.** The estate stamps both from the
+  firing's `now` for a row it never started. A run the same firing's
+  reconcile ended started earlier, so a launcher that then crashed
+  keeps its page.
+- **At or after the last trigger**, truncated to the second, so the
+  comparison errs toward finding the row.
+- **Every way of not knowing keeps the `critical`**: the timer
+  unreadable, the trigger unparsed, 8400 unread, no row. Two pages beat
+  none.
+
+`degraded` and not `ok`, as for the update window: the row is still
+true, and the streak reaches the desk as a warning on the third poll if
+the next firing, 30 minutes on, has not cleared it. The phone hears
+only `critical`.
+
+A failed instance of the template pages nothing, measured: the unit
+sweep reads only unit files and skips templates, no `services.yaml`
+entry names one, and the log aggregator stored no row for a minted
+`estate-manager-session@mint-session-529.service`.
+

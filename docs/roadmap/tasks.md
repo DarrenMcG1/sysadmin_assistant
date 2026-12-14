@@ -15,7 +15,7 @@
 The owner picked from four
 (`docs/conventions/leans/2026-12-14-seventh-work-after-the-freeze.md`).
 
-- [ ] **Quieten the double page on a failed estate session run.** When
+- [x] **Quieten the double page on a failed estate session run.** When
       an `estate-manager-session@<row id>.service` launcher exits 1, the
       timer's `critical` and phone item 4's failed row can both page for
       one fault; the run's outcome is its row, so this repository's
@@ -27,6 +27,20 @@ The owner picked from four
       one page, and a test pins it. Default meanwhile: both may page.
       If the fix touches `sysadmin/units/**`, an enforced path, its pull
       request waits on the owner.
+      *Done by Session 530 (`3646f0f`, `3bec1bc`), outside the enforced
+      paths. Minted `estate-manager-session@mint-session-529.service`,
+      the real template with a non-UUID instance, which exits 2 in
+      argparse before the estate's database: one poll and the log
+      aggregator later, nothing raised. The double page is narrower
+      than this row said: estate-manager's `begin` ends an ordinary
+      unstarted run `skipped`, which item 4 does not judge, so only a
+      set-time slot whose last run systemd would not start ends `failed`
+      and exits the launcher 1. The launcher's entry declares
+      `failure_paged_by: session_runs`, and the timer check reads
+      `degraded` when its last firing ended a paging row without
+      starting it; a crash, a skipped row or an unread 8400 stays
+      `critical`. The slot path needs a failed row in the estate's
+      database, so tests carry it, not the box.*
 
 ## Session 525: the Alfred update window, built (2026-12-14)
 
@@ -76,7 +90,7 @@ asked as estate message `1900f73d-829e-43e5-bc88-bf541480e60b`.
 
 ## Session 483: a second concern, found by the postflight (2026-12-06)
 
-- [ ] **The day the owner enables `estate-manager-sessions.timer`,
+- [x] **The day the owner enables `estate-manager-sessions.timer`,
       watch it.** *Enabled 2026-12-06, active from 16:33:08 GMT; Session
       484 deleted the pair and took the name out of the test (`28bc674`),
       and the entry read `ok` at 17:07:41. What is left is the last limb:
@@ -104,6 +118,7 @@ asked as estate message `1900f73d-829e-43e5-bc88-bf541480e60b`.
       `estate-manager-session@<row id>.service` instance exists, read
       how the unit sweep and the checks see it, and quieten it rather
       than raise it (the run's outcome is its row, phone item 4's).
+      *Its last limb closed with Session 529's row above (Session 530).*
 
 ---
 
