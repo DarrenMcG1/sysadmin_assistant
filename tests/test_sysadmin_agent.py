@@ -1065,10 +1065,19 @@ class TestLauncherDoublePage:
         )
 
     async def _check(self, agent, svc):
-        fake = _units({
-            "launcher.timer": _LAUNCHER_ARMED,
-            "launcher.service": _LAUNCHER_FAILED,
-        })
+        """The box's renderings: ``LastTriggerUSec`` is ``@<epoch>`` only
+        when ``start_instant`` asks for ``--timestamp=unix``, and the wall
+        clock otherwise, so a read that dropped the flag parses nothing."""
+
+        async def fake(unit, user=False, *, start_instant=False):
+            if unit == "launcher.service":
+                return _LAUNCHER_FAILED
+            trigger = (
+                f"@{_TRIGGER_EPOCH}" if start_instant
+                else "Mon 2026-12-14 20:30:04 GMT"
+            )
+            return {**_LAUNCHER_ARMED, "LastTriggerUSec": trigger}
+
         with patch("sysadmin.monitor.agent.get_unit_status", side_effect=fake):
             return await agent._check_service(svc)
 
