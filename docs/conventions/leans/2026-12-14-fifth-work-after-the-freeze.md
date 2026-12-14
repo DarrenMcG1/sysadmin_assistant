@@ -47,3 +47,9 @@ review and the briefing; the shape was built and driven yesterday for
 the duplicate count, so the risk is low. The other three are
 pre-emptive or cosmetic: none has misled a reading yet.
 Lean at: 3 of 4 (drawn with shuf).
+
+His pick: 1, Alfred update window.
+His reason, asked before the lean was told: "Alfred matters most" (one
+of three reasons offered in the dialog; the others were "Prevents a
+false alarm" and "Something different").
+Result: disagree.
