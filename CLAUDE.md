@@ -568,7 +568,7 @@ measured to settle them.
 - `docs/design/gpu.md` — `monitor/gpu.py`: the sysfs busy counter in place of `rocm-smi`'s, resolution by PCI slot, and `gpu_percent_source`.
 - `docs/design/files.md` — the file organiser: the weekly disk review, `GET /api/files/actions`, the two rules every LLM-narrated review follows, the dry-run action endpoints, and branch pruning (now the estate's).
 - `docs/design/units-and-ports.md` — service discovery (`GET /api/units/*`): armed orphans, `restart_is_bounded`, `units/ports.py`'s three port registries, and the generated `services.yaml` snippets.
-- `docs/design/services.md` — `GET /api/services/reliability`, `service_recommendations.py` with `group_faults` and `action_from`, and `STATUS_READINGS` on `service_health.status`.
+- `docs/design/services.md` — `GET /api/services/reliability`, `service_recommendations.py` with `group_faults` and `action_from`, `STATUS_READINGS` on `service_health.status`, and `updated_by`, the update window on Alfred's timers and restarts.
 - `docs/design/health-review.md` — `GET /api/sysadmin/review` (`monitor/health_review.py`): alert deltas by distinct title, the coverage asymmetry, and why the route sits under `/api/sysadmin`.
 - `docs/design/config.md` — `core/config_keys.py` and the tray's `tray_section_report`, the reload (`reload.py`, `RESTART_ONLY`), and the job plan (`core/jobs.py`).
 - `docs/design/briefing.md` — the envelope `briefing/data.py` puts round Alfred's `sections`.

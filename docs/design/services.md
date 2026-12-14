@@ -457,3 +457,68 @@ it waits for each batch. The worst wait fell to 0.27–0.35 s behind
 loading wrapper was a quarter of the GIL samples. What is left is the
 shared GIL itself: pure-Python CPU on the same worker sets a floor of
 0.13 s under the quota.
+
+## The update window (`updated_by`, Session 525, 2026-12-14)
+
+Alfred's `scripts/live-update` (their ADR-0255) stops
+`alfred-evaluate.timer`, `alfred-evaluate-frequent.timer` and
+`alfred-career-mail.timer` while a backend change deploys, so no
+oneshot runs new code on the old schema, and restarts the backend and
+frontend itself. An inactive timer reads `critical` at once, with no
+streak, so a poll landing in that pause opened three criticals. An entry
+now declares the oneshot that updates it, `updated_by:
+alfred-live.service`, and two readers honour it:
+
+1. **An inactive `kind: timer` reads `degraded` while the updater runs**
+   (`SysAdminAgent._check_systemd`), with the reason "stopped while
+   alfred-live.service runs". `degraded` and not `ok` or `skipped`,
+   because the row is still true (the timer is stopped) and because the
+   `degraded` streak bounds the excuse: a run that hangs with the timers
+   stopped reaches a warning on the third poll, where `skipped` would
+   never say anything. Reliability is unmoved: `degraded` and
+   `critical` are both in `reliability.DOWN_STATUSES`, so the downtime
+   and the episode count are what they were.
+2. **An `auto_restart` is held while the updater runs**
+   (`_handle_status`). Held, not spent: the critical row is still
+   written, the failure count keeps rising and nothing enters
+   `_restarted`, so the first poll after the run restarts a unit that is
+   still down. Our restart during theirs could stop the migration their
+   restart is running; Alfred said on 2026-12-02 that a killed migration
+   rolls back whole (message `8998397a`), so this is tidiness, not
+   safety. It closes one order of the race only: their run starting
+   while our restart's migration runs is not held by anything here, and
+   nothing enforces that a future Alfred migration stays safe to
+   interrupt. Declared on `alfred` and on `alfred-frontend`, whose rebuild
+   runs up to 600 s inside the update.
+
+Three rules, each the opposite of the obvious implementation:
+
+- **Running is `activating`, never `active`.** A oneshot's `ExecStart`
+  runs while the unit is `activating`; `active` on a oneshot means
+  `RemainAfterExit=yes` after the run, which would hold for ever. A
+  `Type=simple` updater is never `activating` for long and so never
+  holds: the safe failure.
+- **When the updater reads idle, the timer is read once more.** The
+  pause is two to six seconds wide, and the updater starts the timers
+  again right after the backend's health check, before it exits. A
+  first read inside the pause and an updater read after the resume
+  would otherwise report a critical on a timer already armed.
+- **The updater is read once per run, and only when something it
+  updates reads down.** A failed read reads as not running, which keeps
+  today's behaviour: the critical and the restart.
+
+**What it cannot see: a deploy made outside the unit.** Measured on
+2026-12-14 from the user journal (it starts 2026-12-05 03:34):
+`alfred-evaluate.timer` was stopped 27 times, 3 at shutdown and 24 by
+`live-update`, of which the unit's own journal shows 1; the other 23
+were by-hand runs, which Alfred's `CLAUDE.md` asked of a session after
+a merge (their ADR-0055). The one incident since 2026-12-02 in
+`sysadmin.alerts`, three criticals at 2026-12-12 15:24:47, was one of
+them. The script's flock on `~/.local/state/alfred/live-update.lock`
+would have caught every run, read passively from `/proc/locks`; the
+owner picked instead that Alfred deploy through the unit, "one deploy
+path" (`../conventions/leans/2026-12-14-alfred-update-window-signal.md`),
+and the ask is message `1900f73d-829e-43e5-bc88-bf541480e60b`. Until
+Alfred's sessions switch, a by-hand deploy behaves as before.
+
+estate-manager's `live-update` stops no timers, so it declares nothing.
