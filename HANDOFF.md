@@ -1,8 +1,8 @@
-# Handoff — 2026-12-14 (Session 526)
+# Handoff — 2026-12-14 (Session 527)
 
 ## Next action
 
-Repoint the three readers of estate-manager's work folder at its live folder, measuring first (`tasks.md`, Session 526's row). *(For: session)*
+Teach `AUDIT_CODE_PROBE`'s stand-in session in `snag_claims` the audit route's new `check_summary` column (`tasks.md`, Session 527's row). *(For: session)*
 
 ## Scheduled action
 
@@ -36,6 +36,35 @@ Repoint the three readers of estate-manager's work folder at its live folder, me
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 527: estate-manager's live folder, read
+
+The handoff's Next action, Session 526's row in `tasks.md`.
+
+- Measured first: `estate-manager-api` runs from
+  `~/.local/share/estate-manager-live/service`; all five targets exist
+  there, its venv imports `estate_service`, and both folders stood at
+  `e9a3939`, so a green run could not tell them apart. The proof is
+  the counts: 528 passed, 0 skipped, before and after, and
+  `snag_claims` giving the same verdicts either side.
+- Built: the row's five constants (`a034dd5`), and two more readers
+  the sweep found, `ESTATE_ROOT` and `ESTATE_TREE` in two other test
+  files (`86aa0e6`), split so each commit is green. Taking the two
+  was chosen over logging them, because leaving them meant the suite
+  read two estate trees, which the row exists to end.
+- `estate_module_state`'s clean sentence now names the live folder and
+  keeps "not the same as deployed", since the daemon serves the code it
+  started with; a test pins that phrase. Both `git status` reads take
+  `--no-optional-locks`, because the estate's deploy timer writes that
+  folder.
+- Found, not worked: the `SNAG-ESTATE-006` probe has failed since
+  about 2026-11-18 on the estate's new `check_summary` column, so
+  `snag_claims` exits 2. Logged as Session 527's row; it is the Next
+  action.
+- Session 526's and Session 470's rows ticked; remove them next
+  closing commit.
+- Estate messages `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
 
 ## Session 526: the sixth work after the freeze, picked
 
