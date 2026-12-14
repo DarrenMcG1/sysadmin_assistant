@@ -8,12 +8,14 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-14 13:28:56**
+> **Deploy.** The daemon restarted at **2026-12-14 20:34:38**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`:
-> Session 525's live update by hand moved it `61df10a..121bfd6` (pull
-> request #66, the Alfred update window) and sent the daemon TERM;
-> `/api/health` answered from the new process. The restart before it,
+> Session 527's live update by hand moved it `564ed61..4be6409` (pull
+> request #69, estate-manager's live folder read) and sent the daemon
+> TERM; `/api/health` answered from the new process. The restart before
+> it, at 13:28:56, was Session 525's live update by hand to `121bfd6`
+> (pull request #66, the Alfred update window). The one before that,
 > at 2026-12-13 22:00:09, was Session 523's live update by hand to
 > `a049db0` (pull request #63, the untruncated duplicate group count).
 > The one before that, at 19:09:48, was Session
