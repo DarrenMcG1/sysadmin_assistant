@@ -771,3 +771,233 @@ class TestCheckThresholds:
         assert alerts >= 1
         ra.assert_called_once()
         assert ra.call_args.kwargs["severity"] == "warning"
+
+
+# ---------------------------------------------------------------------------
+# The update window: `updated_by` (docs/design/services.md)
+# ---------------------------------------------------------------------------
+
+
+def _units(states: dict[str, list[dict] | dict]):
+    """A ``get_unit_status`` stub answering per unit, in order of call.
+
+    A list is consumed one reading per call (the last repeats); a dict
+    answers every call. Every call is recorded on ``.calls``.
+    """
+    calls: list[str] = []
+
+    async def fake(unit, user=False, **_):
+        calls.append(unit)
+        answer = states[unit]
+        if isinstance(answer, list):
+            answer = answer.pop(0) if len(answer) > 1 else answer[0]
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    fake.calls = calls  # type: ignore[attr-defined]
+    return fake
+
+
+_STOPPED = {"is_active": False, "ActiveState": "inactive", "Unit": "job.service"}
+_ARMED = {"is_active": True, "ActiveState": "active", "Unit": "job.service"}
+_JOB_OK = {"ActiveState": "inactive", "Result": "success"}
+_UPDATING = {"is_active": False, "ActiveState": "activating"}
+_UPDATER_IDLE = {"is_active": False, "ActiveState": "inactive"}
+
+
+class TestUpdateWindow:
+    @pytest.fixture
+    def timer(self):
+        return ServiceEntry(
+            name="job-timer", kind="timer",
+            systemd={"unit": "job.timer", "scope": "user"},
+            controllable=False, updated_by="updater.service",
+        )
+
+    @pytest.mark.asyncio
+    async def test_a_timer_stopped_while_its_updater_runs_is_degraded(
+        self, agent, timer
+    ):
+        fake = _units({
+            "job.timer": _STOPPED,
+            "updater.service": _UPDATING,
+            "job.service": _JOB_OK,
+        })
+        with patch("sysadmin.monitor.agent.get_unit_status", side_effect=fake):
+            status, _, details = await agent._check_service(timer)
+
+        assert status == "degraded"
+        assert details["reason"] == "stopped while updater.service runs"
+        assert details["updated_by"] == "updater.service"
+
+    @pytest.mark.asyncio
+    async def test_the_same_timer_with_its_updater_idle_is_critical(
+        self, agent, timer
+    ):
+        fake = _units({
+            "job.timer": _STOPPED,
+            "updater.service": _UPDATER_IDLE,
+            "job.service": _JOB_OK,
+        })
+        with patch("sysadmin.monitor.agent.get_unit_status", side_effect=fake):
+            status, _, _ = await agent._check_service(timer)
+
+        assert status == "critical"
+        # Read twice: once, then once more after the updater read idle.
+        assert fake.calls.count("job.timer") == 2
+
+    @pytest.mark.asyncio
+    async def test_a_timer_started_again_between_the_reads_is_not_critical(
+        self, agent, timer
+    ):
+        """The pause is 2 to 6 s: the updater can finish and start the
+        timer again after the first read and before its own."""
+        fake = _units({
+            "job.timer": [_STOPPED, _ARMED],
+            "updater.service": _UPDATER_IDLE,
+            "job.service": _JOB_OK,
+        })
+        with patch("sysadmin.monitor.agent.get_unit_status", side_effect=fake):
+            status, _, _ = await agent._check_service(timer)
+
+        assert status == "ok"
+
+    @pytest.mark.asyncio
+    async def test_an_unreadable_updater_keeps_the_critical(self, agent, timer):
+        fake = _units({
+            "job.timer": _STOPPED,
+            "updater.service": SystemdQueryError("no ActiveState"),
+            "job.service": _JOB_OK,
+        })
+        with patch("sysadmin.monitor.agent.get_unit_status", side_effect=fake):
+            status, _, _ = await agent._check_service(timer)
+
+        assert status == "critical"
+
+    @pytest.mark.asyncio
+    async def test_an_undeclared_timer_is_critical_and_reads_no_updater(
+        self, agent
+    ):
+        plain = ServiceEntry(
+            name="job-timer", kind="timer",
+            systemd={"unit": "job.timer", "scope": "user"}, controllable=False,
+        )
+        fake = _units({"job.timer": _STOPPED, "job.service": _JOB_OK})
+        with patch("sysadmin.monitor.agent.get_unit_status", side_effect=fake):
+            status, _, _ = await agent._check_service(plain)
+
+        assert status == "critical"
+        assert "updater.service" not in fake.calls
+        assert fake.calls.count("job.timer") == 1
+
+    @pytest.mark.asyncio
+    async def test_the_updater_is_read_once_per_run(self, agent, timer):
+        other = timer.model_copy(update={"name": "other-timer"})
+        fake = _units({
+            "job.timer": _STOPPED,
+            "updater.service": _UPDATING,
+            "job.service": _JOB_OK,
+        })
+        with patch("sysadmin.monitor.agent.get_unit_status", side_effect=fake):
+            await agent._check_service(timer)
+            await agent._check_service(other)
+
+        assert fake.calls.count("updater.service") == 1
+
+    @pytest.mark.asyncio
+    async def test_an_active_updater_is_not_running(self, agent, timer):
+        """`active` on a oneshot is RemainAfterExit=yes after its run, which
+        would hold for ever; only `activating` is a run."""
+        fake = _units({
+            "job.timer": _STOPPED,
+            "updater.service": {"is_active": True, "ActiveState": "active"},
+            "job.service": _JOB_OK,
+        })
+        with patch("sysadmin.monitor.agent.get_unit_status", side_effect=fake):
+            status, _, _ = await agent._check_service(timer)
+
+        assert status == "critical"
+
+
+class TestRestartHeldByUpdater:
+    @pytest.fixture
+    def backend(self):
+        return ServiceEntry(
+            name="svc", kind="systemd",
+            systemd={"unit": "svc.service", "scope": "user"},
+            auto_restart=True, auto_restart_after_checks=3,
+            updated_by="updater.service",
+        )
+
+    @pytest.mark.asyncio
+    async def test_the_restart_waits_for_the_updater_and_then_fires(
+        self, agent, mock_session, backend
+    ):
+        agent._failure_counts["svc"] = 2
+        updating = _units({"updater.service": _UPDATING})
+        with (
+            patch.object(agent, "raise_alert", new_callable=AsyncMock) as ra,
+            patch("sysadmin.monitor.agent.get_unit_status", side_effect=updating),
+            patch(
+                "sysadmin.monitor.agent.restart_unit", new_callable=AsyncMock
+            ) as restart_mock,
+        ):
+            await agent._handle_status(mock_session, backend, "critical", {})
+
+        restart_mock.assert_not_called()
+        # Held, not spent: the count keeps rising and no restart is owed.
+        assert agent._failure_counts["svc"] == 3
+        assert "svc" not in agent._restarted
+        kwargs = ra.call_args.kwargs
+        assert kwargs["title"] == "svc critical"
+        assert kwargs["severity"] == "critical"
+        assert kwargs["details"]["restart_held_by"] == "updater.service"
+        assert "held while updater.service runs" in kwargs["message"]
+
+        # The next run: the updater has finished and the unit is still down.
+        agent._updaters = {}
+        idle = _units({"updater.service": _UPDATER_IDLE})
+        with (
+            patch.object(agent, "raise_alert", new_callable=AsyncMock) as ra,
+            patch("sysadmin.monitor.agent.get_unit_status", side_effect=idle),
+            patch(
+                "sysadmin.monitor.agent.restart_unit",
+                new_callable=AsyncMock,
+                return_value=(True, "queued"),
+            ) as restart_mock,
+        ):
+            await agent._handle_status(mock_session, backend, "critical", {})
+
+        restart_mock.assert_called_once_with("svc.service", user=True, no_block=True)
+        assert "auto-restarted" in ra.call_args.kwargs["title"]
+
+    @pytest.mark.asyncio
+    async def test_below_the_threshold_the_updater_is_not_asked(
+        self, agent, mock_session, backend
+    ):
+        fake = _units({"updater.service": _UPDATING})
+        with (
+            patch.object(agent, "raise_alert", new_callable=AsyncMock),
+            patch("sysadmin.monitor.agent.get_unit_status", side_effect=fake),
+        ):
+            await agent._handle_status(mock_session, backend, "critical", {})
+
+        assert fake.calls == []
+
+
+class TestUpdatedByDeclaration:
+    def test_refused_where_nothing_reads_it(self):
+        with pytest.raises(ValueError, match="updated_by is read only"):
+            ServiceEntry(
+                name="web", kind="http", url="http://localhost/health",
+                updated_by="updater.service",
+            )
+
+    def test_must_name_a_service(self):
+        with pytest.raises(ValueError, match="must name a .service unit"):
+            ServiceEntry(
+                name="job-timer", kind="timer",
+                systemd={"unit": "job.timer", "scope": "user"},
+                updated_by="updater.timer",
+            )

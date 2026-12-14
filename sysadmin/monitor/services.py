@@ -35,6 +35,7 @@ from pydantic import (
     StrictInt,
     StrictStr,
     ValidationError,
+    field_validator,
     model_validator,
 )
 
@@ -266,6 +267,29 @@ class ServiceEntry(BaseModel):
     #: A condition on the JSON body of a 200 — see :class:`HttpExpectation`.
     #: Read only by :meth:`~sysadmin.monitor.agent.SysAdminAgent._check_http`.
     expect: HttpExpectation | None = None
+    #: The oneshot that updates this service in place, in the entry's own
+    #: scope: Alfred's ``alfred-live.service``, which stops the Alfred
+    #: timers for the seconds a backend change takes to deploy and
+    #: restarts the backend itself (``docs/design/services.md``, *The
+    #: update window*).  While it runs (``ActiveState=activating``, where a
+    #: oneshot's ``ExecStart`` runs) an inactive timer reads ``degraded``
+    #: rather than ``critical``, and the ``auto_restart`` is held.
+    #:
+    #: A deploy made outside the unit is invisible to this, which is why
+    #: Alfred was asked to deploy through it (message
+    #: ``1900f73d-829e-43e5-bc88-bf541480e60b``).  A unit that is never
+    #: ``activating`` (a ``Type=simple`` service) simply never holds, which
+    #: is the safe failure.
+    updated_by: str | None = None
+
+    @field_validator("updated_by")
+    @classmethod
+    def _updater_is_a_service(cls, value: str | None) -> str | None:
+        if value is not None and not value.endswith(".service"):
+            raise ValueError(
+                f"updated_by must name a .service unit, got {value!r}"
+            )
+        return value
 
     @model_validator(mode="after")
     def _consistent(self) -> "ServiceEntry":
@@ -321,6 +345,15 @@ class ServiceEntry(BaseModel):
                 f"and it needs the unit's start instant; got kind "
                 f"{self.kind} with systemd "
                 f"{'declared' if self.systemd else 'absent'}"
+            )
+        if self.updated_by and not (self.kind == "timer" or self.auto_restart):
+            # Two readers: the excuse on an inactive timer and the hold
+            # on a restart. A declaration either could not reach would
+            # parse and never be read — `holds_vram`'s refusal above.
+            raise ValueError(
+                f"{self.name}: updated_by is read only for kind timer or "
+                f"an entry with auto_restart, got kind {self.kind} without "
+                "auto_restart"
             )
         return self
 

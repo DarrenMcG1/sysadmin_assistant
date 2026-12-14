@@ -475,6 +475,10 @@ class SysAdminAgent(BaseAgent):
         # means "this run has not asked", which is why the reading itself
         # cannot carry that state — see `_NO_ARBITRATION`.
         self._arbitration: estate_client.ArbitratedStops | None = None
+        # Whether each declared `updated_by` unit is running, read at most
+        # once per run and only when something it updates reads down.
+        # Keyed by (unit, user scope); cleared in `_execute`.
+        self._updaters: dict[tuple[str, bool], bool] = {}
         # The HTTP client is owned by each run, never by the application —
         # runs happen on APScheduler threads under asyncio.run(), so a
         # client created once at startup would outlive its loop.
@@ -847,6 +851,7 @@ class SysAdminAgent(BaseAgent):
         self._collation_counts = _NO_COLLATION
         self._journal_horizon_counts = _NO_JOURNAL_HORIZON
         self._arbitration = None
+        self._updaters = {}
         self._judged_titles = set()
         self._written_titles = set()
         self._suppressed = 0
@@ -1506,8 +1511,38 @@ class SysAdminAgent(BaseAgent):
             return None, f"{unit} reported no Result"
         return triggered, None
 
+    async def _updater_running(self, svc: ServiceEntry) -> bool:
+        """Whether ``svc``'s declared ``updated_by`` oneshot is running.
+
+        Read at most once per run per unit.  A oneshot's ``ExecStart``
+        runs while the unit is ``activating``, so that is the one state
+        read as running; ``active`` is not, because a oneshot with
+        ``RemainAfterExit=yes`` stays ``active`` after its run and would
+        hold for ever.  A query that fails reads as not running, which
+        keeps today's behaviour: the critical and the restart.
+        """
+        unit = svc.updated_by
+        if not unit:
+            return False
+        key = (unit, svc.user)
+        if key not in self._updaters:
+            try:
+                info = await get_unit_status(unit, user=svc.user)
+                self._updaters[key] = info.get("ActiveState") == "activating"
+            except Exception as e:
+                logger.warning(
+                    "updater_unreadable",
+                    extra={"service": svc.name, "updater": unit, "error": str(e)},
+                )
+                self._updaters[key] = False
+        return self._updaters[key]
+
     async def _check_systemd(
-        self, svc: ServiceEntry, inspect_timer: bool = False
+        self,
+        svc: ServiceEntry,
+        inspect_timer: bool = False,
+        *,
+        reread: bool = True,
     ) -> tuple[str, int | None, dict]:
         """Systemd unit status check.
 
@@ -1543,6 +1578,15 @@ class SysAdminAgent(BaseAgent):
         The discriminating fact is the triggered unit's ``Result``, and
         ``Unit=`` is asked of systemd rather than derived by rewriting the
         suffix — see :func:`sysadmin.monitor.systemd.get_unit_status`.
+
+        **An inactive timer whose entry declares ``updated_by``** reads
+        ``degraded`` while that oneshot runs, so a deploy that stops the
+        timer for seconds is not an outage, and a run that hangs with the
+        timer stopped still reaches a warning on the ``degraded`` streak.
+        When the updater is not running the timer is read once more
+        (``reread``), because the pause is two to six seconds wide and the
+        updater may have started the timer again between the two reads
+        (``docs/design/services.md``, *The update window*).
         """
         if not svc.systemd_unit:
             return "error", None, {"error": "no systemd_unit configured for systemd check"}
@@ -1570,6 +1614,17 @@ class SysAdminAgent(BaseAgent):
                     return "degraded", elapsed_ms, {
                         **status_info, "reason": "unit still activating"
                     }
+                if svc.updated_by and inspect_timer:
+                    if await self._updater_running(svc):
+                        return "degraded", elapsed_ms, {
+                            **status_info,
+                            "reason": f"stopped while {svc.updated_by} runs",
+                            "updated_by": svc.updated_by,
+                        }
+                    if reread:
+                        return await self._check_systemd(
+                            svc, inspect_timer=inspect_timer, reread=False
+                        )
                 return "critical", elapsed_ms, status_info
 
             # The timer is armed, which settles the *schedule* and says
@@ -1772,16 +1827,24 @@ class SysAdminAgent(BaseAgent):
             stops = self._arbitration or _NO_ARBITRATION
             arbitrated = stops.stopped(svc.systemd_unit)
             already_restarted = service_name in self._restarted
-
-            # Auto-restart if enabled and threshold met, once per outage
-            if (
+            restart_due = (
                 svc.auto_restart
                 and svc.controllable
                 and svc.systemd_unit
                 and not arbitrated
                 and not already_restarted
                 and self._failure_counts[service_name] >= svc.auto_restart_after_checks
-            ):
+            )
+            # The update window (docs/design/services.md): a restart of
+            # ours while the declared updater runs could stop the
+            # migration its own restart is running. Held, not spent: the
+            # count keeps rising, nothing enters `_restarted`, and the
+            # first poll after the updater finishes restarts a unit that
+            # is still down.
+            held_by_updater = bool(restart_due) and await self._updater_running(svc)
+
+            # Auto-restart if enabled and threshold met, once per outage
+            if restart_due and not held_by_updater and svc.systemd_unit:
                 logger.info(
                     "auto_restart triggered for %s after %d consecutive failures",
                     service_name,
@@ -1871,6 +1934,11 @@ class SysAdminAgent(BaseAgent):
                     " — still down after its automatic restart, which is not "
                     "tried again until it is next healthy"
                 )
+            if held_by_updater:
+                message += (
+                    f" — its automatic restart is held while {svc.updated_by} runs"
+                )
+                details = {**details, "restart_held_by": svc.updated_by}
             if arbitrated:
                 message += (
                     " — stopped by the estate's arbiter under lease "
