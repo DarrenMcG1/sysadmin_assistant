@@ -14,7 +14,7 @@
 
 Session 526's row, built in `a034dd5` and `86aa0e6`.
 
-- [ ] **Teach the `SNAG-ESTATE-006` probe's stand-in session the
+- [x] **Teach the `SNAG-ESTATE-006` probe's stand-in session the
       audit route's third column.** `AUDIT_CODE_PROBE` in
       `sysadmin/snag_claims.py` answers `("id", "started_at")` and
       raises on anything else; the estate's `_streak_starts` now asks
@@ -26,42 +26,13 @@ Session 526's row, built in `a034dd5` and `86aa0e6`.
       Done when the entry reads a verdict again and a test pins the
       stand-in against the route's current query. Default meanwhile:
       the entry stays unmeasured, as it has been since that commit.
-
-## Session 526: the sixth work after the freeze, picked (2026-12-14)
-
-Picked by the owner from four options
-(`docs/conventions/leans/2026-12-14-sixth-work-after-the-freeze.md`),
-Session 470's row below.
-
-- [x] **Repoint the three readers of estate-manager's work folder at
-      its live folder** (Session 470's row, which this row discharges):
-      `ESTATE_SERVICE` and `ESTATE_PYTHON` in `sysadmin/snag_claims.py`,
-      `ESTATE_AUDIT_CONFIG` and `ESTATE_AUDIT_YAML` in
-      `tests/test_unit_ports.py`, `ESTATE_TREE` in
-      `tests/test_estate_port_join_live.py`.
-      - **Measure first**: the live folder's path and layout (it is what
-        `estate-manager-api` runs from; read its unit's
-        `WorkingDirectory`), that each of the five targets exists there,
-        and whether any other reader names the work folder (sweep for
-        `projects/estate-manager` across `sysadmin/`, `tests/` and
-        `scripts/`, not only these three files).
-      - **Done when**: the five constants name the live folder, the
-        suite and `snag_claims` re-measure green against it, and the
-        Session 470 row is ticked.
-      - **Merge**: read estate-manager's
-        `docs/conventions/enforced-paths.yaml` before merging; if one
-        of the three files is on it, the pull request waits on the
-        owner.
-      - **Done 2026-12-14** (Session 527, `a034dd5`): the five name
-        `~/.local/share/estate-manager-live`. The sweep found two more,
-        `ESTATE_ROOT` in `tests/test_snag_claims.py` and `ESTATE_TREE`
-        in `tests/test_estate_docs_notice.py`, repointed in `86aa0e6`.
-        Left on purpose: journal specimens, dated capture comments and
-        the guide link in `sysadmin/core/config.py`, which read no
-        code. 528 passed, 0 skipped, before and after; `snag_claims`
-        gives the same verdicts either side but exits 2 both times, on
-        the probe logged under Session 527. None of the files is on
-        `enforced-paths.yaml`.
+      - **Done 2026-12-14** (Session 528, `2fe1553`): the stand-in
+        answers the three-column query and the two-column answer went;
+        the entry reads `ok ... still holds`. The stub follows the live
+        shape, and a box test drives the probe at the live folder, red
+        on the old probe and green on the new. `snag_claims` still exits
+        2, on its two coverage lines (20 of 40 open entries carry no
+        check, 6 declare no disposition), not on this entry.
 
 ## Session 525: the Alfred update window, built (2026-12-14)
 
@@ -163,25 +134,6 @@ move itself is the question-23 row under Session 459.
       swept: box tests that read rows the daemon wrote (stored unit
       sweeps, `agent_runs`, the journal), which fail the same way before
       a merge.*
-
-## Session 470: estate_service installed from the live folder (2026-11-27)
-
-Opened on estate message `e2d363cf-7e9c-4b87-9ecd-dacd62847d95`
-(estate-manager, 2026-11-26), which answered Session 469's open task:
-the live folder's service tree is safe to install from. Code in `501d2d7`.
-
-- [x] **Three readers still name estate-manager's work folder by path**,
-      so "one commit" holds for imports only: `ESTATE_SERVICE` and
-      `ESTATE_PYTHON` in `sysadmin/snag_claims.py` (claims re-measured
-      with their interpreter), `ESTATE_AUDIT_CONFIG` and
-      `ESTATE_AUDIT_YAML` in `tests/test_unit_ports.py`, and
-      `ESTATE_TREE` in `tests/test_estate_port_join_live.py`. The work
-      folder was 2 commits ahead of origin/main on 2026-11-27. Default
-      meanwhile: they stay, because repointing them is a second change
-      the message did not ask for, and the freeze builds a known issue
-      only when it bites. The live folder does hold a `service/.venv`,
-      so `ESTATE_PYTHON` has a target there. **Picked by the owner on
-      2026-12-14** (Session 526); the build is its row above.
 
 ## Session 468: self-restart-three merged and live (2026-11-26)
 

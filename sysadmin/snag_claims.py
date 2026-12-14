@@ -4733,7 +4733,12 @@ AUDIT_SURFACE = "audit_findings"
 #: on call order.  Order-based dispatch answers a *reordered* route
 #: wrongly and silently; this raises, which :func:`run_check` reports as
 #: ``unknown`` — rule 5, and the direction that matters when the thing
-#: being driven belongs to somebody else.
+#: being driven belongs to somebody else.  It did so on 2026-11-18, when
+#: their ``_streak_starts`` began asking for each run's ``check_summary``
+#: as a third column so that an errored check keeps a streak; the probe
+#: read ``unknown`` until Session 528 taught it the new shape, and the
+#: two-column answer went rather than staying beside it, because the only
+#: estate it reads is the live folder, which asks for three.
 #:
 #: **Nothing private is touched.**  ``findings``, ``Finding``,
 #: ``AuditFinding`` and ``AuditRun`` are theirs and public; ``_run_payload``
@@ -4813,8 +4818,8 @@ class Session:
             return Answer([self._run])
         if asked == ("AuditFinding",):
             return Answer([self._finding])
-        if asked == ("id", "started_at"):
-            return Answer([(self._run.id, self._run.started_at)])
+        if asked == ("id", "started_at", "check_summary"):
+            return Answer([(self._run.id, self._run.started_at, self._run.check_summary)])
         if asked == ("fingerprint", "run_id"):
             return Answer([(self._finding.fingerprint, self._run.id)])
         raise RuntimeError("the audit route asked for " + repr(asked))
