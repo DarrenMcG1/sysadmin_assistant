@@ -1,8 +1,8 @@
-# Handoff — 2026-12-13 (Session 523)
+# Handoff — 2026-12-14 (Session 524)
 
 ## Next action
 
-Pick with the owner the next post-freeze work from the open snags, tasks.md's rows and ideas.md's v2 list. *(For: owner, ~15 min)*
+Build the Alfred update window, measuring first which timers Alfred's live update stops: the row under Session 524 in tasks.md. *(For: session)*
 
 ## Scheduled action
 
@@ -18,6 +18,8 @@ Pick with the owner the next post-freeze work from the open snags, tasks.md's ro
   held up (`docs/conventions/option-trial.md`, the fifth row).
 - 2027-01-13: ask the owner whether the duplicate group count pick
   held up (`docs/conventions/option-trial.md`, the sixth row).
+- 2027-01-14: ask the owner whether the Alfred update window pick
+  held up (`docs/conventions/option-trial.md`, the seventh row).
 - 2026-12-20: read the journal for Steam's lines since the corrected
   drop-in went in (`docs/roadmap/tasks.md`, the open row under
   Session 512).
@@ -27,6 +29,37 @@ Pick with the owner the next post-freeze work from the open snags, tasks.md's ro
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 524: the Alfred update window, picked
+
+The handoff's Next action. Put four options to the owner unmarked, the
+lean written and committed first (`fc0870f`), its place drawn with
+`shuf`: the Alfred update window (v2), estate-manager's work-folder
+paths (Session 470's row), three more cut counts (`SNAG-FILES-005`),
+and the deploy line after a branch hop (`SNAG-SYSD-013`).
+
+- Left out by Session 522's rule, offered twice and not picked:
+  `SNAG-TEST-023` (three times) and `SNAG-SVC-009` (twice, and in a
+  bundle once); the question said so. Audit J's old items stayed off
+  the slate for the 2027-02-01 reading.
+- Lean: three more cut counts, at 3 of 4. Pick: the Alfred update
+  window, at 1, reason "Alfred matters most". Disagree; the seventh row
+  of `docs/conventions/option-trial.md`.
+- The build is the row under Session 524 in `tasks.md`; it measures
+  first which timers Alfred's live update stops, from the script in the
+  live folder, because Session 476's three are twelve days old.
+- Session 522's ticked row removed from `tasks.md` (git keeps it,
+  `c509c45`).
+- Estate message `1242c2d2-4f08-47e7-b402-4cadca65b037` (ours, to
+  Alfred, the duplicate count's step): closed by Alfred 2026-12-14
+  08:35 UTC, "Read; nothing owed": no Alfred code reads
+  `duplicate_groups`, only recorded fixtures and a key list in their
+  `docs/external/briefing_producers.md`. No task logged there; nothing
+  to tick here.
+- Estate messages `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
+- Seen, not worked: `High disk usage on /` open since 2026-12-12 at
+  84% (256 GB free).
 
 ## Session 523: the duplicate group count built, merged, SNAG-FILES-004 closed
 
@@ -461,38 +494,3 @@ from `main` at `a44bbc1`.
   folder's update, started by hand, synced its venv and restarted the
   daemon at 17:18:48; STATUS.md's Deploy paragraph says so (pull request
   #45), and estate message `2b4bba67` is marked done.
-
-## Session 508: `llama-server degraded` follows Deadlock
-
-The handoff's Next action. On branch `session-508-llama-evictions` cut
-from `main` at `8b8f7d7`. Docs only.
-
-- **The finding**: all 10 eviction rows since `game_spans` began on
-  2026-11-12 opened while Deadlock was running, measured by joining
-  each row's `created_at` to the spans covering it with no margin; the
-  11th row since then (01:09 on 2026-11-23) was a GPU context older
-  than a reset. The row closes on its own; STATUS.md's Alerts block
-  now has a paragraph saying so, written as the boot rows' paragraph
-  is. Rejected declaring the title flapping: that only sets an open row
-  aside from the count, and the row is closed now.
-- **Two concerns found and logged, not worked**, as Session 508's rows
-  in `tasks.md`: a `critical` row for this repository's scheduled
-  session, whose clone failed `uv sync` because `pyproject.toml` names
-  estate-lib by a path relative to a folder two levels under the home
-  folder; and estate message `9e11dc47` from alfred-glance, `/` full at
-  11:05, with this repository's own readings of the morning added.
-  The message is closed, its note naming the task.
-- **The inbox emptied, at the owner's ask.** Estate-manager's
-  `2b4bba67`, the same `uv sync` failure seen from the launcher, is
-  cited in that task row with what it adds, and closed. The three
-  for-information messages were read and closed rather than logged as
-  tasks, since they ask nothing: `07b41c2f` (the scan runs on each
-  commit; a `purge:` error is the 04:30 snapshot purge failing),
-  `671e2471` (a `timed` run kind, which our judge prints as it prints
-  any other) and `69d16d11` (`freeze.lifted`; its window closed when
-  the daemon restarted at 19:54 on 2026-12-11, after the merge at 11:17).
-- **The claims check still reads `no`** on alerts and open titles,
-  for the critical row; it is the Next action.
-- Ticked Session 507's second row; removed Session 504's, ticked by
-  Session 507. Sessions 496 to 492 deleted from this file to keep it
-  under 500 lines; they are in git at `8b8f7d7`.

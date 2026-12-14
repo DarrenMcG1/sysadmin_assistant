@@ -4,48 +4,53 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-13
+> **Last Updated**: 2026-12-14
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
 ---
+
+## Session 524: the Alfred update window, picked (2026-12-14)
+
+Picked by the owner from four options
+(`docs/conventions/leans/2026-12-14-fifth-work-after-the-freeze.md`),
+the v2 line in `ideas.md`. The judgement it builds on is Session 476's
+two readings, readable at `51ae4b1` in this file.
+
+- [ ] **Build the Alfred update window: while `alfred-live.service` is
+      active, an inactive Alfred timer it stopped is not read as an
+      outage, and `auto_restart` on `alfred` holds.** Today an inactive
+      timer reads `critical` at once (the `is_active` branch of the
+      systemd check in `sysadmin/monitor/agent.py`), so a poll landing
+      in a backend deploy can open up to three criticals; the restart
+      (3 failed polls, `sysadmin/monitor/services.py`) can meet only a
+      failed deploy.
+      - **Measure first**: which timers Alfred's live-update script
+        stops today (Session 476 read three: `alfred-evaluate.timer`,
+        `alfred-evaluate-frequent.timer`, `alfred-career-mail.timer`;
+        read the script in `~/.local/share/alfred-live`, not the count
+        above); how many deploys since 2026-12-02 opened a critical on
+        one of them (`sysadmin.alerts`); and whether the hold belongs
+        on a `services.yaml` declaration (the idea says "a declared
+        updater"), so estate-manager's live timer could use it too.
+      - **Done when**: a test drives an inactive Alfred timer while the
+        updater is active and gets no critical, and the same timer with
+        the updater inactive still reads critical; a test holds the
+        restart while the updater is active; the reasoning is in the
+        matching `docs/design/` file.
+      - **Merge**: waits on the owner if the change touches
+        `sysadmin/monitor/systemd.py`, `sysadmin/units/**` or another
+        path on estate-manager's `docs/conventions/enforced-paths.yaml`.
+      - **Residue Session 476 kept**: holding our restart closes only
+        one order of the restart/retry race, and nothing enforces that
+        a future Alfred migration is safe to interrupt; say what the
+        build leaves.
 
 ## Session 523: three more count columns cut before counting (2026-12-13)
 
 - [ ] **`SNAG-FILES-005`**: `empty_dirs_count`, `similar_folders_count`
       and `stale_files_count` store the length of a cut list. A second
       concern found while building `SNAG-FILES-004`; not picked.
-
-## Session 522: the duplicate group count, picked (2026-12-13)
-
-Picked by the owner from four options
-(`docs/conventions/leans/2026-12-13-fourth-work-after-the-freeze.md`).
-
-- [x] **Build `SNAG-FILES-004`: the audit row stores the untruncated
-      duplicate group count.** `_scan` in `sysadmin/files/agent.py`
-      returns `duplicates[:200]`, and `_execute` stores
-      `len(findings["duplicates"])`, so every row reads 200 (24,378 true
-      groups on 2026-12-13). The snag's fix option: return the full
-      count beside the list and store that.
-      - **Measure first**: every reader of `duplicate_groups_count`
-        (`recommendations.py`, `review.py`, `router.py`, and the
-        `total_findings` sum in `agent.py`, which would jump by about
-        24,000 and is the run's `findings_count`); say for each whether
-        the larger figure is what it wants.
-      - **Done when**: a test drives more than 200 true groups through
-        the scan and stores the full count; the first live scan after
-        the merge is set beside 200; `docs/design/files.md` says why.
-      - **Merge waits on the owner**: `sysadmin/files/**` is on
-        estate-manager's `docs/conventions/enforced-paths.yaml`.
-      - **Built 2026-12-13 by Session 523** in `896b20c`, on branch
-        `session-523-duplicate-group-count`: every reader measured and
-        wanting the full figure; four tests drive 201 groups through
-        `_execute`, two red at 200 on the old line; the reasoning is in
-        `docs/design/files.md`. Driven from the branch: 200 listed,
-        24,269 counted. **Left**: after the owner merges, read the first
-        live scan's `duplicate_groups_count` beside 200, then close
-        `SNAG-FILES-004`. **Done**: merged as `a049db0`; the 22:03:33
-        scan stored 24,269 against 200; snag closed.
 
 ## Session 512: the Steam drop-in, corrected and checked (2026-12-13)
 
