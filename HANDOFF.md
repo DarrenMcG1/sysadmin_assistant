@@ -65,6 +65,13 @@ The handoff's Next action, Session 529's row in `tasks.md`.
 - Driven live: the trigger read `@1797280204`, and the predicate matched
   none of the route's 203 rows over the whole history.
 - Session 483's row ticked with Session 529's: its last limb was this.
+- Merged as pull request #73 (`a5c402c`); the live update by hand
+  restarted the daemon onto it at 22:49:33, and STATUS's deploy line and
+  test count (4912) moved in a docs pull request after it.
+- Seen at that preflight, not this session's: `Estate scan could not
+  reach sources` (warning) opened 22:01:19, before this code went live,
+  so STATUS's Alerts paragraph reads 7 against its 6. Left for a later
+  sitting.
 - Estate messages `8223d8b2` and `91fc535c` still open, for
   information, not logged.
 
