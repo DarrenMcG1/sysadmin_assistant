@@ -1938,7 +1938,12 @@ class SysAdminAgent(BaseAgent):
                 message += (
                     f" — its automatic restart is held while {svc.updated_by} runs"
                 )
-                details = {**details, "restart_held_by": svc.updated_by}
+            # On every row of the family, `None` when nothing was held,
+            # by the rule for `ALERT_KIND_DETAIL` below.
+            details = {
+                **details,
+                "restart_held_by": svc.updated_by if held_by_updater else None,
+            }
             if arbitrated:
                 message += (
                     " — stopped by the estate's arbiter under lease "

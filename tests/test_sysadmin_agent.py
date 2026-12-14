@@ -978,12 +978,14 @@ class TestRestartHeldByUpdater:
     ):
         fake = _units({"updater.service": _UPDATING})
         with (
-            patch.object(agent, "raise_alert", new_callable=AsyncMock),
+            patch.object(agent, "raise_alert", new_callable=AsyncMock) as ra,
             patch("sysadmin.monitor.agent.get_unit_status", side_effect=fake),
         ):
             await agent._handle_status(mock_session, backend, "critical", {})
 
         assert fake.calls == []
+        # The key is on every row of the family; the value carries the news.
+        assert ra.call_args.kwargs["details"]["restart_held_by"] is None
 
 
 class TestUpdatedByDeclaration:
