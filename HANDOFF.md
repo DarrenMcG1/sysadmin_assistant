@@ -1,8 +1,8 @@
-# Handoff — 2026-12-14 (Session 524)
+# Handoff — 2026-12-14 (Session 525)
 
 ## Next action
 
-Build the Alfred update window, measuring first which timers Alfred's live update stops: the row under Session 524 in tasks.md. *(For: session)*
+Pick with the owner the next post-freeze work from the open snags, tasks.md's rows and ideas.md's v2 list. *(For: owner, ~15 min)*
 
 ## Scheduled action
 
@@ -20,6 +20,8 @@ Build the Alfred update window, measuring first which timers Alfred's live updat
   held up (`docs/conventions/option-trial.md`, the sixth row).
 - 2027-01-14: ask the owner whether the Alfred update window pick
   held up (`docs/conventions/option-trial.md`, the seventh row).
+- 2027-01-14: ask the owner whether the Alfred update window signal
+  pick held up (`docs/conventions/option-trial.md`, the eighth row).
 - 2026-12-20: read the journal for Steam's lines since the corrected
   drop-in went in (`docs/roadmap/tasks.md`, the open row under
   Session 512).
@@ -29,6 +31,40 @@ Build the Alfred update window, measuring first which timers Alfred's live updat
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 525: the Alfred update window, built
+
+The handoff's Next action, Session 524's row in `tasks.md`.
+
+- Measured first: Alfred's `live-update` (live folder `85c17f7f`) still
+  pauses the same three timers. Since 2026-12-05 03:34 (the journal's
+  start) `alfred-evaluate.timer` stopped 27 times: 3 at shutdown, 24 by
+  `live-update`, of which `alfred-live.service`'s journal shows 1. The
+  other 23 were by-hand runs, which Alfred's `CLAUDE.md` asks for after
+  a merge. The one incident since 2026-12-02, three criticals at
+  2026-12-12 15:24:47, was by hand, so the row's signal would have
+  caught none of it.
+- Put to the owner unmarked, lean committed first (`abaf5a9`), place
+  drawn with `shuf`: the script's lock file, re-read before critical,
+  Alfred deploys through the unit, the unit only. Lean: the lock file,
+  at 1. Pick: Alfred deploys through the unit, at 3, reason "One deploy
+  path". Disagree; the eighth row of `docs/conventions/option-trial.md`.
+- Filed at Alfred: `1900f73d-829e-43e5-bc88-bf541480e60b`, asking its
+  sessions to deploy by `systemctl --user start alfred-live.service`.
+  The hold was built now rather than after their answer, because the
+  code does not depend on it.
+- Built (`2492508`): `updated_by` on `ServiceEntry`, refused at load
+  where nothing reads it; an inactive timer reads `degraded` while the
+  updater is `activating`, with one re-read when it is idle; the
+  restart held, not spent. Declared on `alfred`, `alfred-frontend` (its
+  rebuild runs up to 600 s, a second entry the row did not name) and
+  the three timers. 11 tests; 4 go red with the hold and the re-read
+  mutated off.
+- Rejected: keying on `active` (a `RemainAfterExit` oneshot would hold
+  for ever) and `skipped` for the excuse (never escalates if a run
+  hangs).
+- Session 524's row ticked; remove it next closing commit. A follow-up
+  row under Session 525 waits on Alfred's close note.
 
 ## Session 524: the Alfred update window, picked
 

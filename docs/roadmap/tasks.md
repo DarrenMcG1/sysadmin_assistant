@@ -10,6 +10,26 @@
 
 ---
 
+## Session 525: the Alfred update window, built (2026-12-14)
+
+The measurement Session 524's row asked for: the script still pauses
+the same three timers; 23 of 24 pauses since 2026-12-05 were by-hand
+`live-update` runs, among them the one incident (three criticals,
+2026-12-12 15:24:47). The owner picked that Alfred deploy through the
+unit (`docs/conventions/leans/2026-12-14-alfred-update-window-signal.md`);
+asked as estate message `1900f73d-829e-43e5-bc88-bf541480e60b`.
+
+- [ ] **When Alfred closes `1900f73d`, read the first deploy through
+      the unit.** Trigger: the message's close note, or Alfred's
+      `CLAUDE.md` naming `systemctl --user start alfred-live.service`.
+      Then `journalctl --user -u alfred-live.service | grep PAUSED`
+      shows by-hand deploys gone, and a poll inside a pause reads
+      `degraded` with reason "stopped while alfred-live.service runs"
+      in `sysadmin.service_health` rather than a `critical` in
+      `sysadmin.alerts`. Default meanwhile: a by-hand deploy behaves as
+      before; the chance a poll lands in a pause is about 2 % a deploy
+      (6 s of 300).
+
 ## Session 524: the Alfred update window, picked (2026-12-14)
 
 Picked by the owner from four options
@@ -17,9 +37,12 @@ Picked by the owner from four options
 the v2 line in `ideas.md`. The judgement it builds on is Session 476's
 two readings, readable at `51ae4b1` in this file.
 
-- [ ] **Build the Alfred update window: while `alfred-live.service` is
+- [x] **Build the Alfred update window: while `alfred-live.service` is
       active, an inactive Alfred timer it stopped is not read as an
-      outage, and `auto_restart` on `alfred` holds.** Today an inactive
+      outage, and `auto_restart` on `alfred` holds.** Done 2026-12-14,
+      Session 525, `2492508`: `updated_by` in `services.yaml`, the
+      reasoning in `docs/design/services.md`, *The update window*. The
+      measurement changed the signal question; see Session 525 below. Today an inactive
       timer reads `critical` at once (the `is_active` branch of the
       systemd check in `sysadmin/monitor/agent.py`), so a poll landing
       in a backend deploy can open up to three criticals; the restart
