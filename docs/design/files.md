@@ -460,3 +460,16 @@ same equality on a fixture tree. No reader outside this repository
 computes from `/api/files/actions` (swept: Alfred, alfred-glance,
 planning-manager, estate-manager, project-manager), so no filing.
 
+**Rendered** from the stored audit with the live reachable figures, the
+item moves from second to fourth in the list, below misplaced files
+(18,877) and downloads (11,583): the 0 MB tier ranks by `item_count`,
+which is now what the clean can act on. That is intended. Two things are left:
+
+- When the clean reaches nothing, as after it has run, the item reads
+  "Deduplicate 0 groups" and still names the clean as its action
+  (`SNAG-FILES-012`).
+- The weekly review prints the scan's count among its counts
+  ("24354 groups of duplicate files") and the item's title among its
+  top actions ("Deduplicate 7941 groups"), with no line saying why
+  they differ; the detail that says so is not in the review.
+

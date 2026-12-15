@@ -33,6 +33,11 @@
   - **Why it is left**: a second concern for Session 535, whose row named Wine prefixes and game folders only. Nothing runs the clean without `confirm: true`.
   - **Fix options**: add `fvm` to `DUPLICATE_SKIP_DIR_NAMES`; or skip any directory whose name ends in `.git`; or both.
 
+- [P4] SNAG-FILES-012: **the duplicates item reads "Deduplicate 0 groups" when the clean reaches nothing** (2026-12-15, opened by Session 538 while rendering `SNAG-FILES-011`'s fix, not worked)
+  - **Symptom**: with `duplicates_reachable` at zero, as after the clean has run, the item's title is "Deduplicate 0 groups of identical files", its detail "The clean reaches 0 redundant copies in 0 groups, holding 0 MB", and its action still `POST /api/files/clean/duplicates`. Rendered from the stored audit with zeros put in; no live scan has produced it yet.
+  - **Why it is left**: a second concern for Session 538, whose row asked that the title state the reachable count, which this does. The item sits last in the list at 0 items.
+  - **Fix options**: drop the item when the clean reaches nothing, leaving the scan's figures to `/api/files/duplicates`; or keep it with a title naming where the copies lie and no clean in its action.
+
 - [P4] SNAG-FILES-011: **the scan counts and sizes duplicate groups the clean can never reach** (2026-12-15, opened by Session 535, not worked)
   - **Symptom**: "Deduplicate 24347 groups" and its detail's "at least 5.8 GB" are the scan's figures, which walk `~/projects`, Wine prefixes and game folders. The clean enters none of them: on 2026-12-15, 4,830.7 of the stored 5,974.6 MB lay wholly under `~/projects`, and the clean reaches 9,980 copies holding 350.0 MB. The item is priced at 0 MB since `SNAG-FILES-009`, and its detail says the clean reaches only part, so no total is wrong; the count and the size still overstate what the clean does.
   - **Why it is left**: a second concern for Session 535. The scan reads the organiser config while the projects root is a top-level key, so the scan would need the clean's exclusions handed to it.

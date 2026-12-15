@@ -2,7 +2,7 @@
 
 ## Next action
 
-After branch session-538-reachable-duplicates merges, run POST /api/files/scan, read the duplicates item live, and tick Session 537's row. *(For: session)*
+After pull request #85 merges, run POST /api/files/scan, read the duplicates item live, and tick Session 537's row. *(For: session)*
 
 ## Scheduled action
 
@@ -61,8 +61,16 @@ The handoff's Next action, Session 537's row in `tasks.md`.
 - Built on `session-538-reachable-duplicates`: `b69c1d2` (the scan; the
   clean's pruning rule moved to `agent.py`) and `3a7f3dd` (the item).
   The live scan matched the dry run in all three figures; the title
-  test failed against the old code. Left open for the owner's merge,
-  because `sysadmin/files/**` is an enforced path.
+  test failed against the old code. Pull request #85, left open for the
+  owner's merge, because `sysadmin/files/**` is an enforced path.
+- The first push was refused on the pin of `projects_root`'s readers:
+  the scan is an eighth. `c94beb6` moves the pin, and `8f05683` says so
+  in `CLAUDE.md`.
+- Rendered after: the item falls from second to fourth, ranked by what
+  the clean reaches. Found and left: `SNAG-FILES-012` (the item at zero
+  reads "Deduplicate 0 groups"), and the weekly review prints 24,354
+  and 7,941 with no line between them (`docs/design/files.md`).
+- Ended at 22:40, past the owner's 22:00 bedtime.
 - After the merge the stored audit predates the key, so the item keeps
   its old wording until the next scan (every 24 hours) or a
   `POST /api/files/scan`.
