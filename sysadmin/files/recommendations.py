@@ -6,8 +6,11 @@ currency is **reclaimable megabytes** rather than recoverable points.
 That is a more honest unit — it is directly measurable — but it only
 applies to the findings that actually free space.
 
-Three finding types free space when acted on: duplicate groups, old
-downloads and stale caches.  The rest are *tidiness*: moving a misplaced
+Three finding types are priced at what they hold: duplicate groups,
+stale caches and rebuildable dependency directories.  Old downloads are
+priced at 0.0 MB since 2026-12-15, the size in ``detail``: the clean moves
+them to the Trash or an archive on the same disk, which frees nothing
+until the Trash is emptied (SNAG-FILES-008).  The rest are *tidiness*: moving a misplaced
 file or merging similar folders reclaims nothing (an empty directory
 is counted by the audit and given no recommendation).  Those carry
 ``reclaimable_mb = 0.0`` and are ranked by ``item_count`` beneath
@@ -211,25 +214,37 @@ def _space_recommendations(
 
     downloads = _as_list(findings.get("old_downloads"))
     if downloads:
-        reclaim = sum(_number(d.get("size_mb")) for d in downloads)
+        held = sum(_number(d.get("size_mb")) for d in downloads)
         total = _true_count(counts, "old_downloads", len(downloads))
         missing = _sizes_missing(downloads, "size_mb")
+        # Priced at 0 MB: neither mode of the clean takes a byte off the
+        # disk.  ``archive`` moves the files to a folder under the scan
+        # root, and ``trash`` renames them into the freedesktop trash,
+        # which takes only files on its own filesystem; ``force_delete``
+        # unlinks a file only when the trash cannot take it.  Counting
+        # the held size put 11,934 MB into the total on 2026-12-15 that
+        # the clean could not free (SNAG-FILES-008).  The size stays in
+        # the detail, beside the step that does free it.
         recs.append(FileRecommendationInfo(
             kind="downloads",
             title=f"Clear {total} stale downloads",
             detail=(
                 f"Untouched for over {agent_config.downloads_stale_days} days, "
-                f"holding {_size_phrase(reclaim, total, len(downloads), missing)}."
+                f"holding {_size_phrase(held, total, len(downloads), missing)}."
                 + _truncation_note(
                     total, len(downloads), "downloads", sorted_by_size=not missing
                 )
                 + _sizing_caveat(missing)
+                + " Clearing them moves them to the Trash or the archive "
+                "folder, both on the same disk, so the space is freed only "
+                "when the Trash is emptied or the archive is moved off it."
             ),
-            reclaimable_mb=round(reclaim, 1),
+            reclaimable_mb=0.0,
             item_count=total,
             action=(
                 "POST /api/files/clean/downloads "
-                "(dry run; add confirm: true to execute)"
+                "(dry run; add confirm: true to execute), "
+                "then empty the Trash to free the space"
             ),
         ))
 

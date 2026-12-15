@@ -6,9 +6,11 @@ rule the real home directory is never touched; nothing here even walks a
 ``tmp_path``, because the module reads stored findings rather than disk.
 
 The arithmetic that matters is the *currency split*: only duplicates,
-old downloads, stale caches and rebuildable dependency directories free
-space.  Everything else must price at 0.0 MB, or the endpoint would
-promise reclaims that acting on it cannot deliver.
+stale caches and rebuildable dependency directories are priced.  Old
+downloads price at 0.0 MB since 2026-12-15 (SNAG-FILES-008), because the
+clean moves them to the Trash on the same disk.  Everything else must
+price at 0.0 MB, or the endpoint would promise reclaims that acting on
+it cannot deliver.
 """
 
 from __future__ import annotations
@@ -60,18 +62,32 @@ class TestSpaceCurrency:
         assert "3 redundant copies" in rec.detail
         assert "clean/duplicates" in rec.action
 
-    def test_old_downloads_sum_their_sizes(self, agent_config):
+    def test_old_downloads_free_nothing_until_the_trash_is_emptied(self, agent_config):
+        """SNAG-FILES-008: both modes of the clean keep the bytes on the disk.
+
+        ``archive`` moves the files to a folder under the scan root and
+        ``trash`` renames them into the freedesktop trash, which accepts
+        only files on its own filesystem; ``force_delete`` unlinks a file
+        only when the trash cannot take it.  So the clean itself frees
+        nothing, and the item says what does rather than pricing it.
+        """
         findings = {
             "old_downloads": [
                 {"path": "/home/u/Downloads/a.iso", "days_old": 90, "size_mb": 700.0},
                 {"path": "/home/u/Downloads/b.zip", "days_old": 45, "size_mb": 12.5},
             ]
         }
-        rec = _by_kind(recommendations_for_audit(findings, agent_config))["downloads"]
+        recs = recommendations_for_audit(findings, agent_config)
+        rec = _by_kind(recs)["downloads"]
 
-        assert rec.reclaimable_mb == pytest.approx(712.5)
+        assert rec.reclaimable_mb == 0.0
+        assert total_reclaimable_mb(recs) == 0.0
         assert rec.item_count == 2
         assert str(agent_config.downloads_stale_days) in rec.detail
+        # The size is still told, with the step that frees it.
+        assert "712 MB" in rec.detail
+        assert "Trash is emptied" in rec.detail
+        assert "Trash" in rec.action
 
     def test_stale_caches_and_rebuildable_dirs_are_separate_items(self, agent_config):
         """Neither has an executor since finding H1 removed the cache clean."""
@@ -245,12 +261,16 @@ class TestDiskRiskRanking:
     def test_no_projection_degrades_to_megabytes_descending(self, agent_config):
         findings = {
             "duplicates": _duplicates((100.0, 2)),
-            "old_downloads": [{"path": "/d/a", "days_old": 60, "size_mb": 900.0}],
+            "stale_project_dirs": [
+                {"path": "/p/a/target", "size_mb": 900.0, "type": "target"}
+            ],
             "similar_folders": [["/home/u/Docs", "/home/u/docs"]],
         }
         recs = recommendations_for_audit(findings, agent_config, None)
 
-        assert [r.kind for r in recs] == ["downloads", "duplicates", "similar_folders"]
+        assert [r.kind for r in recs] == [
+            "rebuildable_dirs", "duplicates", "similar_folders"
+        ]
 
 
 class TestTruncatedFindings:
@@ -330,8 +350,10 @@ class TestTruncatedFindings:
         )["downloads"]
 
         assert rec.item_count == 11400
-        assert rec.reclaimable_mb == pytest.approx(1000.0)
-        assert "at least" in rec.detail
+        # Downloads price at 0 MB (SNAG-FILES-008); the held size in the
+        # detail is what carries the floor.
+        assert rec.reclaimable_mb == 0.0
+        assert "at least 1000 MB" in rec.detail
 
     def test_untruncated_findings_claim_no_lower_bound(self, agent_config):
         findings = {
@@ -450,5 +472,5 @@ class TestTolerantParsing:
         }
         rec = _by_kind(recommendations_for_audit(findings, agent_config))["downloads"]
 
-        assert rec.reclaimable_mb == pytest.approx(10.0)
+        assert "holding 10 MB." in rec.detail
         assert rec.item_count == 2
