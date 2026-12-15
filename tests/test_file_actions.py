@@ -659,14 +659,18 @@ class TestDuplicateCleanup:
         assert plan.truncated is True
         assert sorted(o.size_bytes for o in plan.operations) == [50 * 1024, 60 * 1024]
 
-    def test_wine_prefixes_and_game_folders_are_not_entered(self, tmp_path, organiser):
-        content = b"installed" * 400
-        make_file(tmp_path / "Games" / "bnet" / "drive_c" / "windows" / "a.dll", content)
-        make_file(tmp_path / "Games" / "bnet" / "drive_c" / "Installer" / "a.dll", content)
-        make_file(tmp_path / ".wine" / "drive_c" / "x" / "a.dll", content)
-        make_file(tmp_path / "prefix" / "drive_c" / "x" / "b.dll", content)
-        make_file(tmp_path / "Documents" / "Games" / "TA" / "maps.ccx", content)
-        make_file(tmp_path / "Documents" / "Games" / "TA" / "old" / "maps.ccx", content)
+    @pytest.mark.parametrize("pair", [
+        # A Wine prefix outside any game folder, so only drive_c prunes it.
+        ("prefix/drive_c/windows/a.dll", "prefix/drive_c/Installer/a.dll"),
+        ("Documents/Games/TA/maps.ccx", "Documents/Games/TA/old/maps.ccx"),
+        ("projects-old/games/x/data.pak", "projects-old/games/y/data.pak"),
+    ])
+    def test_wine_prefixes_and_game_folders_are_not_entered(
+        self, tmp_path, organiser, pair
+    ):
+        content = pair[0].encode() * 400
+        make_file(tmp_path / pair[0], content, days_old=9)
+        make_file(tmp_path / pair[1], content, days_old=1)
 
         assert plan_duplicate_cleanup(organiser, []).operations == []
 
