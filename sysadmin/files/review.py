@@ -491,7 +491,15 @@ def build_fallback_narrative(data: dict[str, Any]) -> str:
         build_facts_section(data),
     ]
     if actions["risk_count"]:
-        lines.append("A disk threshold crossing is projected — see the risk action.")
+        # The risk item stands for a crossing ahead or one already made;
+        # the sentence follows the projection's state, as its title does.
+        projection = data["disk"].get("projection") or {}
+        if projection.get("state") == "exceeded":
+            lines.append("A disk threshold is already crossed — see the risk action.")
+        else:
+            lines.append(
+                "A disk threshold crossing is projected — see the risk action."
+            )
     for item in actions["top"][:3]:
         lines.append(f"Clear first: {item['title']} — {item['action']}")
     return "\n".join(lines)

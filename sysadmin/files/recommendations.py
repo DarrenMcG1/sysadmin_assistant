@@ -121,6 +121,10 @@ def _disk_risk(
         return None
 
     if projection.state == "exceeded":
+        # The title follows the state: "crosses … soon" on a disk already
+        # past the threshold read as a warning about the future while the
+        # fault stood today (Session 531, 2026-12-15).
+        title = f"Disk already at or past {projection.percent:.0f}%"
         detail = (
             f"Disk usage is already at or past {projection.percent:.0f}%. "
             "Reclaiming space is no longer optional."
@@ -143,6 +147,7 @@ def _disk_risk(
             if days < 1
             else f"about {days:.0f} days away"
         )
+        title = f"Disk crosses {projection.percent:.0f}% soon"
         detail = (
             f"Disk usage is projected to cross {projection.percent:.0f}% "
             f"on {projection.date} — {when}, on the {trend}."
@@ -153,7 +158,7 @@ def _disk_risk(
     return FileRecommendationInfo(
         kind="risk",
         severity="risk",
-        title=f"Disk crosses {projection.percent:.0f}% soon",
+        title=title,
         detail=detail,
         reclaimable_mb=0.0,
         item_count=0,
