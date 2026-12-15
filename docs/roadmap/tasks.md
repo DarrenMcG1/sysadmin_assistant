@@ -30,6 +30,18 @@ The owner picked from four
       Done when the title matches the state and the owner holds the
       list. Deleting stays the owner's. Default meanwhile: the warning
       stays open.
+      **Built 2026-12-15 by Session 531; waiting on the owner's
+      merge.** The account and the list are
+      `docs/review/2026-12-15-disk-what-grew-and-what-to-free.md`. The
+      title fix (`_disk_risk` in `sysadmin/files/recommendations.py`,
+      `test_the_title_follows_the_state`, `d71e888`) also fixes the
+      weekly review digest's "crossing is projected" sentence, the same
+      fault. It touches `sysadmin/files/**`, an enforced path, so its
+      pull request waits on the owner.
+      Trigger to tick: after the merge and `live-update`, `GET
+      /api/files/actions` titles its first action "Disk already at or
+      past 80%" while `disk_forecast.state` reads `exceeded`. Found and
+      left: `SNAG-FILES-006`, `-007` and `-008`.
 
 ---
 

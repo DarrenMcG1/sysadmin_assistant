@@ -219,6 +219,21 @@ class TestDiskRiskRanking:
         assert recs[0].severity == "risk"
         assert "no longer optional" in recs[0].detail
 
+    def test_the_title_follows_the_state(self, agent_config):
+        # 2026-12-15: the live list titled its first action "Disk crosses
+        # 80% soon" while its own forecast read ``exceeded`` at 84 %.
+        exceeded = ThresholdProjection(percent=80.0, state="exceeded")
+        projected = ThresholdProjection(
+            percent=90.0, state="projected", days_from_now=12.0, date="2026-08-18"
+        )
+
+        past = recommendations_for_audit({}, agent_config, exceeded)[0].title
+        ahead = recommendations_for_audit({}, agent_config, projected)[0].title
+
+        assert past == "Disk already at or past 80%"
+        assert "soon" not in past
+        assert ahead == "Disk crosses 90% soon"
+
     def test_a_disk_that_is_not_filling_raises_nothing(self, agent_config):
         projection = ThresholdProjection(percent=90.0, state="not_growing")
         recs = recommendations_for_audit(

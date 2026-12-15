@@ -298,3 +298,24 @@ count columns in its `true_counts` "hold the real totals" is true of
 five of its seven: `empty_dirs` and `similar_folders` are not, and
 `stale_files_count`, which `/status` and `/report/delta` serve, is not
 in that list at all.
+
+## The risk item says which side of the line the disk is on (2026-12-15)
+
+`_disk_risk` in `recommendations.py` raises one item for two states:
+a crossing `projected` within `RISK_HORIZON_DAYS`, and a threshold
+already `exceeded`. Until Session 531 both were titled "Disk crosses
+N% soon", so on 2026-12-15 the action list's first line warned of a
+crossing ahead on a disk at 84 %, past the 80 % it named, while its own
+`disk_forecast.state` read `exceeded`. The title is now chosen with the
+detail: "Disk already at or past N%" for `exceeded` ("at or past",
+because the state includes the threshold itself), "Disk crosses N%
+soon" for `projected`. The weekly review's fallback digest had the same
+fault one level up, saying a crossing "is projected" whenever a risk
+item existed, and now reads the projection's state the same way.
+
+Readers of the title: the route itself, the weekly review's "Clear
+first" lines and its stored `stats.actions.top`. The tray does not
+request `/api/files/actions`. A sweep of
+Alfred, alfred-glance, planning-manager and estate-manager on
+2026-12-15 found none that matches on the title's text; the guide in
+estate-manager lists the route and parses nothing.

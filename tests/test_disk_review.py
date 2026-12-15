@@ -475,6 +475,26 @@ class TestFallback:
         assert "Clear first: Delete 50 rebuildable dependency directories" in text
         assert text == build_fallback_narrative(DATA)
 
+    def test_the_risk_sentence_follows_the_projection_state(self):
+        # 2026-12-15: the digest said a crossing "is projected" on a disk
+        # already at 84 %, past the 80 % line it named.
+        ahead = {**DATA, "actions": {**DATA["actions"], "risk_count": 1}}
+        past = {
+            **ahead,
+            "disk": {
+                **DATA["disk"],
+                "current_percent": 84.0,
+                "projection": {
+                    "percent": 80.0, "state": "exceeded",
+                    "days_from_now": None, "date": None,
+                },
+            },
+        }
+
+        assert "crossing is projected" in build_fallback_narrative(ahead)
+        assert "already crossed" in build_fallback_narrative(past)
+        assert "projected" not in build_fallback_narrative(past)
+
 class TestGenerateReview:
     def _session(self, data):
         session = AsyncMock()
