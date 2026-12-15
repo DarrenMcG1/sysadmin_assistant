@@ -59,3 +59,17 @@ clean frees by about a quarter. Buttons are second only after the
 plans behind them are right; the duplicate plan is the riskiest to
 wire as it stands.
 Lean at: 1 of 3 (the order drawn with shuf).
+
+## As shown and answered (written after asking)
+
+The dialog showed the question and the three options in the order and
+words drafted above.
+
+His pick: 1, Honest reclaim figure.
+His reason, asked before the lean was told: "Been having a few disk
+issues lately so would be nice to be able to free as much as possible".
+Result: agree.
+
+Told after the reason: the build makes the figure accurate, so it
+falls by about 14.5 GB; it frees nothing itself, and freeing stays his
+step from Session 531's list.
