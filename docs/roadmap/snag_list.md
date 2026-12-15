@@ -10,6 +10,21 @@
 
 ## Open Issues
 
+- [P3] SNAG-FILES-006: **the rebuildable-folder action counts a folder and the folders inside it, so its reclaim figure is too high** (2026-12-15, opened by Session 531, found while listing what to free and not worked)
+  - **Symptom**: `GET /api/files/actions` reads 43,309 MB across 50 rebuildable dependency folders. 24 of the 50 stored paths sit inside another stored path, for example `Alfred/desktop/src-tauri/target` and `…/target/debug/build`, so 2,560 MB is counted twice. The true figure for the 50 is about 40.7 GB.
+  - **Why it is left**: a second concern for Session 531, whose concern was the account and the risk title. The owner holds the corrected figure (`docs/review/2026-12-15-disk-what-grew-and-what-to-free.md`).
+  - **Fix options**: drop a stale project folder from the scan's list when an ancestor is already listed, before the cut to 50, so the count and the sum both cover outer folders only.
+
+- [P3] SNAG-FILES-007: **the duplicate clean's plan stops at 200 operations, picks ones that free almost nothing, and reaches into Wine prefixes** (2026-12-15, opened by Session 531, found from a dry run and not worked)
+  - **Symptom**: `plan_duplicate_cleanup`, driven in-process on 2026-12-15, planned 201 operations totalling under 0.1 GB, `truncated` true, while the action list promised 5.8 GB. The plan included DLLs under `~/Games/*/drive_c/windows` and a game's `.mpq` file.
+  - **Why it is left**: a second concern for Session 531. Nothing runs it without `confirm: true`, and the owner's list says to skip it.
+  - **Fix options**: order the plan by reclaimable size before the cap; add Wine prefixes (`drive_c`) and game folders to the clean's skip list. Measure first which of the 24,318 groups lie inside a prefix.
+
+- [P4] SNAG-FILES-008: **the downloads clean's `trash` and `archive` modes free nothing on `/` until the Trash is emptied, while the action list prices them as reclaimable** (2026-12-15, opened by Session 531, found while listing what to free and not worked)
+  - **Symptom**: "Clear 11582 stale downloads" counts 11,933.5 MB toward `total_reclaimable_mb`. `archive` moves the files to a folder on the same disk, and `trash` sends them to `~/.local/share/Trash`, also on `/`.
+  - **Why it is left**: a second concern for Session 531. The owner's list says that emptying the Trash is the step that frees the space.
+  - **Fix options**: say so in the action's `detail` and its `action` text, or price the item at 0 MB unless `force_delete` is set.
+
 - [P3] SNAG-LOG-023: **the journal watch names one cause, core-dump loops, and a program that only logs too much has no row until the window has already collapsed** (2026-12-11, opened by Session 507; **CLOSED 2026-12-13 by Session 517**)
   - **Symptom**: Steam's web helper wrote 13.4 M lines in three nights from 2026-12-04, about 600,000 an hour, and `Short journal window` opened at 08:15 on 2026-12-11, after the damage. `Core dump loop in <exe>` exists to give the cause hours before the window collapses, but it counts `systemd-coredump` records only, so a log flood gives no early row.
   - **Why it is left**: a new detector is v2 work, picked with the owner. The symptom row does open, and the cause is in STATUS.md's Session 507 entry. **Picked by the owner on 2026-12-13** (Session 516, `docs/conventions/leans/2026-12-13-second-work-after-the-freeze.md`); the build is the row under Session 516 in `tasks.md`.

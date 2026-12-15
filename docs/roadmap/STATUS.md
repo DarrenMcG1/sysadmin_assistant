@@ -206,6 +206,23 @@ modelling an omission rather than a phantom. None retired. Previously 3892 + 8 o
 
 ## Recently Completed
 
+### Session 531 — the disk at 84 %, read and listed; the risk title fixed, merge pending (2026-12-15)
+
+- What grew `/` from 68.4 % on 2026-08-06, by the weekly reviews' own
+  readings, and a dry-run list of what to free, largest first:
+  `docs/review/2026-12-15-disk-what-grew-and-what-to-free.md`. One
+  step stays unattributed: about 138 GB in the week to 2026-08-17, of
+  which 22 GB of files survive. Deleting stays the owner's.
+- `GET /api/files/actions` titled its first action "Disk crosses 80%
+  soon" on a disk past 80 %; the title and the weekly digest's sentence
+  now follow the projection's state (`d71e888`). It touches
+  `sysadmin/files/**`, an enforced path, so its pull request waits on
+  the owner.
+- Found and left: `SNAG-FILES-006` (nested folders counted twice, 2.6
+  GB), `-007` (the duplicate plan's cap picks near-empty operations)
+  and `-008` (trash and archive free nothing until the Trash is
+  emptied).
+
 ### Session 530 — the launcher's double page, quietened (2026-12-14)
 
 - A set-time run that systemd would not start paged twice: its `failed`
