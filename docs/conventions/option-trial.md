@@ -11,7 +11,7 @@ Counted from the rows below. Chance figures are the sum of 1/N.
 
 | | Rows | Agree | Disagree | Own | No lean | Picked first | Held | Changed | Regretted |
 |---|---|---|---|---|---|---|---|---|---|
-| **Trial** (unmarked, lean placed at random) | 10 | 2 (chance 2.75) | 8 | 0 | 0 | 6 of 10 (chance 2.75) | 0 | 0 | 0 |
+| **Trial** (unmarked, lean placed at random) | 11 | 3 (chance 3.0) | 8 | 0 | 0 | 7 of 11 (chance 3.0) | 0 | 0 | 0 |
 
 ## Rows
 
@@ -27,3 +27,4 @@ Counted from the rows below. Chance figures are the sum of 1/N.
 | 2026-12-14 | sysadmin-assistant | Session 525's pick, [record](leans/2026-12-14-alfred-update-window-signal.md) | What marks Alfred's update window | no | 4 | 1 | 3 | disagree | given | 2027-01-14 | |
 | 2026-12-14 | sysadmin-assistant | Session 526's pick, [record](leans/2026-12-14-sixth-work-after-the-freeze.md) | The sixth work after the freeze | no | 4 | 3 | 1 | disagree | given | 2027-01-14 | |
 | 2026-12-14 | sysadmin-assistant | Session 529's pick, [record](leans/2026-12-14-seventh-work-after-the-freeze.md) | The seventh work after the freeze | no | 4 | 2 | 1 | disagree | given | 2027-01-14 | |
+| 2026-12-15 | sysadmin-assistant | Session 531's pick, [record](leans/2026-12-15-eighth-work-after-the-freeze.md) | The eighth work after the freeze | no | 4 | 1 | 1 | agree | given | 2027-01-15 | |
