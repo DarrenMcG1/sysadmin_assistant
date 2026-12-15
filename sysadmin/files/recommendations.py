@@ -6,11 +6,12 @@ currency is **reclaimable megabytes** rather than recoverable points.
 That is a more honest unit — it is directly measurable — but it only
 applies to the findings that actually free space.
 
-Three finding types are priced at what they hold: duplicate groups,
-stale caches and rebuildable dependency directories.  Old downloads are
-priced at 0.0 MB since 2026-12-15, the size in ``detail``: the clean moves
-them to the Trash or an archive on the same disk, which frees nothing
-until the Trash is emptied (SNAG-FILES-008).  The rest are *tidiness*: moving a misplaced
+Two finding types are priced at what they hold: stale caches and
+rebuildable dependency directories.  Old downloads and duplicate groups
+are priced at 0.0 MB since 2026-12-15, the size in ``detail``: their
+cleans move files to the Trash or an archive on the same disk, which
+frees nothing until the Trash is emptied (SNAG-FILES-008, SNAG-FILES-009).
+The rest are *tidiness*: moving a misplaced
 file or merging similar folders reclaims nothing (an empty directory
 is counted by the audit and given no recommendation).  Those carry
 ``reclaimable_mb = 0.0`` and are ranked by ``item_count`` beneath
@@ -179,7 +180,7 @@ def _space_recommendations(
 
     duplicates = _as_list(findings.get("duplicates"))
     if duplicates:
-        reclaim = sum(_number(d.get("reclaimable_mb")) for d in duplicates)
+        held = sum(_number(d.get("reclaimable_mb")) for d in duplicates)
         extra_copies = sum(
             max(_int(d.get("count")) - 1, 0) for d in duplicates
         )
@@ -189,12 +190,20 @@ def _space_recommendations(
         # in the detail, not the count.
         groups = _true_count(counts, "duplicates", len(duplicates))
         missing = _sizes_missing(duplicates, "reclaimable_mb")
+        # Priced at 0 MB, the downloads treatment (SNAG-FILES-009): the
+        # clean renames each copy into the freedesktop trash, on the same
+        # filesystem, so nothing leaves the disk until the Trash is
+        # emptied.  And the scan counts copies the clean never reaches:
+        # on 2026-12-15, 4,831 of the 5,975 MB stored lay in groups under
+        # the projects root, and most of the rest in Wine prefixes and
+        # game folders (SNAG-FILES-007).  So the held size is told as
+        # what the copies hold, never as what the clean frees.
         recs.append(FileRecommendationInfo(
             kind="duplicates",
             title=f"Deduplicate {groups} groups of identical files",
             detail=(
-                f"Deleting all but one copy of each frees "
-                f"{_size_phrase(reclaim, groups, len(duplicates), missing)}; "
+                f"The redundant copies hold "
+                f"{_size_phrase(held, groups, len(duplicates), missing)}; "
                 f"{extra_copies} redundant copies across the "
                 f"{len(duplicates)} groups measured."
                 # An audit that recorded no sizes cannot have sorted by
@@ -203,12 +212,17 @@ def _space_recommendations(
                     groups, len(duplicates), "groups", sorted_by_size=not missing
                 )
                 + _sizing_caveat(missing)
+                + " The clean never enters the projects folder, Wine "
+                "prefixes or game folders, so it reaches only part of "
+                "this, and it moves the copies to the Trash on the same "
+                "disk, so the space is freed only when the Trash is emptied."
             ),
-            reclaimable_mb=round(reclaim, 1),
+            reclaimable_mb=0.0,
             item_count=groups,
             action=(
                 "POST /api/files/clean/duplicates "
-                "(dry run; add confirm: true to execute)"
+                "(dry run; add confirm: true to execute), "
+                "then empty the Trash to free the space"
             ),
         ))
 
