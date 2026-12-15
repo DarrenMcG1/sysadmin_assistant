@@ -2,7 +2,7 @@
 
 ## Next action
 
-Merge pull request #76, the disk risk title on an enforced path; a session then reads the live title (tasks.md, Session 531). *(For: owner, ~10 min)*
+Pick with the owner the next post-freeze work, from the open snags, tasks and the v2 list in ideas.md. *(For: session)*
 
 ## Scheduled action
 
@@ -62,8 +62,10 @@ The handoff's Next action, Session 531's row in `tasks.md`.
   sentence follow the projection's state. Rejected "Disk past N%",
   because `exceeded` includes the threshold itself. Red against the
   pre-fix code, green after.
-- Pull request #76 touches `sysadmin/files/**`, an enforced path, so
-  it is left open for the owner.
+- Pull request #76 touches `sysadmin/files/**`, an enforced path; the
+  owner merged it as `4e82bfb`. `live-update` restarted the daemon
+  onto it, and the live list read "Disk already at or past 80%" with
+  the state `exceeded`; the schema check read `match`. Row ticked.
 - Found and left: `SNAG-FILES-006` (nested folders counted twice),
   `-007` (the duplicate plan's cap) and `-008` (trash frees nothing
   until emptied).
