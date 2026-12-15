@@ -1,8 +1,8 @@
-# Handoff — 2026-12-15 (Session 531)
+# Handoff — 2026-12-15 (Session 532)
 
 ## Next action
 
-Pick with the owner the next post-freeze work, from the open snags, tasks and the v2 list in ideas.md. *(For: session)*
+Build Session 532's row in tasks.md: make the Files reclaim figure true (SNAG-FILES-006 and -008), its pull request left for the owner. *(For: session)*
 
 ## Scheduled action
 
@@ -28,6 +28,8 @@ Pick with the owner the next post-freeze work, from the open snags, tasks and th
   (`docs/conventions/option-trial.md`, the tenth row).
 - 2027-01-15: ask the owner whether the eighth work pick held up
   (`docs/conventions/option-trial.md`, the eleventh row).
+- 2027-01-15: ask the owner whether the ninth work pick held up
+  (`docs/conventions/option-trial.md`, the twelfth row).
 - 2026-12-19, after 11:30: the first scheduled housekeeping run since
   Session 509's absolute estate-lib path (`6732972`); its clone's
   `uv sync --all-extras --frozen` exiting 0 is the live test.
@@ -40,6 +42,28 @@ Pick with the owner the next post-freeze work, from the open snags, tasks and th
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 532: the ninth pick after the freeze
+
+The handoff's Next action. Docs only.
+
+- Alfred's check-in read energy 2, calm 2, mood 3, a low day. The pick
+  was the session's whole concern, so it was put as usual, unmarked,
+  with the slate cut to three. The closing concept waits for a day
+  that is not low; no held-up check fell due.
+- Slate, order drawn with shuf: the honest reclaim figure
+  (`SNAG-FILES-006` and `-008` together), the Files tab buttons and the
+  duplicate clean plan (`SNAG-FILES-007`). Left out as offered twice
+  and not picked: `SNAG-CFG-009` and the nudge rung.
+- The owner picked 1, the honest reclaim figure; the lean was 1.
+  Reason: "Been having a few disk issues lately so would be nice to be
+  able to free as much as possible". Told after: the build lowers the
+  figure by about 14.5 GB and frees nothing itself.
+- The build touches `sysadmin/files/**`, an enforced path, so its pull
+  request will wait on the owner's merge.
+- Removed from `tasks.md` Session 531's section, ticked in `9816a2f`.
+- Estate messages `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
 
 ## Session 531: the disk at 84 %, read and listed
 
