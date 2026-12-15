@@ -198,27 +198,54 @@ def _space_recommendations(
         # the projects root, and most of the rest in Wine prefixes and
         # game folders (SNAG-FILES-007).  So the held size is told as
         # what the copies hold, never as what the clean frees.
-        recs.append(FileRecommendationInfo(
-            kind="duplicates",
-            title=f"Deduplicate {groups} groups of identical files",
-            detail=(
-                f"The redundant copies hold "
-                f"{_size_phrase(held, groups, len(duplicates), missing)}; "
+        held_phrase = _size_phrase(held, groups, len(duplicates), missing)
+        truncation = _truncation_note(
+            groups, len(duplicates), "groups", sorted_by_size=not missing
+        )
+        trash = (
+            "moves the copies to the Trash on the same disk, so the space "
+            "is freed only when the Trash is emptied."
+        )
+        reachable = _reachable_duplicates(findings)
+        if reachable is not None:
+            # Titled by what the clean reaches since 2026-12-15: the scan
+            # found 24,354 groups and the clean reached 7,941, holding
+            # 350 MB of the 5.8 GB (SNAG-FILES-011).  The scan's figures
+            # stay in the detail, beside where the rest lie.
+            reached_groups, reached_copies, reached_mb = reachable
+            title_count = reached_groups
+            detail = (
+                f"The clean reaches {reached_copies} redundant copies in "
+                f"{reached_groups} groups, holding {format_mb(reached_mb)}. "
+                f"The scan found {groups} groups in all, their redundant "
+                f"copies holding {held_phrase}; the rest lie in the "
+                "projects folder, Wine prefixes, game folders and "
+                "protected folders, which the clean never enters."
+                + truncation
+                + _sizing_caveat(missing)
+                + " The clean " + trash
+            )
+        else:
+            # An audit stored before the scan counted the reachable part.
+            title_count = groups
+            detail = (
+                f"The redundant copies hold {held_phrase}; "
                 f"{extra_copies} redundant copies across the "
                 f"{len(duplicates)} groups measured."
                 # An audit that recorded no sizes cannot have sorted by
                 # them either, so its stored slice is not "the largest".
-                + _truncation_note(
-                    groups, len(duplicates), "groups", sorted_by_size=not missing
-                )
+                + truncation
                 + _sizing_caveat(missing)
                 + " The clean never enters the projects folder, Wine "
                 "prefixes or game folders, so it reaches only part of "
-                "this, and it moves the copies to the Trash on the same "
-                "disk, so the space is freed only when the Trash is emptied."
-            ),
+                "this, and it " + trash
+            )
+        recs.append(FileRecommendationInfo(
+            kind="duplicates",
+            title=f"Deduplicate {title_count} groups of identical files",
+            detail=detail,
             reclaimable_mb=0.0,
-            item_count=groups,
+            item_count=title_count,
             action=(
                 "POST /api/files/clean/duplicates "
                 "(dry run; add confirm: true to execute), "
@@ -440,6 +467,25 @@ def _truncation_note(
         f" Detail covers the {which} {listed} of {total} {noun} — "
         "findings are truncated before storage."
     )
+
+
+def _reachable_duplicates(findings: dict[str, Any]) -> tuple[int, int, float] | None:
+    """The groups, copies and megabytes the duplicate clean reaches.
+
+    ``None`` for an audit stored before the scan counted them
+    (2026-12-15, SNAG-FILES-011), or for a malformed entry, so the item
+    falls back to the scan's own figures rather than reading zero.
+    """
+    value = findings.get("duplicates_reachable")
+    if not isinstance(value, dict):
+        return None
+    groups, copies, mb = (value.get(k) for k in ("groups", "copies", "mb"))
+    if not all(
+        isinstance(n, int | float) and not isinstance(n, bool) and n >= 0
+        for n in (groups, copies, mb)
+    ):
+        return None
+    return _int(groups), _int(copies), _number(mb)
 
 
 def _sizes_missing(items: list[dict], key: str) -> bool:

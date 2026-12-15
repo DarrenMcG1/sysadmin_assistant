@@ -274,6 +274,81 @@ class TestOnlyTrueCopiesAreDuplicates:
         assert len({g["hash"] for g in groups}) == 2
 
 
+class TestWhatTheCleanReaches:
+    """SNAG-FILES-011: the scan counts apart what the duplicate clean reaches.
+
+    On 2026-12-15 the action list titled the item by the scan's 24,354
+    groups, while the clean, which never enters the projects root, Wine
+    prefixes, game folders or the protected names, reached 7,941 groups
+    holding 350.0 MB.  The scan's own list and count stay whole: the
+    status, trends and review read them.
+    """
+
+    @pytest.fixture
+    def tree(self, tmp_path):
+        projects = tmp_path / "projects"
+
+        def group(i: int, *folders: Path, kb: int = 2) -> None:
+            content = i.to_bytes(4, "big") * (256 * kb)
+            for folder in folders:
+                folder.mkdir(parents=True, exist_ok=True)
+                (folder / f"g{i}.bin").write_bytes(content)
+
+        # Reached: three copies of 2 KB, and two of 200 KB.
+        group(1, tmp_path / "a", tmp_path / "b", tmp_path / "c")
+        group(2, tmp_path / "d", tmp_path / "e", kb=200)
+        # Never reached: under the projects root, a Wine prefix and a
+        # protected name, and a pair split across the projects root.
+        group(3, projects / "x", projects / "y")
+        group(4, tmp_path / "w" / "drive_c", tmp_path / "f")
+        group(5, tmp_path / "v" / "site-packages", tmp_path / "g")
+        group(6, projects / "z", tmp_path / "h")
+        return tmp_path, projects
+
+    def test_the_reachable_figures_leave_out_what_the_clean_never_enters(
+        self, agent, scan_config, tree
+    ):
+        _, projects = tree
+        findings = agent._scan(scan_config, [projects.resolve()])
+
+        # 2 × 2 KB + 1 × 200 KB redundant: 204 KB, 0.2 MB.
+        assert findings["duplicates_reachable"] == {
+            "groups": 2,
+            "copies": 3,
+            "mb": 0.2,
+        }
+
+    def test_the_scan_still_counts_every_group(self, agent, scan_config, tree):
+        _, projects = tree
+        findings = agent._scan(scan_config, [projects.resolve()])
+
+        assert findings["duplicate_groups_total"] == 6
+        assert len(findings["duplicates"]) == 6
+
+    def test_the_reachable_figures_match_the_clean_s_plan(
+        self, agent, scan_config, tree
+    ):
+        from sysadmin.files.actions import plan_duplicate_cleanup
+
+        _, projects = tree
+        excluded = [projects.resolve()]
+        reachable = agent._scan(scan_config, excluded)["duplicates_reachable"]
+        plan = plan_duplicate_cleanup(scan_config, excluded)
+
+        assert reachable["copies"] == len(plan.operations)
+        assert reachable["groups"] == len({op.keep_path for op in plan.operations})
+
+    def test_the_stored_findings_keep_the_reachable_figures(
+        self, agent, scan_config, tree
+    ):
+        _, projects = tree
+        findings = agent._scan(scan_config, [projects.resolve()])
+
+        stored = agent._serialise_findings(findings)
+
+        assert stored["duplicates_reachable"]["groups"] == 2
+
+
 class TestTheStoredGroupCountIsUntruncated:
     """SNAG-FILES-004: the scan lists 200 groups and the row counts them all.
 
@@ -301,7 +376,8 @@ class TestTheStoredGroupCountIsUntruncated:
         added: list = []
         session = SimpleNamespace(add=added.append)
         config = SimpleNamespace(
-            agents=SimpleNamespace(file_organiser=scan_config)
+            agents=SimpleNamespace(file_organiser=scan_config),
+            projects_root=None,
         )
         with patch("sysadmin.files.agent.get_config", return_value=config):
             result = asyncio.run(agent._execute(session))
