@@ -10,6 +10,7 @@ import logging
 import os
 import re
 from collections import defaultdict
+from collections.abc import Sequence
 from datetime import datetime, timedelta
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -65,6 +66,57 @@ STALE_PROJECT_DIRS = {
     "node_modules", "__pycache__", ".venv", "venv", "target", "build",
     "dist", ".tox", ".pytest_cache",
 }
+
+# Directory names the file actions never enter, whatever the config says.
+# These are either version control, build/venv detritus, or private
+# config.  Defined here rather than in ``actions`` since 2026-12-15, so
+# the scan can count what the duplicate clean reaches by the clean's own
+# rule (SNAG-FILES-011); ``actions`` binds both under the same names.
+PROTECTED_DIR_NAMES = frozenset({
+    ".git", ".svn", ".hg", ".bzr",
+    "node_modules", "__pycache__", ".venv", "venv", ".tox",
+    ".pytest_cache", ".mypy_cache", ".ruff_cache",
+    ".cache", ".config", ".local", ".ssh", ".gnupg",
+    "site-packages", ".Trash", "Trash",
+})
+
+# Directory names the duplicate clean never enters, on top of the
+# protected names and the config's skip list (SNAG-FILES-007).  A Wine
+# prefix's ``drive_c`` holds DLLs and installers its programs load by
+# path, and a game folder holds data files the game reads in place, so a
+# copy there is part of an install rather than clutter: on 2026-12-15 the
+# plan held Battle.net's DLLs and a Diablo II ``.mpq``.  Both spellings
+# of ``Games`` because the walk matches names exactly; ``~/Games`` and
+# ``~/Documents/Games`` are the two on this box.  Pruned at the walk, so
+# a copy outside is never planned against one inside either.
+DUPLICATE_SKIP_DIR_NAMES = frozenset({"drive_c", "Games", "games"})
+
+
+def clean_excluded_roots(projects_root: str | None) -> list[Path]:
+    """Trees the file actions must never descend into.
+
+    The user's project directories are off limits: files there belong to
+    work in progress, not to a tidy-up.  The router passes these to every
+    action, and the scan to its count of what the duplicate clean reaches.
+    """
+    if not projects_root:
+        return []
+    return [Path(projects_root).expanduser().resolve()]
+
+
+def clean_skips_directory(
+    dirpath: Path,
+    name: str,
+    skip_dirs: set[str],
+    excluded_roots: Sequence[Path],
+) -> bool:
+    """Do the file actions prune this directory from their walk?"""
+    if name.startswith(".") or name in PROTECTED_DIR_NAMES or name in skip_dirs:
+        return True
+    if dirpath.is_symlink():
+        return True
+    resolved = dirpath.resolve()
+    return any(resolved == ex or ex in resolved.parents for ex in excluded_roots)
 
 
 def file_hash(filepath: Path, size: int) -> str | None:
@@ -151,7 +203,7 @@ class FileOrganiserAgent(BaseAgent):
 
         # Run blocking scan in thread pool
         findings = await asyncio.to_thread(
-            self._scan, agent_config
+            self._scan, agent_config, clean_excluded_roots(config.projects_root)
         )
 
         # Calculate totals
@@ -199,8 +251,18 @@ class FileOrganiserAgent(BaseAgent):
             },
         )
 
-    def _scan(self, agent_config) -> dict[str, Any]:
-        """Blocking filesystem scan — runs all 8 checks."""
+    def _scan(
+        self,
+        agent_config,
+        clean_excluded: Sequence[Path] = (),
+    ) -> dict[str, Any]:
+        """Blocking filesystem scan — runs all 8 checks.
+
+        ``clean_excluded`` are the trees the file actions never enter
+        (:func:`clean_excluded_roots`).  The duplicate check walks the
+        whole scan root as before, and counts apart the groups the
+        duplicate clean reaches (SNAG-FILES-011).
+        """
         scan_root = Path(agent_config.scan_root)
         stale_cutoff = datetime.now() - timedelta(days=agent_config.stale_days)
         downloads_cutoff = datetime.now() - timedelta(days=agent_config.downloads_stale_days)
@@ -223,6 +285,14 @@ class FileOrganiserAgent(BaseAgent):
         # is enough to price the reclaim.
         hash_sizes: dict[str, int] = {}
         stale_total_bytes = 0
+        # What the duplicate clean's walk would enter: the scan's own
+        # pruning, plus the clean's (``clean_skips_directory`` with
+        # ``DUPLICATE_SKIP_DIR_NAMES``).  ``clean_pruned`` holds the
+        # directories yet to be visited that the clean does not enter;
+        # each is dropped on its visit, so it stays a frontier.
+        clean_skip_dirs = skip_dirs | DUPLICATE_SKIP_DIR_NAMES
+        clean_pruned: set[Path] = set()
+        clean_reached: set[str] = set()
 
         for root, dirs, files in os.walk(scan_root):
             root_path = Path(root)
@@ -233,9 +303,17 @@ class FileOrganiserAgent(BaseAgent):
                 if d not in skip_dirs and not d.startswith(".")
             ]
 
+            clean_enters_here = root_path not in clean_pruned
+            clean_pruned.discard(root_path)
+
             for d in dirs:
                 dirpath = root_path / d
                 all_dirs.append(dirpath)
+
+                if not clean_enters_here or clean_skips_directory(
+                    dirpath, d, clean_skip_dirs, clean_excluded
+                ):
+                    clean_pruned.add(dirpath)
 
                 # Empty dir check
                 try:
@@ -333,6 +411,8 @@ class FileOrganiserAgent(BaseAgent):
                     if file_hash:
                         file_hashes[file_hash].append(str(filepath))
                         hash_sizes[file_hash] = stat.st_size
+                        if clean_enters_here:
+                            clean_reached.add(str(filepath))
 
         # Similar folders
         similar_folders = self._find_similar_folders(
@@ -348,7 +428,16 @@ class FileOrganiserAgent(BaseAgent):
         # a copy is listed in ``files`` and never priced.
         # ``reclaimable_mb`` prices the group at "delete all but one
         # copy" so the recommendations can rank on real megabytes.
+        #
+        # The reachable figures restrict each confirmed group to the
+        # files the clean's walk reaches, which partitions them as the
+        # clean's own grouping would: a pair split across the projects
+        # root is no group the clean can act on.  On 2026-12-15 the scan
+        # found 24,354 groups and the clean reached 7,941 (SNAG-FILES-011).
         duplicates: list[dict[str, Any]] = []
+        reachable_groups = 0
+        reachable_copies = 0
+        reachable_bytes = 0
         for h, paths in file_hashes.items():
             if len(paths) < 2:
                 continue
@@ -356,6 +445,14 @@ class FileOrganiserAgent(BaseAgent):
             groups = confirmed_groups_by_digest([Path(p) for p in paths])
             for digest, members in groups.items():
                 copies = len({inode_of(p) for p in members} - {None})
+                reached = len(
+                    {inode_of(p) for p in members if str(p) in clean_reached}
+                    - {None}
+                )
+                if reached >= 2:
+                    reachable_groups += 1
+                    reachable_copies += reached - 1
+                    reachable_bytes += size * (reached - 1)
                 duplicates.append({
                     "hash": digest,
                     "files": [str(p) for p in members],
@@ -381,6 +478,13 @@ class FileOrganiserAgent(BaseAgent):
             # Counted before the cut above, so the audit row stores every
             # true group and not the 200 listed (SNAG-FILES-004).
             "duplicate_groups_total": len(duplicates),
+            # What ``/api/files/clean/duplicates`` can reach, uncapped:
+            # the action list titles the item by these (SNAG-FILES-011).
+            "duplicates_reachable": {
+                "groups": reachable_groups,
+                "copies": reachable_copies,
+                "mb": round(reachable_bytes / (1024 * 1024), 1),
+            },
             "empty_dirs": empty_dirs[:200],
             "stale_project_dirs": sorted(stale_project_dirs, key=lambda x: -x["size_mb"]),
             "stale_project_dirs_total_bytes": stale_total_bytes,
@@ -440,6 +544,8 @@ class FileOrganiserAgent(BaseAgent):
             "old_downloads": findings.get("old_downloads", [])[:100],
             "large_files": findings.get("large_files", [])[:50],
             "duplicates": findings.get("duplicates", [])[:50],
+            # Totals, never truncated; absent from audits before 2026-12-15.
+            "duplicates_reachable": findings.get("duplicates_reachable", {}),
             "empty_dirs": findings.get("empty_dirs", [])[:100],
             "stale_project_dirs": findings.get("stale_project_dirs", [])[:50],
             "stale_files_count": len(findings.get("stale_files", [])),
