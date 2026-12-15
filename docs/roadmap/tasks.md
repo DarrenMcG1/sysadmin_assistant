@@ -31,6 +31,12 @@ The owner picked from four
       `sysadmin/files/**` is an enforced path, so the pull request waits
       on the owner's merge. Default meanwhile: the item stays priced at
       0 MB, its detail already saying the clean reaches only part.
+      **Built by Session 538** in `b69c1d2` (the scan) and `3a7f3dd` (the
+      item), waiting on the owner's merge; the scan read 7,941 groups,
+      9,980 copies and 350.0 MB reachable on the live tree, equal to the
+      clean's dry run. Ticked when `GET /api/files/actions` titles the
+      item by them, after the merge and a fresh scan
+      (`POST /api/files/scan`).
 
 ---
 
