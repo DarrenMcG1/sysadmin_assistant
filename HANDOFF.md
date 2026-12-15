@@ -50,11 +50,14 @@ The handoff's Next action, Session 531's row in `tasks.md`.
   survive), past 80 % on 08-31, then the steps Sessions 364, 463 and
   510 already attributed. One fill day since November, 2026-12-12.
 - The owner's list, largest first, is
-  `docs/review/2026-12-15-disk-what-grew-and-what-to-free.md`. Items 1
-  to 4 (unplayed games through their launcher, package caches,
-  Spotify's cache, an unused 16.5 GB model) take `/` to about 69 %.
-  Chose the 70 % line over 80 % as the target: one Steam restage is
-  135 to 155 GB, and the weekly backup sawtooth adds 40 to 50 GB.
+  `docs/review/2026-12-15-disk-what-grew-and-what-to-free.md`. Target:
+  about 82 GB freed, to just under 79 %, so one 135 GB Path of Exile 2
+  restage at the weekly backup sawtooth's peak (40 to 50 GB) stays
+  under the 90 % line. A first draft said 70 %, adding a full
+  reinstall too; no Steam manifest is armed for one today (swept
+  2026-12-15), so that case was dropped. The 16.5 GB Qwen original
+  came off the list: `~/models/README.md` keeps it as the source of
+  the copy in service.
 - Built (`d71e888`): the risk item's title and the review digest's
   sentence follow the projection's state. Rejected "Disk past N%",
   because `exceeded` includes the threshold itself. Red against the

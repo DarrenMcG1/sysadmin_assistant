@@ -313,8 +313,9 @@ soon" for `projected`. The weekly review's fallback digest had the same
 fault one level up, saying a crossing "is projected" whenever a risk
 item existed, and now reads the projection's state the same way.
 
-Readers of the title: the tray's files summary, the weekly review's
-"Clear first" lines and its stored `stats.actions.top`. A sweep of
+Readers of the title: the route itself, the weekly review's "Clear
+first" lines and its stored `stats.actions.top`. The tray does not
+request `/api/files/actions`. A sweep of
 Alfred, alfred-glance, planning-manager and estate-manager on
 2026-12-15 found none that matches on the title's text; the guide in
 estate-manager lists the route and parses nothing.
