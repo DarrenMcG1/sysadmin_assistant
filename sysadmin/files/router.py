@@ -23,6 +23,7 @@ from sysadmin.files import actions as file_actions
 from sysadmin.files import forecast
 from sysadmin.files import recommendations as file_recommendations
 from sysadmin.files import review as disk_review
+from sysadmin.files.agent import clean_excluded_roots
 from sysadmin.files.models.disk_review import DiskReview
 from sysadmin.files.models.filesystem_audit import FilesystemAudit
 from sysadmin.monitor.models.resource_snapshot import ResourceSnapshot
@@ -523,11 +524,7 @@ def _excluded_roots(config: AppConfig) -> list[Path]:
     The user's project directories are off limits: files there belong to
     work in progress, not to a tidy-up.
     """
-    roots: list[Path] = []
-    projects_root = config.projects_root
-    if projects_root:
-        roots.append(Path(projects_root).expanduser().resolve())
-    return roots
+    return clean_excluded_roots(config.projects_root)
 
 
 async def _run_action(planner, organiser, confirm: bool, force_delete: bool = False):
