@@ -391,6 +391,41 @@ class TestStaleProjectDirs:
         # rather than by accident
         assert not any(d["type"] == ".pytest_cache" for d in findings["stale_project_dirs"])
 
+    def test_a_folder_inside_a_listed_folder_is_not_listed_again(self, agent, tmp_path):
+        """SNAG-FILES-006: only the outer folder is listed and priced.
+
+        A Rust ``target`` holds ``debug/build``, both stale names, so the
+        walk listed both and the build's bytes were priced twice: 24 of
+        the 50 stored paths on 2026-12-15 sat inside another, 2,560 MB.
+        ``p/build-x/dist`` shares a string prefix with ``p/build`` without
+        lying inside it, so a ``startswith`` test would drop it wrongly.
+        """
+        config = FileOrganiserConfig(
+            scan_root=str(tmp_path),
+            stale_days=180,
+            downloads_stale_days=30,
+            large_file_mb=100,
+            similarity_threshold=0.75,
+            skip_dirs=[".git"],
+        )
+        mib = 1024 * 1024
+        target = tmp_path / "rust" / "target"
+        (target / "debug" / "build").mkdir(parents=True)
+        (target / "debug" / "app").write_bytes(b"\x00" * mib)
+        (target / "debug" / "build" / "out.o").write_bytes(b"\x00" * mib)
+        build = tmp_path / "p" / "build"
+        build.mkdir(parents=True)
+        (build / "a.o").write_bytes(b"\x00" * mib)
+        dist = tmp_path / "p" / "build-x" / "dist"
+        dist.mkdir(parents=True)
+        (dist / "a.whl").write_bytes(b"\x00" * mib)
+
+        findings = agent._scan(config)
+
+        listed = {d["path"]: d["size_mb"] for d in findings["stale_project_dirs"]}
+        assert listed == {str(target): 2.0, str(build): 1.0, str(dist): 1.0}
+        assert findings["stale_project_dirs_total_bytes"] == 4 * mib
+
 
 # ---------------------------------------------------------------------------
 # Similar folders
