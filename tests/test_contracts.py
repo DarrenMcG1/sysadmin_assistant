@@ -174,8 +174,8 @@ class TestFileActionsRoundTrip:
         audit = FilesystemAudit(
             scan_root="/home/gaddi",
             findings={
-                "old_downloads": [
-                    {"path": "/d/big.iso", "days_old": 90, "size_mb": 900.0}
+                "stale_project_dirs": [
+                    {"path": "/p/a/target", "size_mb": 900.0, "type": "target"}
                 ]
             },
         )
@@ -195,7 +195,7 @@ class TestFileActionsRoundTrip:
 
         parsed = FileActionsResponse.from_dict(resp.json())
         assert parsed.count == 1
-        assert parsed.actions[0].kind == "downloads"
+        assert parsed.actions[0].kind == "rebuildable_dirs"
         assert parsed.actions[0].reclaimable_mb == pytest.approx(900.0)
         assert parsed.total_reclaimable_mb == pytest.approx(900.0)
         assert parsed.disk_forecast is None
