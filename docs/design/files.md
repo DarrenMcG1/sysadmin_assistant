@@ -319,3 +319,45 @@ request `/api/files/actions`. A sweep of
 Alfred, alfred-glance, planning-manager and estate-manager on
 2026-12-15 found none that matches on the title's text; the guide in
 estate-manager lists the route and parses nothing.
+
+## The reclaim figure counts only what acting on it frees (2026-12-15)
+
+Session 531 found 14.5 GB of the 61,217 MB that `/api/files/actions`
+called reclaimable could not be freed by acting on the list. Session
+533 fixed two causes on branch `session-532-honest-reclaim` (pull
+request #79):
+
+- **A stale folder is listed only when no ancestor is listed**
+  (`SNAG-FILES-006`, `_scan` in `agent.py`). A Rust `target` holds
+  `debug/build`, and both names are stale, so the build was sized
+  twice. The walk is top-down, so the check is a set lookup over
+  `dirpath.parents` when the folder is met. That is a comparison of
+  path components, not of strings: `p/build-x/dist` is still listed
+  beside `p/build`. It runs before the sort and the cut to 50, so the
+  freed slots go to other folders, and the stored total loses the
+  same double count. Rejected: filtering when the stored list is
+  read. The list is already cut and its count column counts nested
+  folders, so the "largest N of M" note would be wrong, and the daily
+  scan replaces the stored row within a day.
+- **Stale downloads are priced at 0 MB** (`SNAG-FILES-008`,
+  `recommendations.py`). `archive` moves them under the scan root.
+  `trash` renames them into the freedesktop trash, which takes only
+  files on its own filesystem. `force_delete` unlinks a file only when
+  the trash cannot take it. So no mode of the clean frees a byte. The
+  held size stays in the detail, beside the step that frees it
+  (emptying the Trash), and the item ranks in the zero-MB tier by
+  count. Rejected: pricing by mode, since the action list cannot know
+  which mode will be used and none frees anything.
+
+The duplicate clean has the same trash defect, and its 5.8 GB figure
+is not yet corrected (`SNAG-FILES-009`).
+
+Readers of the figures that move: the route itself, the weekly review
+(its per-kind diff recomputes the baseline with the same code, so it
+shows no false drop per kind; but its stored-total line compares the
+audit's `total_reclaimable_mb` week on week, so the first review after
+the merge reports a fall that is the correction), and the briefing's
+"N MB reclaimable", which Alfred renders as given. A sweep of Alfred,
+alfred-glance, planning-manager and estate-manager on 2026-12-15 found
+no reader that computes from these fields; Alfred's one hit is a test
+fixture of the briefing value. So no filing.

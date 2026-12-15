@@ -216,6 +216,7 @@ class FileOrganiserAgent(BaseAgent):
         large_files: list[dict] = []
         empty_dirs: list[str] = []
         stale_project_dirs: list[dict] = []
+        listed_stale_dirs: set[Path] = set()
         file_hashes: dict[str, list[str]] = defaultdict(list)
         # Every file in a hash group has the same size — the size is part
         # of the fingerprint (see ``file_hash``) — so one entry per group
@@ -243,8 +244,14 @@ class FileOrganiserAgent(BaseAgent):
                 except PermissionError:
                     pass
 
-                # Stale project dir check
-                if d in STALE_PROJECT_DIRS:
+                # Stale project dir check.  Only the outer folder is
+                # listed: a ``target`` holding ``debug/build`` already
+                # prices the build, and listing both counted 2,560 MB
+                # twice on 2026-12-15 (SNAG-FILES-006).  The walk is
+                # top-down, so an ancestor is always listed first.
+                if d in STALE_PROJECT_DIRS and not any(
+                    parent in listed_stale_dirs for parent in dirpath.parents
+                ):
                     try:
                         size = sum(
                             f.stat().st_size
@@ -257,6 +264,7 @@ class FileOrganiserAgent(BaseAgent):
                             "type": d,
                         })
                         stale_total_bytes += size
+                        listed_stale_dirs.add(dirpath)
                     except (PermissionError, OSError):
                         pass
 

@@ -31,6 +31,13 @@ The owner picked from three
       path, so the pull request waits on the owner's merge. Default
       meanwhile: the owner reads the corrected figures in
       `docs/review/2026-12-15-disk-what-grew-and-what-to-free.md`.
+      - **Built by Session 533; the merge waits on the owner**: pull request #79 on
+        `session-532-honest-reclaim` (`660ccd5`, `c7816e8`, `339e850`).
+        Both new tests failed against the pre-fix code. Tick this row
+        after the merge, once `GET /api/files/actions` after the next
+        daily scan has no nested rebuildable path and prices downloads
+        at 0 MB. The duplicate clean has the same trash defect:
+        `SNAG-FILES-009`.
 
 ---
 
