@@ -351,3 +351,13 @@ request #79):
 
 The duplicate clean has the same trash defect, and its 5.8 GB figure
 is not yet corrected (`SNAG-FILES-009`).
+
+Readers of the figures that move: the route itself, the weekly review
+(its per-kind diff recomputes the baseline with the same code, so it
+shows no false drop per kind; but its stored-total line compares the
+audit's `total_reclaimable_mb` week on week, so the first review after
+the merge reports a fall that is the correction), and the briefing's
+"N MB reclaimable", which Alfred renders as given. A sweep of Alfred,
+alfred-glance, planning-manager and estate-manager on 2026-12-15 found
+no reader that computes from these fields; Alfred's one hit is a test
+fixture of the briefing value. So no filing.
