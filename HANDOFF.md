@@ -1,8 +1,8 @@
-# Handoff — 2026-12-15 (Session 536)
+# Handoff — 2026-12-15 (Session 537)
 
 ## Next action
 
-Pick with the owner the next post-freeze work from the open snags, tasks.md's rows and ideas.md's v2 list. *(For: owner, ~15 min)*
+Build Session 537's row in tasks.md: the duplicate item's count and size say what the clean reaches (SNAG-FILES-011). *(For: session)*
 
 ## Scheduled action
 
@@ -32,6 +32,8 @@ Pick with the owner the next post-freeze work from the open snags, tasks.md's ro
   (`docs/conventions/option-trial.md`, the twelfth row).
 - 2027-01-15: ask the owner whether the tenth work pick held up
   (`docs/conventions/option-trial.md`, the thirteenth row).
+- 2027-01-15: ask the owner whether the eleventh work pick held up
+  (`docs/conventions/option-trial.md`, the fourteenth row).
 - 2026-12-19, after 11:30: the first scheduled housekeeping run since
   Session 509's absolute estate-lib path (`6732972`); its clone's
   `uv sync --all-extras --frozen` exiting 0 is the live test.
@@ -44,6 +46,27 @@ Pick with the owner the next post-freeze work from the open snags, tasks.md's ro
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 537: the eleventh pick after the freeze
+
+The handoff's Next action.
+
+- Alfred's check-in read energy 3, calm 3, mood 3, not a low day. Asked
+  at 21:36, near the owner's 22:00 bedtime.
+- Four options, unmarked, the lean drawn to place 2
+  (`docs/conventions/leans/2026-12-15-eleventh-work-after-the-freeze.md`).
+  The owner picked the reachable duplicate count (`SNAG-FILES-011`):
+  "just went with a to keep the building going". The lean was the
+  Flutter toolchain (`SNAG-FILES-010`): disagree. Its row is in
+  `tasks.md`, and the tally reads 14 rows, 5 agree.
+- Pinning the files routes and the pause were offered a second time and
+  not picked, so they join the left-out list.
+- Left out, with no change here: the live `llama-server degraded`
+  warning (17:11:50, 0.3 GiB of `alfred-inference.service`'s VRAM
+  evicted to GTT). The alert works as built; its remedy is a restart
+  of Alfred's unit.
+- Estate messages `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
 
 ## Session 536: the duplicate clean, live
 
