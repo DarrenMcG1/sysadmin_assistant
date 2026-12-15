@@ -2,7 +2,7 @@
 
 ## Next action
 
-Merge pull request #79, the true Files reclaim figure on an enforced path; a session then reads the first daily scan after it (tasks.md, Session 532). *(For: owner, ~10 min)*
+Pick with the owner the next post-freeze work from the open snags, tasks.md's rows and ideas.md's v2 list. *(For: owner, ~15 min)*
 
 ## Scheduled action
 
@@ -64,6 +64,14 @@ The handoff's Next action, Session 532's row in `tasks.md`.
 - Fork: the nested folder is skipped during the scan, not filtered
   when the list is read. The stored list is already cut and its count
   column is pre-fix, and the daily scan replaces it within a day.
+- The owner merged #79 as `5c4c4f0` at 17:23:17. The live update by
+  hand restarted the daemon onto it at 17:23:55, and the schema check
+  read `match`. The daemon's first scan, at 17:27:50, stored 40 stale
+  folders, none nested, 40,749 MB. `GET /api/files/actions` read
+  46,723 MB reclaimable, down from 61,217 MB, with downloads at 0 MB.
+  The row is ticked, and `SNAG-FILES-006` and `-008` are closed.
+- `POST /api/files/scan` answered 401: it needs the token. The scan
+  that settled the row was the daemon's own scan after the restart.
 - Found and left: `SNAG-FILES-009`, the duplicate clean's trash has the
   same defect as downloads (5.8 GB priced, nothing freed until the
   Trash is emptied).
