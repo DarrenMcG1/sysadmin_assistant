@@ -539,12 +539,11 @@ class TestFileActions:
     @pytest.mark.asyncio
     async def test_ranked_by_reclaimable_megabytes(self, test_client, mock_session):
         findings = {
-            "duplicates": [
-                {"hash": "h", "files": ["/a", "/b"], "count": 2,
-                 "size_mb": 100.0, "reclaimable_mb": 100.0},
-            ],
+            # Priced at what it holds; duplicates are not since
+            # 2026-12-15 (SNAG-FILES-009).
             "stale_project_dirs": [
                 {"path": "/p/a/target", "size_mb": 900.0, "type": "target"},
+                {"path": "/p/b/__pycache__", "size_mb": 100.0, "type": "__pycache__"},
             ],
             "similar_folders": [["/home/gaddi/Docs", "/home/gaddi/docs"]],
         }
@@ -555,7 +554,7 @@ class TestFileActions:
         data = resp.json()
 
         assert [a["kind"] for a in data["actions"]] == [
-            "rebuildable_dirs", "duplicates", "similar_folders"
+            "rebuildable_dirs", "stale_caches", "similar_folders"
         ]
         assert data["total_reclaimable_mb"] == pytest.approx(1000.0)
         assert data["count"] == data["total_available"] == 3
@@ -605,12 +604,11 @@ class TestFileActions:
     ):
         """The headline reclaim must not shrink because limit did."""
         findings = {
-            "duplicates": [
-                {"hash": "h", "files": ["/a", "/b"], "count": 2,
-                 "size_mb": 100.0, "reclaimable_mb": 100.0},
-            ],
+            # Priced at what it holds; duplicates are not since
+            # 2026-12-15 (SNAG-FILES-009).
             "stale_project_dirs": [
                 {"path": "/p/a/target", "size_mb": 900.0, "type": "target"},
+                {"path": "/p/b/__pycache__", "size_mb": 100.0, "type": "__pycache__"},
             ],
             "similar_folders": [["/home/gaddi/Docs", "/home/gaddi/docs"]],
         }

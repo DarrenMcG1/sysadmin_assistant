@@ -4,7 +4,7 @@
 >
 > **Related**: [tasks.md](tasks.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-07
+> **Last Updated**: 2026-12-15
 
 ---
 
@@ -20,11 +20,23 @@
   - **Symptom**: `plan_duplicate_cleanup`, driven in-process on 2026-12-15, planned 201 operations totalling under 0.1 GB, `truncated` true, while the action list promised 5.8 GB. The plan included DLLs under `~/Games/*/drive_c/windows` and a game's `.mpq` file.
   - **Why it is left**: a second concern for Session 531. Nothing runs it without `confirm: true`, and the owner's list says to skip it. **Picked by the owner on 2026-12-15** (Session 534, `docs/conventions/leans/2026-12-15-tenth-work-after-the-freeze.md`), with `SNAG-FILES-009`; the build is that session's row in `tasks.md`.
   - **Fix options**: order the plan by reclaimable size before the cap; add Wine prefixes (`drive_c`) and game folders to the clean's skip list. Measure first which of the 24,318 groups lie inside a prefix.
+  - **Status:** Built 2026-12-15 by Session 535 in `eb83c5d`, on branch `session-535-duplicate-clean`; its pull request waits on the owner, because `sysadmin/files/**` is an enforced path. The option as written: every confirmed group is planned, the removals sorted largest first, then cut to the cap; `DUPLICATE_SKIP_DIR_NAMES` (`drive_c`, `Games`, `games`) is pruned at the walk. Measured first: of the stored 50 groups (5,974.6 MB), 37 lie wholly under `~/projects` (4,830.7 MB), which the clean never enters, 8 in Wine prefixes (806.5 MB), 4 in game folders (295.6 MB), 1 mixed (41.8 MB). Over every group the clean reaches, before the fix: Wine 1,360 MB, games 310 MB, the rest 350 MB. Dry run after: 200 operations, 154.1 MB, none under `drive_c` or `Games`; uncapped 9,980 operations, 350.0 MB. Three new tests failed against the pre-fix planner. The Flutter toolchain is still in the plan: `SNAG-FILES-010`.
 
 - [P4] SNAG-FILES-009: **the duplicate clean trashes the copies it removes, so its 5.8 GB figure frees nothing until the Trash is emptied** (2026-12-15, opened by Session 533 while fixing `SNAG-FILES-008`, not worked)
   - **Symptom**: `plan_duplicate_cleanup` plans `action="trash"` (`sysadmin/files/actions.py`). The trash takes only files on its own filesystem, so carrying out the plan leaves the bytes on `/`. The duplicates item is still priced at what the copies hold, which was 5.8 GB on 2026-12-15.
   - **Why it is left**: a second concern for Session 533. Its row covered downloads and nested folders only. `SNAG-FILES-007` already shows that the plan frees under 0.1 GB of that figure. **Picked by the owner on 2026-12-15** (Session 534, `docs/conventions/leans/2026-12-15-tenth-work-after-the-freeze.md`), with `SNAG-FILES-007`; the build is that session's row in `tasks.md`.
   - **Fix options**: the `SNAG-FILES-008` treatment, with the size kept in the detail beside the Trash step. Or fold it into `SNAG-FILES-007`'s fix, which reorders the plan by size.
+  - **Status:** Built 2026-12-15 by Session 535 in `9ee8a05`, on branch `session-535-duplicate-clean`, waiting on the owner's merge. The first option: the item carries `reclaimable_mb` 0.0, its detail keeps the held size, says the clean never enters the projects folder, Wine prefixes or game folders and that the Trash must be emptied, and its action names that step. The changed test failed against the old code (250.0 == 0.0). Rendered from the stored audit, the total falls from about 46.7 GB to 40,748.8 MB. The count still includes groups the clean cannot reach: `SNAG-FILES-011`.
+
+- [P3] SNAG-FILES-010: **the duplicate clean plans files inside the Flutter toolchain under `~/fvm`** (2026-12-15, opened by Session 535 while driving `SNAG-FILES-007`'s fix, not worked)
+  - **Symptom**: the dry run after the fix plans 46.9 MB of its 154.1 MB from `~/fvm/versions` and `~/fvm/cache.git` (103.5 MB of 350.0 MB uncapped). `cache.git` is a git object store whose name is not `.git`, so `PROTECTED_DIR_NAMES` does not catch it, and `versions` holds installed SDKs; trashing a copy there breaks a Flutter install, the same class of hazard as a Wine DLL.
+  - **Why it is left**: a second concern for Session 535, whose row named Wine prefixes and game folders only. Nothing runs the clean without `confirm: true`.
+  - **Fix options**: add `fvm` to `DUPLICATE_SKIP_DIR_NAMES`; or skip any directory whose name ends in `.git`; or both.
+
+- [P4] SNAG-FILES-011: **the scan counts and sizes duplicate groups the clean can never reach** (2026-12-15, opened by Session 535, not worked)
+  - **Symptom**: "Deduplicate 24347 groups" and its detail's "at least 5.8 GB" are the scan's figures, which walk `~/projects`, Wine prefixes and game folders. The clean enters none of them: on 2026-12-15, 4,830.7 of the stored 5,974.6 MB lay wholly under `~/projects`, and the clean reaches 9,980 copies holding 350.0 MB. The item is priced at 0 MB since `SNAG-FILES-009`, and its detail says the clean reaches only part, so no total is wrong; the count and the size still overstate what the clean does.
+  - **Why it is left**: a second concern for Session 535. The scan reads the organiser config while the projects root is a top-level key, so the scan would need the clean's exclusions handed to it.
+  - **Fix options**: apply the clean's exclusions to the scan's duplicate check alone (the other checks still walk `~/projects`); or keep the scan as it is and title the item by the reachable count from a dry run.
 
 - [P4] SNAG-FILES-008: **the downloads clean's `trash` and `archive` modes free nothing on `/` until the Trash is emptied, while the action list prices them as reclaimable** (2026-12-15, opened by Session 531, found while listing what to free and not worked; **CLOSED 2026-12-15 by Session 533**)
   - **Symptom**: "Clear 11582 stale downloads" counts 11,933.5 MB toward `total_reclaimable_mb`. `archive` moves the files to a folder on the same disk, and `trash` sends them to `~/.local/share/Trash`, also on `/`.
