@@ -10,43 +10,27 @@
 
 ---
 
-## Session 534: the tenth pick after the freeze (2026-12-15)
+## Session 537: the eleventh pick after the freeze (2026-12-15)
 
-The owner picked from three
-(`docs/conventions/leans/2026-12-15-tenth-work-after-the-freeze.md`).
+The owner picked from four
+(`docs/conventions/leans/2026-12-15-eleventh-work-after-the-freeze.md`).
 
-- [x] **Make the duplicate clean free what it promises
-      (`SNAG-FILES-007` with `SNAG-FILES-009`).** On 2026-12-15
-      `GET /api/files/actions` priced "Deduplicate 24347 groups of
-      identical files" at 5,974.6 MB, while the plan Session 531 drove
-      stopped at 201 operations under 0.1 GB, some inside Wine prefixes,
-      and sends the copies to the Trash on `/`. The owner's reason:
-      "Free more disk". Done when `plan_duplicate_cleanup` orders its
-      operations by reclaimable size before the cap, skips Wine prefixes
-      (`drive_c`) and game folders, and the action is priced as the
-      Trash step (0 MB, the size in the detail, as `SNAG-FILES-008`
-      did for downloads), each with a test red against the pre-fix
-      code. Measure first which of the groups lie inside a Wine prefix
-      or game folder. `sysadmin/files/**` is an enforced path, so the
-      pull request waits on the owner's merge. Default meanwhile: the
-      owner skips the duplicate clean, as Session 531's list says.
-      - **Built by Session 535; the merge waits on the owner**: branch
-        `session-535-duplicate-clean` (`eb83c5d` the plan, `9ee8a05` the
-        price). All four new or changed tests failed against the pre-fix
-        code. Dry run after: 200 operations, 154.1 MB, none under
-        `drive_c` or `Games`. Tick this row after the merge, once the
-        daemon runs it and `GET /api/files/actions` prices the
-        duplicates item at 0 MB with the Trash step in its action. Found
-        and left: `SNAG-FILES-010` (the Flutter toolchain is still
-        planned) and `SNAG-FILES-011` (the scan counts groups the clean
-        cannot reach).
-      - **Done 2026-12-15 by Session 536**: the owner merged #82 as
-        `ec36ac4` at 18:57:33 UTC; the timer's live update restarted the
-        daemon onto it at 19:00:19, and the schema check read `match`.
-        `GET /api/files/actions`, on the scan of 19:04:26, prices
-        "Deduplicate 24354 groups" at 0 MB, its detail keeping the
-        5.8 GB and the reach, and its action naming the Trash step;
-        40,748.8 MB reclaimable in all.
+- [ ] **Make the duplicate item's count and size say what the clean
+      reaches (`SNAG-FILES-011`).** On 2026-12-15 `GET /api/files/actions`
+      titled the item "Deduplicate 24354 groups", its detail "at least
+      5.8 GB", while Session 535's dry run of the clean reached 9,980
+      copies holding 350.0 MB; 4,830.7 of the stored 5,974.6 MB lay
+      wholly under `~/projects`, which the clean never enters. The
+      owner's reason: "just went with a to keep the building going".
+      Done when the item's title and detail state the reachable count
+      and size, with a test red against the pre-fix code; the snag's
+      two fix options (the clean's exclusions applied to the scan's
+      duplicate check alone, or the title read from a dry run) are the
+      building session's to weigh, the choice shown as it goes. Measure
+      first what the reachable figures are on the live scan.
+      `sysadmin/files/**` is an enforced path, so the pull request waits
+      on the owner's merge. Default meanwhile: the item stays priced at
+      0 MB, its detail already saying the clean reaches only part.
 
 ---
 
