@@ -18,12 +18,12 @@
 
 - [P3] SNAG-FILES-007: **the duplicate clean's plan stops at 200 operations, picks ones that free almost nothing, and reaches into Wine prefixes** (2026-12-15, opened by Session 531, found from a dry run and not worked)
   - **Symptom**: `plan_duplicate_cleanup`, driven in-process on 2026-12-15, planned 201 operations totalling under 0.1 GB, `truncated` true, while the action list promised 5.8 GB. The plan included DLLs under `~/Games/*/drive_c/windows` and a game's `.mpq` file.
-  - **Why it is left**: a second concern for Session 531. Nothing runs it without `confirm: true`, and the owner's list says to skip it.
+  - **Why it is left**: a second concern for Session 531. Nothing runs it without `confirm: true`, and the owner's list says to skip it. **Picked by the owner on 2026-12-15** (Session 534, `docs/conventions/leans/2026-12-15-tenth-work-after-the-freeze.md`), with `SNAG-FILES-009`; the build is that session's row in `tasks.md`.
   - **Fix options**: order the plan by reclaimable size before the cap; add Wine prefixes (`drive_c`) and game folders to the clean's skip list. Measure first which of the 24,318 groups lie inside a prefix.
 
 - [P4] SNAG-FILES-009: **the duplicate clean trashes the copies it removes, so its 5.8 GB figure frees nothing until the Trash is emptied** (2026-12-15, opened by Session 533 while fixing `SNAG-FILES-008`, not worked)
   - **Symptom**: `plan_duplicate_cleanup` plans `action="trash"` (`sysadmin/files/actions.py`). The trash takes only files on its own filesystem, so carrying out the plan leaves the bytes on `/`. The duplicates item is still priced at what the copies hold, which was 5.8 GB on 2026-12-15.
-  - **Why it is left**: a second concern for Session 533. Its row covered downloads and nested folders only. `SNAG-FILES-007` already shows that the plan frees under 0.1 GB of that figure.
+  - **Why it is left**: a second concern for Session 533. Its row covered downloads and nested folders only. `SNAG-FILES-007` already shows that the plan frees under 0.1 GB of that figure. **Picked by the owner on 2026-12-15** (Session 534, `docs/conventions/leans/2026-12-15-tenth-work-after-the-freeze.md`), with `SNAG-FILES-007`; the build is that session's row in `tasks.md`.
   - **Fix options**: the `SNAG-FILES-008` treatment, with the size kept in the detail beside the Trash step. Or fold it into `SNAG-FILES-007`'s fix, which reorders the plan by size.
 
 - [P4] SNAG-FILES-008: **the downloads clean's `trash` and `archive` modes free nothing on `/` until the Trash is emptied, while the action list prices them as reclaimable** (2026-12-15, opened by Session 531, found while listing what to free and not worked; **CLOSED 2026-12-15 by Session 533**)
