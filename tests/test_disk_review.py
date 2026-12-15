@@ -76,6 +76,15 @@ def _downloads(count: int, size_mb: float) -> dict:
     }
 
 
+def _rebuildable(count: int, size_mb: float) -> dict:
+    return {
+        "stale_project_dirs": [
+            {"path": f"/p/{i}/target", "size_mb": size_mb, "type": "target"}
+            for i in range(count)
+        ]
+    }
+
+
 def _result_first(row):
     result = MagicMock()
     result.scalars.return_value.first.return_value = row
@@ -228,16 +237,16 @@ class TestGatherReviewData:
     @pytest.mark.asyncio
     async def test_per_kind_reclaim_is_diffed_against_the_baseline(self):
         session = _gather_session(
-            _audit(0, findings=_downloads(10, 100.0), downloads=10),
-            _audit(7, findings=_downloads(10, 60.0), downloads=10),
+            _audit(0, findings=_rebuildable(10, 100.0), stale_dirs=10),
+            _audit(7, findings=_rebuildable(10, 60.0), stale_dirs=10),
             _disk_rows([70.0, 71.0]),
         )
         with patch(f"{MOD}.get_config", return_value=_config()):
             data = await gather_review_data(session)
 
-        downloads = data["actions"]["by_kind"]["downloads"]
-        assert downloads["now_mb"] == pytest.approx(1000.0)
-        assert downloads["delta_mb"] == pytest.approx(400.0)
+        rebuildable = data["actions"]["by_kind"]["rebuildable_dirs"]
+        assert rebuildable["now_mb"] == pytest.approx(1000.0)
+        assert rebuildable["delta_mb"] == pytest.approx(400.0)
 
     @pytest.mark.asyncio
     async def test_a_kind_absent_a_week_ago_has_no_delta(self):
