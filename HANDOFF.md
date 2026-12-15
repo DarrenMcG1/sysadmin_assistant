@@ -1,8 +1,8 @@
-# Handoff — 2026-12-15 (Session 535)
+# Handoff — 2026-12-15 (Session 536)
 
 ## Next action
 
-Merge pull request #82, the duplicate clean fix on an enforced path; a session then reads the action list after it (tasks.md, Session 534). *(For: owner, ~10 min)*
+Pick with the owner the next post-freeze work from the open snags, tasks.md's rows and ideas.md's v2 list. *(For: owner, ~15 min)*
 
 ## Scheduled action
 
@@ -44,6 +44,25 @@ Merge pull request #82, the duplicate clean fix on an enforced path; a session t
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 536: the duplicate clean, live
+
+The handoff's Next action, Session 534's row in `tasks.md`.
+
+- Alfred's check-in read energy 2, calm 2, mood 3, a low day. Nothing
+  was asked but the merge; the closing concept waits.
+- The owner merged #82 as `ec36ac4` at 18:57:33 UTC. The timer's live
+  update restarted the daemon onto it at 19:00:19, and the schema check
+  read `match`; no update by hand was needed.
+- `GET /api/files/actions`, on the scan of 19:04:26: "Deduplicate 24354
+  groups" at 0 MB, the detail keeping the 5.8 GB and saying the clean
+  reaches only part, the action naming the Trash step; 40,748.8 MB
+  reclaimable in all, every megabyte of it the rebuildable folders. The
+  row is ticked, and `SNAG-FILES-007` and `-009` are closed.
+- Still open from the build: `SNAG-FILES-010` (the Flutter toolchain)
+  and `SNAG-FILES-011` (the scan's count).
+- Estate messages `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
 
 ## Session 535: the duplicate clean, built
 
