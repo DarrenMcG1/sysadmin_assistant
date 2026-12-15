@@ -79,6 +79,17 @@ PROTECTED_DIR_NAMES = frozenset({
 # Duplicate detection ignores anything smaller than this (matches the agent).
 MIN_DUPLICATE_BYTES = 1024
 
+# Directory names the duplicate clean never enters, on top of the
+# protected names and the config's skip list (SNAG-FILES-007).  A Wine
+# prefix's ``drive_c`` holds DLLs and installers its programs load by
+# path, and a game folder holds data files the game reads in place, so a
+# copy there is part of an install rather than clutter: on 2026-12-15 the
+# plan held Battle.net's DLLs and a Diablo II ``.mpq``.  Both spellings
+# of ``Games`` because the walk matches names exactly; ``~/Games`` and
+# ``~/Documents/Games`` are the two on this box.  Pruned at the walk, so
+# a copy outside is never planned against one inside either.
+DUPLICATE_SKIP_DIR_NAMES = frozenset({"drive_c", "Games", "games"})
+
 DUPLICATE_STRATEGIES = ("newest", "largest")
 DOWNLOAD_MODES = ("archive", "trash")
 
@@ -543,6 +554,13 @@ def plan_duplicate_cleanup(
     Strategy ``newest`` retains the most recently modified copy,
     ``largest`` the biggest; ties break on the shortest path, then
     lexicographically, so the plan is deterministic.
+
+    Every group is planned before the ``max_operations`` cap, and the
+    removals are ranked largest first, so a capped plan holds the copies
+    that free the most.  Until 2026-12-15 the walk stopped at the cap in
+    digest order, and 201 operations came to under 0.1 GB
+    (SNAG-FILES-007).  Wine prefixes and game folders are not entered
+    (``DUPLICATE_SKIP_DIR_NAMES``).
     """
     config = organiser.actions
     strategy = strategy or config.duplicate_strategy
@@ -553,7 +571,7 @@ def plan_duplicate_cleanup(
         )
 
     root = Path(organiser.scan_root).expanduser().resolve()
-    skip_dirs = set(organiser.skip_dirs)
+    skip_dirs = set(organiser.skip_dirs) | DUPLICATE_SKIP_DIR_NAMES
     response = _new_response("clean_duplicates", root, dry_run=True)
     if not root.is_dir():
         response.message = f"scan root {root} does not exist"
@@ -568,14 +586,11 @@ def plan_duplicate_cleanup(
         if digest:
             groups[digest].append(path)
 
+    planned: list[FileOperation] = []
     for digest, candidates in sorted(groups.items()):
         if len(candidates) < 2:
             continue
         for members in _confirmed_groups(candidates):
-            if len(response.operations) >= config.max_operations:
-                response.truncated = True
-                break
-
             keeper = _pick_keeper(members, strategy)
             keeper_inode = _inode_of(keeper)
             if keeper_inode is None:
@@ -598,15 +613,20 @@ def plan_duplicate_cleanup(
                 )
 
             for path in removals:
-                response.operations.append(FileOperation(
+                planned.append(FileOperation(
                     action="trash",
                     source=str(path),
                     size_bytes=_size_of(path),
                     reason=f"duplicate ({strategy} copy retained)",
                     keep_path=str(keeper),
                 ))
-        if response.truncated:
-            break
+
+    # Largest first, the path breaking ties so the plan is deterministic.
+    # Cutting a group short is safe: its keeper is never among the
+    # removals, so a partial group still leaves one copy.
+    planned.sort(key=lambda op: (-op.size_bytes, op.source))
+    response.operations = planned[:config.max_operations]
+    response.truncated = len(planned) > config.max_operations
 
     response.message = f"retaining the {strategy} copy of each duplicate group"
     return _finalise(response)

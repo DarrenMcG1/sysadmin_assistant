@@ -21,8 +21,9 @@ one deliberate difference: its currency is
 **reclaimable megabytes**, not health-score points, so it uses its own
 `FileRecommendationInfo` rather than reusing `RecommendationInfo` — one
 `points` field meaning two units decided by the producer would be unreadable
-at the call site. Only duplicates, old downloads, stale caches and rebuildable
-dependency directories price above 0.0 MB; tidiness items (misplaced files,
+at the call site. Only stale caches and rebuildable dependency directories
+price above 0.0 MB (old downloads and duplicates since 2026-12-15, their cleans
+trashing on the same disk); tidiness items (misplaced files,
 empty dirs, similar folders) rank by `item_count` beneath them. It is the only
 `/api/files/*` route that reads `resource_snapshots`: disk **occupancy** is
 what answers "when does the disk fill up", and a projected 80 %/90 % crossing
@@ -349,8 +350,8 @@ request #79):
   count. Rejected: pricing by mode, since the action list cannot know
   which mode will be used and none frees anything.
 
-The duplicate clean has the same trash defect, and its 5.8 GB figure
-is not yet corrected (`SNAG-FILES-009`).
+The duplicate clean has the same trash defect, corrected by Session
+535 (below).
 
 Readers of the figures that move: the route itself, the weekly review
 (its per-kind diff recomputes the baseline with the same code, so it
@@ -361,3 +362,53 @@ the merge reports a fall that is the correction), and the briefing's
 alfred-glance, planning-manager and estate-manager on 2026-12-15 found
 no reader that computes from these fields; Alfred's one hit is a test
 fixture of the briefing value. So no filing.
+
+## The duplicate clean plans its largest copies, outside installs (2026-12-15)
+
+Session 531 drove `plan_duplicate_cleanup` and found 201 operations
+under 0.1 GB against an action priced at 5,974.6 MB, some of them
+Battle.net DLLs and a Diablo II `.mpq` (`SNAG-FILES-007`), and the
+copies go to the Trash on `/` (`SNAG-FILES-009`). Session 535 fixed
+both on branch `session-535-duplicate-clean`.
+
+**Measured first, from the stored audit**: of its 50 groups,
+37 lie wholly under `~/projects` (4,830.7 MB), 8 in Wine prefixes
+(806.5 MB), 4 in game folders (295.6 MB) and 1 is mixed (41.8 MB).
+None lies anywhere else. The clean never enters the projects root
+(`_excluded_roots` in `router.py`), so most of the priced figure was
+out of its reach before any of this.
+
+Three rules:
+
+1. **The cap cuts a ranked list, not a walk.** Every confirmed group is
+   planned, the removals are sorted by size descending with the path
+   as tie-break, and only then cut to `max_operations`. The old loop
+   stopped at the cap in digest order, which is order by hash, so the
+   201 operations were an arbitrary slice. Cutting a group short is
+   safe because the keeper is never among its removals. Planning every
+   group first cost nothing measurable: the whole dry run took 7 to 9 s.
+2. **Wine prefixes and game folders are pruned at the walk**, by the
+   names in `DUPLICATE_SKIP_DIR_NAMES` (`drive_c`, `Games`, `games`),
+   added to the skip set of this clean alone; the organise and
+   downloads cleans and the scan keep the config's list. Pruning means
+   a copy outside such a folder is never planned against one inside,
+   since the inside copy is never seen. Rejected: a config key. The
+   names are a safety property, like `PROTECTED_DIR_NAMES`, and a new
+   key fans out into `config_keys.py` and its tests.
+3. **The item is priced at 0 MB**, the `SNAG-FILES-008` treatment: the
+   held size stays in the detail, beside the two limits (what the
+   clean never enters, and the Trash to empty).
+
+**Driven after, as a dry run on the box**: 200 operations, 154.1 MB,
+truncated, none with a source or keeper under `drive_c` or `Games`;
+uncapped, 9,980 operations, 350.0 MB. So the clean frees about a third
+of a gigabyte at most, after the Trash is emptied; the 5.8 GB was never
+within its reach. The total reclaimable falls by the same 5,975 MB, to
+40,748.8 MB rendered from the stored audit.
+
+Left: the plan still holds 46.9 MB from the Flutter toolchain under
+`~/fvm` (`SNAG-FILES-010`), and the item's count and held size are the
+scan's, which walks folders the clean does not (`SNAG-FILES-011`).
+Readers of the moved figure are those Session 533 swept; a fresh sweep
+of Alfred, alfred-glance, planning-manager and estate-manager for the
+duplicates item finds only Alfred's briefing test fixture.

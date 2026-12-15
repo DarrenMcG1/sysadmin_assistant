@@ -30,6 +30,16 @@ The owner picked from three
       or game folder. `sysadmin/files/**` is an enforced path, so the
       pull request waits on the owner's merge. Default meanwhile: the
       owner skips the duplicate clean, as Session 531's list says.
+      - **Built by Session 535; the merge waits on the owner**: branch
+        `session-535-duplicate-clean` (`eb83c5d` the plan, `9ee8a05` the
+        price). All four new or changed tests failed against the pre-fix
+        code. Dry run after: 200 operations, 154.1 MB, none under
+        `drive_c` or `Games`. Tick this row after the merge, once the
+        daemon runs it and `GET /api/files/actions` prices the
+        duplicates item at 0 MB with the Trash step in its action. Found
+        and left: `SNAG-FILES-010` (the Flutter toolchain is still
+        planned) and `SNAG-FILES-011` (the scan counts groups the clean
+        cannot reach).
 
 ---
 
