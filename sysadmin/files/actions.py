@@ -56,7 +56,18 @@ from urllib.parse import quote
 
 from sysadmin.core.config import FileActionsConfig, FileOrganiserConfig
 from sysadmin.core.contracts import FileActionResponse, FileFlag, FileOperation
-from sysadmin.files.agent import FILE_CATEGORIES, file_hash
+
+# ``PROTECTED_DIR_NAMES``, ``DUPLICATE_SKIP_DIR_NAMES`` and the rule that
+# prunes them (``_skip_directory``) live beside the scan since 2026-12-15,
+# because the scan counts the duplicate groups the clean can reach by the
+# same rule (SNAG-FILES-011).  Bound here under the planner's own names.
+from sysadmin.files.agent import (  # noqa: F401  (PROTECTED_DIR_NAMES is re-exported)
+    DUPLICATE_SKIP_DIR_NAMES,
+    FILE_CATEGORIES,
+    PROTECTED_DIR_NAMES,
+    file_hash,
+)
+from sysadmin.files.agent import clean_skips_directory as _skip_directory
 
 # Shared with the scan, which confirms its duplicate groups the same way
 # (SNAG-FILES-003).  Bound here under the planner's own names, which its
@@ -66,29 +77,8 @@ from sysadmin.files.agent import inode_of as _inode_of
 
 logger = logging.getLogger(__name__)
 
-# Directory names never entered, whatever the config says.  These are
-# either version control, build/venv detritus, or private config.
-PROTECTED_DIR_NAMES = frozenset({
-    ".git", ".svn", ".hg", ".bzr",
-    "node_modules", "__pycache__", ".venv", "venv", ".tox",
-    ".pytest_cache", ".mypy_cache", ".ruff_cache",
-    ".cache", ".config", ".local", ".ssh", ".gnupg",
-    "site-packages", ".Trash", "Trash",
-})
-
 # Duplicate detection ignores anything smaller than this (matches the agent).
 MIN_DUPLICATE_BYTES = 1024
-
-# Directory names the duplicate clean never enters, on top of the
-# protected names and the config's skip list (SNAG-FILES-007).  A Wine
-# prefix's ``drive_c`` holds DLLs and installers its programs load by
-# path, and a game folder holds data files the game reads in place, so a
-# copy there is part of an install rather than clutter: on 2026-12-15 the
-# plan held Battle.net's DLLs and a Diablo II ``.mpq``.  Both spellings
-# of ``Games`` because the walk matches names exactly; ``~/Games`` and
-# ``~/Documents/Games`` are the two on this box.  Pruned at the walk, so
-# a copy outside is never planned against one inside either.
-DUPLICATE_SKIP_DIR_NAMES = frozenset({"drive_c", "Games", "games"})
 
 DUPLICATE_STRATEGIES = ("newest", "largest")
 DOWNLOAD_MODES = ("archive", "trash")
@@ -139,21 +129,6 @@ def is_within(path: Path, roots: list[Path]) -> bool:
     except PathEscapeError:
         return False
     return True
-
-
-def _skip_directory(
-    dirpath: Path,
-    name: str,
-    skip_dirs: set[str],
-    excluded_roots: list[Path],
-) -> bool:
-    """Should ``os.walk`` prune this directory?"""
-    if name.startswith(".") or name in PROTECTED_DIR_NAMES or name in skip_dirs:
-        return True
-    if dirpath.is_symlink():
-        return True
-    resolved = dirpath.resolve()
-    return any(resolved == ex or ex in resolved.parents for ex in excluded_roots)
 
 
 def walk_files(

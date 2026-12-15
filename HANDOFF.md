@@ -1,8 +1,8 @@
-# Handoff — 2026-12-15 (Session 537)
+# Handoff — 2026-12-15 (Session 538)
 
 ## Next action
 
-Build Session 537's row in tasks.md: the duplicate item's count and size say what the clean reaches (SNAG-FILES-011). *(For: session)*
+After pull request #85 merges, run POST /api/files/scan, read the duplicates item live, and tick Session 537's row. *(For: session)*
 
 ## Scheduled action
 
@@ -46,6 +46,38 @@ Build Session 537's row in tasks.md: the duplicate item's count and size say wha
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 538: the reachable duplicate count, built
+
+The handoff's Next action, Session 537's row in `tasks.md`.
+
+- Alfred's check-in read energy 3, calm 3, mood 3, not a low day.
+- Measured first: an uncapped dry run of the clean reached 7,941
+  groups, 9,980 copies, 350.0 MB, in 4 s.
+- Fork: the scan counts the reachable part by the clean's own rule and
+  stores it beside its own figures (`duplicates_reachable`); the item
+  is titled by it. Rejected: a dry run at read time, which walks and
+  hashes the home folder on every read of the action list.
+- Built on `session-538-reachable-duplicates`: `b69c1d2` (the scan; the
+  clean's pruning rule moved to `agent.py`) and `3a7f3dd` (the item).
+  The live scan matched the dry run in all three figures; the title
+  test failed against the old code. Pull request #85, left open for the
+  owner's merge, because `sysadmin/files/**` is an enforced path.
+- The first push was refused on the pin of `projects_root`'s readers:
+  the scan is an eighth. `c94beb6` moves the pin, and `8f05683` says so
+  in `CLAUDE.md`.
+- Rendered after: the item falls from second to fourth, ranked by what
+  the clean reaches. Found and left: `SNAG-FILES-012` (the item at zero
+  reads "Deduplicate 0 groups"), and the weekly review prints 24,354
+  and 7,941 with no line between them (`docs/design/files.md`).
+- Ended at 22:40, past the owner's 22:00 bedtime.
+- After the merge the stored audit predates the key, so the item keeps
+  its old wording until the next scan (every 24 hours) or a
+  `POST /api/files/scan`.
+- No reader outside this repository computes from `/api/files/actions`,
+  so no filing.
+- Estate messages `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
 
 ## Session 537: the eleventh pick after the freeze
 

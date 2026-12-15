@@ -412,3 +412,64 @@ scan's, which walks folders the clean does not (`SNAG-FILES-011`).
 Readers of the moved figure are those Session 533 swept; a fresh sweep
 of Alfred, alfred-glance, planning-manager and estate-manager for the
 duplicates item finds only Alfred's briefing test fixture.
+
+## The duplicates item counts what the clean reaches (2026-12-15)
+
+Session 538 built `SNAG-FILES-011`, on branch
+`session-538-reachable-duplicates`. The item read "Deduplicate 24354
+groups" while the clean, run uncapped as a dry run, reached 7,941
+groups: 9,980 copies holding 350.0 MB.
+
+**The scan counts the reachable part beside its own figures.** `_scan`
+takes the trees the actions never enter (`clean_excluded_roots`) and
+walks as before, marking each directory the clean would prune by the
+clean's own rule, `clean_skips_directory` with
+`DUPLICATE_SKIP_DIR_NAMES` added. Each confirmed group is then
+restricted to the files the clean reaches, and counted if two or more
+copies remain. That restriction partitions them as the clean's own
+grouping would, because both group by whole content, so a pair split
+across the projects root is no reachable group. The result is stored as
+`duplicates_reachable` (`groups`, `copies`, `mb`), never truncated.
+
+Three rules:
+
+1. **Added, not replaced.** `duplicate_groups_count` and the stored
+   list keep the scan's whole figures, because `/status`,
+   `/report/delta`, `/trends`, `/duplicates`, the weekly review and the
+   briefing read them. Only the action list's title and `item_count`
+   move.
+2. **One rule, in the scan module.** `PROTECTED_DIR_NAMES`,
+   `DUPLICATE_SKIP_DIR_NAMES`, the prune predicate and the excluded
+   roots moved from `actions.py` and `router.py` to `agent.py`, because
+   `actions.py` already imports the scan; both bind them under their
+   old names. A fix to the clean's exclusions (`SNAG-FILES-010`, the
+   Flutter toolchain) moves the count with it.
+3. **An older audit keeps the old wording.** `_reachable_duplicates`
+   answers `None` for an audit with no well-formed key, and the item
+   falls back to the scan's count, with the sentence saying the clean
+   reaches only part. The scan runs every 24 hours.
+
+Rejected: titling the item from a dry run of the clean at read time. It
+walks and hashes the home folder on every read of the action list (4 s
+with a warm cache), and would mix a live figure with a stored audit.
+
+**Driven on the box**: the new `_scan` read 24,353 groups in all and
+7,941 groups, 9,980 copies and 350.0 MB reachable, equal to the clean's
+uncapped dry run in all three; the full scan took 63 s. A test pins the
+same equality on a fixture tree. No reader outside this repository
+computes from `/api/files/actions` (swept: Alfred, alfred-glance,
+planning-manager, estate-manager, project-manager), so no filing.
+
+**Rendered** from the stored audit with the live reachable figures, the
+item moves from second to fourth in the list, below misplaced files
+(18,877) and downloads (11,583): the 0 MB tier ranks by `item_count`,
+which is now what the clean can act on. That is intended. Two things are left:
+
+- When the clean reaches nothing, as after it has run, the item reads
+  "Deduplicate 0 groups" and still names the clean as its action
+  (`SNAG-FILES-012`).
+- The weekly review prints the scan's count among its counts
+  ("24354 groups of duplicate files") and the item's title among its
+  top actions ("Deduplicate 7941 groups"), with no line saying why
+  they differ; the detail that says so is not in the review.
+

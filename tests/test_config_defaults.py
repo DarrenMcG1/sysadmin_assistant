@@ -621,10 +621,15 @@ class TestProjectsRootIsTopLevel:
         assert parsed.projects_root == "/home/gaddi/projects"
         assert unknown_config_keys(old).unknown == ["agents.project_organiser"]
 
-    def test_projects_root_has_its_seven_readers(self):
-        """The count the move was argued from, pinned so it cannot drift silently."""
+    def test_projects_root_has_its_eight_readers(self):
+        """The count the move was argued from, pinned so it cannot drift silently.
+
+        Seven until 2026-12-15, when the file scan became the eighth: it
+        hands the projects root to its count of the duplicate groups the
+        clean reaches (``sysadmin/files/agent.py``, SNAG-FILES-011).
+        """
         reads = attribute_reads(frozenset({"projects_root"}), [REPO_ROOT / "sysadmin"])
-        assert len(reads) == 7, reads
+        assert len(reads) == 8, reads
 
     def test_discovery_depth_is_live_and_deliberately_unset(self):
         """Read at every ``load_registry`` call and set in no shipped ``config.yaml``.
