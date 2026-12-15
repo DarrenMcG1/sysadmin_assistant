@@ -51,16 +51,29 @@ def _duplicates(*sizes_and_counts: tuple[float, int]) -> list[dict]:
 
 
 class TestSpaceCurrency:
-    def test_duplicates_price_at_all_but_one_copy(self, agent_config):
-        findings = {"duplicates": _duplicates((100.0, 3), (50.0, 2))}
-        rec = _by_kind(recommendations_for_audit(findings, agent_config))["duplicates"]
+    def test_duplicates_free_nothing_until_the_trash_is_emptied(self, agent_config):
+        """SNAG-FILES-009: the clean trashes its copies on the same disk.
 
-        # 100 MB × 2 extra copies + 50 MB × 1 extra copy
-        assert rec.reclaimable_mb == pytest.approx(250.0)
+        On 2026-12-15 the item priced 5,974.6 MB that the clean could not
+        free: it renames copies into the freedesktop trash, and 81 % of
+        that figure lay in groups under the projects root, which it never
+        enters.  The held size stays in the detail, with both limits.
+        """
+        findings = {"duplicates": _duplicates((100.0, 3), (50.0, 2))}
+        recs = recommendations_for_audit(findings, agent_config)
+        rec = _by_kind(recs)["duplicates"]
+
+        assert rec.reclaimable_mb == 0.0
+        assert total_reclaimable_mb(recs) == 0.0
         # Counted in groups, matching the audit's ``duplicate_groups_count``
         assert rec.item_count == 2
+        # 100 MB × 2 extra copies + 50 MB × 1 extra copy, still told
+        assert "250 MB" in rec.detail
         assert "3 redundant copies" in rec.detail
+        assert "Trash is emptied" in rec.detail
+        assert "projects" in rec.detail
         assert "clean/duplicates" in rec.action
+        assert "Trash" in rec.action
 
     def test_old_downloads_free_nothing_until_the_trash_is_emptied(self, agent_config):
         """SNAG-FILES-008: both modes of the clean keep the bytes on the disk.
@@ -114,14 +127,18 @@ class TestSpaceCurrency:
 
     def test_total_sums_only_reclaimable_items(self, agent_config):
         findings = {
-            "duplicates": _duplicates((100.0, 2)),
+            "stale_project_dirs": [
+                {"path": "/p/a/__pycache__", "size_mb": 100.0, "type": "__pycache__"},
+            ],
+            "duplicates": _duplicates((300.0, 2)),
             "large_files": [{"path": "/home/u/big.mkv", "size_mb": 4000.0}],
             "misplaced_files": {"images": ["/home/u/a.png"] * 30},
             "empty_dirs": ["/home/u/x", "/home/u/y"],
         }
         recs = recommendations_for_audit(findings, agent_config)
 
-        # 4 GB of large files and 30 misplaced images contribute nothing
+        # 300 MB of duplicates in the Trash, 4 GB of large files and 30
+        # misplaced images contribute nothing
         assert total_reclaimable_mb(recs) == pytest.approx(100.0)
 
 
