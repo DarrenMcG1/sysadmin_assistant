@@ -643,6 +643,42 @@ class TestDuplicateCleanup:
         make_file(tmp_path / ".git" / "objects" / "same.bin", content)
         assert plan_duplicate_cleanup(organiser, []).operations == []
 
+    # SNAG-FILES-007: on 2026-12-15 the plan stopped at 200 operations
+    # freeing under 0.1 GB, and reached into Wine prefixes and games.
+
+    def test_the_cap_keeps_the_largest_copies(self, tmp_path, organiser):
+        organiser.actions.max_operations = 2
+        # Named so the old digest-order walk would not meet them by size.
+        for index, kib in enumerate([3, 40, 5, 60, 4, 50]):
+            content = bytes([index]) * (kib * 1024)
+            make_file(tmp_path / "a" / f"f{index}.bin", content, days_old=9)
+            make_file(tmp_path / "b" / f"f{index}.bin", content, days_old=1)
+
+        plan = plan_duplicate_cleanup(organiser, [])
+
+        assert plan.truncated is True
+        assert sorted(o.size_bytes for o in plan.operations) == [50 * 1024, 60 * 1024]
+
+    def test_wine_prefixes_and_game_folders_are_not_entered(self, tmp_path, organiser):
+        content = b"installed" * 400
+        make_file(tmp_path / "Games" / "bnet" / "drive_c" / "windows" / "a.dll", content)
+        make_file(tmp_path / "Games" / "bnet" / "drive_c" / "Installer" / "a.dll", content)
+        make_file(tmp_path / ".wine" / "drive_c" / "x" / "a.dll", content)
+        make_file(tmp_path / "prefix" / "drive_c" / "x" / "b.dll", content)
+        make_file(tmp_path / "Documents" / "Games" / "TA" / "maps.ccx", content)
+        make_file(tmp_path / "Documents" / "Games" / "TA" / "old" / "maps.ccx", content)
+
+        assert plan_duplicate_cleanup(organiser, []).operations == []
+
+    def test_a_copy_outside_a_game_folder_is_not_planned_against_one_inside(
+        self, tmp_path, organiser
+    ):
+        content = b"halfway" * 400
+        make_file(tmp_path / "Games" / "d2" / "data.mpq", content, days_old=9)
+        make_file(tmp_path / "Downloads" / "data.mpq", content, days_old=1)
+
+        assert plan_duplicate_cleanup(organiser, []).operations == []
+
     # Finding H2 (docs/review/bug-review.md): the fingerprint reads only
     # the first megabyte, so it is a pre-filter and never the verdict.
 
