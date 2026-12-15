@@ -15,7 +15,7 @@
 The owner picked from three
 (`docs/conventions/leans/2026-12-15-ninth-work-after-the-freeze.md`).
 
-- [ ] **Make the Files action list's reclaim figure true
+- [x] **Make the Files action list's reclaim figure true
       (`SNAG-FILES-006` and `SNAG-FILES-008`).** `GET /api/files/actions`
       read 61,217 MB reclaimable on 2026-12-15, of which about 14.5 GB
       is not: 2,560 MB of rebuildable folders counted twice because 24
@@ -38,6 +38,13 @@ The owner picked from three
         daily scan has no nested rebuildable path and prices downloads
         at 0 MB. The duplicate clean has the same trash defect:
         `SNAG-FILES-009`.
+      - **Done 2026-12-15 by Session 533**: the owner merged #79 as
+        `5c4c4f0`; the live update restarted the daemon onto it at
+        17:23:55, and its first scan at 17:27:50 stored 40 stale folders,
+        none inside another, total 40,749 MB (43,310 the scan before).
+        `GET /api/files/actions` then read 46,723 MB reclaimable (61,217
+        at 09:25), rebuildable 40,749 MB, downloads 0 MB with the Trash
+        step in its detail and action.
 
 ---
 
