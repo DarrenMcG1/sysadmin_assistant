@@ -15,7 +15,7 @@
 The owner picked from four
 (`docs/conventions/leans/2026-12-15-eighth-work-after-the-freeze.md`).
 
-- [ ] **The disk at 84 %: say what grew and what to free.** `/` read
+- [x] **The disk at 84 %: say what grew and what to free.** `/` read
       84 % full with 251 GB free on 2026-12-15, and `High disk usage on
       /` has been open since 2026-12-12 (the warning is 80 %, the
       critical 90 %); the owner's reason was that it has bitten a few
@@ -30,8 +30,10 @@ The owner picked from four
       Done when the title matches the state and the owner holds the
       list. Deleting stays the owner's. Default meanwhile: the warning
       stays open.
-      **Built 2026-12-15 by Session 531; waiting on the owner's
-      merge.** The account and the list are
+      **Done 2026-12-15 by Session 531**: the owner merged pull
+      request #76 as `4e82bfb`; after `live-update` the live list read
+      "Disk already at or past 80%" with the state `exceeded`.
+      **Built first, then waiting on the owner's merge.** The account and the list are
       `docs/review/2026-12-15-disk-what-grew-and-what-to-free.md`. The
       title fix (`_disk_risk` in `sysadmin/files/recommendations.py`,
       `test_the_title_follows_the_state`, `d71e888`) also fixes the
