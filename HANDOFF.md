@@ -1,8 +1,8 @@
-# Handoff — 2026-12-15 (Session 532)
+# Handoff — 2026-12-15 (Session 533)
 
 ## Next action
 
-Build Session 532's row in tasks.md: make the Files reclaim figure true (SNAG-FILES-006 and -008), its pull request left for the owner. *(For: session)*
+Merge pull request #79, the true Files reclaim figure on an enforced path; a session then reads the first daily scan after it (tasks.md, Session 532). *(For: owner, ~10 min)*
 
 ## Scheduled action
 
@@ -42,6 +42,30 @@ Build Session 532's row in tasks.md: make the Files reclaim figure true (SNAG-FI
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 533: the honest reclaim figure, built
+
+The handoff's Next action, Session 532's row in `tasks.md`.
+
+- Built on `session-532-honest-reclaim`, pull request #79, left open
+  because `sysadmin/files/**` is an enforced path. `339e850`: the scan
+  lists a stale folder only when no ancestor is listed
+  (`SNAG-FILES-006`). `c7816e8`: stale downloads are priced at 0 MB
+  with the size kept in the detail (`SNAG-FILES-008`). `660ccd5`: three
+  tests moved their priced example off downloads, green before and
+  after.
+- Driven: both new tests failed against the pre-fix code. The
+  outer-folder rule applied to the stored list of 2026-12-15 gives 26
+  of 50 folders and 40,749 MB of 43,309. `pytest -m "not box"` passed
+  4,789; ruff and mypy are clean; the pre-push hook passed.
+- Fork: the nested folder is skipped during the scan, not filtered
+  when the list is read. The stored list is already cut and its count
+  column is pre-fix, and the daily scan replaces it within a day.
+- Found and left: `SNAG-FILES-009`, the duplicate clean's trash has the
+  same defect as downloads (5.8 GB priced, nothing freed until the
+  Trash is emptied).
+- Estate messages `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
 
 ## Session 532: the ninth pick after the freeze
 
