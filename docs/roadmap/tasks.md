@@ -10,41 +10,26 @@
 
 ---
 
-## Session 532: the ninth pick after the freeze (2026-12-15)
+## Session 534: the tenth pick after the freeze (2026-12-15)
 
 The owner picked from three
-(`docs/conventions/leans/2026-12-15-ninth-work-after-the-freeze.md`).
+(`docs/conventions/leans/2026-12-15-tenth-work-after-the-freeze.md`).
 
-- [x] **Make the Files action list's reclaim figure true
-      (`SNAG-FILES-006` and `SNAG-FILES-008`).** `GET /api/files/actions`
-      read 61,217 MB reclaimable on 2026-12-15, of which about 14.5 GB
-      is not: 2,560 MB of rebuildable folders counted twice because 24
-      of the 50 stored paths sit inside another stored path, and
-      11,934 MB of stale downloads that the `trash` and `archive` modes
-      leave on `/`. The owner's reason: "Been having a few disk issues
-      lately so would be nice to be able to free as much as possible".
-      Done when the rebuildable action counts outer folders only (an
-      ancestor already listed drops its descendants before the cut to
-      50) and the downloads action no longer prices `trash` or
-      `archive` as freeing space on `/`, each with a test red against
-      the pre-fix code. Both live in `sysadmin/files/**`, an enforced
-      path, so the pull request waits on the owner's merge. Default
-      meanwhile: the owner reads the corrected figures in
-      `docs/review/2026-12-15-disk-what-grew-and-what-to-free.md`.
-      - **Built by Session 533; the merge waits on the owner**: pull request #79 on
-        `session-532-honest-reclaim` (`660ccd5`, `c7816e8`, `339e850`).
-        Both new tests failed against the pre-fix code. Tick this row
-        after the merge, once `GET /api/files/actions` after the next
-        daily scan has no nested rebuildable path and prices downloads
-        at 0 MB. The duplicate clean has the same trash defect:
-        `SNAG-FILES-009`.
-      - **Done 2026-12-15 by Session 533**: the owner merged #79 as
-        `5c4c4f0`; the live update restarted the daemon onto it at
-        17:23:55, and its first scan at 17:27:50 stored 40 stale folders,
-        none inside another, total 40,749 MB (43,310 the scan before).
-        `GET /api/files/actions` then read 46,723 MB reclaimable (61,217
-        at 09:25), rebuildable 40,749 MB, downloads 0 MB with the Trash
-        step in its detail and action.
+- [ ] **Make the duplicate clean free what it promises
+      (`SNAG-FILES-007` with `SNAG-FILES-009`).** On 2026-12-15
+      `GET /api/files/actions` priced "Deduplicate 24347 groups of
+      identical files" at 5,974.6 MB, while the plan Session 531 drove
+      stopped at 201 operations under 0.1 GB, some inside Wine prefixes,
+      and sends the copies to the Trash on `/`. The owner's reason:
+      "Free more disk". Done when `plan_duplicate_cleanup` orders its
+      operations by reclaimable size before the cap, skips Wine prefixes
+      (`drive_c`) and game folders, and the action is priced as the
+      Trash step (0 MB, the size in the detail, as `SNAG-FILES-008`
+      did for downloads), each with a test red against the pre-fix
+      code. Measure first which of the groups lie inside a Wine prefix
+      or game folder. `sysadmin/files/**` is an enforced path, so the
+      pull request waits on the owner's merge. Default meanwhile: the
+      owner skips the duplicate clean, as Session 531's list says.
 
 ---
 
