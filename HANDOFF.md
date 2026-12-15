@@ -2,7 +2,7 @@
 
 ## Next action
 
-Build Session 531's row in tasks.md: read what grew the disk since August, list for the owner what to free, and fix the 'crosses 80% soon' title. *(For: session)*
+Merge pull request #76, the disk risk title on an enforced path; a session then reads the live title (tasks.md, Session 531). *(For: owner, ~10 min)*
 
 ## Scheduled action
 
@@ -40,6 +40,32 @@ Build Session 531's row in tasks.md: read what grew the disk since August, list 
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 531: the disk at 84 %, read and listed
+
+The handoff's Next action, Session 531's row in `tasks.md`.
+
+- The climb, from the weekly disk reviews: 68.4 % on 2026-08-06, 77.2 %
+  by 08-17 (about 138 GB, unattributed: only 22 GB of files born then
+  survive), past 80 % on 08-31, then the steps Sessions 364, 463 and
+  510 already attributed. One fill day since November, 2026-12-12.
+- The owner's list, largest first, is
+  `docs/review/2026-12-15-disk-what-grew-and-what-to-free.md`. Items 1
+  to 4 (unplayed games through their launcher, package caches,
+  Spotify's cache, an unused 16.5 GB model) take `/` to about 69 %.
+  Chose the 70 % line over 80 % as the target: one Steam restage is
+  135 to 155 GB, and the weekly backup sawtooth adds 40 to 50 GB.
+- Built (`d71e888`): the risk item's title and the review digest's
+  sentence follow the projection's state. Rejected "Disk past N%",
+  because `exceeded` includes the threshold itself. Red against the
+  pre-fix code, green after.
+- Pull request #76 touches `sysadmin/files/**`, an enforced path, so
+  it is left open for the owner.
+- Found and left: `SNAG-FILES-006` (nested folders counted twice),
+  `-007` (the duplicate plan's cap) and `-008` (trash frees nothing
+  until emptied).
+- Estate messages `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
 
 ## Session 531: the eighth pick after the freeze
 
