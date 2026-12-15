@@ -677,7 +677,9 @@ sysadmin_assistant"*, revoke answers 204, and the token then gets 401.
   first — and the `agents.project_organiser` config block that stayed
   parsed and mostly unread. **"Mostly" was the operative word and it was
   never measured until 2026-09-14**: Session 236 trimmed the block to the
-  two leaves that do have readers — `projects_root` (seven) and
+  two leaves that do have readers — `projects_root` (seven; **eight**
+  since 2026-12-15, when the file scan began counting what the duplicate
+  clean reaches) and
   `discovery_depth` (two, and in no `config.yaml`, so a sweep of the file
   alone reads it as dead; **six** since 2026-10-01, when Session 309 made
   every `load_registry` call pass it) — and deleted the other eleven with the five
