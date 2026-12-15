@@ -6,9 +6,11 @@ rule the real home directory is never touched; nothing here even walks a
 ``tmp_path``, because the module reads stored findings rather than disk.
 
 The arithmetic that matters is the *currency split*: only duplicates,
-old downloads, stale caches and rebuildable dependency directories free
-space.  Everything else must price at 0.0 MB, or the endpoint would
-promise reclaims that acting on it cannot deliver.
+stale caches and rebuildable dependency directories are priced.  Old
+downloads price at 0.0 MB since 2026-12-15 (SNAG-FILES-008), because the
+clean moves them to the Trash on the same disk.  Everything else must
+price at 0.0 MB, or the endpoint would promise reclaims that acting on
+it cannot deliver.
 """
 
 from __future__ import annotations
