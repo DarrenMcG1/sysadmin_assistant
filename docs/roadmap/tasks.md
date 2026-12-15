@@ -15,7 +15,7 @@
 The owner picked from three
 (`docs/conventions/leans/2026-12-15-tenth-work-after-the-freeze.md`).
 
-- [ ] **Make the duplicate clean free what it promises
+- [x] **Make the duplicate clean free what it promises
       (`SNAG-FILES-007` with `SNAG-FILES-009`).** On 2026-12-15
       `GET /api/files/actions` priced "Deduplicate 24347 groups of
       identical files" at 5,974.6 MB, while the plan Session 531 drove
@@ -40,6 +40,13 @@ The owner picked from three
         and left: `SNAG-FILES-010` (the Flutter toolchain is still
         planned) and `SNAG-FILES-011` (the scan counts groups the clean
         cannot reach).
+      - **Done 2026-12-15 by Session 536**: the owner merged #82 as
+        `ec36ac4` at 18:57:33 UTC; the timer's live update restarted the
+        daemon onto it at 19:00:19, and the schema check read `match`.
+        `GET /api/files/actions`, on the scan of 19:04:26, prices
+        "Deduplicate 24354 groups" at 0 MB, its detail keeping the
+        5.8 GB and the reach, and its action naming the Trash step;
+        40,748.8 MB reclaimable in all.
 
 ---
 
