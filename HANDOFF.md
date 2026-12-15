@@ -1,8 +1,8 @@
-# Handoff — 2026-12-14 (Session 530)
+# Handoff — 2026-12-15 (Session 531)
 
 ## Next action
 
-Pick with the owner the next post-freeze work from the open snags, tasks.md's rows and ideas.md's v2 list. *(For: owner, ~15 min)*
+Build Session 531's row in tasks.md: read what grew the disk since August, list for the owner what to free, and fix the 'crosses 80% soon' title. *(For: session)*
 
 ## Scheduled action
 
@@ -26,6 +26,8 @@ Pick with the owner the next post-freeze work from the open snags, tasks.md's ro
   (`docs/conventions/option-trial.md`, the ninth row).
 - 2027-01-14: ask the owner whether the seventh work pick held up
   (`docs/conventions/option-trial.md`, the tenth row).
+- 2027-01-15: ask the owner whether the eighth work pick held up
+  (`docs/conventions/option-trial.md`, the eleventh row).
 - 2026-12-19, after 11:30: the first scheduled housekeeping run since
   Session 509's absolute estate-lib path (`6732972`); its clone's
   `uv sync --all-extras --frozen` exiting 0 is the live test.
@@ -38,6 +40,30 @@ Pick with the owner the next post-freeze work from the open snags, tasks.md's ro
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 531: the eighth pick after the freeze
+
+The handoff's Next action. Docs only.
+
+- Slate of four, order drawn with shuf: the disk at 84 %, the Files
+  tab buttons, the nudge rung and `SNAG-CFG-009`. Left out as offered
+  twice and not picked: `SNAG-TEST-024`, beside the five left out
+  before. `SNAG-SVC-010` stays off as decided (its entry says why it
+  is left); audit J's items wait for 2027-02-01.
+- Measured before asking: `/` at 84 %, 251 GB free, the warning open
+  since 2026-12-12; `GET /api/files/actions` titles its first action
+  "Disk crosses 80% soon" while its forecast reads `exceeded`. The
+  nudge rung still holds: terrible 18 days and ImbaBots 16 are
+  `warning` at 8400 and `info` here.
+- The owner picked 1, the disk; the lean was 1. Reason, under Other:
+  "It's bit a few times the past week". Recorded in
+  `docs/conventions/leans/2026-12-15-eighth-work-after-the-freeze.md`
+  and the tally's eleventh row; the build is Session 531's row in
+  `tasks.md`.
+- Removed from `tasks.md` the two sections Session 530 ticked
+  (Sessions 529 and 483).
+- Estate messages `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
 
 ## Session 530: the launcher's double page
 

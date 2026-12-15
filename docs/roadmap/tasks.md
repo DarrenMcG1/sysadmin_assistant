@@ -4,43 +4,34 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-14
+> **Last Updated**: 2026-12-15
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
 ---
 
-## Session 529: the seventh pick after the freeze (2026-12-14)
+## Session 531: the eighth pick after the freeze (2026-12-15)
 
 The owner picked from four
-(`docs/conventions/leans/2026-12-14-seventh-work-after-the-freeze.md`).
+(`docs/conventions/leans/2026-12-15-eighth-work-after-the-freeze.md`).
 
-- [x] **Quieten the double page on a failed estate session run.** When
-      an `estate-manager-session@<row id>.service` launcher exits 1, the
-      timer's `critical` and phone item 4's failed row can both page for
-      one fault; the run's outcome is its row, so this repository's
-      reading is the one to quieten (Session 483's row below holds the
-      trigger and what is already known: `discover_units` lists no
-      template instance). No failed instance exists yet, so mint one
-      first (`systemd-run` or a stub unit, never a real failed run) and
-      read which check raises on it. Done when a failed launcher gives
-      one page, and a test pins it. Default meanwhile: both may page.
-      If the fix touches `sysadmin/units/**`, an enforced path, its pull
-      request waits on the owner.
-      *Done by Session 530 (`3646f0f`, `3bec1bc`), outside the enforced
-      paths. Minted `estate-manager-session@mint-session-529.service`,
-      the real template with a non-UUID instance, which exits 2 in
-      argparse before the estate's database: one poll and the log
-      aggregator later, nothing raised. The double page is narrower
-      than this row said: estate-manager's `begin` ends an ordinary
-      unstarted run `skipped`, which item 4 does not judge, so only a
-      set-time slot whose last run systemd would not start ends `failed`
-      and exits the launcher 1. The launcher's entry declares
-      `failure_paged_by: session_runs`, and the timer check reads
-      `degraded` when its last firing ended a paging row without
-      starting it; a crash, a skipped row or an unread 8400 stays
-      `critical`. The slot path needs a failed row in the estate's
-      database, so tests carry it, not the box.*
+- [ ] **The disk at 84 %: say what grew and what to free.** `/` read
+      84 % full with 251 GB free on 2026-12-15, and `High disk usage on
+      /` has been open since 2026-12-12 (the warning is 80 %, the
+      critical 90 %); the owner's reason was that it has bitten a few
+      times in the past week. Read what grew since it was 68 % in
+      August (date the climb from stored snapshots before reading
+      folders: a stepless climb has been the WAL archive before), then
+      hand the owner a dry-run list of what to free from `GET
+      /api/files/actions` (61,217 MB reclaimable that day: 43,309 in 50
+      rebuildable dependency folders, 11,934 in stale downloads). Fix
+      the first action's title, "Disk crosses 80% soon", which it gives
+      while its own `disk_forecast.state` reads `exceeded`, with a test.
+      Done when the title matches the state and the owner holds the
+      list. Deleting stays the owner's. Default meanwhile: the warning
+      stays open.
+
+---
 
 ## Session 525: the Alfred update window, built (2026-12-14)
 
@@ -87,40 +78,6 @@ asked as estate message `1900f73d-829e-43e5-bc88-bf541480e60b`.
       systemd's `Started Steam` lines in that span, since Steam must
       have run. It feeds the 2027-01-12 question in the handoff's
       Scheduled action, which carries this row's date too.
-
-## Session 483: a second concern, found by the postflight (2026-12-06)
-
-- [x] **The day the owner enables `estate-manager-sessions.timer`,
-      watch it.** *Enabled 2026-12-06, active from 16:33:08 GMT; Session
-      484 deleted the pair and took the name out of the test (`28bc674`),
-      and the entry read `ok` at 17:07:41. What is left is the last limb:
-      a failed instance's reading. One more case for it: a run whose
-      unit systemd will not start ends its row `failed` and exits the
-      launcher 1 (ADR-0264 §9), so the timer's critical and item 4's
-      row can page twice for one fault; quieten one of them then.*
-      *Session 497 answered the sweep and checks limb on run `077085a1`.
-      No sweep ran while its failed instance was loaded: 17:31 UTC on
-      2026-12-06, the box down at 22:20, the next at 07:55 after the
-      reboot. But `discover_units` in `sysadmin/units/scan.py` reads unit
-      files and excludes templates, so an instance can never be listed,
-      and every stored sweep names only `estate-manager-session@.service`.
-      No check raised on the instance either: `a0a47ffa` was the fault's
-      only row. Left: only the double-page case above. Trigger now: a
-      run's launcher exits 1 and both the timer's critical and an item-4
-      row open for it.* Trigger: `systemctl --user is-enabled
-      estate-manager-sessions.timer` answers `enabled`, or the box test
-      `test_no_silenced_timer_is_enabled_on_this_box` goes red at push
-      (it speaks only at a non-Markdown push, so the launcher is
-      unwatched from the enable until then). Delete the entry's
-      `monitor:`/`reason:` pair in `services.yaml`; take its name out of
-      `test_the_population_is_the_two_disabled_timers`, which goes red
-      the same day; and once a first failed
-      `estate-manager-session@<row id>.service` instance exists, read
-      how the unit sweep and the checks see it, and quieten it rather
-      than raise it (the run's outcome is its row, phone item 4's).
-      *Its last limb closed with Session 529's row above (Session 530).*
-
----
 
 ## Session 496: the daemon moved to the live folder (2026-12-07)
 
