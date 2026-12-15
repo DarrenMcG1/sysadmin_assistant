@@ -10,40 +10,27 @@
 
 ---
 
-## Session 531: the eighth pick after the freeze (2026-12-15)
+## Session 532: the ninth pick after the freeze (2026-12-15)
 
-The owner picked from four
-(`docs/conventions/leans/2026-12-15-eighth-work-after-the-freeze.md`).
+The owner picked from three
+(`docs/conventions/leans/2026-12-15-ninth-work-after-the-freeze.md`).
 
-- [x] **The disk at 84 %: say what grew and what to free.** `/` read
-      84 % full with 251 GB free on 2026-12-15, and `High disk usage on
-      /` has been open since 2026-12-12 (the warning is 80 %, the
-      critical 90 %); the owner's reason was that it has bitten a few
-      times in the past week. Read what grew since it was 68 % in
-      August (date the climb from stored snapshots before reading
-      folders: a stepless climb has been the WAL archive before), then
-      hand the owner a dry-run list of what to free from `GET
-      /api/files/actions` (61,217 MB reclaimable that day: 43,309 in 50
-      rebuildable dependency folders, 11,934 in stale downloads). Fix
-      the first action's title, "Disk crosses 80% soon", which it gives
-      while its own `disk_forecast.state` reads `exceeded`, with a test.
-      Done when the title matches the state and the owner holds the
-      list. Deleting stays the owner's. Default meanwhile: the warning
-      stays open.
-      **Done 2026-12-15 by Session 531**: the owner merged pull
-      request #76 as `4e82bfb`; after `live-update` the live list read
-      "Disk already at or past 80%" with the state `exceeded`.
-      **Built first, then waiting on the owner's merge.** The account and the list are
-      `docs/review/2026-12-15-disk-what-grew-and-what-to-free.md`. The
-      title fix (`_disk_risk` in `sysadmin/files/recommendations.py`,
-      `test_the_title_follows_the_state`, `d71e888`) also fixes the
-      weekly review digest's "crossing is projected" sentence, the same
-      fault. It touches `sysadmin/files/**`, an enforced path, so its
-      pull request waits on the owner.
-      Trigger to tick: after the merge and `live-update`, `GET
-      /api/files/actions` titles its first action "Disk already at or
-      past 80%" while `disk_forecast.state` reads `exceeded`. Found and
-      left: `SNAG-FILES-006`, `-007` and `-008`.
+- [ ] **Make the Files action list's reclaim figure true
+      (`SNAG-FILES-006` and `SNAG-FILES-008`).** `GET /api/files/actions`
+      read 61,217 MB reclaimable on 2026-12-15, of which about 14.5 GB
+      is not: 2,560 MB of rebuildable folders counted twice because 24
+      of the 50 stored paths sit inside another stored path, and
+      11,934 MB of stale downloads that the `trash` and `archive` modes
+      leave on `/`. The owner's reason: "Been having a few disk issues
+      lately so would be nice to be able to free as much as possible".
+      Done when the rebuildable action counts outer folders only (an
+      ancestor already listed drops its descendants before the cut to
+      50) and the downloads action no longer prices `trash` or
+      `archive` as freeing space on `/`, each with a test red against
+      the pre-fix code. Both live in `sysadmin/files/**`, an enforced
+      path, so the pull request waits on the owner's merge. Default
+      meanwhile: the owner reads the corrected figures in
+      `docs/review/2026-12-15-disk-what-grew-and-what-to-free.md`.
 
 ---
 
