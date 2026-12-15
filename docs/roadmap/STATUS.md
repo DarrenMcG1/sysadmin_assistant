@@ -8,13 +8,15 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-15 17:23:55**
+> **Deploy.** The daemon restarted at **2026-12-15 19:00:19**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`:
-> Session 533's live update by hand at 17:23:43 moved it
-> `4b58188..5c4c4f0` (pull request #79, the true Files reclaim figure)
-> and sent the daemon TERM; `/api/health` answered from the new process
-> at 17:23:57. The restart before it, at 09:21:37, was the timer's live
+> the timer's live update at 19:00:04 moved it `7eeeedd..ec36ac4` (pull
+> request #82, the duplicate clean) and sent the daemon TERM;
+> `/api/health` answered from the new process at 19:00:20. The restart
+> before it, at 17:23:55, was Session 533's live update by hand to
+> `5c4c4f0` (pull request #79, the true Files reclaim figure). The one
+> before that, at 09:21:37, was the timer's live
 > update to `4e82bfb` (pull request #76, the risk item's title). The one
 > before that, at 2026-12-14 22:49:33, was Session 530's live update by
 > hand to `a5c402c` (pull request #73, the session launcher's double
