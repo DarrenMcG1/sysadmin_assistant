@@ -21,8 +21,9 @@ one deliberate difference: its currency is
 **reclaimable megabytes**, not health-score points, so it uses its own
 `FileRecommendationInfo` rather than reusing `RecommendationInfo` — one
 `points` field meaning two units decided by the producer would be unreadable
-at the call site. Only duplicates, old downloads, stale caches and rebuildable
-dependency directories price above 0.0 MB; tidiness items (misplaced files,
+at the call site. Only stale caches and rebuildable dependency directories
+price above 0.0 MB (old downloads and duplicates since 2026-12-15, their cleans
+trashing on the same disk); tidiness items (misplaced files,
 empty dirs, similar folders) rank by `item_count` beneath them. It is the only
 `/api/files/*` route that reads `resource_snapshots`: disk **occupancy** is
 what answers "when does the disk fill up", and a projected 80 %/90 % crossing
