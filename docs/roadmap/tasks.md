@@ -15,7 +15,7 @@
 The owner picked from four
 (`docs/conventions/leans/2026-12-15-eleventh-work-after-the-freeze.md`).
 
-- [ ] **Make the duplicate item's count and size say what the clean
+- [x] **Make the duplicate item's count and size say what the clean
       reaches (`SNAG-FILES-011`).** On 2026-12-15 `GET /api/files/actions`
       titled the item "Deduplicate 24354 groups", its detail "at least
       5.8 GB", while Session 535's dry run of the clean reached 9,980
@@ -37,6 +37,10 @@ The owner picked from four
       clean's dry run. Ticked when `GET /api/files/actions` titles the
       item by them, after the merge and a fresh scan
       (`POST /api/files/scan`).
+      **Done 2026-12-15**: merged as `db498a7` at 23:08 UTC, moved live
+      by `live-update` at once; the daemon's own scan at 23:12:03 stored
+      the figures, and the item read "Deduplicate 7941 groups", 9,980
+      copies holding 350 MB, the scan's 24,353 in the detail.
 
 ---
 

@@ -2,7 +2,7 @@
 
 ## Next action
 
-After pull request #85 merges, run POST /api/files/scan, read the duplicates item live, and tick Session 537's row. *(For: session)*
+Pick with the owner the next post-freeze work from the open snags, tasks.md's rows and ideas.md's v2 list. *(For: owner, ~15 min)*
 
 ## Scheduled action
 
@@ -46,6 +46,21 @@ After pull request #85 merges, run POST /api/files/scan, read the duplicates ite
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 538, continued: the reachable duplicate count, live
+
+- The owner merged #85 as `db498a7` at 23:08:02 UTC. `live-update`,
+  started by hand, moved the daemon onto it; the schema check read
+  `match`.
+- `POST /api/files/scan` answered 401 (it needs the token), so the
+  scan that settled the row was the daemon's own, at 23:12:03 after
+  the restart. Before it, the stored audit showed the old wording, the
+  fallback for an audit without the key, as built.
+- `GET /api/files/actions`: "Deduplicate 7941 groups", 9,980 copies
+  holding 350 MB, the scan's 24,353 groups in the detail; the item
+  ranks fourth. The row is ticked and `SNAG-FILES-011` is closed.
+- Still open: `SNAG-FILES-010` (the Flutter toolchain) and
+  `SNAG-FILES-012` (the item at zero).
 
 ## Session 538: the reachable duplicate count, built
 
