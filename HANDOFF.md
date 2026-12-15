@@ -1,8 +1,8 @@
-# Handoff — 2026-12-15 (Session 534)
+# Handoff — 2026-12-15 (Session 535)
 
 ## Next action
 
-Build the duplicate clean fix, sized and skipping Wine and game folders, priced as the Trash step (SNAG-FILES-007, -009), Session 534's tasks.md row. *(For: session)*
+Merge pull request #82, the duplicate clean fix on an enforced path; a session then reads the action list after it (tasks.md, Session 534). *(For: owner, ~10 min)*
 
 ## Scheduled action
 
@@ -44,6 +44,34 @@ Build the duplicate clean fix, sized and skipping Wine and game folders, priced 
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 535: the duplicate clean, built
+
+The handoff's Next action, Session 534's row in `tasks.md`.
+
+- Alfred's check-in read energy 2, calm 2, mood 3, a low day. Nothing
+  was asked; the closing concept waits.
+- Measured first: of the stored 50 duplicate groups (5,974.6 MB), 37
+  lie wholly under `~/projects` (4,830.7 MB), which the clean never
+  enters; 8 in Wine prefixes, 4 in game folders, 1 mixed.
+- Built on `session-535-duplicate-clean`, pull request #82, left open
+  because `sysadmin/files/**` is an enforced path. `eb83c5d`: the plan
+  is ranked by size before the cap and skips `drive_c` and `Games`.
+  `9ee8a05`: the duplicates item is priced at 0 MB with the size and
+  the Trash step in the detail. Four tests red against the pre-fix
+  code; the pre-push hook passed.
+- Dry run after: 200 operations, 154.1 MB, none in Wine or game
+  folders; uncapped, 350.0 MB. So the clean frees about a third of a
+  gigabyte, after the Trash is emptied; the 5.8 GB was never in reach.
+- Fork: the skip names are a code constant beside
+  `PROTECTED_DIR_NAMES`, not a `config.yaml` key; rejected because a
+  key fans out into `config_keys.py` and its tests, and the names are a
+  safety property.
+- Found and left: `SNAG-FILES-010` (the Flutter toolchain under `~/fvm`
+  is still planned) and `SNAG-FILES-011` (the scan counts groups the
+  clean cannot reach).
+- Estate messages `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
 
 ## Session 534: the tenth pick after the freeze
 
