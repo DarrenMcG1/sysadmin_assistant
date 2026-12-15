@@ -76,6 +76,48 @@ class TestSpaceCurrency:
         assert "clean/duplicates" in rec.action
         assert "Trash" in rec.action
 
+    def test_duplicates_are_titled_by_what_the_clean_reaches(self, agent_config):
+        """SNAG-FILES-011: the title counts the groups the clean can act on.
+
+        On 2026-12-15 the item read "Deduplicate 24354 groups", while the
+        clean reached 7,941 groups holding 350.0 MB.  The scan's figures
+        stay in the detail.
+        """
+        findings = {
+            "duplicates": _duplicates((100.0, 3), (50.0, 2)),
+            "duplicates_reachable": {"groups": 7941, "copies": 9980, "mb": 350.0},
+        }
+        rec = _by_kind(
+            recommendations_for_audit(
+                findings, agent_config, true_counts={"duplicates": 24354}
+            )
+        )["duplicates"]
+
+        assert rec.title == "Deduplicate 7941 groups of identical files"
+        assert rec.item_count == 7941
+        assert rec.reclaimable_mb == 0.0
+        assert "reaches 9980 redundant copies in 7941 groups, holding 350 MB" in rec.detail
+        assert "24354 groups in all" in rec.detail
+        assert "at least 250 MB" in rec.detail
+        assert "Trash is emptied" in rec.detail
+        assert "only part" not in rec.detail
+
+    def test_an_audit_before_the_reachable_count_keeps_the_scan_s_title(
+        self, agent_config
+    ):
+        for stored in (None, {}, {"groups": "7941", "copies": 1, "mb": 1.0}):
+            findings = {"duplicates": _duplicates((100.0, 3), (50.0, 2))}
+            if stored is not None:
+                findings["duplicates_reachable"] = stored
+            rec = _by_kind(
+                recommendations_for_audit(
+                    findings, agent_config, true_counts={"duplicates": 24354}
+                )
+            )["duplicates"]
+
+            assert rec.title == "Deduplicate 24354 groups of identical files"
+            assert "reaches only part" in rec.detail
+
     def test_old_downloads_free_nothing_until_the_trash_is_emptied(self, agent_config):
         """SNAG-FILES-008: both modes of the clean keep the bytes on the disk.
 
