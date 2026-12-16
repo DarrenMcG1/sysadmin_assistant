@@ -2,7 +2,7 @@
 
 ## Next action
 
-After branch session-540-fvm-and-zero merges, read the duplicates item live after the next scan and tick Session 539's row in tasks.md. *(For: session)*
+Nothing is startable: no picked work is left, every open row waits on its trigger, and the dates are under Scheduled action. *(For: none)*
 
 ## Scheduled action
 
@@ -48,6 +48,21 @@ After branch session-540-fvm-and-zero merges, read the duplicates item live afte
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 540, continued: the Flutter skip and the zero item, live
+
+- The owner merged #88 as `f36d8a6` at 17:45:38 UTC. `live-update`,
+  started by hand, restarted the daemon onto it; the schema check read
+  `match`.
+- The daemon's scan at 17:49:51 stored the new figures, and
+  `GET /api/files/actions` read "Deduplicate 1595 groups", fifth in the
+  list. The row is ticked; `SNAG-FILES-010` and `SNAG-FILES-012` are
+  closed, the second on its test, since the box's clean still reaches
+  something.
+- No eligible item is left from the picks after the freeze, and the
+  first dated reading is under Scheduled action, so the Next action is
+  `none`. Nothing in `tasks.md`, `snag_list.md` or
+  `ideas.md` waits on the owner and can start now.
 
 ## Session 540: the Flutter skip and the zero item, built
 
