@@ -4,43 +4,34 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-15
+> **Last Updated**: 2026-12-16
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
 ---
 
-## Session 537: the eleventh pick after the freeze (2026-12-15)
+## Session 539: the twelfth pick after the freeze (2026-12-16)
 
-The owner picked from four
-(`docs/conventions/leans/2026-12-15-eleventh-work-after-the-freeze.md`).
+The owner picked from three
+(`docs/conventions/leans/2026-12-16-twelfth-work-after-the-freeze.md`).
 
-- [x] **Make the duplicate item's count and size say what the clean
-      reaches (`SNAG-FILES-011`).** On 2026-12-15 `GET /api/files/actions`
-      titled the item "Deduplicate 24354 groups", its detail "at least
-      5.8 GB", while Session 535's dry run of the clean reached 9,980
-      copies holding 350.0 MB; 4,830.7 of the stored 5,974.6 MB lay
-      wholly under `~/projects`, which the clean never enters. The
-      owner's reason: "just went with a to keep the building going".
-      Done when the item's title and detail state the reachable count
-      and size, with a test red against the pre-fix code; the snag's
-      two fix options (the clean's exclusions applied to the scan's
-      duplicate check alone, or the title read from a dry run) are the
-      building session's to weigh, the choice shown as it goes. Measure
-      first what the reachable figures are on the live scan.
-      `sysadmin/files/**` is an enforced path, so the pull request waits
-      on the owner's merge. Default meanwhile: the item stays priced at
-      0 MB, its detail already saying the clean reaches only part.
-      **Built by Session 538** in `b69c1d2` (the scan) and `3a7f3dd` (the
-      item), waiting on the owner's merge; the scan read 7,941 groups,
-      9,980 copies and 350.0 MB reachable on the live tree, equal to the
-      clean's dry run. Ticked when `GET /api/files/actions` titles the
-      item by them, after the merge and a fresh scan
-      (`POST /api/files/scan`).
-      **Done 2026-12-15**: merged as `db498a7` at 23:08 UTC, moved live
-      by `live-update` at once; the daemon's own scan at 23:12:03 stored
-      the figures, and the item read "Deduplicate 7941 groups", 9,980
-      copies holding 350 MB, the scan's 24,353 in the detail.
+- [ ] **Skip the Flutter toolchain in the duplicate clean and stop the
+      item reading "Deduplicate 0 groups" (`SNAG-FILES-010` and
+      `SNAG-FILES-012`), in one pull request.** On 2026-12-16 the clean
+      reached 9,980 copies holding 350 MB, about 103.5 MB of them under
+      `~/fvm/versions` and `~/fvm/cache.git`; and with
+      `duplicates_reachable` at zero the item would still title itself
+      "Deduplicate 0 groups" and point at the clean. The owner's reason:
+      "If they can go together we may as well kill 2 birds with 1
+      stone". Done when a dry run of the clean plans nothing under
+      `~/fvm`, and the action list with nothing reachable either drops
+      the item or names where the copies lie with no clean in its
+      action, each with a test red against the pre-fix code. Each
+      snag's fix options are the building session's to weigh, the
+      choice shown as it goes; measure first whether any other `.git`-
+      named store sits in the reachable plan. `sysadmin/files/**` is an
+      enforced path, so the pull request waits on the owner's merge.
+      Default meanwhile: nothing runs the clean without `confirm: true`.
 
 ---
 
