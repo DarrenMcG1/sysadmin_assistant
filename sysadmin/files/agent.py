@@ -88,8 +88,12 @@ PROTECTED_DIR_NAMES = frozenset({
 # plan held Battle.net's DLLs and a Diablo II ``.mpq``.  Both spellings
 # of ``Games`` because the walk matches names exactly; ``~/Games`` and
 # ``~/Documents/Games`` are the two on this box.  Pruned at the walk, so
-# a copy outside is never planned against one inside either.
-DUPLICATE_SKIP_DIR_NAMES = frozenset({"drive_c", "Games", "games"})
+# a copy outside is never planned against one inside either.  ``fvm``
+# since 2026-12-16 (SNAG-FILES-010): the Flutter version manager's
+# installed SDKs (``~/fvm/versions``) and its git checkout of the SDK
+# (``~/fvm/cache.git``, a name ``PROTECTED_DIR_NAMES`` cannot match)
+# held 7,825 of the 9,980 planned copies, every keeper inside it too.
+DUPLICATE_SKIP_DIR_NAMES = frozenset({"drive_c", "Games", "games", "fvm"})
 
 
 def clean_excluded_roots(projects_root: str | None) -> list[Path]:
