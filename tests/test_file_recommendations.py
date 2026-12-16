@@ -102,6 +102,24 @@ class TestSpaceCurrency:
         assert "Trash is emptied" in rec.detail
         assert "only part" not in rec.detail
 
+    def test_no_item_when_the_clean_reaches_nothing(self, agent_config):
+        """SNAG-FILES-012: an item at zero titled itself "Deduplicate 0
+        groups" and still named the clean as its action.
+
+        The scan's groups are still listed, as after the clean has run
+        with copies left in the projects folder; only the action goes.
+        """
+        findings = {
+            "duplicates": _duplicates((100.0, 3), (50.0, 2)),
+            "duplicates_reachable": {"groups": 0, "copies": 0, "mb": 0.0},
+        }
+        recs = recommendations_for_audit(
+            findings, agent_config, true_counts={"duplicates": 24354}
+        )
+
+        assert "duplicates" not in _by_kind(recs)
+        assert not any("clean/duplicates" in r.action for r in recs)
+
     def test_an_audit_before_the_reachable_count_keeps_the_scan_s_title(
         self, agent_config
     ):
