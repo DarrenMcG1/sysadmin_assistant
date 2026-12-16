@@ -15,7 +15,7 @@
 The owner picked from three
 (`docs/conventions/leans/2026-12-16-twelfth-work-after-the-freeze.md`).
 
-- [ ] **Skip the Flutter toolchain in the duplicate clean and stop the
+- [x] **Skip the Flutter toolchain in the duplicate clean and stop the
       item reading "Deduplicate 0 groups" (`SNAG-FILES-010` and
       `SNAG-FILES-012`), in one pull request.** On 2026-12-16 the clean
       reached 9,980 copies holding 350 MB, about 103.5 MB of them under
@@ -39,6 +39,9 @@ The owner picked from three
       246.6 MB reachable on the live tree, equal to it; four tests fail
       against the old code. Ticked when `GET /api/files/actions` reads
       "Deduplicate 1595 groups", after the merge and the next scan.
+      **Done 2026-12-16**: merged as `f36d8a6`; after `live-update`
+      the daemon's scan at 17:49:51 UTC stored the figures, and the
+      live list read "Deduplicate 1595 groups".
 
 ---
 
