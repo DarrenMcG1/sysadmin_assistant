@@ -534,8 +534,8 @@ def plan_duplicate_cleanup(
     removals are ranked largest first, so a capped plan holds the copies
     that free the most.  Until 2026-12-15 the walk stopped at the cap in
     digest order, and 201 operations came to under 0.1 GB
-    (SNAG-FILES-007).  Wine prefixes and game folders are not entered
-    (``DUPLICATE_SKIP_DIR_NAMES``).
+    (SNAG-FILES-007).  Wine prefixes, game folders and the Flutter
+    toolchain are not entered (``DUPLICATE_SKIP_DIR_NAMES``).
     """
     config = organiser.actions
     strategy = strategy or config.duplicate_strategy
