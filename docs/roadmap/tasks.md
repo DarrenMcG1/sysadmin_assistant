@@ -32,6 +32,13 @@ The owner picked from three
       named store sits in the reachable plan. `sysadmin/files/**` is an
       enforced path, so the pull request waits on the owner's merge.
       Default meanwhile: nothing runs the clean without `confirm: true`.
+      **Built by Session 540** in `0aa88d3` (the `fvm` skip) and
+      `6cbd7fb` (no item at zero), waiting on the owner's merge. The
+      branch's dry run plans 2,155 copies holding 246.6 MB, none under
+      `~/fvm`, and its scan reads 1,595 groups, 2,155 copies and
+      246.6 MB reachable on the live tree, equal to it; four tests fail
+      against the old code. Ticked when `GET /api/files/actions` reads
+      "Deduplicate 1595 groups", after the merge and the next scan.
 
 ---
 
