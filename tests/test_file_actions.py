@@ -664,6 +664,9 @@ class TestDuplicateCleanup:
         ("prefix/drive_c/windows/a.dll", "prefix/drive_c/Installer/a.dll"),
         ("Documents/Games/TA/maps.ccx", "Documents/Games/TA/old/maps.ccx"),
         ("projects-old/games/x/data.pak", "projects-old/games/y/data.pak"),
+        # SNAG-FILES-010: the Flutter toolchain, an installed SDK and the
+        # SDK's git checkout, whose name ``.git`` alone does not match.
+        ("fvm/versions/3.24.0/bin/cache/a.so", "fvm/cache.git/bin/cache/a.so"),
     ])
     def test_wine_prefixes_and_game_folders_are_not_entered(
         self, tmp_path, organiser, pair

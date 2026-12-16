@@ -297,12 +297,15 @@ class TestWhatTheCleanReaches:
         # Reached: three copies of 2 KB, and two of 200 KB.
         group(1, tmp_path / "a", tmp_path / "b", tmp_path / "c")
         group(2, tmp_path / "d", tmp_path / "e", kb=200)
-        # Never reached: under the projects root, a Wine prefix and a
-        # protected name, and a pair split across the projects root.
+        # Never reached: under the projects root, a Wine prefix, a
+        # protected name and the Flutter toolchain, and a pair split
+        # across the projects root.
         group(3, projects / "x", projects / "y")
         group(4, tmp_path / "w" / "drive_c", tmp_path / "f")
         group(5, tmp_path / "v" / "site-packages", tmp_path / "g")
         group(6, projects / "z", tmp_path / "h")
+        # The Flutter toolchain (SNAG-FILES-010).
+        group(7, tmp_path / "fvm" / "versions" / "3.24.0", tmp_path / "fvm" / "cache.git")
         return tmp_path, projects
 
     def test_the_reachable_figures_leave_out_what_the_clean_never_enters(
@@ -322,8 +325,8 @@ class TestWhatTheCleanReaches:
         _, projects = tree
         findings = agent._scan(scan_config, [projects.resolve()])
 
-        assert findings["duplicate_groups_total"] == 6
-        assert len(findings["duplicates"]) == 6
+        assert findings["duplicate_groups_total"] == 7
+        assert len(findings["duplicates"]) == 7
 
     def test_the_reachable_figures_match_the_clean_s_plan(
         self, agent, scan_config, tree

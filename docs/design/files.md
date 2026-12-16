@@ -473,3 +473,38 @@ which is now what the clean can act on. That is intended. Two things are left:
   top actions ("Deduplicate 7941 groups"), with no line saying why
   they differ; the detail that says so is not in the review.
 
+## The Flutter toolchain is skipped, and no item at zero (2026-12-16)
+
+Session 540 built `SNAG-FILES-010` and `SNAG-FILES-012` together, on
+branch `session-540-fvm-and-zero`, at the owner's pick ("kill 2 birds
+with 1 stone").
+
+**Measured first**, an uncapped dry run of the clean: 9,980 copies
+holding 350.0 MB, 7,825 of them (103.5 MB) under `~/fvm/versions` and
+`~/fvm/cache.git`, each kept copy inside `~/fvm` too. `cache.git` is
+the version manager's checkout of the Flutter SDK, working tree and
+all; its name is not `.git`, so `PROTECTED_DIR_NAMES` misses it.
+
+Two rules:
+
+1. **`fvm` is a name in `DUPLICATE_SKIP_DIR_NAMES`**, beside `drive_c`
+   and `Games`: an installed SDK is part of an install, like a Wine DLL.
+   The scan's reachable count uses the same constant, so it moves with
+   the clean. Rejected: also skipping every directory whose name ends
+   in `.git`. The only one in the plan was `cache.git`, and the only
+   other in the home folder, `~/.local/share/auto-memory.git`, is under
+   a protected name, so the rule would have guarded nothing.
+2. **No duplicates item when the clean reaches nothing.** A well-formed
+   `duplicates_reachable` at zero groups, as after the clean has run,
+   leaves the item out, rather than "Deduplicate 0 groups" naming a
+   clean with nothing to do. `None` is not zero: an audit stored before
+   the key still gets the scan's wording. The scan's figures stay in
+   `/api/files/duplicates`, `/status` and the weekly review's counts,
+   and the review's diff reads a missing kind as no baseline. Rejected:
+   keeping the item with no clean in its action.
+
+**Driven on the box**: the dry run after plans 2,155 copies holding
+246.6 MB, none under `~/fvm`; the branch's `_scan` reads 1,595 groups,
+2,155 copies and 246.6 MB reachable, of 24,353 groups in all, in 48 s.
+The zero case is pinned by a test only; the box's clean still reaches
+something.
