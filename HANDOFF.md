@@ -1,8 +1,8 @@
-# Handoff — 2026-12-16 (Session 539)
+# Handoff — 2026-12-16 (Session 540)
 
 ## Next action
 
-Skip `~/fvm` in the duplicate clean and stop the item reading "Deduplicate 0 groups", one pull request (tasks.md, Session 539's row). *(For: session)*
+After branch session-540-fvm-and-zero merges, read the duplicates item live after the next scan and tick Session 539's row in tasks.md. *(For: session)*
 
 ## Scheduled action
 
@@ -48,6 +48,29 @@ Skip `~/fvm` in the duplicate clean and stop the item reading "Deduplicate 0 gro
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 540: the Flutter skip and the zero item, built
+
+The handoff's Next action, Session 539's row in `tasks.md`.
+
+- Measured first: an uncapped dry run planned 9,980 copies, 350.0 MB,
+  7,825 of them (103.5 MB) under `~/fvm`, every keeper there too. The
+  only `.git`-named directory in the plan was `~/fvm/cache.git`.
+- Fork: `fvm` joins `DUPLICATE_SKIP_DIR_NAMES`. Rejected: a rule for
+  any `*.git` directory, which would guard nothing on this box.
+- Fork: no duplicates item when the clean reaches nothing. Rejected: an
+  item with no clean in its action.
+- Built on `session-540-fvm-and-zero`: `0aa88d3` (the skip) and
+  `6cbd7fb` (the zero item). Dry run after: 2,155 copies, 246.6 MB,
+  none under `~/fvm`; the scan read 1,595 groups, equal to it. Four
+  tests fail against the old code.
+- `sysadmin/files/**` is an enforced path, so the pull request waits
+  on the owner's merge. After it, the item reads "Deduplicate 1595
+  groups" once the daemon's next scan runs (every 24 hours).
+- No reader outside this repository reads `/api/files/actions`
+  (re-swept), so no filing.
+- Estate messages `8223d8b2` and `91fc535c` still open, for
+  information, not logged.
 
 ## Session 539: the twelfth pick after the freeze
 
