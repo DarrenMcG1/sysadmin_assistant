@@ -4,7 +4,7 @@
 >
 > **Related**: [tasks.md](tasks.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-15
+> **Last Updated**: 2026-12-16
 
 ---
 
@@ -30,12 +30,12 @@
 
 - [P3] SNAG-FILES-010: **the duplicate clean plans files inside the Flutter toolchain under `~/fvm`** (2026-12-15, opened by Session 535 while driving `SNAG-FILES-007`'s fix, not worked)
   - **Symptom**: the dry run after the fix plans 46.9 MB of its 154.1 MB from `~/fvm/versions` and `~/fvm/cache.git` (103.5 MB of 350.0 MB uncapped). `cache.git` is a git object store whose name is not `.git`, so `PROTECTED_DIR_NAMES` does not catch it, and `versions` holds installed SDKs; trashing a copy there breaks a Flutter install, the same class of hazard as a Wine DLL.
-  - **Why it is left**: a second concern for Session 535, whose row named Wine prefixes and game folders only. Nothing runs the clean without `confirm: true`.
+  - **Why it is left**: a second concern for Session 535, whose row named Wine prefixes and game folders only. Nothing runs the clean without `confirm: true`. **Picked by the owner on 2026-12-16** (Session 539, `docs/conventions/leans/2026-12-16-twelfth-work-after-the-freeze.md`), with `SNAG-FILES-012`; the build is the row under Session 539 in `tasks.md`.
   - **Fix options**: add `fvm` to `DUPLICATE_SKIP_DIR_NAMES`; or skip any directory whose name ends in `.git`; or both.
 
 - [P4] SNAG-FILES-012: **the duplicates item reads "Deduplicate 0 groups" when the clean reaches nothing** (2026-12-15, opened by Session 538 while rendering `SNAG-FILES-011`'s fix, not worked)
   - **Symptom**: with `duplicates_reachable` at zero, as after the clean has run, the item's title is "Deduplicate 0 groups of identical files", its detail "The clean reaches 0 redundant copies in 0 groups, holding 0 MB", and its action still `POST /api/files/clean/duplicates`. Rendered from the stored audit with zeros put in; no live scan has produced it yet.
-  - **Why it is left**: a second concern for Session 538, whose row asked that the title state the reachable count, which this does. The item sits last in the list at 0 items.
+  - **Why it is left**: a second concern for Session 538, whose row asked that the title state the reachable count, which this does. The item sits last in the list at 0 items. **Picked by the owner on 2026-12-16** (Session 539, `docs/conventions/leans/2026-12-16-twelfth-work-after-the-freeze.md`), with `SNAG-FILES-010`; the build is the row under Session 539 in `tasks.md`.
   - **Fix options**: drop the item when the clean reaches nothing, leaving the scan's figures to `/api/files/duplicates`; or keep it with a title naming where the copies lie and no clean in its action.
 
 - [P4] SNAG-FILES-011: **the scan counts and sizes duplicate groups the clean can never reach** (2026-12-15, opened by Session 535; **CLOSED 2026-12-15 by Session 538**)
