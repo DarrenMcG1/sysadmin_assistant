@@ -179,7 +179,12 @@ def _space_recommendations(
     recs: list[FileRecommendationInfo] = []
 
     duplicates = _as_list(findings.get("duplicates"))
-    if duplicates:
+    reachable = _reachable_duplicates(findings)
+    # No item when the clean reaches nothing, as after it has run, rather
+    # than "Deduplicate 0 groups" naming a clean with nothing to do
+    # (SNAG-FILES-012).  The scan's figures stay in ``/api/files/duplicates``,
+    # ``/status`` and the weekly review's counts.
+    if duplicates and (reachable is None or reachable[0] > 0):
         held = sum(_number(d.get("reclaimable_mb")) for d in duplicates)
         extra_copies = sum(
             max(_int(d.get("count")) - 1, 0) for d in duplicates
@@ -206,7 +211,6 @@ def _space_recommendations(
             "moves the copies to the Trash on the same disk, so the space "
             "is freed only when the Trash is emptied."
         )
-        reachable = _reachable_duplicates(findings)
         if reachable is not None:
             # Titled by what the clean reaches since 2026-12-15: the scan
             # found 24,354 groups and the clean reached 7,941, holding
@@ -219,8 +223,9 @@ def _space_recommendations(
                 f"{reached_groups} groups, holding {format_mb(reached_mb)}. "
                 f"The scan found {groups} groups in all, their redundant "
                 f"copies holding {held_phrase}; the rest lie in the "
-                "projects folder, Wine prefixes, game folders and "
-                "protected folders, which the clean never enters."
+                "projects folder, Wine prefixes, game folders, the "
+                "Flutter toolchain and protected folders, which the "
+                "clean never enters."
                 + truncation
                 + _sizing_caveat(missing)
                 + " The clean " + trash
@@ -237,8 +242,8 @@ def _space_recommendations(
                 + truncation
                 + _sizing_caveat(missing)
                 + " The clean never enters the projects folder, Wine "
-                "prefixes or game folders, so it reaches only part of "
-                "this, and it " + trash
+                "prefixes, game folders or the Flutter toolchain, so it "
+                "reaches only part of this, and it " + trash
             )
         recs.append(FileRecommendationInfo(
             kind="duplicates",
