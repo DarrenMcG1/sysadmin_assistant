@@ -77,6 +77,10 @@ with the tree. Docs only; the Next action above is unchanged.
   five backlog lines marked overtaken by ADR-0005 or half done;
   `ideas.md`'s Alfred line; README's deploy paragraph names the live
   folder; `CLAUDE.md` lists ADR-0012 to ADR-0016.
+- The push stage: ruff and mypy clean; the not-box half failed 7 on
+  the launcher's 3.14 venv and passed (4,689) once rebuilt on 3.12.12
+  with the work folder's `estate_service` `.pth`. New row at the top
+  of `tasks.md`; the box half is skipped, every file being Markdown.
 - Left, decided: about 50 snags marked CLOSED still sit under Open
   Issues in `snag_list.md`. Moving them is a large diff that the snag
   guards read, so it is a sitting of its own, not this run's.

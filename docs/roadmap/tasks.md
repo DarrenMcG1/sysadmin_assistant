@@ -10,6 +10,23 @@
 
 ---
 
+## Scheduled housekeeping run, 2026-12-19: a scheduled clone's venv goes red at push
+
+- [ ] **A scheduled clone's `pytest -m "not box"` half fails 7 tests on
+      the venv the launcher builds.** Found by the run of 2026-12-19,
+      not worked. The launcher's `uv sync --all-extras --frozen` chose
+      Python 3.14.7, since nothing here pins 3.12, so six coverage-arc
+      tests in `tests/test_vacuous_guards_live.py` failed (the
+      `SNAG-TEST-022` shape); and the venv lacks the editable
+      `estate_service` `.pth` the work folder carries, so
+      `test_the_local_read_is_the_line_the_board_publishes` is red, as
+      its docstring intends. The run rebuilt its venv with `--python
+      3.12.12` and wrote the same `.pth`, and the half passed: 4,689.
+      Options: a `.python-version` reading 3.12.12 (a file the live
+      folder's install already assumes), and a note to estate-manager
+      about the `.pth`; or nothing, if scheduled runs keep rebuilding
+      by hand. Default meanwhile: each run rebuilds as this one did.
+
 ## Session 525: the Alfred update window, built (2026-12-14)
 
 The measurement Session 524's row asked for: the script still pauses
