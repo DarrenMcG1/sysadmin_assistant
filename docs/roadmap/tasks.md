@@ -4,44 +4,9 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-16
+> **Last Updated**: 2026-12-19
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
-
----
-
-## Session 539: the twelfth pick after the freeze (2026-12-16)
-
-The owner picked from three
-(`docs/conventions/leans/2026-12-16-twelfth-work-after-the-freeze.md`).
-
-- [x] **Skip the Flutter toolchain in the duplicate clean and stop the
-      item reading "Deduplicate 0 groups" (`SNAG-FILES-010` and
-      `SNAG-FILES-012`), in one pull request.** On 2026-12-16 the clean
-      reached 9,980 copies holding 350 MB, about 103.5 MB of them under
-      `~/fvm/versions` and `~/fvm/cache.git`; and with
-      `duplicates_reachable` at zero the item would still title itself
-      "Deduplicate 0 groups" and point at the clean. The owner's reason:
-      "If they can go together we may as well kill 2 birds with 1
-      stone". Done when a dry run of the clean plans nothing under
-      `~/fvm`, and the action list with nothing reachable either drops
-      the item or names where the copies lie with no clean in its
-      action, each with a test red against the pre-fix code. Each
-      snag's fix options are the building session's to weigh, the
-      choice shown as it goes; measure first whether any other `.git`-
-      named store sits in the reachable plan. `sysadmin/files/**` is an
-      enforced path, so the pull request waits on the owner's merge.
-      Default meanwhile: nothing runs the clean without `confirm: true`.
-      **Built by Session 540** in `0aa88d3` (the `fvm` skip) and
-      `6cbd7fb` (no item at zero), waiting on the owner's merge. The
-      branch's dry run plans 2,155 copies holding 246.6 MB, none under
-      `~/fvm`, and its scan reads 1,595 groups, 2,155 copies and
-      246.6 MB reachable on the live tree, equal to it; four tests fail
-      against the old code. Ticked when `GET /api/files/actions` reads
-      "Deduplicate 1595 groups", after the merge and the next scan.
-      **Done 2026-12-16**: merged as `f36d8a6`; after `live-update`
-      the daemon's scan at 17:49:51 UTC stored the figures, and the
-      live list read "Deduplicate 1595 groups".
 
 ---
 
@@ -59,6 +24,19 @@ asked as estate message `1900f73d-829e-43e5-bc88-bf541480e60b`.
       log it (their `tasks.md` row 574, `3ff5185a`), not built. Trigger:
       the message's done note, or Alfred's `CLAUDE.md` naming
       `systemctl --user start alfred-live.service`.
+      **The trigger fired 2026-12-15 20:54 UTC**: Alfred's done note
+      cites their `d15e0bc7` (merge `af1a5da1`), and their `CLAUDE.md`
+      line 28 now names the unit. **First half read 2026-12-19** by the
+      scheduled housekeeping run: since 20:54 that day,
+      `alfred-evaluate.timer` logged 14 `Stopped` lines, two of them at
+      the ends of boots (2026-12-17 16:20:18, 2026-12-18 21:04:49), and
+      the unit's journal 12 `PAUSED   alfred-evaluate.timer`, so 12
+      against 12. Second half unwitnessed: no `service_health` row since
+      then carries "stopped while", and no critical names an Alfred
+      timer; no poll has landed in a pause yet. Seen, not worked: the
+      deploy paused at 2026-12-17 09:10:51 and `alfred-frontend
+      unreachable` opened critical at 09:11:04, resolved 09:16:08,
+      outside this row's three timers.
       Then by-hand deploys are gone when the count of `Stopped` lines
       on `alfred-evaluate.timer` (`journalctl --user -u
       alfred-evaluate.timer`, less shutdowns) equals the count of
@@ -141,8 +119,8 @@ Session 463).
 Logged from estate message `de46c7a3-b008-4425-b3ef-4de64615945b`
 (estate-manager, the owner's rulings of 2026-11-25 on his working-weeks
 review). All of it falls under the freeze exception he named that day,
-fitting the estate to the working week; work no ruling leads to is
-still frozen.
+fitting the estate to the working week; work no ruling leads to was
+still frozen until the lift of 2026-12-07.
 
 - [ ] **Phone items 4, 5 and 6 wait on other work.** 4 (a scheduled
       session failed, hung or ran out of usage) and 6 (a pull request
@@ -160,11 +138,12 @@ still frozen.
 Opened on the handoff's Next action, Session 436's last open item.
 
 - [ ] **A nudge row never rises to the estate's rung** (found, not
-      worked; a known issue under the freeze). `Project kaggle next
-      action idle` is `info` while `:8400/api/projects/attention` rates
-      it `warning` at 16 days, because `refresh_alert` refuses a rise
-      in place (`may_quieten_in_place`; `docs/design/alerts.md`). So
-      the louder rung is never stored. Fix only if it bites.
+      worked; a known issue under the freeze, lifted 2026-12-07, and not
+      picked since). `Project kaggle next action idle` is `info` while
+      `:8400/api/projects/attention` rates it `warning` at 16 days,
+      because `refresh_alert` refuses a rise in place
+      (`may_quieten_in_place`; `docs/design/alerts.md`). So the louder
+      rung is never stored. Fix only if it bites.
 
 ---
 
@@ -172,11 +151,13 @@ Opened on the handoff's Next action, Session 436's last open item.
 
 On estate message `256c64ad-041d-4a78-b136-b33e462bd62f` (estate-manager,
 2026-10-30): put a 1.0 scope and a v2 date to the owner. Ruled the same
-day; recorded in `CLAUDE.md`, "1.0, then a feature freeze until
-2027-02-01". Docs only.
+day; recorded in `CLAUDE.md`, then headed "1.0, then a feature freeze
+until 2027-02-01", now "1.0, then a feature freeze, lifted 2026-12-07".
+Docs only. The owner lifted the freeze on 2026-12-07 and v2 is open
+(`ideas.md`, "v2 — open since 2026-12-07"), so the open-or-extend half
+of the row below is overtaken; the reading of audit J's items stands.
 
-- [ ] **On 2027-02-01, the owner reads the v2 list** in `ideas.md` and
-      opens v2 or extends the freeze.
+- [ ] **On 2027-02-01, the owner reads the v2 list** in `ideas.md`.
       - **The same reading keeps or kills audit J's old items** (estate
         message `222889ad-8ade-4fb6-a697-0f16bbf35a31`, rulings J4 and
         J5, logged by Session 482). Not killed by age: the audit's
@@ -276,21 +257,30 @@ Tray / UI:
 - Projects tab could show the branch-prune dry-run manifest behind a
   confirmation dialog (name the branches, state the count, say what is
   recoverable via `git branch <name> <sha>`). Contract is already shared,
-  so this is presentation only
+  so this is presentation only. *Overtaken: branch actions left for
+  estate-manager on 2026-08-13 (ADR-0005), and no branch-prune code is
+  left in `sysadmin/` (checked 2026-12-19).*
 - Visual sanity-check of the Files tab and trend charts on a real Plasma
   session — built and screenshotted headless only
 
 Backend:
 - `response_model=` on the `/api/files/*` GET routes (contracts exist and
-  are parse-side enforced; the routes aren't annotated yet)
+  are parse-side enforced; the routes aren't annotated yet). *Half done,
+  read 2026-12-19: `/review` and `/actions` carry one; `/status`,
+  `/duplicates`, `/large`, `/misplaced` and `/trends` still do not
+  (`sysadmin/files/router.py`).*
 - `git remote prune origin` for gone-upstream remote-tracking refs — read
-  but never deleted by Session 20; a separate, safer action
+  but never deleted by Session 20; a separate, safer action. *Overtaken:
+  branch actions are estate-manager's since 2026-08-13 (ADR-0005).*
 - A repo-wide "branch report" GET (no auth, no mutation) so the score can
   explain *which* branches cost it points, not just the count already in
-  `findings.stale_branches`
+  `findings.stale_branches`. *Overtaken: the score and the branch findings
+  moved to estate-manager on 2026-08-13 (ADR-0005).*
 - Config loader could warn when a managed project's `path` doesn't exist —
   would have caught SNAG-CONF-001 immediately (also in ideas.md and
-  snag_list.md)
+  snag_list.md). *Overtaken: `projects.yaml` is retired, and project
+  identity is each repository's own `.project.yaml`, found by walking
+  `projects_root`, so no declared path is left to go missing.*
 
 Config / ops:
 - Set a real `api.auth_token` in the local config.yaml — auth ships
@@ -301,7 +291,9 @@ Config / ops:
   `api-token` systemd credential, never in config.yaml.*
 - PA-auto's 224 branches will take 12 confirmed calls at the current
   `max_deletions: 20`; raising it for a one-off sweep is a config change,
-  deliberately not a request parameter
+  deliberately not a request parameter. *Overtaken: branch pruning left
+  with ADR-0005, and `max_deletions` is in neither `sysadmin/` nor
+  `config.yaml` (checked 2026-12-19).*
 
 ---
 

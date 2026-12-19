@@ -822,6 +822,27 @@ sysadmin_assistant"*, revoke answers 204, and the token then gets 401.
   corpus is bare, **all four refuted**, which is what leaves the rule
   binding the sitting rather than a template.
 
+- **[0012-a-transient-holder-has-no-project.md](docs/adr/0012-a-transient-holder-has-no-project.md)**
+  — why a transient process squatting a registry port gets no
+  `wrong_project` finding: it has no project to compare, so the fix asked
+  for is inert; the squat itself is `SNAG-PORT-005`.
+- **[0013-a-published-key-is-necessary-and-was-never-sufficient.md](docs/adr/0013-a-published-key-is-necessary-and-was-never-sufficient.md)**
+  — why `scripts/check-estate-docs.sh`, which prints the estate audit's
+  findings about this tree at session start, still reads `docs` and not
+  `ports`: a check publishing `detail.project` is necessary for that
+  reader, never enough.
+- **[0014-a-sample-cannot-be-both-pinnable-and-real.md](docs/adr/0014-a-sample-cannot-be-both-pinnable-and-real.md)**
+  — why no `briefing_preview` sample is published for Alfred's tests: a
+  sample a test can pin and one the box really serves are not the same
+  artefact.
+- **[0015-pointers-has-an-owner-and-the-cause-is-here.md](docs/adr/0015-pointers-has-an-owner-and-the-cause-is-here.md)**
+  — why the estate audit's `pointers` check is refused a place in
+  `JUDGED_AUDIT_CHECKS`: its findings start from this repository's own
+  snag list, and a test here pins the `SNAG-ESTATE-*` series instead.
+- **[0016-game-spans-are-raw-and-alfred-reads-them.md](docs/adr/0016-game-spans-are-raw-and-alfred-reads-them.md)**
+  — the game detector: a 60 s poll, raw spans and focus rows kept 30
+  days, served at `GET /api/games/spans` for Alfred's Downtime.
+
 Guides: only **api_auth.md** (bearer-token auth setup) still lives in
 this repository's `docs/guides/`. The four cross-repo guides —
 `estate-map.md`, `monitorable-project.md` (which holds the port
