@@ -10,7 +10,7 @@
 
 ---
 
-## Scheduled housekeeping run, 2026-12-19: a scheduled clone's venv goes red at push
+## Scheduled housekeeping run, 2026-12-19: two things a scheduled run trips on
 
 - [ ] **A scheduled clone's `pytest -m "not box"` half fails 7 tests on
       the venv the launcher builds.** Found by the run of 2026-12-19,
@@ -22,10 +22,21 @@
       `test_the_local_read_is_the_line_the_board_publishes` is red, as
       its docstring intends. The run rebuilt its venv with `--python
       3.12.12` and wrote the same `.pth`, and the half passed: 4,689.
-      Options: a `.python-version` reading 3.12.12 (a file the live
-      folder's install already assumes), and a note to estate-manager
-      about the `.pth`; or nothing, if scheduled runs keep rebuilding
-      by hand. Default meanwhile: each run rebuilds as this one did.
+      Options: a `.python-version` reading 3.12.12, the pin
+      `scripts/live-update` already makes (`PYTHON=3.12`, after a bare
+      sync picked 3.14 there on 2026-12-07), and a note to
+      estate-manager that the live updater also installs
+      `estate_service` editable beside `estate-lib`; or nothing, if
+      scheduled runs keep rebuilding by hand. Default meanwhile: each run rebuilds as this one did.
+
+- [ ] **`docs/README.md` names `docs/weekly/`, so the week's summary
+      can merge.** Pull request #91 (`docs/weekly/2026-W51.md`, the
+      launcher's weekly file, project-manager's ADR-0062) failed CI on
+      `tests/test_docs_index.py::TestTheSubtreesAgree::test_the_index_names_every_subtree`:
+      the index must name every directory under `docs/`. The scheduled
+      run may commit the week's file alone, so it left #91 open. Done
+      when the index names the directory and #91 (or its successor)
+      passes CI. Every weekly file waits on this until then.
 
 ## Session 525: the Alfred update window, built (2026-12-14)
 
