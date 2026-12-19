@@ -27,6 +27,15 @@
       about the `.pth`; or nothing, if scheduled runs keep rebuilding
       by hand. Default meanwhile: each run rebuilds as this one did.
 
+- [ ] **`docs/README.md` names `docs/weekly/`, so the week's summary
+      can merge.** Pull request #91 (`docs/weekly/2026-W51.md`, the
+      launcher's weekly file, project-manager's ADR-0062) failed CI on
+      `tests/test_docs_index.py::TestTheSubtreesAgree::test_the_index_names_every_subtree`:
+      the index must name every directory under `docs/`. The scheduled
+      run may commit the week's file alone, so it left #91 open. Done
+      when the index names the directory and #91 (or its successor)
+      passes CI. Every weekly file waits on this until then.
+
 ## Session 525: the Alfred update window, built (2026-12-14)
 
 The measurement Session 524's row asked for: the script still pauses
