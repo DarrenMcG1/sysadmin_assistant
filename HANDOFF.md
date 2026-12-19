@@ -81,6 +81,10 @@ with the tree. Docs only; the Next action above is unchanged.
   the launcher's 3.14 venv and passed (4,689) once rebuilt on 3.12.12
   with the work folder's `estate_service` `.pth`. New row at the top
   of `tasks.md`; the box half is skipped, every file being Markdown.
+- Pull request #90 (this standard-set update) merged as `94af313`.
+  The week's summary, #91, is open with CI red: `docs/README.md` must
+  name `docs/weekly/`, and the brief allowed the week's file alone.
+  Row at the top of `tasks.md`.
 - Left, decided: about 50 snags marked CLOSED still sit under Open
   Issues in `snag_list.md`. Moving them is a large diff that the snag
   guards read, so it is a sitting of its own, not this run's.
