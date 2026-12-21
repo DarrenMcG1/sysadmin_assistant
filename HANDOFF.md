@@ -1,8 +1,8 @@
-# Handoff — 2026-12-19 (scheduled housekeeping run)
+# Handoff — 2026-12-21 (Session 541)
 
 ## Next action
 
-Nothing is startable: no picked work is left, every open row waits on its trigger, and the dates are under Scheduled action. *(For: none)*
+Make `docs/README.md` name `docs/weekly/` so the week's summary, pull request #91, passes CI: the 2026-12-19 run's second row in `tasks.md`. *(For: session)*
 
 ## Scheduled action
 
@@ -36,15 +36,36 @@ Nothing is startable: no picked work is left, every open row waits on its trigge
   (`docs/conventions/option-trial.md`, the fourteenth row).
 - 2027-01-16: ask the owner whether the twelfth work pick held up
   (`docs/conventions/option-trial.md`, the fifteenth row).
-- 2026-12-20: read the journal for Steam's lines since the corrected
-  drop-in went in (`docs/roadmap/tasks.md`, the open row under
-  Session 512).
-- 2026-12-20 03:00 UTC: STATUS.md's timed prediction comes due; the
+- 2027-01-07 03:00 UTC: STATUS.md's timed prediction comes due; the
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 541: the two readings due 2026-12-20
+
+Opened on the Scheduled action's two overdue lines. Docs only. Alfred's
+check-in read energy 3, calm 3, mood 3, not a low day. The inbox is
+empty.
+
+- **The Steam drop-in held, by count**: 0 `pressure-vessel-wrap`, 0
+  `steam` and 0 `glXGetMscRateOML` lines since 2026-12-13 06:54:20
+  UTC, over 6 Steam starts; before it, the same queries count about
+  11.5 M. Session 512's row is ticked with the figures. Whether the
+  pick held up stays the owner's answer on 2027-01-12.
+- **The timed prediction held and was replaced.** The 9 instants of
+  2026-11-25 are gone; 12 new ones keep the test's specimen. The new
+  date, 2027-01-07 03:00 UTC, is from the newest row's `ingested_at`
+  (2026-12-07 11:43:37) and the purge's strict `<`, read off the
+  2026-12-20 run's logged cutoff.
+- **Fork**: replaced the prediction rather than deleting it, because
+  `test_the_block_states_at_least_one_prediction` needs one.
+- **Stacked, recorded, not worked**: three other opening-block claims
+  fail (daemon start, alert count, an unnamed open row), a row under
+  Session 541 in `tasks.md`.
+- **The Next action changed** from `none`: the docs-index row from the
+  2026-12-19 run can start now, and was missed by that line.
 
 ## Scheduled housekeeping run, 2026-12-19
 
