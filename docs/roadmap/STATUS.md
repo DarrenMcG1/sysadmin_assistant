@@ -174,15 +174,15 @@
 > `flapping` check withdraws the exemption if a declared title stays
 > open for half its 7-day window.
 >
-> **One prediction is timed.** On 2026-11-25, 9 log instants across 4
+> **One prediction is timed.** On 2026-12-21, 12 log instants across 3
 > sources were each shared by two records with different raw lines,
-> ingested on four separate days of the 30-day window. The newest pair
-> was ingested on 2026-11-20. Retention removes it at 03:00 on
-> 2026-12-20, after which
+> ingested on two days, 2026-12-03 and 2026-12-07; the 9 measured on
+> 2026-11-25 had all cleared. The newest pair was ingested at 11:43 UTC
+> on 2026-12-07. Retention removes it at 03:00 on 2027-01-07, after
+> which
 > `test_a_shared_instant_is_two_records_and_not_one_stored_twice` skips
-> only if no new shared instant has arrived, which those four days make
-> unlikely.
-> <!--check:expires 2026-12-20T03:00+00:00 the 9 shared instants measured on 2026-11-25 clear at retention-->
+> only if no new shared instant has arrived.
+> <!--check:expires 2027-01-07T03:00+00:00 the 12 shared instants measured on 2026-12-21 clear at retention-->
 >
 > The Alembic head, the route, table and test counts are claimed in the
 > Quick Status table below, each beside its own marker.

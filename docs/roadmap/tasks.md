@@ -4,11 +4,33 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-19
+> **Last Updated**: 2026-12-21
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
 ---
+
+## Session 541: the two readings due 2026-12-20 (2026-12-21)
+
+Opened on the Scheduled action's two overdue lines. Docs only.
+
+- [x] **STATUS.md's timed prediction held and was replaced.** None of
+      the 9 shared instants of 2026-11-25 remain: retention's 03:00
+      run on 2026-12-20 logged a `log_entries` cutoff of 2026-11-20
+      03:00:00 UTC, and today's oldest row was ingested 2026-11-21
+      03:45:18. The test passes rather than skipping, on 12 new shared
+      instants across 3 sources, ingested 2026-12-03 and 2026-12-07,
+      each two records with different raw lines. The newest was
+      ingested 2026-12-07 11:43:37 UTC, so `purge_statement`'s
+      `ingested_at < cutoff` first removes it at the 03:00 run on
+      2027-01-07; the new marker names that instant.
+- [x] **The Steam drop-in reading**: Session 512's row below, ticked.
+- [ ] **Three other claims in STATUS.md's opening block fail**, found
+      by this session's `check-ops-claims.sh` run and not worked. The
+      daemon has been active since 2026-12-19 09:37:22 and the Deploy
+      paragraph names 2026-12-15 19:00:19, with no record of why it
+      restarted; the block counts 6 unresolved alerts and 2 are open;
+      `Estate project next actions idle` is open and unnamed.
 
 ## Scheduled housekeeping run, 2026-12-19: two things a scheduled run trips on
 
@@ -83,7 +105,7 @@ asked as estate message `1900f73d-829e-43e5-bc88-bf541480e60b`.
 
 ## Session 512: the Steam drop-in, corrected and checked (2026-12-13)
 
-- [ ] **Read the journal on a later day, on or after 2026-12-20**:
+- [x] **Read the journal on a later day, on or after 2026-12-20**:
       count lines since 2026-12-13 06:54:20 UTC with
       `SYSLOG_IDENTIFIER=pressure-vessel-wrap`, with
       `SYSLOG_IDENTIFIER=steam`, and with `-g glXGetMscRateOML`. 0 of
@@ -96,6 +118,15 @@ asked as estate message `1900f73d-829e-43e5-bc88-bf541480e60b`.
       systemd's `Started Steam` lines in that span, since Steam must
       have run. It feeds the 2027-01-12 question in the handoff's
       Scheduled action, which carries this row's date too.
+      **Read 2026-12-21 by Session 541: 0, 0 and 0.** The journal's
+      oldest entry is 2026-12-05 05:27:29 UTC, before the cut, and
+      before it the same queries count 11,654,795 `steam` lines and
+      11,520,011 matching `glXGetMscRateOML`, so they reach the stream.
+      `Started Steam.` appears 6 times since the cut (2026-12-13
+      06:54:20, 12-14 12:18:18, 12-17 12:30:12 and 15:08:46, 12-18
+      20:10:30, 12-19 15:29:37 UTC), with game scopes on every day to
+      12-20. The measurement for the 2027-01-12 question; whether the
+      pick held up is the owner's to say.
 
 ## Session 496: the daemon moved to the live folder (2026-12-07)
 
