@@ -14,12 +14,15 @@
 
 Opened on the Scheduled action's two overdue lines. Docs only.
 
-- [ ] **Three other claims in STATUS.md's opening block fail**, found
+- [x] **Three other claims in STATUS.md's opening block fail**, found
       by this session's `check-ops-claims.sh` run and not worked. The
       daemon has been active since 2026-12-19 09:37:22 and the Deploy
       paragraph names 2026-12-15 19:00:19, with no record of why it
       restarted; the block counts 6 unresolved alerts and 2 are open;
       `Estate project next actions idle` is open and unnamed.
+      **Done 2026-12-22 by Session 543**: the restart was the boot of
+      2026-12-19; 3 alerts are open and named, `llama-server degraded`
+      having opened at 20:32 UTC on 2026-12-21. All 13 claims read `ok`.
 
 ## Scheduled housekeeping run, 2026-12-19: two things a scheduled run trips on
 
@@ -39,11 +42,6 @@ Opened on the Scheduled action's two overdue lines. Docs only.
       estate-manager that the live updater also installs
       `estate_service` editable beside `estate-lib`; or nothing, if
       scheduled runs keep rebuilding by hand. Default meanwhile: each run rebuilds as this one did.
-
-- [x] **`docs/README.md` names `docs/weekly/`, so the week's summary
-      can merge.** Done 2026-12-22 by Session 542: #94 (`21f5469`,
-      merge `41504d9`) names it, #91's CI passed (4,664) once `main`
-      was merged into its branch, and #91 merged as `ce9147f`.
 
 ## Session 525: the Alfred update window, built (2026-12-14)
 
