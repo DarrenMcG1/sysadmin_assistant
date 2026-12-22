@@ -114,6 +114,9 @@ pointer rather than a copy, which is why the stubs remain.
   batch of sessions had a common lesson.
 - **[`review/`](review/)** — a whole-repository bug review and six v2
   proposals, written 2026-11-11 at commit `751d1fc`.
+- **`weekly/`** — one summary per week, `<year>-W<week>.md`: what merged, and
+  the one pull request picked for the owner to read. Written by the scheduled
+  run, each in a pull request of its own.
 - **[`sessions/movement-log.md`](sessions/movement-log.md)** — snag-count
   movement for Sessions 82–170, split out of `snag_list.md` when it outgrew it.
 - **[`project-capability-audit.md`](project-capability-audit.md)** — a 2026-08-07

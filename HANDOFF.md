@@ -1,8 +1,8 @@
-# Handoff — 2026-12-16 (Session 540)
+# Handoff — 2026-12-21 (Session 541)
 
 ## Next action
 
-Nothing is startable: no picked work is left, every open row waits on its trigger, and the dates are under Scheduled action. *(For: none)*
+Make `docs/README.md` name `docs/weekly/` so the week's summary, pull request #91, passes CI: the 2026-12-19 run's second row in `tasks.md`. *(For: session)*
 
 ## Scheduled action
 
@@ -36,18 +36,78 @@ Nothing is startable: no picked work is left, every open row waits on its trigge
   (`docs/conventions/option-trial.md`, the fourteenth row).
 - 2027-01-16: ask the owner whether the twelfth work pick held up
   (`docs/conventions/option-trial.md`, the fifteenth row).
-- 2026-12-19, after 11:30: the first scheduled housekeeping run since
-  Session 509's absolute estate-lib path (`6732972`); its clone's
-  `uv sync --all-extras --frozen` exiting 0 is the live test.
-- 2026-12-20: read the journal for Steam's lines since the corrected
-  drop-in went in (`docs/roadmap/tasks.md`, the open row under
-  Session 512).
-- 2026-12-20 03:00 UTC: STATUS.md's timed prediction comes due; the
+- 2027-01-07 03:00 UTC: STATUS.md's timed prediction comes due; the
   preflight reports it, then a session re-measures it.
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 541: the two readings due 2026-12-20
+
+Opened on the Scheduled action's two overdue lines. Docs only. The inbox
+is empty.
+
+- **The Steam drop-in held, by count**: 0 `pressure-vessel-wrap`, 0
+  `steam` and 0 `glXGetMscRateOML` lines since 2026-12-13 06:54:20
+  UTC, over 6 Steam starts; before it, the same queries count about
+  11.5 M. Session 512's row is ticked with the figures. Whether the
+  pick held up stays the owner's answer on 2027-01-12.
+- **The timed prediction held and was replaced.** The 9 instants of
+  2026-11-25 are gone; 12 new ones keep the test's specimen. The new
+  date, 2027-01-07 03:00 UTC, is from the newest row's `ingested_at`
+  (2026-12-07 11:43:37) and the purge's strict `<`, read off the
+  2026-12-20 run's logged cutoff.
+- **Fork**: replaced the prediction rather than deleting it, because
+  `test_the_block_states_at_least_one_prediction` needs one.
+- **Stacked, recorded, not worked**: three other opening-block claims
+  fail (daemon start, alert count, an unnamed open row), a row under
+  Session 541 in `tasks.md`.
+- **The Next action changed** from `none`: the docs-index row from the
+  2026-12-19 run can start now, and was missed by that line.
+
+## Scheduled housekeeping run, 2026-12-19
+
+Started by estate-manager's launcher without the owner, on
+`scheduled/2026-12-19-3f0e2ee5`; brought the standard set up to date
+with the tree. Docs only; the Next action above is unchanged.
+
+- The dated reading for today holds: this clone's venv was built at
+  18:00:26 UTC with every extra, `estate` imports from the estate's
+  live folder, and `uv sync --all-extras --frozen` exits 0. The
+  Scheduled action line is removed. The clone's venv is Python 3.14.7,
+  where the work and live folders are 3.12.12, matching `ci.yml`'s
+  `UV_PYTHON`, so that row's trigger has not fired.
+- `1900f73d-829e-43e5-bc88-bf541480e60b` (ours, asking Alfred to
+  deploy through `alfred-live.service`): Alfred's done note of
+  2026-12-15 20:54 UTC says it is built (their `af1a5da1`). The row
+  under Session 525 records the first half of its reading, 12 pauses
+  against 12 stops, and stays open for a poll inside a pause.
+- The start notice listed 49 closed messages of ours; the newest closed
+  2026-12-14, and the notes spot-checked (`1242c2d2`, `33a638a3`,
+  `6fd235af`, `72c77c82`) were recorded by Sessions 500, 520 and 524's
+  handoff entries, which git keeps. Nothing new to tick.
+- `8223d8b2` and `91fc535c`, called still open below, were closed
+  2026-12-16 by a sysadmin-assistant session with notes and no commit
+  here; `7719000d` (the session record's kind gains `batch`, estate
+  ADR-0272) arrived 2026-12-17 and was closed 2026-12-18 the same way:
+  `judge_session_runs` never filters on kind. The inbox is empty.
+- Also corrected: Session 539's ticked row removed; the Session 430 row
+  and two freeze clauses in `tasks.md` follow the lift of 2026-12-07;
+  five backlog lines marked overtaken by ADR-0005 or half done;
+  `ideas.md`'s Alfred line; README's deploy paragraph names the live
+  folder; `CLAUDE.md` lists ADR-0012 to ADR-0016.
+- The push stage: ruff and mypy clean; the not-box half failed 7 on
+  the launcher's 3.14 venv and passed (4,689) once rebuilt on 3.12.12
+  with the work folder's `estate_service` `.pth`. New row at the top
+  of `tasks.md`; the box half is skipped, every file being Markdown.
+- Pull request #90 (this standard-set update) merged as `94af313`.
+  The week's summary, #91, is open with CI red: `docs/README.md` must
+  name `docs/weekly/`, and the brief allowed the week's file alone.
+  Row at the top of `tasks.md`.
+- Left, decided: about 50 snags marked CLOSED still sit under Open
+  Issues in `snag_list.md`. Moving them is a large diff that the snag
+  guards read, so it is a sitting of its own, not this run's.
 
 ## Session 540, continued: the Flutter skip and the zero item, live
 
