@@ -4,7 +4,7 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-21
+> **Last Updated**: 2026-12-22
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
@@ -14,17 +14,6 @@
 
 Opened on the Scheduled action's two overdue lines. Docs only.
 
-- [x] **STATUS.md's timed prediction held and was replaced.** None of
-      the 9 shared instants of 2026-11-25 remain: retention's 03:00
-      run on 2026-12-20 logged a `log_entries` cutoff of 2026-11-20
-      03:00:00 UTC, and today's oldest row was ingested 2026-11-21
-      03:45:18. The test passes rather than skipping, on 12 new shared
-      instants across 3 sources, ingested 2026-12-03 and 2026-12-07,
-      each two records with different raw lines. The newest was
-      ingested 2026-12-07 11:43:37 UTC, so `purge_statement`'s
-      `ingested_at < cutoff` first removes it at the 03:00 run on
-      2027-01-07; the new marker names that instant.
-- [x] **The Steam drop-in reading**: Session 512's row below, ticked.
 - [ ] **Three other claims in STATUS.md's opening block fail**, found
       by this session's `check-ops-claims.sh` run and not worked. The
       daemon has been active since 2026-12-19 09:37:22 and the Deploy
@@ -51,14 +40,10 @@ Opened on the Scheduled action's two overdue lines. Docs only.
       `estate_service` editable beside `estate-lib`; or nothing, if
       scheduled runs keep rebuilding by hand. Default meanwhile: each run rebuilds as this one did.
 
-- [ ] **`docs/README.md` names `docs/weekly/`, so the week's summary
-      can merge.** Pull request #91 (`docs/weekly/2026-W51.md`, the
-      launcher's weekly file, project-manager's ADR-0062) failed CI on
-      `tests/test_docs_index.py::TestTheSubtreesAgree::test_the_index_names_every_subtree`:
-      the index must name every directory under `docs/`. The scheduled
-      run may commit the week's file alone, so it left #91 open. Done
-      when the index names the directory and #91 (or its successor)
-      passes CI. Every weekly file waits on this until then.
+- [x] **`docs/README.md` names `docs/weekly/`, so the week's summary
+      can merge.** Done 2026-12-22 by Session 542: #94 (`21f5469`,
+      merge `41504d9`) names it, #91's CI passed (4,664) once `main`
+      was merged into its branch, and #91 merged as `ce9147f`.
 
 ## Session 525: the Alfred update window, built (2026-12-14)
 
@@ -102,31 +87,6 @@ asked as estate message `1900f73d-829e-43e5-bc88-bf541480e60b`.
 - [ ] **`SNAG-FILES-005`**: `empty_dirs_count`, `similar_folders_count`
       and `stale_files_count` store the length of a cut list. A second
       concern found while building `SNAG-FILES-004`; not picked.
-
-## Session 512: the Steam drop-in, corrected and checked (2026-12-13)
-
-- [x] **Read the journal on a later day, on or after 2026-12-20**:
-      count lines since 2026-12-13 06:54:20 UTC with
-      `SYSLOG_IDENTIFIER=pressure-vessel-wrap`, with
-      `SYSLOG_IDENTIFIER=steam`, and with `-g glXGetMscRateOML`. 0 of
-      each says the drop-in held across Steam's restarts, its updates
-      and game sessions; the flood came on four of the eight days
-      Session 511 measured, so one quiet morning does not show it. A
-      count above 0 names the stream to read next. Two readings
-      first, or a 0 means nothing: the journal's oldest entry, since
-      the span counted starts there if it is later than 06:54:20, and
-      systemd's `Started Steam` lines in that span, since Steam must
-      have run. It feeds the 2027-01-12 question in the handoff's
-      Scheduled action, which carries this row's date too.
-      **Read 2026-12-21 by Session 541: 0, 0 and 0.** The journal's
-      oldest entry is 2026-12-05 05:27:29 UTC, before the cut, and
-      before it the same queries count 11,654,795 `steam` lines and
-      11,520,011 matching `glXGetMscRateOML`, so they reach the stream.
-      `Started Steam.` appears 6 times since the cut (2026-12-13
-      06:54:20, 12-14 12:18:18, 12-17 12:30:12 and 15:08:46, 12-18
-      20:10:30, 12-19 15:29:37 UTC), with game scopes on every day to
-      12-20. The measurement for the 2027-01-12 question; whether the
-      pick held up is the owner's to say.
 
 ## Session 496: the daemon moved to the live folder (2026-12-07)
 
