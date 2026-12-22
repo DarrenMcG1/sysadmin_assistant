@@ -4,11 +4,17 @@
 >
 > **Related**: [tasks.md](tasks.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-16
+> **Last Updated**: 2026-12-22
 
 ---
 
 ## Open Issues
+
+- [P4] SNAG-TEST-026: **`test_no_item_when_the_clean_reaches_nothing` filters an empty list, so the vacuous-guard gate flags it at every close** (2026-12-22, opened by Session 543, found by its postflight and not worked)
+  - **Symptom**: `check-vacuous-guards.sh` exits 1 and reports `tests/test_file_recommendations.py:121`, `assert not any("clean/duplicates" in r.action for r in recs)`, as a comprehension that turned zero times on a green suite. It is the gate's only finding.
+  - **Cause**: with no duplicates item the audit yields no recommendations at all, so the last assert has nothing to read. The assert above it, that no `duplicates` item exists, still decides the test. In the tree since `6cbd7fb` (Session 540).
+  - **Why it is left**: a second concern for Session 543, whose concern was STATUS.md's claims.
+  - **Fix options**: give the test's findings a second kind, so the filter reads a list with something in it; or a `# may-not-turn:` comment; or drop the assert, which the one above it covers.
 
 - [P3] SNAG-FILES-006: **the rebuildable-folder action counts a folder and the folders inside it, so its reclaim figure is too high** (2026-12-15, opened by Session 531, found while listing what to free and not worked; **CLOSED 2026-12-15 by Session 533**)
   - **Symptom**: `GET /api/files/actions` reads 43,309 MB across 50 rebuildable dependency folders. 24 of the 50 stored paths sit inside another stored path, for example `Alfred/desktop/src-tauri/target` and `…/target/debug/build`, so 2,560 MB is counted twice. The true figure for the 50 is about 40.7 GB.

@@ -58,6 +58,9 @@ Opened on the Next action. Docs only. The inbox is empty.
 - **Fork**: the Deploy paragraph's list of eleven earlier restarts was
   cut to the last deploy, not extended, since the block says to rewrite
   a claim in place; git keeps the list.
+- **Stacked, recorded, not worked**: the postflight's vacuous-guard gate
+  flags one assert of Session 540's, `SNAG-TEST-026` in the snag list.
+- Pull request #96.
 - The oldest sections, Sessions 528 to 531's pick, are removed here to
   bring this file under the estate's 500 lines.
 
