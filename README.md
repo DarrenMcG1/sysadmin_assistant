@@ -145,7 +145,10 @@ Interactive API docs at <http://127.0.0.1:8500/docs> once running.
 
 Production runs as a systemd unit — `systemd/sysadmin.service`, installed by
 `./scripts/setup-systemd.sh`, with `systemd/sysadmin-failed.service` announcing
-a terminal restart loop. The tray is the user unit `systemd/sysadmin-tray.service`,
+a terminal restart loop. Since 2026-12-07 the unit runs a second clone, the live
+folder at `~/.local/share/sysadmin-assistant-live`, not the working copy:
+`sysadmin-assistant-live.timer` moves it to `origin/main` every 15 minutes
+through `scripts/live-update`, and `./scripts/install-live.sh` installs it. The tray is the user unit `systemd/sysadmin-tray.service`,
 started with the graphical session; the console script is `sysadmin-tray`.
 
 The daemon **refuses to start** if the database schema does not match the
@@ -227,7 +230,7 @@ alembic/             21 migrations (version_table_schema="sysadmin")
 tests/               pytest suites, incl. tests/test_tray/
 scripts/             install, run, lint, systemd, session pre/postflight, checks
 systemd/             unit and desktop files
-docs/                adr/, roadmap/, guides/, insights/, ARCHITECTURE.md
+docs/                adr/, roadmap/, design/, conventions/, guides/, insights/, ARCHITECTURE.md
 config.yaml          runtime settings
 services.yaml        per-service monitoring topology
 home_audit.py        standalone audit script that predates the service
