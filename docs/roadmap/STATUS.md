@@ -1,5 +1,5 @@
 # Project Status Dashboard
-**Last Updated**: 2026-12-13
+**Last Updated**: 2026-12-22
 
 > **The box as it stands.** This block holds only the claims
 > `scripts/check-ops-claims.sh` re-measures at every preflight, one
@@ -8,34 +8,15 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-15 19:00:19**
+> **Deploy.** The daemon restarted at **2026-12-19 09:37:22**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
-> `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`:
-> the timer's live update at 19:00:04 moved it `7eeeedd..ec36ac4` (pull
-> request #82, the duplicate clean) and sent the daemon TERM;
-> `/api/health` answered from the new process at 19:00:20. The restart
-> before it, at 17:23:55, was Session 533's live update by hand to
-> `5c4c4f0` (pull request #79, the true Files reclaim figure). The one
-> before that, at 09:21:37, was the timer's live
-> update to `4e82bfb` (pull request #76, the risk item's title). The one
-> before that, at 2026-12-14 22:49:33, was Session 530's live update by
-> hand to `a5c402c` (pull request #73, the session launcher's double
-> page). The one before that, at 22:00:06, was the timer's live update
-> to `810b3c7`. The one before that, at 20:34:38, was Session 527's live update by hand to `4be6409`
-> (pull request #69, estate-manager's live folder read). The one before
-> that, at 13:28:56, was Session 525's live update by hand to `121bfd6`
-> (pull request #66, the Alfred update window). The one before that,
-> at 2026-12-13 22:00:09, was Session 523's live update by hand to
-> `a049db0` (pull request #63, the untruncated duplicate group count).
-> The one before that, at 19:09:48, was Session
-> 521's live update by hand to `01c9292` (pull request #60, the scan's
-> true duplicate figures). The one before that, at 14:49:38, was the
-> timer's live update to `a62e2c5` (pull request #56, Session 517's
-> journal flood detector). The one before those, at 2026-12-12 19:59:00,
-> was not a deploy: `sudo systemctl restart sysadmin.service` ran at
-> 19:58:57 from a terminal in estate-manager's folder. The box
-> booted at 2026-12-10 20:44:06, and the daemon first started at
-> 20:44:24. The units have named the live folder since the owner
+> `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`.
+> That start was a boot, not a deploy: the box had shut down at 21:04 on
+> 2026-12-18 and came up at 09:37:05. The live folder has moved four
+> times since, to `48ca9fa`, with no restart, because nothing under
+> `sysadmin/` changed. The last deploy to restart the daemon was at
+> 2026-12-16 17:46:04, the live update to `f36d8a6` (pull request #88,
+> the Flutter skip and the zero item). The units have named the live folder since the owner
 > installed them on 2026-12-07 (question 23's ruling,
 > estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`), and the timer
 > moves it to `origin/main` every 15 minutes. A branch checked out in
@@ -45,15 +26,10 @@
 > **200** <!--check:health-->, and the live schema is at the packaged
 > head <!--check:schema-->.
 >
-> **Alerts.** `alerts` holds **6** unresolved rows <!--check:alerts-->,
-> not counting the two flapping titles below:
-> `High disk usage on /` at `warning`;
-> and `Project terrible next action idle`,
-> `Project ImbaBots next action idle`,
-> `Project automation-side-income next action idle`,
-> `Project gaming-rl next action idle` and
-> `Project portfolio next action idle` at `info`
-> <!--check:open_titles-->.
+> **Alerts.** `alerts` holds **3** unresolved rows <!--check:alerts-->,
+> all at `warning`, not counting the two flapping titles below:
+> `High disk usage on /`, `Estate project next actions idle` and
+> `llama-server degraded` <!--check:open_titles-->.
 >
 > `Scheduled session failed: sysadmin-assistant (b8446709)`, at
 > `critical`, closed on its own at 10:00 UTC on 2026-12-13. It opened at 11:55 UTC on 2026-12-12 for the estate's
@@ -131,11 +107,15 @@
 > none missing or empty, with 231 GiB free.
 > Clearing the disk is the owner's choice, not this repository's.
 >
-> **The idle-nudge rows are counted, no longer set aside.** Two are
-> open, both at `info`: terrible's, opened at 08:21 UTC on 2026-12-04,
-> and ImbaBots', opened at 08:55 UTC on 2026-12-07 by the judge run that
-> closed portfolio's, which had been open since 2026-11-12 and had
-> reached `warning`. Until 2026-11-13 this block set the `Project … next action
+> **The idle-nudge rows are counted, no longer set aside.** One row
+> stands for all of them: `Estate project next actions idle`, opened at
+> 17:47 UTC on 2026-12-16 by the judge run that closed the five
+> per-project rows. The judge writes one row in place of the separate
+> ones once more than five projects are idle, and on 2026-12-22 it named
+> seven: terrible (25 days), ImbaBots (23), automation-side-income,
+> gaming-rl and portfolio (15 each), go-to-market and venture-assistant
+> (9 each). At five or fewer the per-project rows come back.
+> Until 2026-11-13 this block set the `Project … next action
 > idle` family aside, but two of its members had reached `warning`,
 > which asks for action, so Session 448
 > withdrew the set-aside and named the rows. Moving each repository's
@@ -156,13 +136,15 @@
 > **Deadlock opens a row that closes on its own.** `llama-server
 > degraded` reads `warning` when part of `alfred-inference.service`'s
 > VRAM has been evicted to GTT, system memory the card reaches over
-> PCIe, so the server still answers. It has opened 20 times since
-> 2026-09-30, most recently at 21:44 UTC on 2026-12-11 (1.8 GiB evicted,
-> closed at 08:24 on the 12th) and at 13:14 on 2026-12-12 (0.6 GiB,
-> closed at 14:24). `game_spans` has recorded games since 2026-11-12,
-> and 10 of the 11 rows opened since then opened while Deadlock was
-> running, 0.3 to 2.4 GiB evicted each time. The eleventh, at 01:09 on
-> 2026-11-23, had another cause: a GPU context created before a reset.
+> PCIe, so the server still answers. It has opened 25 times since
+> 2026-09-30. The latest opened at 20:32 UTC on 2026-12-21 and was still
+> open at 20:04 on 2026-12-22, with 1.0 GiB evicted. `game_spans` has
+> recorded games since 2026-11-12, and 14 of the 16 rows opened since
+> then opened while Deadlock was running, 0.3 to 2.4 GiB evicted each
+> time. The latest opened two minutes after Deadlock closed, but its
+> first evicted reading, at 20:22, came while the game ran. The other,
+> at 01:09 on 2026-11-23, had another cause: a GPU context created before
+> a reset.
 > Whether inference should give way to a game is the owner's choice,
 > not this repository's.
 >
