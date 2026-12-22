@@ -1,8 +1,8 @@
-# Handoff — 2026-12-22 (Session 542)
+# Handoff — 2026-12-22 (Session 543)
 
 ## Next action
 
-Re-measure the three failing claims in STATUS.md's opening block (daemon start, alert count, an unnamed open alert): the open row under Session 541 in `tasks.md`. *(For: session)*
+Pin Python 3.12 for scheduled clones, so their `not box` tests pass: the open row under the 2026-12-19 housekeeping run in `tasks.md`. *(For: session)*
 
 ## Scheduled action
 
@@ -42,6 +42,24 @@ Re-measure the three failing claims in STATUS.md's opening block (daemon start, 
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 543: STATUS.md's three failing claims
+
+Opened on the Next action. Docs only. The inbox is empty.
+
+- **The daemon start was a boot**, not a deploy: shut down 21:04 on
+  2026-12-18, up at 09:37:05 on 2026-12-19, daemon active at 09:37:22.
+- **Three alerts are open, not the row's two**: `High disk usage on /`,
+  `Estate project next actions idle` (the roll-up that replaced the five
+  per-project rows on 2026-12-16; seven projects idle) and `llama-server
+  degraded`, opened 20:32 UTC on 2026-12-21 after a Deadlock session and
+  still open, 1.0 GiB evicted. That last one closes on its own, so the
+  count will drift when it does.
+- **Fork**: the Deploy paragraph's list of eleven earlier restarts was
+  cut to the last deploy, not extended, since the block says to rewrite
+  a claim in place; git keeps the list.
+- The oldest sections, Sessions 528 to 531's pick, are removed here to
+  bring this file under the estate's 500 lines.
 
 ## Session 542: the docs index names the weekly summaries
 
@@ -409,107 +427,5 @@ The handoff's Next action, Session 531's row in `tasks.md`.
 - Found and left: `SNAG-FILES-006` (nested folders counted twice),
   `-007` (the duplicate plan's cap) and `-008` (trash frees nothing
   until emptied).
-- Estate messages `8223d8b2` and `91fc535c` still open, for
-  information, not logged.
-
-## Session 531: the eighth pick after the freeze
-
-The handoff's Next action. Docs only.
-
-- Slate of four, order drawn with shuf: the disk at 84 %, the Files
-  tab buttons, the nudge rung and `SNAG-CFG-009`. Left out as offered
-  twice and not picked: `SNAG-TEST-024`, beside the five left out
-  before. `SNAG-SVC-010` stays off as decided (its entry says why it
-  is left); audit J's items wait for 2027-02-01.
-- Measured before asking: `/` at 84 %, 251 GB free, the warning open
-  since 2026-12-12; `GET /api/files/actions` titles its first action
-  "Disk crosses 80% soon" while its forecast reads `exceeded`. The
-  nudge rung still holds: terrible 18 days and ImbaBots 16 are
-  `warning` at 8400 and `info` here.
-- The owner picked 1, the disk; the lean was 1. Reason, under Other:
-  "It's bit a few times the past week". Recorded in
-  `docs/conventions/leans/2026-12-15-eighth-work-after-the-freeze.md`
-  and the tally's eleventh row; the build is Session 531's row in
-  `tasks.md`.
-- Removed from `tasks.md` the two sections Session 530 ticked
-  (Sessions 529 and 483).
-- Estate messages `8223d8b2` and `91fc535c` still open, for
-  information, not logged.
-
-## Session 530: the launcher's double page
-
-The handoff's Next action, Session 529's row in `tasks.md`.
-
-- Minted `estate-manager-session@mint-session-529.service` from the
-  real template: a non-UUID instance exits 2 in argparse before the
-  estate's database. One monitor poll (22:35:19) and the log
-  aggregator later, nothing raised; cleared by a named `reset-failed`.
-- Read in estate-manager's live folder: only a set-time slot whose last
-  run systemd would not start pages twice (row `failed` plus launcher
-  exit 1). An ordinary start ends `skipped`, which item 4 does not
-  judge, so the timer's page there is the only one.
-- Built (`3646f0f`, `3bec1bc`): `failure_paged_by: session_runs` on the
-  launcher's entry; its check reads `degraded` when the last firing
-  ended a paging row without starting it, else `critical`. Quietening
-  the timer was chosen over dropping item 4's row, because the row is
-  the run's outcome and the owner ruled it a push. Mutation-tested: off,
-  the one-page test goes red.
-- Not in the enforced paths, so the pull request merges this sitting.
-- Two limits, in `docs/design/services.md`: item 4's page comes up to an
-  hour after the timer's would have (hourly pull), and a crashed
-  launcher can be excused by an unstarted row from `estate-sessions
-  next` in the same half hour (`SNAG-SVC-010`, left).
-- Driven live: the trigger read `@1797280204`, and the predicate matched
-  none of the route's 203 rows over the whole history.
-- Session 483's row ticked with Session 529's: its last limb was this.
-- Merged as pull request #73 (`a5c402c`); the live update by hand
-  restarted the daemon onto it at 22:49:33, and STATUS's deploy line and
-  test count (4912) moved in a docs pull request after it.
-- Seen at that preflight, not this session's: `Estate scan could not
-  reach sources` (warning) opened 22:01:19, before this code went live,
-  so STATUS's Alerts paragraph reads 7 against its 6. Left for a later
-  sitting.
-- Estate messages `8223d8b2` and `91fc535c` still open, for
-  information, not logged.
-
-## Session 529: the seventh pick after the freeze
-
-The handoff's Next action. Docs only.
-
-- Slate of four, order drawn with shuf: the double page on a failed
-  session run, `SNAG-TEST-024`'s wording, `SNAG-CFG-009` and the
-  nudge rung. Left out as offered twice and not picked:
-  `SNAG-FILES-005` and `SNAG-SYSD-013`, beside the three left out
-  before. The other open entries are decided with no sitting owed;
-  audit J's wait for 2027-02-01.
-- The nudge rung was re-measured before asking: terrible and ImbaBots
-  are `info` here and `warning` at `:8400/api/projects/attention`.
-- The owner picked 1, the double page ("Something different"); the
-  lean was 2, `SNAG-TEST-024`. Recorded in
-  `docs/conventions/leans/2026-12-14-seventh-work-after-the-freeze.md`
-  and the tally's tenth row; the build is Session 529's row in
-  `tasks.md`.
-- Session 527's ticked row removed from `tasks.md`.
-- Estate messages `8223d8b2` and `91fc535c` still open, for
-  information, not logged.
-
-## Session 528: the audit probe's third column
-
-The handoff's Next action, Session 527's row in `tasks.md`.
-
-- Cause, read in the live folder at `e9a3939`: `_streak_starts` selects
-  `AuditRun.check_summary` as a third column so an errored check keeps
-  a streak; the stand-in answered only `("id", "started_at")` and
-  raised.
-- Built (`2fe1553`): the stand-in answers the three-column query, and
-  the two-column answer went rather than stay beside it, since the
-  only estate read is the live folder. The stub route and model follow
-  the live shape. A box test drives the probe at the live folder, the
-  check the stubs could not make: it is red on the old probe, green on
-  the new. `SNAG-ESTATE-006` reads `ok ... still holds` again.
-- `snag_claims` still exits 2, on its two coverage lines (20 of 40 open
-  entries carry no check, 6 declare no disposition). Session 527's
-  note that the probe alone made it exit 2 was too narrow.
-- Session 526's and Session 470's ticked rows removed from `tasks.md`.
 - Estate messages `8223d8b2` and `91fc535c` still open, for
   information, not logged.
