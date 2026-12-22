@@ -160,4 +160,6 @@ reopened Steam at 06:54:20 (`app-steam@220dd0ca….service`).
 So the whole chain, `steam.sh` and Steam's bootstrap included, is now
 driven. Not read: a game scope, since no game was running, and a flood
 day. The flood came on four of the eight days measured above, so the
-later reading is a row under Session 512 in `docs/roadmap/tasks.md`.
+later reading was a row under Session 512 in `docs/roadmap/tasks.md`,
+read 2026-12-21 as 0 lines of each stream over 6 Steam starts; the
+ticked row is in that file at `e7c9e5f`.

@@ -1,8 +1,8 @@
-# Handoff — 2026-12-21 (Session 541)
+# Handoff — 2026-12-22 (Session 542)
 
 ## Next action
 
-Make `docs/README.md` name `docs/weekly/` so the week's summary, pull request #91, passes CI: the 2026-12-19 run's second row in `tasks.md`. *(For: session)*
+Re-measure the three failing claims in STATUS.md's opening block (daemon start, alert count, an unnamed open alert): the open row under Session 541 in `tasks.md`. *(For: session)*
 
 ## Scheduled action
 
@@ -42,6 +42,24 @@ Make `docs/README.md` name `docs/weekly/` so the week's summary, pull request #9
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 542: the docs index names the weekly summaries
+
+Opened on the Next action. Docs only. The inbox is empty.
+
+- **#94** merged as `41504d9`: one entry in `docs/README.md` for
+  `docs/weekly/`. **#91**, the summary for 2026-W51, then merged as
+  `ce9147f`, on project-manager's ADR-0062 §10 (the Review tab's
+  decision record), which has the weekly file merged on trust.
+- **Fork**: the index line went in a pull request of its own, not onto
+  #91's branch, whose brief allows the week's file alone.
+- **A closed and reopened pull request was tested against the old
+  `main`.** GitHub's run on #91 checked out its cached merge into
+  `436a83f` and failed again; `gh pr update-branch 91` (merge commit
+  `c8d2f88`) gave the run that passed. The checkout step's log line
+  "Merge X into Y" says which `main` a run tested.
+- The ticked rows of Sessions 541 and 512 are removed from `tasks.md`;
+  the Steam figures for the 2027-01-12 question are in the next entry.
 
 ## Session 541: the two readings due 2026-12-20
 
