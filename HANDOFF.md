@@ -1,8 +1,8 @@
-# Handoff — 2026-12-22 (Session 543)
+# Handoff — 2026-12-23 (Session 544)
 
 ## Next action
 
-Pin Python 3.12 for scheduled clones, so their `not box` tests pass: the open row under the 2026-12-19 housekeeping run in `tasks.md`. *(For: session)*
+Fix the test assert that reads an empty list, so the vacuous-guard gate passes at the close: `SNAG-TEST-026` in `snag_list.md`. *(For: session)*
 
 ## Scheduled action
 
@@ -42,6 +42,28 @@ Pin Python 3.12 for scheduled clones, so their `not box` tests pass: the open ro
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 544: Python 3.12 pinned for fresh clones
+
+Opened on the Next action. The inbox is empty.
+
+- **`91277d5`** adds `.python-version`, reading 3.12. The launcher's own
+  step, `uv sync --all-extras --frozen`, in a fresh clone: Python 3.14.7
+  and 7 failures before, 3.12.12 and the six coverage-arc tests passing
+  after.
+- **The seventh failure is estate-manager's to fix**: the clone's venv
+  lacks `estate_service`. Filed as
+  `32515849-a2c7-40d4-a03a-4b55282809b0`, asking for a second setup
+  step in its `service/sessions.yaml`; a row in `tasks.md` waits on it.
+  With that install run by hand, the `not box` half passes, 4,689.
+- **Fork**: 3.12, not 3.12.12. It matches `scripts/live-update` and
+  leaves `ci.yml`'s `UV_PYTHON` the only patch-level pin to move.
+  Rejected: `estate_service` as a declared dependency, which would bring
+  its own dependencies into the lockfile.
+- **A rehearsal clone must be named `sysadmin_assistant`**: in a folder
+  named `clone`, six tests in `tests/test_estate_docs_notice.py` fail,
+  and in one with the right name they pass.
+- Pull request #97.
 
 ## Session 543: STATUS.md's three failing claims
 
