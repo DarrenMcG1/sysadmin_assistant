@@ -102,6 +102,9 @@ def _stored_spellings() -> dict[str, int]:
                                 {"pattern": WITNESS_LIKE}).all()
     finally:
         engine.dispose()
+    # may-not-turn: `log_entries` keeps 30 days, so on a box with no GPU
+    # reset in that window the read is empty and the fixture below skips.
+    # First seen 2026-12-23, when the purge took the reset of 2026-11-23.
     return {row[0]: row[1] for row in rows}
 
 
@@ -130,7 +133,14 @@ class TestTheDeclarationMatchesWhatThisBoxEmits:
         found so a reader of a green run can see the drive had something
         to say.
         """
+        # may-not-evaluate: the fixture skips while no reset line is inside
+        # `log_entries`' 30-day retention, the healthy state of a box whose
+        # GPU has not reset.  The selector and the declaration are witnessed
+        # without a stored row by check_payload_reword_unselected, which
+        # tests/test_snag_claims.py drives in the box half.
         assert stored, "fixture should have skipped"
+        # may-not-evaluate: the same purged population as the first assert
+        # in this class.
         assert sum(stored.values()) > 0
 
     def test_every_stored_reset_line_lands_on_a_declaration(self, stored):
@@ -145,6 +155,8 @@ class TestTheDeclarationMatchesWhatThisBoxEmits:
             for message, n in stored.items()
             if ("kernel", signature(message)) not in CRITICAL_SIGNATURES
         }
+        # may-not-evaluate: the same purged population as the first assert
+        # in this class.
         assert not unmatched, (
             "a GPU-reset event line is stored that no declaration matches — "
             "the widened filter is delivering the event to a declaration "
@@ -165,6 +177,12 @@ class TestTheDeclarationMatchesWhatThisBoxEmits:
         """
         for message in stored:
             declared = CRITICAL_SIGNATURES.get(("kernel", signature(message)))
+            # may-not-evaluate: the same purged population as the first assert
+            # in this class.
             assert declared is not None
+            # may-not-evaluate: the same purged population as the first assert
+            # in this class.
             assert declared.title == "GPU was reset — every client lost its VRAM"
+            # may-not-evaluate: the same purged population as the first assert
+            # in this class.
             assert declared.arrives_at == "info"

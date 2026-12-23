@@ -108,8 +108,13 @@ class TestSpaceCurrency:
 
         The scan's groups are still listed, as after the clean has run
         with copies left in the projects folder; only the action goes.
+        The old download is there so that the last assert has an item to
+        read (SNAG-TEST-026).
         """
         findings = {
+            "old_downloads": [
+                {"path": "/home/u/Downloads/a.iso", "days_old": 90, "size_mb": 700.0},
+            ],
             "duplicates": _duplicates((100.0, 3), (50.0, 2)),
             "duplicates_reachable": {"groups": 0, "copies": 0, "mb": 0.0},
         }
@@ -117,7 +122,7 @@ class TestSpaceCurrency:
             findings, agent_config, true_counts={"duplicates": 24354}
         )
 
-        assert "duplicates" not in _by_kind(recs)
+        assert set(_by_kind(recs)) == {"downloads"}
         assert not any("clean/duplicates" in r.action for r in recs)
 
     def test_an_audit_before_the_reachable_count_keeps_the_scan_s_title(
