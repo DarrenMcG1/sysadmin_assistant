@@ -4,29 +4,15 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-22
+> **Last Updated**: 2026-12-23
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
 ---
 
-## Session 541: the two readings due 2026-12-20 (2026-12-21)
-
-Opened on the Scheduled action's two overdue lines. Docs only.
-
-- [x] **Three other claims in STATUS.md's opening block fail**, found
-      by this session's `check-ops-claims.sh` run and not worked. The
-      daemon has been active since 2026-12-19 09:37:22 and the Deploy
-      paragraph names 2026-12-15 19:00:19, with no record of why it
-      restarted; the block counts 6 unresolved alerts and 2 are open;
-      `Estate project next actions idle` is open and unnamed.
-      **Done 2026-12-22 by Session 543**: the restart was the boot of
-      2026-12-19; 3 alerts are open and named, `llama-server degraded`
-      having opened at 20:32 UTC on 2026-12-21. All 13 claims read `ok`.
-
 ## Scheduled housekeeping run, 2026-12-19: two things a scheduled run trips on
 
-- [ ] **A scheduled clone's `pytest -m "not box"` half fails 7 tests on
+- [x] **A scheduled clone's `pytest -m "not box"` half fails 7 tests on
       the venv the launcher builds.** Found by the run of 2026-12-19,
       not worked. The launcher's `uv sync --all-extras --frozen` chose
       Python 3.14.7, since nothing here pins 3.12, so six coverage-arc
@@ -42,6 +28,19 @@ Opened on the Scheduled action's two overdue lines. Docs only.
       estate-manager that the live updater also installs
       `estate_service` editable beside `estate-lib`; or nothing, if
       scheduled runs keep rebuilding by hand. Default meanwhile: each run rebuilds as this one did.
+      **Done 2026-12-23 by Session 544**, in `91277d5`: a
+      `.python-version` reading 3.12. The launcher's sync, run in a
+      fresh clone, built 3.14.7 without it and 3.12.12 with it, and the
+      six coverage-arc tests passed. The `estate_service` half is the
+      row below.
+- [ ] **When estate-manager marks `32515849-a2c7-40d4-a03a-4b55282809b0`
+      done, drop the by-hand install.** Session 544 asked it to add a
+      second setup step for this repository to its
+      `service/sessions.yaml`, installing `estate_service` editable in
+      the clone. Done when a scheduled run's `not box` half passes on
+      the venv as built. Default meanwhile: a scheduled run runs
+      `uv pip install --no-deps -e
+      ~/.local/share/estate-manager-live/service` before its tests.
 
 ## Session 525: the Alfred update window, built (2026-12-14)
 

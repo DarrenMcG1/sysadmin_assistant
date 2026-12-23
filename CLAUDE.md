@@ -132,7 +132,8 @@ uv run mypy sysadmin      # Type check (backend only) — CI expects clean
 dependency groups, so **a bare `uv sync` prunes them** — pytest, ruff,
 mypy and PyQt6 all go, and `uv run pytest` then falls through to
 `/usr/bin/pytest`, which fails on `import estate`. The command is
-`uv sync --all-extras`.
+`uv sync --all-extras`. `.python-version` holds a fresh venv to 3.12, where
+uv would otherwise take its newest.
 
 **The same three gates run at push** (estate Rule 7), declared at the
 `pre-push` stage of [`.pre-commit-config.yaml`](.pre-commit-config.yaml),
