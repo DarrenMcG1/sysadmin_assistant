@@ -11,11 +11,14 @@ against a stand-in for the *library*, never a stand-in for the function
 under test.
 """
 
+import importlib
 import pathlib
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
+import httpx
 import pytest
 from estate import queue as estate_queue
 
@@ -343,6 +346,63 @@ class TestTheReleaseIsBestEffort:
             await release_review_lease(AsyncMock(), 41, "health_review")
         assert release.await_args.kwargs["best_effort"] is True
         assert release.await_args.kwargs["lease_id"] == 41
+
+
+class TestTheSuiteNeverQueuesAtTheRealArbiter:
+    """``SNAG-TEST-027``: the guard is ``conftest.no_real_gpu_lease``.
+
+    A review driven without stubbing the lease asked the box's arbiter
+    for the card whenever the suite ran between midnight and 05:55, and
+    waited up to six hours for it.  The budget is forced here, so the
+    hour the suite runs at decides nothing, and ``AsyncClient.send`` is
+    stubbed, so a missing guard fails the test rather than queueing.
+    """
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "module_path",
+        [
+            "sysadmin.files.review",
+            "sysadmin.monitor.log_review",
+            "sysadmin.monitor.health_review",
+        ],
+    )
+    async def test_a_review_with_a_night_budget_sends_nothing(self, module_path, caplog):
+        module = importlib.import_module(module_path)
+
+        @asynccontextmanager
+        async def session():
+            yield AsyncMock()
+
+        generate = AsyncMock(return_value=None)
+        send = AsyncMock(side_effect=httpx.ConnectError("the test sends nothing"))
+        with (
+            patch.object(gpu_lease, "wait_budget_seconds", return_value=20427),
+            patch.object(httpx.AsyncClient, "send", send),
+            patch.object(module, "get_scheduler_session", session),
+            patch.object(module, "generate_review", generate),
+            caplog.at_level("WARNING"),
+        ):
+            await module.run_weekly_review()
+
+        send.assert_not_awaited()
+        # The lease was asked for and refused, not skipped for want of a budget.
+        assert "review_queue_unavailable" in caplog.messages
+        assert generate.await_args.kwargs["gpu_lease_held"] is False
+
+    @pytest.mark.asyncio
+    async def test_an_address_that_is_not_the_arbiters_still_reaches_the_library(self):
+        """``test_gpu_lease_live.py`` drives a dead port through the real
+        client, and a guard that refused every address would leave that
+        drive passing on the refusal alone."""
+        client = AsyncMock()
+        client.post.side_effect = httpx.ConnectError("dead")
+        elsewhere = _config(**{"agents.estate_judge.base_url": "http://127.0.0.1:1"})
+        assert (
+            await acquire_review_lease(client, "disk_review", now=_at(5, 0), config=elsewhere)
+            is None
+        )
+        client.post.assert_awaited_once()
 
 
 class TestTheProfileIsThisRepositorysOwn:
