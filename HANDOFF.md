@@ -2,7 +2,7 @@
 
 ## Next action
 
-Run the history rewrite, then send its ticket to GitHub Support: the two steps in `~/.local/share/sysadmin-history-rewrite/PLAN.md`. *(For: owner, ~10 min)*
+Send GitHub Support the ticket in the newest run folder of `~/.local/share/sysadmin-history-rewrite/`, at support.github.com. *(For: owner, ~5 min)*
 
 ## Scheduled action
 
@@ -43,24 +43,22 @@ Run the history rewrite, then send its ticket to GitHub Support: the two steps i
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
 
-## Session 549: the history rewrite prepared, not run
+## Session 549: the history rewritten from 2026-12-15 on
 
 Opened on the Next action. Docs here; the script is private, outside any
 repository.
 
 - **ADR-0017** records the owner's pick and supersedes ADR-0009 §4's
-  refusal for this case: 83 of 1,108 commits change, and the files at the
-  tip do not.
-- **The forced push is the owner's**, as is the ticket to GitHub Support,
-  who may refuse it; `PLAN.md` gives the choices
-  then left.
+  refusal for this case. **The owner ran it at 20:48**: 86 commits
+  rewritten, 26 merged branches deleted, no file at the tip changed, the
+  three clones on this box moved. The 27 cited hashes are replaced.
+- **An old hash** quoted elsewhere resolves only through `commit-map` in
+  the private run folder.
 - **Fork**: the script, plan and hash list stay out of this public
-  repository, since they say what was removed. Merged branches are deleted
-  rather than rewritten.
-- **Not driven: a push that is accepted.** The review gate refused the
-  scratch push and was not worked around. A refused push was driven, and
-  changes nothing.
-- Once it has run, a session replaces 27 cited hashes (`tasks.md`).
+  repository, since they say what was removed. Merged branches were
+  deleted rather than rewritten.
+- **Left**: the ticket to GitHub Support, the owner's to send. They may
+  refuse it; `PLAN.md` gives the choices then left.
 - **Estate message `bcd6326c-0042-4af7-bd67-da09614bc179` logged**, from
   estate-auditor: five scripts to retire. A row in `tasks.md`, not worked.
 - Session 532's entry left this file; git keeps it.
@@ -69,7 +67,7 @@ repository.
 
 Opened on the Next action. Docs only.
 
-- **`38ed128`** does what estate message
+- **`ff2fc80`** does what estate message
   `23104e88-0291-4c02-abea-bc8d6143144c` asked: the details it names are
   out of the five files it lists, and no newer file held any. The
   comment above `stack` in `.project.yaml` says only what the stack is.
@@ -85,7 +83,7 @@ Opened on the Next action. Docs only.
 
 Opened on the Next action.
 
-- **`0939cd3`**, pull request #101, live at 10:12:00: `certifi`
+- **`014bfd9`**, pull request #101, live at 10:12:00: `certifi`
   2026.11.20, `starlette` 1.11.2, `fastapi` 0.136.3. osv.dev lists
   nothing against the three. `fastapi` moved because 0.129.0 caps
   `starlette` below 1.0.
@@ -112,7 +110,7 @@ Opened on the Next action.
 
 Opened on the Next action.
 
-- **`4ddb971`** closes `SNAG-TEST-027`: an autouse fixture in
+- **`0923f87`** closes `SNAG-TEST-027`: an autouse fixture in
   `tests/conftest.py` refuses the arbiter's port to every test. The full
   suite may run between 00:00 and 05:55 again, though it was driven with
   a forced night budget, not at that hour.
@@ -129,7 +127,7 @@ Opened on the Next action.
 
 Opened on the Next action, late on 2026-12-23.
 
-- **`d46f647`** closes `SNAG-TEST-026`: the test's findings hold an old
+- **`8f0a1bd`** closes `SNAG-TEST-026`: the test's findings hold an old
   download too, so its last assert has an item to read.
 - **The gate had a second cause by then.** The purge of 2026-12-23
   removed the last stored GPU reset line (its alert opened 00:57 UTC on
@@ -155,7 +153,7 @@ Opened on the Next action, late on 2026-12-23.
 
 Opened on the Next action. The inbox is empty.
 
-- **`91277d5`** adds `.python-version`, reading 3.12. The launcher's own
+- **`f7578fb`** adds `.python-version`, reading 3.12. The launcher's own
   step, `uv sync --all-extras --frozen`, in a fresh clone: Python 3.14.7
   and 7 failures before, 3.12.12 and the six coverage-arc tests passing
   after.
@@ -198,16 +196,16 @@ Opened on the Next action. Docs only. The inbox is empty.
 
 Opened on the Next action. Docs only. The inbox is empty.
 
-- **#94** merged as `41504d9`: one entry in `docs/README.md` for
+- **#94** merged as `e16937a`: one entry in `docs/README.md` for
   `docs/weekly/`. **#91**, the summary for 2026-W51, then merged as
-  `ce9147f`, on project-manager's ADR-0062 §10 (the Review tab's
+  `9cc4e18`, on project-manager's ADR-0062 §10 (the Review tab's
   decision record), which has the weekly file merged on trust.
 - **Fork**: the index line went in a pull request of its own, not onto
   #91's branch, whose brief allows the week's file alone.
 - **A closed and reopened pull request was tested against the old
   `main`.** GitHub's run on #91 checked out its cached merge into
-  `436a83f` and failed again; `gh pr update-branch 91` (merge commit
-  `c8d2f88`) gave the run that passed. The checkout step's log line
+  `037245f` and failed again; `gh pr update-branch 91` (merge commit
+  `4f31b89`) gave the run that passed. The checkout step's log line
   "Merge X into Y" says which `main` a run tested.
 - The ticked rows of Sessions 541 and 512 are removed from `tasks.md`;
   the Steam figures for the 2027-01-12 question are in the next entry.
@@ -270,7 +268,7 @@ with the tree. Docs only; the Next action above is unchanged.
   the launcher's 3.14 venv and passed (4,689) once rebuilt on 3.12.12
   with the work folder's `estate_service` `.pth`. New row at the top
   of `tasks.md`; the box half is skipped, every file being Markdown.
-- Pull request #90 (this standard-set update) merged as `94af313`.
+- Pull request #90 (this standard-set update) merged as `c0e4d46`.
   The week's summary, #91, is open with CI red: `docs/README.md` must
   name `docs/weekly/`, and the brief allowed the week's file alone.
   Row at the top of `tasks.md`.
@@ -280,7 +278,7 @@ with the tree. Docs only; the Next action above is unchanged.
 
 ## Session 540, continued: the Flutter skip and the zero item, live
 
-- The owner merged #88 as `f36d8a6` at 17:45:38 UTC. `live-update`,
+- The owner merged #88 as `0df2dec` at 17:45:38 UTC. `live-update`,
   started by hand, restarted the daemon onto it; the schema check read
   `match`.
 - The daemon's scan at 17:49:51 stored the new figures, and
@@ -304,8 +302,8 @@ The handoff's Next action, Session 539's row in `tasks.md`.
   any `*.git` directory, which would guard nothing on this box.
 - Fork: no duplicates item when the clean reaches nothing. Rejected: an
   item with no clean in its action.
-- Built on `session-540-fvm-and-zero`: `0aa88d3` (the skip) and
-  `6cbd7fb` (the zero item). Dry run after: 2,155 copies, 246.6 MB,
+- Built on `session-540-fvm-and-zero`: `92921dc` (the skip) and
+  `fae1c21` (the zero item). Dry run after: 2,155 copies, 246.6 MB,
   none under `~/fvm`; the scan read 1,595 groups, equal to it. Four
   tests fail against the old code.
 - `sysadmin/files/**` is an enforced path, so the pull request waits
@@ -335,7 +333,7 @@ The handoff's Next action.
 
 ## Session 538, continued: the reachable duplicate count, live
 
-- The owner merged #85 as `db498a7` at 23:08:02 UTC. `live-update`,
+- The owner merged #85 as `b7b0cd7` at 23:08:02 UTC. `live-update`,
   started by hand, moved the daemon onto it; the schema check read
   `match`.
 - `POST /api/files/scan` answered 401 (it needs the token), so the
@@ -358,13 +356,13 @@ The handoff's Next action, Session 537's row in `tasks.md`.
   stores it beside its own figures (`duplicates_reachable`); the item
   is titled by it. Rejected: a dry run at read time, which walks and
   hashes the home folder on every read of the action list.
-- Built on `session-538-reachable-duplicates`: `b69c1d2` (the scan; the
-  clean's pruning rule moved to `agent.py`) and `3a7f3dd` (the item).
+- Built on `session-538-reachable-duplicates`: `1bb6df4` (the scan; the
+  clean's pruning rule moved to `agent.py`) and `a5907e5` (the item).
   The live scan matched the dry run in all three figures; the title
   test failed against the old code. Pull request #85, left open for the
   owner's merge, because `sysadmin/files/**` is an enforced path.
 - The first push was refused on the pin of `projects_root`'s readers:
-  the scan is an eighth. `c94beb6` moves the pin, and `8f05683` says so
+  the scan is an eighth. `0da1644` moves the pin, and `9a6f9b3` says so
   in `CLAUDE.md`.
 - Rendered after: the item falls from second to fourth, ranked by what
   the clean reaches. Found and left: `SNAG-FILES-012` (the item at zero
@@ -401,7 +399,7 @@ The handoff's Next action.
 
 The handoff's Next action, Session 534's row in `tasks.md`.
 
-- The owner merged #82 as `ec36ac4` at 18:57:33 UTC. The timer's live
+- The owner merged #82 as `cf09cd3` at 18:57:33 UTC. The timer's live
   update restarted the daemon onto it at 19:00:19, and the schema check
   read `match`; no update by hand was needed.
 - `GET /api/files/actions`, on the scan of 19:04:26: "Deduplicate 24354
@@ -422,9 +420,9 @@ The handoff's Next action, Session 534's row in `tasks.md`.
   lie wholly under `~/projects` (4,830.7 MB), which the clean never
   enters; 8 in Wine prefixes, 4 in game folders, 1 mixed.
 - Built on `session-535-duplicate-clean`, pull request #82, left open
-  because `sysadmin/files/**` is an enforced path. `eb83c5d`: the plan
+  because `sysadmin/files/**` is an enforced path. `a975ba9`: the plan
   is ranked by size before the cap and skips `drive_c` and `Games`.
-  `9ee8a05`: the duplicates item is priced at 0 MB with the size and
+  `7a0d5aa`: the duplicates item is priced at 0 MB with the size and
   the Trash step in the detail. Four tests red against the pre-fix
   code; the pre-push hook passed.
 - Dry run after: 200 operations, 154.1 MB, none in Wine or game
@@ -467,10 +465,10 @@ The handoff's Next action.
 The handoff's Next action, Session 532's row in `tasks.md`.
 
 - Built on `session-532-honest-reclaim`, pull request #79, left open
-  because `sysadmin/files/**` is an enforced path. `339e850`: the scan
+  because `sysadmin/files/**` is an enforced path. `23e4d16`: the scan
   lists a stale folder only when no ancestor is listed
-  (`SNAG-FILES-006`). `c7816e8`: stale downloads are priced at 0 MB
-  with the size kept in the detail (`SNAG-FILES-008`). `660ccd5`: three
+  (`SNAG-FILES-006`). `2f82595`: stale downloads are priced at 0 MB
+  with the size kept in the detail (`SNAG-FILES-008`). `abb29fa`: three
   tests moved their priced example off downloads, green before and
   after.
 - Driven: both new tests failed against the pre-fix code. The
@@ -480,7 +478,7 @@ The handoff's Next action, Session 532's row in `tasks.md`.
 - Fork: the nested folder is skipped during the scan, not filtered
   when the list is read. The stored list is already cut and its count
   column is pre-fix, and the daily scan replaces it within a day.
-- The owner merged #79 as `5c4c4f0` at 17:23:17. The live update by
+- The owner merged #79 as `3719a5a` at 17:23:17. The live update by
   hand restarted the daemon onto it at 17:23:55, and the schema check
   read `match`. The daemon's first scan, at 17:27:50, stored 40 stale
   folders, none nested, 40,749 MB. `GET /api/files/actions` read

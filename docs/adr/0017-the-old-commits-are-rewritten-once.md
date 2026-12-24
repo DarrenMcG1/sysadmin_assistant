@@ -2,7 +2,8 @@
 
 **Date:** 2026-12-24
 **Status:** Accepted (the owner's pick of 2026-12-24, "Rewrite the
-history"). Prepared by Session 549; not yet run.
+history"). Prepared by Session 549 and run by the owner the same day;
+the outcome is in §5.
 **Context:** estate message `a5f77584` (estate-auditor → sysadmin-assistant),
 which carries the owner's pick to take personal details out of this
 repository's old commits as well as its files. It supersedes ADR-0009 §4's
@@ -64,3 +65,14 @@ a stop between the push and the clones, then a resume.
 the scratch push, its address not being on the pull-request trial's list,
 and the gate was not worked around. Asked about the real address, it
 answers that the push may pass. A refused push changes nothing.
+
+## 5. Outcome, 2026-12-24
+
+The owner ran it at 20:48. 86 commits were rewritten, the three of this
+record's own pull request among them, and 26 merged branches deleted. The
+script then read GitHub's branches back and found no detail left. The
+three clones hold the new `main` with nothing changed in their files. The
+cited hashes were replaced the same evening.
+
+**What a push cannot reach** is GitHub's to clear, on a request that is
+the owner's to send. It may be refused; the choice then is the owner's.

@@ -13,27 +13,21 @@
 ## Estate messages, 2026-12-24: the public-face audit's two
 
 Both from estate-auditor, at the owner's word; logged by Session 547.
-The first was done by Session 548 (`38ed128`). Their detail holds what
+The first was done by Session 548 (`ff2fc80`). Their detail holds what
 must not be repeated in this public repository, so read them at the
 estate and quote nothing from them here.
 
-- [ ] **Run the history rewrite of
-      `a5f77584-c919-459a-93a4-44d41173ae7c`** (Owner: ~10 min).
-      Prepared 2026-12-24 by Session 549
-      ([ADR-0017](../adr/0017-the-old-commits-are-rewritten-once.md)):
-      the plan, the script and its backups are in
-      `~/.local/share/sysadmin-history-rewrite/`, private to this box, and
-      `PLAN.md` there has the two steps, one command and one ticket to
-      GitHub Support. The forced push of `main` is the owner's hand,
-      never a session's. Default meanwhile: the old commits stay as they
-      are, and any session may merge as usual, since each run of the
-      script starts from GitHub afresh.
-- [ ] **After that run, replace the cited hashes** in the tracked files
-      from the newest run folder's `commit-map` (27 hashes, 47 citations
-      on 2026-12-24), tell estate-auditor, whose records cite two, and
-      record `a5f77584` done. The map itself is not committed. When
-      Support has answered, the owner's next choice or the deletion of
-      the backups follows from `PLAN.md`.
+- [x] **Run the history rewrite of
+      `a5f77584-c919-459a-93a4-44d41173ae7c`** (run 2026-12-24 by the
+      owner, [ADR-0017](../adr/0017-the-old-commits-are-rewritten-once.md)
+      §5), and replace the cited hashes: 27 of them, 47 citations.
+- [ ] **Send GitHub Support the ticket** (Owner: ~5 min): the text is
+      `ticket.md` in the newest run folder of
+      `~/.local/share/sysadmin-history-rewrite/`, private to this box. Once
+      sent, a session records `a5f77584` done. When Support has answered:
+      if they clear it, delete the backups there and keep `commit-map`; if
+      they refuse, the owner picks from `PLAN.md`. Default meanwhile: the
+      backups stay, and nothing else waits on it.
 
 ## Estate message, 2026-12-24: five scripts to retire
 
@@ -70,7 +64,7 @@ the owner's word; logged by Session 546, not worked.
       repository. Confirm first that the real role was never given it;
       if it was, tell the owner, who changes it. Record the message done
       when this row is ticked; the other, `certifi` and `starlette`, was
-      done 2026-12-24 by Session 547 (`0939cd3`).
+      done 2026-12-24 by Session 547 (`014bfd9`).
 
 ## Scheduled housekeeping run, 2026-12-19: what a scheduled run trips on
 
