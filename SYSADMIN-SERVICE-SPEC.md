@@ -95,7 +95,7 @@ service:
   log_level: info
 
 database:
-  url: postgresql+asyncpg://sysadmin:password@localhost:5432/projects
+  url: postgresql+asyncpg://sysadmin:<password>@localhost:5432/projects
   schema: sysadmin
 
 personal_assistant:
