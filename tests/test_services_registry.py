@@ -573,6 +573,11 @@ class TestIdResolution:
         path = self._write(tmp_path, "anything")
         assert len(load_services(path, registry).services) == 1
         assert "services_project_ids_unchecked" in caplog.text
+        (record,) = [
+            r for r in caplog.records if r.message == "services_project_ids_unchecked"
+        ]
+        assert ".project.yaml" in record.hint
+        assert "scripts/" not in record.hint, "the migration script is retired"
 
     def test_one_manifest_makes_it_strict(self, tmp_path):
         registry = make_registry(tmp_path / "estate", "alfred")
@@ -583,7 +588,7 @@ class TestIdResolution:
     def test_a_partial_load_that_refused_everything_is_still_strict(self, tmp_path):
         """``SNAG-SVC-007``. Every manifest refused also declares nothing,
         and reading that as an un-migrated estate would switch the id
-        check off — with a migration hint — at the moment every
+        check off — with a hint to add manifests — at the moment every
         reference is genuinely unresolvable."""
         estate = tmp_path / "estate"
         (estate / "alfred" / ".git").mkdir(parents=True)

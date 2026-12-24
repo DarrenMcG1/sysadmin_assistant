@@ -513,8 +513,8 @@ def load_services(
 
     **So does one manifest refused** (``SNAG-SVC-007``). A partial load
     that refused every manifest also declares nothing, and reading that
-    as "un-migrated" would switch the id check off and print a migration
-    hint at the moment every reference is genuinely unresolvable — a key
+    as "un-migrated" would switch the id check off and print a hint to
+    add manifests at the moment every reference is genuinely unresolvable — a key
     newer than the running model, added to every manifest in one sweep,
     is the way there. Refusals mean somebody decided and wrote it wrongly,
     which is the opposite of nobody having decided.
@@ -537,7 +537,10 @@ def load_services(
                 extra={
                     "reason": "registry has no declared projects",
                     "root": str(registry.root),
-                    "hint": "run scripts/migrate_registry.py --apply",
+                    "hint": (
+                        "add a .project.yaml to each repository under root, "
+                        "or correct projects_root in config.yaml"
+                    ),
                 },
             )
         else:
