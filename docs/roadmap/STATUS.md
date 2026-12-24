@@ -8,12 +8,11 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-24 10:12:00**
+> **Deploy.** The daemon restarted at **2026-12-24 22:45:15**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`.
-> That start was a deploy, the live update to `fd7bf4d` (pull request
-> #101): `certifi` 2026.11.20, `starlette` 1.11.2 and `fastapi`
-> 0.136.3 in `uv.lock`, no code changed. The units have named the live folder since the owner
+> That start was a deploy, the live update to `ab9df5a` (pull request
+> #107): five unused scripts deleted and one log hint reworded. The units have named the live folder since the owner
 > installed them on 2026-12-07 (question 23's ruling,
 > estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`), and the timer
 > moves it to `origin/main` every 15 minutes. A branch checked out in
@@ -25,7 +24,7 @@
 >
 > **Alerts.** `alerts` holds **3** unresolved rows <!--check:alerts-->,
 > all at `warning`, not counting the two flapping titles below:
-> `High disk usage on /`, `Estate project next actions idle` and
+> `Unusual disk / usage`, `Estate project next actions idle` and
 > `llama-server degraded` <!--check:open_titles-->.
 >
 > `Scheduled session failed: sysadmin-assistant (b8446709)`, at
@@ -40,7 +39,10 @@
 > next scheduled run here, no earlier than 11:30 on 2026-12-19, is the
 > first real test of the fix.
 >
-> The disk row open now opened at 11:29:47 UTC on 2026-12-12, with `/`
+> `Unusual disk / usage` opened at 14:17 UTC on 2026-12-24 because `/`
+> had dropped: 75.9 % against a seven-day mean of 84.1 %. What freed the
+> space was not measured. `High disk usage on /` had closed at 12:27 UTC
+> that day; it opened at 11:29:47 UTC on 2026-12-12, with `/`
 > at 85.6 %, after `/` filled that morning (below). The one before it
 > opened at 12:34 UTC on 2026-11-09 with `/` at 80.1 %, against a
 > warning line of 80 %. A World of Warcraft install under
