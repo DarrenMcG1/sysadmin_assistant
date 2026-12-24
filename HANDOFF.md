@@ -1,8 +1,8 @@
-# Handoff — 2026-12-24 (Session 546)
+# Handoff — 2026-12-24 (Session 547)
 
 ## Next action
 
-Update `certifi` (critical advisory) and `starlette` in `uv.lock`, as the estate auditor's exposure audit asks: the first section of `tasks.md`. *(For: session)*
+Do the clean-up estate message `23104e88` asks for in this repository's public files: the first row of `tasks.md`. *(For: session)*
 
 ## Scheduled action
 
@@ -42,6 +42,33 @@ Update `certifi` (critical advisory) and `starlette` in `uv.lock`, as the estate
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 547: `certifi` and `starlette` updated, with `fastapi`
+
+Opened on the Next action.
+
+- **`0939cd3`**, pull request #101, live at 10:12:00: `certifi`
+  2026.11.20, `starlette` 1.11.2, `fastapi` 0.136.3. osv.dev lists
+  nothing against the three. `fastapi` moved because 0.129.0 caps
+  `starlette` below 1.0.
+- **Fork**: `fastapi` 0.136.3, not the newest, 0.168.4. From 0.137.0
+  `app.routes` is a tree, and what walks it here finds 2 of 52 routes.
+  No cap in `pyproject.toml`: the push gate already refuses the jump.
+  The move is a row in `tasks.md`.
+- Driven before and after, in process against the live database: 39 GET
+  responses and the OpenAPI schema unchanged, 12 write routes still
+  refuse a foreign origin; the event stream read over a socket.
+- **The first push was lost**: every gate passed, then exit 141 and
+  nothing on GitHub, the connection having closed under a six-minute
+  hook. `GIT_SSH_COMMAND='ssh -o ServerAliveInterval=30'` on the push
+  carried the second. gaming-rl's training doubles the hook's time.
+- **Two estate messages logged, not worked**, both from estate-auditor:
+  `23104e88-0291-4c02-abea-bc8d6143144c` (now the Next action) and
+  `a5f77584-c919-459a-93a4-44d41173ae7c`, which waits on it.
+- Seen, not worked: STATUS.md's Alerts paragraph is behind the box. Five
+  "next action idle" rows opened at 09:38 UTC, before the deploy.
+- Still open from the exposure audit: the example password in
+  `SYSADMIN-SERVICE-SPEC.md`. `SNAG-TEST-023` comes after these.
 
 ## Session 546: no test queues for the real GPU
 
