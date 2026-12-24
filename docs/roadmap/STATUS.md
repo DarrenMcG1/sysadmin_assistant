@@ -1,5 +1,5 @@
 # Project Status Dashboard
-**Last Updated**: 2026-12-22
+**Last Updated**: 2026-12-24
 
 > **The box as it stands.** This block holds only the claims
 > `scripts/check-ops-claims.sh` re-measures at every preflight, one
@@ -8,15 +8,12 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-19 09:37:22**
+> **Deploy.** The daemon restarted at **2026-12-24 10:12:00**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`.
-> That start was a boot, not a deploy: the box had shut down at 21:04 on
-> 2026-12-18 and came up at 09:37:05. The live folder has moved four
-> times since, to `48ca9fa`, with no restart, because nothing under
-> `sysadmin/` changed. The last deploy to restart the daemon was at
-> 2026-12-16 17:46:04, the live update to `f36d8a6` (pull request #88,
-> the Flutter skip and the zero item). The units have named the live folder since the owner
+> That start was a deploy, the live update to `9c8cefd` (pull request
+> #101): `certifi` 2026.11.20, `starlette` 1.11.2 and `fastapi`
+> 0.136.3 in `uv.lock`, no code changed. The units have named the live folder since the owner
 > installed them on 2026-12-07 (question 23's ruling,
 > estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`), and the timer
 > moves it to `origin/main` every 15 minutes. A branch checked out in
