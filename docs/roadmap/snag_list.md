@@ -4,11 +4,19 @@
 >
 > **Related**: [tasks.md](tasks.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-24
 
 ---
 
 ## Open Issues
+
+- [P2] SNAG-TEST-027: **the weekly review tests queue for a real GPU lease between 00:00 and 05:55, so the full suite hangs while anything holds the card** (2026-12-24, opened by Session 545, found by its postflight and not worked)
+  - **Symptom**: the postflight's gate, started at 00:12 on 2026-12-24, stood still for 17 minutes in `tests/test_disk_review.py`, 804 tests passed, and exited red when interrupted. Repeated alone, the file hit a 60 s limit on all 11 runs. The arbiter's log names each: `disk_review requested sysadmin-review (wait 20427s, hold 600s)`, behind `venture-drain`'s nightly lease (granted 00:00:18, deadline 07:15:18).
+  - **Cause**: `TestRunWeeklyReview` patches `get_scheduler_session` and `generate_review` but not `acquire_review_lease`, which `run_weekly_review` has awaited since `53342dd` (2026-08-31). `wait_budget_seconds` counts to 05:55 the same day and returns `None` after it, so a daytime or evening run asks for nothing and passes. `tests/test_review_announcements.py` drives the three reviews with the same two patches, so by reading it does the same; not driven.
+  - **What it costs others**: the requests are real. A run killed outright leaves its request queued until 05:55, and a granted one would hold the card for up to 600 s with nobody using it. Session 545 left one, lease 518, and released it by hand a minute later.
+  - **Not affected**: the push's `not box` half and CI, where the arbiter is out of reach and the review degrades at once.
+  - **Why it is left**: a second concern for Session 545, whose concern was the gate's two findings.
+  - **Fix options**: patch `acquire_review_lease` to return `None` in both files; or an autouse fixture in `tests/conftest.py` that refuses `estate.queue.acquire` to any test outside `tests/test_gpu_lease*.py`, which also covers the next review written.
 
 - [P4] SNAG-TEST-026: **`test_no_item_when_the_clean_reaches_nothing` filters an empty list, so the vacuous-guard gate flags it at every close** (2026-12-22, opened by Session 543, found by its postflight and not worked; **CLOSED 2026-12-23 by Session 545**)
   - **Symptom**: `check-vacuous-guards.sh` exits 1 and reports `tests/test_file_recommendations.py:121`, `assert not any("clean/duplicates" in r.action for r in recs)`, as a comprehension that turned zero times on a green suite. It is the gate's only finding.
