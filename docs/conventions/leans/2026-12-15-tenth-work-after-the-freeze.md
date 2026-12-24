@@ -3,11 +3,8 @@
 Record: Session 534, on the handoff's Next action, "pick with the owner
 the next post-freeze work". Written before asking.
 
-Alfred's check-in today reads energy 2, calm 2, mood 3, so the low-day
-rule (`~/.claude/CLAUDE.md`, "On a low day, ask only what today's work
-needs") applies. This pick is the session's whole concern, so it is
-put as usual, unmarked, with three options. No held-up check falls due
-today, and the closing concept waits.
+This pick is the session's whole concern, so it is put as usual,
+unmarked, with three options. No held-up check falls due today.
 
 ## Q1: what goes next
 

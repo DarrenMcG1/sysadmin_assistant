@@ -72,8 +72,7 @@ Opened on the Next action.
 
 ## Session 546: no test queues for the real GPU
 
-Opened on the Next action. Alfred's check-in read energy 3, calm 3,
-mood 3, not a low day.
+Opened on the Next action.
 
 - **`4ddb971`** closes `SNAG-TEST-027`: an autouse fixture in
   `tests/conftest.py` refuses the arbiter's port to every test. The full
@@ -90,8 +89,7 @@ mood 3, not a low day.
 
 ## Session 545: the vacuous-guard gate passes again
 
-Opened on the Next action, late on 2026-12-23. Alfred's check-in read
-energy 3, calm 3, mood 3, not a low day.
+Opened on the Next action, late on 2026-12-23.
 
 - **`d46f647`** closes `SNAG-TEST-026`: the test's findings hold an old
   download too, so its last assert has an item to read.
@@ -117,8 +115,7 @@ energy 3, calm 3, mood 3, not a low day.
 
 ## Session 544: Python 3.12 pinned for fresh clones
 
-Opened on the Next action. The inbox is empty. Alfred's check-in read
-energy 3, calm 3, mood 3, not a low day.
+Opened on the Next action. The inbox is empty.
 
 - **`91277d5`** adds `.python-version`, reading 3.12. The launcher's own
   step, `uv sync --all-extras --frozen`, in a fresh clone: Python 3.14.7
@@ -179,9 +176,8 @@ Opened on the Next action. Docs only. The inbox is empty.
 
 ## Session 541: the two readings due 2026-12-20
 
-Opened on the Scheduled action's two overdue lines. Docs only. Alfred's
-check-in read energy 3, calm 3, mood 3, not a low day. The inbox is
-empty.
+Opened on the Scheduled action's two overdue lines. Docs only. The inbox
+is empty.
 
 - **The Steam drop-in held, by count**: 0 `pressure-vessel-wrap`, 0
   `steam` and 0 `glXGetMscRateOML` lines since 2026-12-13 06:54:20
@@ -263,7 +259,6 @@ with the tree. Docs only; the Next action above is unchanged.
 
 The handoff's Next action, Session 539's row in `tasks.md`.
 
-- Alfred's check-in read energy 3, calm 3, mood 3, not a low day.
 - Measured first: an uncapped dry run planned 9,980 copies, 350.0 MB,
   7,825 of them (103.5 MB) under `~/fvm`, every keeper there too. The
   only `.git`-named directory in the plan was `~/fvm/cache.git`.
@@ -287,7 +282,6 @@ The handoff's Next action, Session 539's row in `tasks.md`.
 
 The handoff's Next action.
 
-- Alfred's check-in read energy 3, calm 3, mood 3, not a low day.
 - Only two items were left eligible: `SNAG-FILES-010` (the Flutter
   toolchain in the duplicate clean, its last offering) and
   `SNAG-FILES-012` (the item at zero, new). Pinning the files routes
@@ -320,7 +314,6 @@ The handoff's Next action.
 
 The handoff's Next action, Session 537's row in `tasks.md`.
 
-- Alfred's check-in read energy 3, calm 3, mood 3, not a low day.
 - Measured first: an uncapped dry run of the clean reached 7,941
   groups, 9,980 copies, 350.0 MB, in 4 s.
 - Fork: the scan counts the reachable part by the clean's own rule and
@@ -339,7 +332,6 @@ The handoff's Next action, Session 537's row in `tasks.md`.
   the clean reaches. Found and left: `SNAG-FILES-012` (the item at zero
   reads "Deduplicate 0 groups"), and the weekly review prints 24,354
   and 7,941 with no line between them (`docs/design/files.md`).
-- Ended at 22:40, past the owner's 22:00 bedtime.
 - After the merge the stored audit predates the key, so the item keeps
   its old wording until the next scan (every 24 hours) or a
   `POST /api/files/scan`.
@@ -352,8 +344,6 @@ The handoff's Next action, Session 537's row in `tasks.md`.
 
 The handoff's Next action.
 
-- Alfred's check-in read energy 3, calm 3, mood 3, not a low day. Asked
-  at 21:36, near the owner's 22:00 bedtime.
 - Four options, unmarked, the lean drawn to place 2
   (`docs/conventions/leans/2026-12-15-eleventh-work-after-the-freeze.md`).
   The owner picked the reachable duplicate count (`SNAG-FILES-011`):
@@ -373,8 +363,6 @@ The handoff's Next action.
 
 The handoff's Next action, Session 534's row in `tasks.md`.
 
-- Alfred's check-in read energy 2, calm 2, mood 3, a low day. Nothing
-  was asked but the merge; the closing concept waits.
 - The owner merged #82 as `ec36ac4` at 18:57:33 UTC. The timer's live
   update restarted the daemon onto it at 19:00:19, and the schema check
   read `match`; no update by hand was needed.
@@ -392,8 +380,6 @@ The handoff's Next action, Session 534's row in `tasks.md`.
 
 The handoff's Next action, Session 534's row in `tasks.md`.
 
-- Alfred's check-in read energy 2, calm 2, mood 3, a low day. Nothing
-  was asked; the closing concept waits.
 - Measured first: of the stored 50 duplicate groups (5,974.6 MB), 37
   lie wholly under `~/projects` (4,830.7 MB), which the clean never
   enters; 8 in Wine prefixes, 4 in game folders, 1 mixed.
@@ -420,8 +406,6 @@ The handoff's Next action, Session 534's row in `tasks.md`.
 
 The handoff's Next action.
 
-- Alfred's check-in read energy 2, calm 2, mood 3, a low day. Only the
-  pick was asked, from three options; the closing concept waits.
 - The owner picked the duplicate clean (`SNAG-FILES-007` with
   `SNAG-FILES-009`), for "Free more disk". The lean was the same
   option; the record is
@@ -444,9 +428,6 @@ The handoff's Next action.
 
 The handoff's Next action, Session 532's row in `tasks.md`.
 
-- Alfred's check-in read energy 2, calm 2, mood 3, a low day. Nothing
-  optional was asked. The closing concept waits for a day that is not
-  low.
 - Built on `session-532-honest-reclaim`, pull request #79, left open
   because `sysadmin/files/**` is an enforced path. `339e850`: the scan
   lists a stale folder only when no ancestor is listed
@@ -479,10 +460,8 @@ The handoff's Next action, Session 532's row in `tasks.md`.
 
 The handoff's Next action. Docs only.
 
-- Alfred's check-in read energy 2, calm 2, mood 3, a low day. The pick
-  was the session's whole concern, so it was put as usual, unmarked,
-  with the slate cut to three. The closing concept waits for a day
-  that is not low; no held-up check fell due.
+- The pick was put as usual, unmarked, from a slate of three. No
+  held-up check fell due.
 - Slate, order drawn with shuf: the honest reclaim figure
   (`SNAG-FILES-006` and `-008` together), the Files tab buttons and the
   duplicate clean plan (`SNAG-FILES-007`). Left out as offered twice
