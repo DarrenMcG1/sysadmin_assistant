@@ -27,20 +27,6 @@ the owner sent GitHub the request the history rewrite needs
       `PLAN.md` there. Default meanwhile: the backups stay, and nothing
       else waits on it.
 
-## Estate message, 2026-12-24: five scripts to retire
-
-From estate-auditor, `bcd6326c-0042-4af7-bd67-da09614bc179`, the owner's
-ruling of the same day; logged by Session 549, done by Session 550.
-
-- [x] **Delete five files from `scripts/`** (`b3adbd8`, `9239fea`): `claude-worktrees.sh`,
-      `migrate_registry.py`, `dgpu-pin-witness.py`, `dgpu-wake-drive.py`
-      and `fix-systemd-continuations.py`; git keeps them. With them go
-      `CLAUDE.md`'s two lines teaching the first, new words for the hint
-      in `sysadmin/monitor/services.py` that names the second, and a note
-      in `docs/design/gpu.md` that the fourth is in git, its result kept.
-      `docs/projects-registry-legacy.yaml` stays. Record the message done
-      when ticked.
-
 ## Session 547: `fastapi` is held at 0.136.3 (2026-12-24)
 
 - [ ] **Move `fastapi` past 0.136.3 when something needs it**, an
@@ -55,9 +41,9 @@ ruling of the same day; logged by Session 549, done by Session 550.
 ## Estate message, 2026-12-24: the exposure audit's three lines
 
 From estate-auditor, `4f123a60-c110-4cef-b486-86c169a74bf6`, filed at
-the owner's word; logged by Session 546, not worked.
+the owner's word; logged by Session 546, done by Sessions 547 and 551.
 
-- [ ] **Replace the example password in `SYSADMIN-SERVICE-SPEC.md:98`**,
+- [x] **Replace the example password in `SYSADMIN-SERVICE-SPEC.md:98`** (`5b0b707`),
       the literal word "password" for the `sysadmin` role in a public
       repository. Confirm first that the real role was never given it;
       if it was, tell the owner, who changes it. Record the message done
