@@ -11,7 +11,7 @@
 > **Deploy.** The daemon restarted at **2026-12-24 10:12:00**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`.
-> That start was a deploy, the live update to `9c8cefd` (pull request
+> That start was a deploy, the live update to `fd7bf4d` (pull request
 > #101): `certifi` 2026.11.20, `starlette` 1.11.2 and `fastapi`
 > 0.136.3 in `uv.lock`, no code changed. The units have named the live folder since the owner
 > installed them on 2026-12-07 (question 23's ruling,

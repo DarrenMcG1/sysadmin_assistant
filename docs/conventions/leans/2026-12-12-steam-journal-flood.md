@@ -162,4 +162,4 @@ driven. Not read: a game scope, since no game was running, and a flood
 day. The flood came on four of the eight days measured above, so the
 later reading was a row under Session 512 in `docs/roadmap/tasks.md`,
 read 2026-12-21 as 0 lines of each stream over 6 Steam starts; the
-ticked row is in that file at `e7c9e5f`.
+ticked row is in that file at `860e302`.
