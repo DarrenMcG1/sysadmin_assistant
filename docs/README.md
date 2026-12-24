@@ -49,6 +49,7 @@ measured and refused, not only the option taken.
 | [ADR-0014](adr/0014-a-sample-cannot-be-both-pinnable-and-real.md) | why the briefing sample is not published, though two documents ask for it |
 | [ADR-0015](adr/0015-pointers-has-an-owner-and-the-cause-is-here.md) | why the estate's `pointers` check is not judged here, and the test that speaks for it instead |
 | [ADR-0016](adr/0016-game-spans-are-raw-and-alfred-reads-them.md) | how a running game is detected and its focus read, and why spans are served raw for Alfred to merge |
+| [ADR-0017](adr/0017-the-old-commits-are-rewritten-once.md) | why the commits from 2026-12-15 on are rewritten once, against ADR-0009's refusal, and what the owner runs |
 
 ADR-0009 and ADR-0010 together are the record of the publication decision: the
 secrets audit over all 348 commits, what was found, and why two of the three
