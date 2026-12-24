@@ -843,6 +843,9 @@ sysadmin_assistant"*, revoke answers 204, and the token then gets 401.
 - **[0016-game-spans-are-raw-and-alfred-reads-them.md](docs/adr/0016-game-spans-are-raw-and-alfred-reads-them.md)**
   — the game detector: a 60 s poll, raw spans and focus rows kept 30
   days, served at `GET /api/games/spans` for Alfred's Downtime.
+- **[0017-the-old-commits-are-rewritten-once.md](docs/adr/0017-the-old-commits-are-rewritten-once.md)**
+  — why the commits from 2026-12-15 on are rewritten once, superseding
+  ADR-0009 §4 for that case. Read it before resolving an old hash.
 
 Guides: only **api_auth.md** (bearer-token auth setup) still lives in
 this repository's `docs/guides/`. The four cross-repo guides —

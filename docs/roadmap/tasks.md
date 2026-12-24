@@ -12,22 +12,42 @@
 
 ## Estate messages, 2026-12-24: the public-face audit's two
 
-Both from estate-auditor, at the owner's word; logged by Session 547,
-not worked. In this order: the second waits on the first being on
-`main`. Their detail holds what must not be repeated in this public
-repository, so read them at the estate and quote nothing from them here.
+Both from estate-auditor, at the owner's word; logged by Session 547.
+The first was done by Session 548 (`38ed128`). Their detail holds what
+must not be repeated in this public repository, so read them at the
+estate and quote nothing from them here.
 
-- [x] **Do the clean-up in `23104e88-0291-4c02-abea-bc8d6143144c`**
-      (done 2026-12-24 by Session 548, `38ed128`): the
-      personal details it names, out of the tracked files it lists and
-      any newer one, and none written from now on; and the comment above
-      `stack` in `.project.yaml`, reworded to say only what the stack is.
-- [ ] **Prepare the history rewrite in
-      `a5f77584-c919-459a-93a4-44d41173ae7c`**, the owner's pick: the
-      plan, the exact commands and a private backup, put to the owner
-      first, with a decision record that answers ADR-0009's refusal of a
-      rewrite. The forced push of `main` is the owner's hand, never a
-      session's. Default meanwhile: the old commits stay as they are.
+- [ ] **Run the history rewrite of
+      `a5f77584-c919-459a-93a4-44d41173ae7c`** (Owner: ~10 min).
+      Prepared 2026-12-24 by Session 549
+      ([ADR-0017](../adr/0017-the-old-commits-are-rewritten-once.md)):
+      the plan, the script and its backups are in
+      `~/.local/share/sysadmin-history-rewrite/`, private to this box, and
+      `PLAN.md` there has the two steps, one command and one ticket to
+      GitHub Support. The forced push of `main` is the owner's hand,
+      never a session's. Default meanwhile: the old commits stay as they
+      are, and any session may merge as usual, since each run of the
+      script starts from GitHub afresh.
+- [ ] **After that run, replace the cited hashes** in the tracked files
+      from the newest run folder's `commit-map` (27 hashes, 47 citations
+      on 2026-12-24), tell estate-auditor, whose records cite two, and
+      record `a5f77584` done. The map itself is not committed. When
+      Support has answered, the owner's next choice or the deletion of
+      the backups follows from `PLAN.md`.
+
+## Estate message, 2026-12-24: five scripts to retire
+
+From estate-auditor, `bcd6326c-0042-4af7-bd67-da09614bc179`, the owner's
+ruling of the same day; logged by Session 549, not worked.
+
+- [ ] **Delete five files from `scripts/`**: `claude-worktrees.sh`,
+      `migrate_registry.py`, `dgpu-pin-witness.py`, `dgpu-wake-drive.py`
+      and `fix-systemd-continuations.py`; git keeps them. With them go
+      `CLAUDE.md`'s two lines teaching the first, new words for the hint
+      in `sysadmin/monitor/services.py` that names the second, and a note
+      in `docs/design/gpu.md` that the fourth is in git, its result kept.
+      `docs/projects-registry-legacy.yaml` stays. Record the message done
+      when ticked.
 
 ## Session 547: `fastapi` is held at 0.136.3 (2026-12-24)
 

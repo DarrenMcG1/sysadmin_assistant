@@ -109,6 +109,10 @@ been measured.
 
 ## 4. Three refusals
 
+*Amended 2026-12-24: the first is superseded for one case by
+[ADR-0017](0017-the-old-commits-are-rewritten-once.md), and stands
+otherwise.*
+
 **A history rewrite was refused, and the reason is citations rather than
 effort.** Scrubbing the commit address means rewriting all 347 commits
 and every SHA with them — and **116** backticked commit SHAs are cited
