@@ -1,8 +1,8 @@
-# Handoff — 2026-12-24 (Session 545)
+# Handoff — 2026-12-24 (Session 546)
 
 ## Next action
 
-Stop the weekly review tests queueing for a real GPU lease, which hangs the suite from midnight to 05:55: `SNAG-TEST-027` in `snag_list.md`. *(For: session)*
+Update `certifi` (critical advisory) and `starlette` in `uv.lock`, as the estate auditor's exposure audit asks: the first section of `tasks.md`. *(For: session)*
 
 ## Scheduled action
 
@@ -42,6 +42,24 @@ Stop the weekly review tests queueing for a real GPU lease, which hangs the suit
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 546: no test queues for the real GPU
+
+Opened on the Next action. Alfred's check-in read energy 3, calm 3,
+mood 3, not a low day.
+
+- **`4ddb971`** closes `SNAG-TEST-027`: an autouse fixture in
+  `tests/conftest.py` refuses the arbiter's port to every test. The full
+  suite may run between 00:00 and 05:55 again, though it was driven with
+  a forced night budget, not at that hour.
+- **Fork**: one guard for every test, not a stub in each of the two
+  files, which the next review's tests would have to remember. Keyed on
+  the port, not on exempt file names, so the live drive at a dead port
+  still uses the real client.
+- **Estate message `4f123a60-c110-4cef-b486-86c169a74bf6` logged**, from
+  estate-auditor: `certifi`, `starlette` and the example password in
+  `SYSADMIN-SERVICE-SPEC.md`. Two rows in `tasks.md`, now the Next
+  action, ahead of `SNAG-TEST-023`.
 
 ## Session 545: the vacuous-guard gate passes again
 
