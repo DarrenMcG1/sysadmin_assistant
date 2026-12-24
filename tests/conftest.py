@@ -11,7 +11,8 @@ Provides:
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from httpx import ASGITransport, AsyncClient
+from estate import queue as estate_queue
+from httpx import URL, ASGITransport, AsyncClient
 
 from sysadmin.core.config import (
     AgentsConfig,
@@ -60,6 +61,35 @@ def services():
     installed = set_services(*DEFAULT_TEST_SERVICES)
     yield installed
     services_module._services = None
+
+
+@pytest.fixture(autouse=True)
+def no_real_gpu_lease(monkeypatch):
+    """No test asks the box's arbiter for the GPU (``SNAG-TEST-027``).
+
+    A weekly review driven without stubbing its lease queued a real
+    request on :8400 between midnight and 05:55, and the suite stood
+    still behind whatever held the card.  Refused with the library's own
+    ``QueueUnavailable``, so the review degrades as it does in CI, where
+    nothing answers.
+
+    Keyed on the arbiter's port, not on a list of exempt files: a dead
+    port still reaches the real client, which
+    ``tests/test_gpu_lease_live.py`` needs, and a test that patches
+    ``acquire`` itself lands on top of this.
+    """
+    real_acquire = estate_queue.acquire
+    arbiter_port = URL(estate_queue.DEFAULT_BASE_URL).port
+
+    async def acquire(client, *, base_url=estate_queue.DEFAULT_BASE_URL, **kwargs):
+        if URL(base_url).port == arbiter_port:
+            raise estate_queue.QueueUnavailable(
+                "refused by tests/conftest.py: a test may not queue for the GPU"
+            )
+        return await real_acquire(client, base_url=base_url, **kwargs)
+
+    monkeypatch.setattr(estate_queue, "acquire", acquire)
+
 
 @pytest.fixture
 def mock_config():
