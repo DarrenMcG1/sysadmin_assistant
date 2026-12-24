@@ -10,17 +10,44 @@
 
 ---
 
+## Estate messages, 2026-12-24: the public-face audit's two
+
+Both from estate-auditor, at the owner's word; logged by Session 547,
+not worked. In this order: the second waits on the first being on
+`main`. Their detail holds what must not be repeated in this public
+repository, so read them at the estate and quote nothing from them here.
+
+- [ ] **Do the clean-up in `23104e88-0291-4c02-abea-bc8d6143144c`**: the
+      personal details it names, out of the tracked files it lists and
+      any newer one, and none written from now on; and the comment above
+      `stack` in `.project.yaml`, reworded to say only what the stack is.
+- [ ] **Prepare the history rewrite in
+      `a5f77584-c919-459a-93a4-44d41173ae7c`**, the owner's pick: the
+      plan, the exact commands and a private backup, put to the owner
+      first, with a decision record that answers ADR-0009's refusal of a
+      rewrite. The forced push of `main` is the owner's hand, never a
+      session's. Default meanwhile: the old commits stay as they are.
+
+## Session 547: `fastapi` is held at 0.136.3 (2026-12-24)
+
+- [ ] **Move `fastapi` past 0.136.3 when something needs it**, an
+      advisory or a feature. From 0.137.0 `app.routes` is a tree, not a
+      flat list: driven at 0.168.4, a walk of it finds 2 of 52 routes and
+      15 tests go red in the four files driven, others not tried. `measure_routes()` in
+      `sysadmin/ops_claims.py` and the walk in `sysadmin/snag_claims.py`
+      read it too. 0.142.0 onwards also adds `opentelemetry-api`. Until
+      then a plain `uv lock --upgrade` makes the jump and the push gate
+      refuses it; nothing in `pyproject.toml` caps it.
+
 ## Estate message, 2026-12-24: the exposure audit's three lines
 
 From estate-auditor, `4f123a60-c110-4cef-b486-86c169a74bf6`, filed at
 the owner's word; logged by Session 546, not worked.
 
-- [ ] **Update `certifi` and `starlette` in `uv.lock`.** `certifi`
-      2026.1.4 trusts a root that vouches for issuers with compromised
-      keys (GHSA-6q48-6c7w-9gw2, critical); the advisory asks for
-      2026.10.19 or later. `starlette` 0.52.1 has five advisories, none
-      found to apply here; 1.3.1 or later clears them, a major version
-      up, so read what `fastapi` 0.129.0 allows first.
+- [x] **Update `certifi` and `starlette` in `uv.lock`.** Done
+      2026-12-24 by Session 547 (`0939cd3`, pull request #101, live
+      10:12): `certifi` 2026.11.20, `starlette` 1.11.2, and `fastapi`
+      0.136.3, because 0.129.0 caps `starlette` below 1.0.
 - [ ] **Replace the example password in `SYSADMIN-SERVICE-SPEC.md:98`**,
       the literal word "password" for the `sysadmin` role in a public
       repository. Confirm first that the real role was never given it;
