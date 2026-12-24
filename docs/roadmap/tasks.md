@@ -17,17 +17,17 @@ The first was done by Session 548 (`ff2fc80`). Their detail holds what
 must not be repeated in this public repository, so read them at the
 estate and quote nothing from them here.
 
-- [x] **Run the history rewrite of
-      `a5f77584-c919-459a-93a4-44d41173ae7c`** (run 2026-12-24 by the
-      owner, [ADR-0017](../adr/0017-the-old-commits-are-rewritten-once.md)
-      §5), and replace the cited hashes: 27 of them, 47 citations.
-- [ ] **Send GitHub Support the ticket** (Owner: ~5 min): the text is
-      `ticket.md` in the newest run folder of
-      `~/.local/share/sysadmin-history-rewrite/`, private to this box. Once
-      sent, a session records `a5f77584` done. When Support has answered:
-      if they clear it, delete the backups there and keep `commit-map`; if
-      they refuse, the owner picks from `PLAN.md`. Default meanwhile: the
-      backups stay, and nothing else waits on it.
+- [x] **Send GitHub the request the history rewrite needs** (sent
+      2026-12-24 by the owner, through its privacy form and by email to its
+      data protection officer; a free account cannot open a support
+      ticket). It completes `a5f77584-c919-459a-93a4-44d41173ae7c`; the
+      rewrite is [ADR-0017](../adr/0017-the-old-commits-are-rewritten-once.md) §5.
+- [ ] **Act on GitHub's answer** (asked again 2027-01-25). If they clear
+      it, a session checks that the old commits no longer load, then deletes
+      the backups in `~/.local/share/sysadmin-history-rewrite/`, private to
+      this box, and keeps `commit-map`. If they refuse, the owner picks from
+      `PLAN.md` there. Default meanwhile: the backups stay, and nothing
+      else waits on it.
 
 ## Estate message, 2026-12-24: five scripts to retire
 

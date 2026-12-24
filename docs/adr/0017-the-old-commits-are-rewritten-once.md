@@ -74,5 +74,7 @@ script then read GitHub's branches back and found no detail left. The
 three clones hold the new `main` with nothing changed in their files. The
 cited hashes were replaced the same evening.
 
-**What a push cannot reach** is GitHub's to clear, on a request that is
-the owner's to send. It may be refused; the choice then is the owner's.
+**What a push cannot reach** is GitHub's to clear, on a request the owner
+sent the same evening. It went through GitHub's privacy form, because a
+free account cannot open a support ticket. It may be refused; the choice
+then is the owner's.
