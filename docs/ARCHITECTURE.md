@@ -111,7 +111,7 @@ sysadmin_assistant/
 │   └── widgets/           # service_grid, resource_gauge, alert_badge
 ├── alembic/               # Migrations (version table inside sysadmin schema)
 ├── tests/                 # 3,900 tests: backend (real-app fixture) + tray (headless Qt)
-├── scripts/               # preflight/postflight, lint_check, smoke_test, worktrees
+├── scripts/               # preflight/postflight, lint_check, smoke_test
 ├── systemd/               # Unit files for running as a user service
 └── docs/                  # roadmap/ (STATUS, tasks, snags, ideas), guides/, sessions/
 ```

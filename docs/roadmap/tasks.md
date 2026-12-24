@@ -15,13 +15,11 @@
 Both from estate-auditor, at the owner's word; logged by Session 547.
 The first was done by Session 548 (`ff2fc80`). Their detail holds what
 must not be repeated in this public repository, so read them at the
-estate and quote nothing from them here.
+estate and quote nothing from them here. The second,
+`a5f77584-c919-459a-93a4-44d41173ae7c`, was completed 2026-12-24 when
+the owner sent GitHub the request the history rewrite needs
+([ADR-0017](../adr/0017-the-old-commits-are-rewritten-once.md) §5).
 
-- [x] **Send GitHub the request the history rewrite needs** (sent
-      2026-12-24 by the owner, through its privacy form and by email to its
-      data protection officer; a free account cannot open a support
-      ticket). It completes `a5f77584-c919-459a-93a4-44d41173ae7c`; the
-      rewrite is [ADR-0017](../adr/0017-the-old-commits-are-rewritten-once.md) §5.
 - [ ] **Act on GitHub's answer** (asked again 2027-01-25). If they clear
       it, a session checks that the old commits no longer load, then deletes
       the backups in `~/.local/share/sysadmin-history-rewrite/`, private to
@@ -32,9 +30,9 @@ estate and quote nothing from them here.
 ## Estate message, 2026-12-24: five scripts to retire
 
 From estate-auditor, `bcd6326c-0042-4af7-bd67-da09614bc179`, the owner's
-ruling of the same day; logged by Session 549, not worked.
+ruling of the same day; logged by Session 549, done by Session 550.
 
-- [ ] **Delete five files from `scripts/`**: `claude-worktrees.sh`,
+- [x] **Delete five files from `scripts/`** (`b3adbd8`, `9239fea`): `claude-worktrees.sh`,
       `migrate_registry.py`, `dgpu-pin-witness.py`, `dgpu-wake-drive.py`
       and `fix-systemd-continuations.py`; git keeps them. With them go
       `CLAUDE.md`'s two lines teaching the first, new words for the hint

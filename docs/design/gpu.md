@@ -105,7 +105,8 @@ Six rules, five of them the opposite of the obvious implementation:
    `_from_rocm_smi` no longer asks the state at all.
 
    **Chosen without the measurement it was waiting for.** The overnight
-   drive of 2026-10-02 (`scripts/dgpu-wake-drive.py`, 01:30–05:30) logged
+   drive of 2026-10-02 (`scripts/dgpu-wake-drive.py`, 01:30–05:30; retired
+   2026-12-24, `git show 5a43d45:scripts/dgpu-wake-drive.py`) logged
    240 trials and every one `skipped: not suspended`: the card's
    `runtime_suspended_time` is 0 for the whole boot, and of 1,133 dGPU
    rows since the 28 September reboot into kernel 7.2.7 not one came
