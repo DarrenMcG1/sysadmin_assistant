@@ -10,37 +10,15 @@
 
 ---
 
-## Scheduled housekeeping run, 2026-12-19: two things a scheduled run trips on
+## Scheduled housekeeping run, 2026-12-19: what a scheduled run trips on
 
-- [x] **A scheduled clone's `pytest -m "not box"` half fails 7 tests on
-      the venv the launcher builds.** Found by the run of 2026-12-19,
-      not worked. The launcher's `uv sync --all-extras --frozen` chose
-      Python 3.14.7, since nothing here pins 3.12, so six coverage-arc
-      tests in `tests/test_vacuous_guards_live.py` failed (the
-      `SNAG-TEST-022` shape); and the venv lacks the editable
-      `estate_service` `.pth` the work folder carries, so
-      `test_the_local_read_is_the_line_the_board_publishes` is red, as
-      its docstring intends. The run rebuilt its venv with `--python
-      3.12.12` and wrote the same `.pth`, and the half passed: 4,689.
-      Options: a `.python-version` reading 3.12.12, the pin
-      `scripts/live-update` already makes (`PYTHON=3.12`, after a bare
-      sync picked 3.14 there on 2026-12-07), and a note to
-      estate-manager that the live updater also installs
-      `estate_service` editable beside `estate-lib`; or nothing, if
-      scheduled runs keep rebuilding by hand. Default meanwhile: each run rebuilds as this one did.
-      **Done 2026-12-23 by Session 544**, in `91277d5`: a
-      `.python-version` reading 3.12. The launcher's sync, run in a
-      fresh clone, built 3.14.7 without it and 3.12.12 with it, and the
-      six coverage-arc tests passed. The `estate_service` half is the
-      row below.
-- [ ] **When estate-manager marks `32515849-a2c7-40d4-a03a-4b55282809b0`
-      done, drop the by-hand install.** Session 544 asked it to add a
-      second setup step for this repository to its
-      `service/sessions.yaml`, installing `estate_service` editable in
-      the clone. Done when a scheduled run's `not box` half passes on
-      the venv as built. Default meanwhile: a scheduled run runs
-      `uv pip install --no-deps -e
-      ~/.local/share/estate-manager-live/service` before its tests.
+- [ ] **Read the first scheduled run's `not box` half on the venv as
+      built.** estate-manager did what Session 544 asked in
+      `32515849-a2c7-40d4-a03a-4b55282809b0`: a second setup step in its
+      `service/sessions.yaml` installs `estate_service` editable in the
+      clone, live since 2026-12-23. Done when that half passes with
+      nothing installed by hand. Default meanwhile: a scheduled run
+      installs nothing itself, and reports a red here.
 
 ## Session 525: the Alfred update window, built (2026-12-14)
 
