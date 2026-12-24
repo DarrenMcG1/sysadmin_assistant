@@ -176,10 +176,6 @@ Run `./scripts/claude-postflight.sh` to verify docs are updated.
 # Session Management
 ./scripts/claude-preflight.sh     # Start session (reads handoff if exists)
 ./scripts/claude-postflight.sh    # End session (checks docs, generates handoff)
-
-# Parallel Sessions
-./scripts/claude-worktrees.sh setup 3    # Create worktrees
-./scripts/claude-worktrees.sh teardown   # Merge and clean up
 ```
 
 ---

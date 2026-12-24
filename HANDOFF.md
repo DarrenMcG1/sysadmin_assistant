@@ -1,8 +1,8 @@
-# Handoff — 2026-12-24 (Session 549)
+# Handoff — 2026-12-24 (Session 550)
 
 ## Next action
 
-Delete the five retired files from `scripts/` that estate message `bcd6326c` names, with their mentions: its row in `docs/roadmap/tasks.md`. *(For: session)*
+Replace the example password in `SYSADMIN-SERVICE-SPEC.md`, after confirming the real role never had it: its row in `docs/roadmap/tasks.md`. *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,28 @@ Delete the five retired files from `scripts/` that estate message `bcd6326c` nam
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 550: five unused scripts retired
+
+Opened on the Next action, the owner's ruling in estate message
+`bcd6326c-0042-4af7-bd67-da09614bc179`.
+
+- **`b3adbd8` and `9239fea`** delete the five; git keeps them. The first
+  also rewords the warning in `load_services` that told a reader to run
+  `migrate_registry.py`, and the test pins the new words.
+- **Fork**: the hint names both causes of an empty registry, no manifests
+  and a wrong `projects_root`, not the first alone; this box has its
+  manifests, so a wrong root is the likelier one here.
+- **Mentions left as they are**: the roadmap archives and
+  `docs/review/bug-review.md`, which record what was run. A docstring in
+  estate-manager's `audit/checks/consumers.py` cites
+  `migrate_registry.py` as a measurement of 2026-08-17; it runs nothing.
+- `docs/ARCHITECTURE.md` also listed the worktrees script, which the
+  message had not named.
+- estate-auditor closed `e69cb4bd-50c6-4077-b791-870a2aba9be2`, this
+  repository's note of the changed hashes: its live records carry the new
+  ones (their `3ff5faf`). Nothing is owed here.
+- Session 533's entry left this file; git keeps it.
 
 ## Session 549: the history rewritten from 2026-12-15 on
 
@@ -461,37 +483,5 @@ The handoff's Next action.
   at 5,974.6 MB; `/` is 84 % full, 252 GB free.
 - Trimmed this file from 516 lines to under 300, keeping Sessions 528
   to 534; git keeps the rest.
-- Estate messages `8223d8b2` and `91fc535c` still open, for
-  information, not logged.
-
-## Session 533: the honest reclaim figure, built
-
-The handoff's Next action, Session 532's row in `tasks.md`.
-
-- Built on `session-532-honest-reclaim`, pull request #79, left open
-  because `sysadmin/files/**` is an enforced path. `23e4d16`: the scan
-  lists a stale folder only when no ancestor is listed
-  (`SNAG-FILES-006`). `2f82595`: stale downloads are priced at 0 MB
-  with the size kept in the detail (`SNAG-FILES-008`). `abb29fa`: three
-  tests moved their priced example off downloads, green before and
-  after.
-- Driven: both new tests failed against the pre-fix code. The
-  outer-folder rule applied to the stored list of 2026-12-15 gives 26
-  of 50 folders and 40,749 MB of 43,309. `pytest -m "not box"` passed
-  4,789; ruff and mypy are clean; the pre-push hook passed.
-- Fork: the nested folder is skipped during the scan, not filtered
-  when the list is read. The stored list is already cut and its count
-  column is pre-fix, and the daily scan replaces it within a day.
-- The owner merged #79 as `3719a5a` at 17:23:17. The live update by
-  hand restarted the daemon onto it at 17:23:55, and the schema check
-  read `match`. The daemon's first scan, at 17:27:50, stored 40 stale
-  folders, none nested, 40,749 MB. `GET /api/files/actions` read
-  46,723 MB reclaimable, down from 61,217 MB, with downloads at 0 MB.
-  The row is ticked, and `SNAG-FILES-006` and `-008` are closed.
-- `POST /api/files/scan` answered 401: it needs the token. The scan
-  that settled the row was the daemon's own scan after the restart.
-- Found and left: `SNAG-FILES-009`, the duplicate clean's trash has the
-  same defect as downloads (5.8 GB priced, nothing freed until the
-  Trash is emptied).
 - Estate messages `8223d8b2` and `91fc535c` still open, for
   information, not logged.
