@@ -2,7 +2,7 @@
 
 ## Next action
 
-Send GitHub Support the ticket in the newest run folder of `~/.local/share/sysadmin-history-rewrite/`, at support.github.com. *(For: owner, ~5 min)*
+Delete the five retired files from `scripts/` that estate message `bcd6326c` names, with their mentions: its row in `docs/roadmap/tasks.md`. *(For: session)*
 
 ## Scheduled action
 
@@ -38,6 +38,8 @@ Send GitHub Support the ticket in the newest run folder of `~/.local/share/sysad
   (`docs/conventions/option-trial.md`, the fifteenth row).
 - 2027-01-07 03:00 UTC: STATUS.md's timed prediction comes due; the
   preflight reports it, then a session re-measures it.
+- 2027-01-25: ask the owner whether GitHub has answered the request sent
+  2026-12-24 (its row in `tasks.md` says what follows either answer).
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
@@ -57,8 +59,10 @@ repository.
 - **Fork**: the script, plan and hash list stay out of this public
   repository, since they say what was removed. Merged branches were
   deleted rather than rewritten.
-- **Left**: the ticket to GitHub Support, the owner's to send. They may
-  refuse it; `PLAN.md` gives the choices then left.
+- **The request to GitHub is sent**, by the owner the same evening:
+  through its privacy form and by email to its data protection officer.
+  A free account cannot open an ordinary support ticket, as the plan had
+  assumed. They may refuse it; `PLAN.md` gives the choices then left.
 - **Estate message `bcd6326c-0042-4af7-bd67-da09614bc179` logged**, from
   estate-auditor: five scripts to retire. A row in `tasks.md`, not worked.
 - Session 532's entry left this file; git keeps it.
