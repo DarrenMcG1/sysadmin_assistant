@@ -4,11 +4,28 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-24
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
 ---
+
+## Estate message, 2026-12-24: the exposure audit's three lines
+
+From estate-auditor, `4f123a60-c110-4cef-b486-86c169a74bf6`, filed at
+the owner's word; logged by Session 546, not worked.
+
+- [ ] **Update `certifi` and `starlette` in `uv.lock`.** `certifi`
+      2026.1.4 trusts a root that vouches for issuers with compromised
+      keys (GHSA-6q48-6c7w-9gw2, critical); the advisory asks for
+      2026.10.19 or later. `starlette` 0.52.1 has five advisories, none
+      found to apply here; 1.3.1 or later clears them, a major version
+      up, so read what `fastapi` 0.129.0 allows first.
+- [ ] **Replace the example password in `SYSADMIN-SERVICE-SPEC.md:98`**,
+      the literal word "password" for the `sysadmin` role in a public
+      repository. Confirm first that the real role was never given it;
+      if it was, tell the owner, who changes it. Record the message done
+      when both rows are ticked.
 
 ## Scheduled housekeeping run, 2026-12-19: what a scheduled run trips on
 
