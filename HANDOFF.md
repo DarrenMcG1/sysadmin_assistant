@@ -1,8 +1,8 @@
-# Handoff — 2026-12-24 (Session 547)
+# Handoff — 2026-12-24 (Session 548)
 
 ## Next action
 
-Do the clean-up estate message `23104e88` asks for in this repository's public files: the first row of `tasks.md`. *(For: session)*
+Prepare the history rewrite estate message `a5f77584` asks for, as a plan put to the owner: the first open row of `tasks.md`. *(For: session)*
 
 ## Scheduled action
 
@@ -42,6 +42,22 @@ Do the clean-up estate message `23104e88` asks for in this repository's public f
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 548: personal details out of the public files
+
+Opened on the Next action. Docs only.
+
+- **`38ed128`** does what estate message
+  `23104e88-0291-4c02-abea-bc8d6143144c` asked: the details it names are
+  out of the five files it lists, and no newer file held any. The
+  comment above `stack` in `.project.yaml` says only what the stack is.
+- **From now on** a session writes none of them here: the global
+  `CLAUDE.md` rule keeps them in the session, and what waits is
+  recorded without the reason.
+- **Fork**: each line was cut, not blanked with a marker, since a marker
+  says what was there. The lean records keep every option, lean and pick.
+- No pull request's title, body or comments needed a change. What is
+  left is the next row, `a5f77584`.
 
 ## Session 547: `certifi` and `starlette` updated, with `fastapi`
 
