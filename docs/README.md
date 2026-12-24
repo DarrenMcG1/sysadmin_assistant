@@ -27,7 +27,7 @@ and read the bullets beneath it.
 
 ## Architecture decision records — `adr/`
 
-16 records. They are the highest-value documents here for a reader who is not
+17 records. They are the highest-value documents here for a reader who is not
 going to read the code, because each one states the alternatives that were
 measured and refused, not only the option taken.
 
