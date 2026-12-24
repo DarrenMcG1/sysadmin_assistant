@@ -2,7 +2,7 @@
 
 ## Next action
 
-Measure which database tests skip without the `box` mark, then mark them so a push half runs each: `SNAG-TEST-023` in `snag_list.md`. *(For: session)*
+Stop the weekly review tests queueing for a real GPU lease, which hangs the suite from midnight to 05:55: `SNAG-TEST-027` in `snag_list.md`. *(For: session)*
 
 ## Scheduled action
 
@@ -63,6 +63,12 @@ energy 3, calm 3, mood 3, not a low day.
   `53edafa`, pull request 135, merged 23:29 UTC on 2026-12-23 and in
   their live folder. The row in `tasks.md` stays until a scheduled run
   passes on it.
+- **Stacked, recorded, not worked**: `SNAG-TEST-027`. The postflight on
+  merged `main`, run after midnight, hung on it, so its gate never
+  finished; the gate's exit 0 is from 23:58, on the same code but for
+  one comment's wording. Run no full suite here between 00:00 and 05:55
+  until it is fixed. `SNAG-TEST-023` was the Next action before it.
+- Pull request #98, then the one carrying this entry.
 
 ## Session 544: Python 3.12 pinned for fresh clones
 
