@@ -3,10 +3,8 @@
 Record: Session 539, on the handoff's Next action, "pick with the owner
 the next post-freeze work". Written before asking.
 
-Alfred's check-in, read yesterday at 19:06, gives energy 3, calm 3 and
-mood 3. It is under a day old, so this is not a low day, and the choice
-is put as usual, unmarked. No held-up check falls due today; the first
-is 2027-01-04. Asked at 08:20 on an office day.
+The choice is put as usual, unmarked. No held-up check falls due today;
+the first is 2027-01-04.
 
 ## Q1: what goes next
 
