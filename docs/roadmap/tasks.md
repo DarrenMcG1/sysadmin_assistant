@@ -17,7 +17,8 @@ not worked. In this order: the second waits on the first being on
 `main`. Their detail holds what must not be repeated in this public
 repository, so read them at the estate and quote nothing from them here.
 
-- [ ] **Do the clean-up in `23104e88-0291-4c02-abea-bc8d6143144c`**: the
+- [x] **Do the clean-up in `23104e88-0291-4c02-abea-bc8d6143144c`**
+      (done 2026-12-24 by Session 548, `38ed128`): the
       personal details it names, out of the tracked files it lists and
       any newer one, and none written from now on; and the comment above
       `stack` in `.project.yaml`, reworded to say only what the stack is.
@@ -44,15 +45,12 @@ repository, so read them at the estate and quote nothing from them here.
 From estate-auditor, `4f123a60-c110-4cef-b486-86c169a74bf6`, filed at
 the owner's word; logged by Session 546, not worked.
 
-- [x] **Update `certifi` and `starlette` in `uv.lock`.** Done
-      2026-12-24 by Session 547 (`0939cd3`, pull request #101, live
-      10:12): `certifi` 2026.11.20, `starlette` 1.11.2, and `fastapi`
-      0.136.3, because 0.129.0 caps `starlette` below 1.0.
 - [ ] **Replace the example password in `SYSADMIN-SERVICE-SPEC.md:98`**,
       the literal word "password" for the `sysadmin` role in a public
       repository. Confirm first that the real role was never given it;
       if it was, tell the owner, who changes it. Record the message done
-      when both rows are ticked.
+      when this row is ticked; the other, `certifi` and `starlette`, was
+      done 2026-12-24 by Session 547 (`0939cd3`).
 
 ## Scheduled housekeeping run, 2026-12-19: what a scheduled run trips on
 
