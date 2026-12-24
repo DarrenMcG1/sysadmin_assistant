@@ -1,8 +1,8 @@
-# Handoff — 2026-12-24 (Session 550)
+# Handoff — 2026-12-24 (Session 551)
 
 ## Next action
 
-Replace the example password in `SYSADMIN-SERVICE-SPEC.md`, after confirming the real role never had it: its row in `docs/roadmap/tasks.md`. *(For: session)*
+Close `SNAG-TEST-023` in `docs/roadmap/snag_list.md`: a database test that skips without the `box` mark runs in neither push half. *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,27 @@ Replace the example password in `SYSADMIN-SERVICE-SPEC.md`, after confirming the
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 551: the spec's example password is a placeholder
+
+Opened on the Next action, the last line of estate message
+`4f123a60-c110-4cef-b486-86c169a74bf6`. Docs only.
+
+- **`5b0b707`** writes `<password>` in `SYSADMIN-SERVICE-SPEC.md:98`.
+- **No real role uses the old word.** The cluster has no `sysadmin` role,
+  and `gaddi`, which the service connects as, has a stored password that
+  does not match it. `config.yaml` has named `gaddi` since its first
+  commit, and no SQL file, script or session transcript on this box
+  creates a `sysadmin` role. A role made by hand and since dropped would
+  leave no trace; it could not be used now either.
+- **Fork**: compared against the stored verifier, printing only yes or
+  no, not by trying a login, whose answer would not have settled it.
+- **Fork**: a placeholder, not the live address. The spec is the original
+  design and differs from the box in more than this line.
+- **Filed at estate-manager**, a second concern about the cluster's
+  settings: `c5b61541-b27f-42da-be7d-38a2b3c940d2`. Nothing here waits
+  on it.
+- Session 534's entry left this file; git keeps it.
 
 ## Session 550: five unused scripts retired
 
@@ -464,27 +485,5 @@ The handoff's Next action, Session 534's row in `tasks.md`.
 - Found and left: `SNAG-FILES-010` (the Flutter toolchain under `~/fvm`
   is still planned) and `SNAG-FILES-011` (the scan counts groups the
   clean cannot reach).
-- Estate messages `8223d8b2` and `91fc535c` still open, for
-  information, not logged.
-
-## Session 534: the tenth pick after the freeze
-
-The handoff's Next action.
-
-- The owner picked the duplicate clean (`SNAG-FILES-007` with
-  `SNAG-FILES-009`), for "Free more disk". The lean was the same
-  option; the record is
-  `docs/conventions/leans/2026-12-15-tenth-work-after-the-freeze.md`,
-  row 13 of `docs/conventions/option-trial.md`.
-- Fork: the Files tab buttons, offered twice, joined the left-out list;
-  a pause until the 2027-02-01 reading was offered for the first time
-  and not picked.
-- The build is Session 534's row in `tasks.md`. It touches
-  `sysadmin/files/**`, an enforced path, so its pull request waits on
-  the owner's merge.
-- Live on 2026-12-15: the action list prices "Deduplicate 24347 groups"
-  at 5,974.6 MB; `/` is 84 % full, 252 GB free.
-- Trimmed this file from 516 lines to under 300, keeping Sessions 528
-  to 534; git keeps the rest.
 - Estate messages `8223d8b2` and `91fc535c` still open, for
   information, not logged.
