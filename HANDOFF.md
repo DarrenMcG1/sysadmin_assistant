@@ -1,8 +1,8 @@
-# Handoff — 2026-12-24 (Session 548)
+# Handoff — 2026-12-24 (Session 549)
 
 ## Next action
 
-Prepare the history rewrite estate message `a5f77584` asks for, as a plan put to the owner: the first open row of `tasks.md`. *(For: session)*
+Run the history rewrite, then send its ticket to GitHub Support: the two steps in `~/.local/share/sysadmin-history-rewrite/PLAN.md`. *(For: owner, ~10 min)*
 
 ## Scheduled action
 
@@ -42,6 +42,28 @@ Prepare the history rewrite estate message `a5f77584` asks for, as a plan put to
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 549: the history rewrite prepared, not run
+
+Opened on the Next action. Docs here; the script is private, outside any
+repository.
+
+- **ADR-0017** records the owner's pick and supersedes ADR-0009 §4's
+  refusal for this case: 83 of 1,108 commits change, and the files at the
+  tip do not.
+- **The forced push is the owner's**, as is the ticket to GitHub Support,
+  who may refuse it; `PLAN.md` gives the choices
+  then left.
+- **Fork**: the script, plan and hash list stay out of this public
+  repository, since they say what was removed. Merged branches are deleted
+  rather than rewritten.
+- **Not driven: a push that is accepted.** The review gate refused the
+  scratch push and was not worked around. A refused push was driven, and
+  changes nothing.
+- Once it has run, a session replaces 27 cited hashes (`tasks.md`).
+- **Estate message `bcd6326c-0042-4af7-bd67-da09614bc179` logged**, from
+  estate-auditor: five scripts to retire. A row in `tasks.md`, not worked.
+- Session 532's entry left this file; git keeps it.
 
 ## Session 548: personal details out of the public files
 
@@ -469,25 +491,5 @@ The handoff's Next action, Session 532's row in `tasks.md`.
 - Found and left: `SNAG-FILES-009`, the duplicate clean's trash has the
   same defect as downloads (5.8 GB priced, nothing freed until the
   Trash is emptied).
-- Estate messages `8223d8b2` and `91fc535c` still open, for
-  information, not logged.
-
-## Session 532: the ninth pick after the freeze
-
-The handoff's Next action. Docs only.
-
-- The pick was put as usual, unmarked, from a slate of three. No
-  held-up check fell due.
-- Slate, order drawn with shuf: the honest reclaim figure
-  (`SNAG-FILES-006` and `-008` together), the Files tab buttons and the
-  duplicate clean plan (`SNAG-FILES-007`). Left out as offered twice
-  and not picked: `SNAG-CFG-009` and the nudge rung.
-- The owner picked 1, the honest reclaim figure; the lean was 1.
-  Reason: "Been having a few disk issues lately so would be nice to be
-  able to free as much as possible". Told after: the build lowers the
-  figure by about 14.5 GB and frees nothing itself.
-- The build touches `sysadmin/files/**`, an enforced path, so its pull
-  request will wait on the owner's merge.
-- Removed from `tasks.md` Session 531's section, ticked in `9816a2f`.
 - Estate messages `8223d8b2` and `91fc535c` still open, for
   information, not logged.
