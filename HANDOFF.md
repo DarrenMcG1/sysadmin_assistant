@@ -65,6 +65,9 @@ Opened on the Next action, the owner's ruling in estate message
 - estate-auditor closed `e69cb4bd-50c6-4077-b791-870a2aba9be2`, this
   repository's note of the changed hashes: its live records carry the new
   ones (their `3ff5faf`). Nothing is owed here.
+- **Merged as pull request #107 (`ab9df5a`), live at 22:45:15**, which
+  restarted the daemon. STATUS.md's opening block is re-measured for it,
+  and for the disk rows: `/` fell under its 80 % line that day.
 - Session 533's entry left this file; git keeps it.
 
 ## Session 549: the history rewritten from 2026-12-15 on
