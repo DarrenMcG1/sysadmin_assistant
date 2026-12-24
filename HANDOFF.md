@@ -1,8 +1,8 @@
-# Handoff — 2026-12-23 (Session 544)
+# Handoff — 2026-12-24 (Session 545)
 
 ## Next action
 
-Fix the test assert that reads an empty list, so the vacuous-guard gate passes at the close: `SNAG-TEST-026` in `snag_list.md`. *(For: session)*
+Measure which database tests skip without the `box` mark, then mark them so a push half runs each: `SNAG-TEST-023` in `snag_list.md`. *(For: session)*
 
 ## Scheduled action
 
@@ -42,6 +42,26 @@ Fix the test assert that reads an empty list, so the vacuous-guard gate passes a
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 545: the vacuous-guard gate passes again
+
+Opened on the Next action, late on 2026-12-23.
+
+- **`d46f647`** closes `SNAG-TEST-026`: the test's findings hold an old
+  download too, so its last assert has an item to read.
+- **The gate had a second cause by then.** The purge of 2026-12-23
+  removed the last stored GPU reset line (its alert opened 00:57 UTC on
+  2026-11-23), so `tests/test_critical_signature_live.py` skips, and the
+  gate named its six asserts and one comprehension. Each is now declared
+  with that reason, as Session 422 did for the journal. Gate after: exit
+  0. The next stored reset brings those tests back by themselves.
+- **Fork**: a second finding, not dropping the assert: it alone catches
+  the duplicate clean named under another item's action (driven).
+- **Estate message `32515849-a2c7-40d4-a03a-4b55282809b0` was closed**,
+  done: estate-manager's setup step for `estate_service`, their
+  `53edafa`, pull request 135, merged 23:29 UTC on 2026-12-23 and in
+  their live folder. The row in `tasks.md` stays until a scheduled run
+  passes on it.
 
 ## Session 544: Python 3.12 pinned for fresh clones
 
