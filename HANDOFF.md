@@ -1,8 +1,8 @@
-# Handoff — 2026-12-24 (Session 545)
+# Handoff — 2026-12-24 (Session 546)
 
 ## Next action
 
-Stop the weekly review tests queueing for a real GPU lease, which hangs the suite from midnight to 05:55: `SNAG-TEST-027` in `snag_list.md`. *(For: session)*
+Update `certifi` (critical advisory) and `starlette` in `uv.lock`, as the estate auditor's exposure audit asks: the first section of `tasks.md`. *(For: session)*
 
 ## Scheduled action
 
@@ -42,6 +42,24 @@ Stop the weekly review tests queueing for a real GPU lease, which hangs the suit
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 546: no test queues for the real GPU
+
+Opened on the Next action. Alfred's check-in read energy 3, calm 3,
+mood 3, not a low day.
+
+- **`4ddb971`** closes `SNAG-TEST-027`: an autouse fixture in
+  `tests/conftest.py` refuses the arbiter's port to every test. The full
+  suite may run between 00:00 and 05:55 again, though it was driven with
+  a forced night budget, not at that hour.
+- **Fork**: one guard for every test, not a stub in each of the two
+  files, which the next review's tests would have to remember. Keyed on
+  the port, not on exempt file names, so the live drive at a dead port
+  still uses the real client.
+- **Estate message `4f123a60-c110-4cef-b486-86c169a74bf6` logged**, from
+  estate-auditor: `certifi`, `starlette` and the example password in
+  `SYSADMIN-SERVICE-SPEC.md`. Two rows in `tasks.md`, now the Next
+  action, ahead of `SNAG-TEST-023`.
 
 ## Session 545: the vacuous-guard gate passes again
 
@@ -449,36 +467,5 @@ The handoff's Next action. Docs only.
 - The build touches `sysadmin/files/**`, an enforced path, so its pull
   request will wait on the owner's merge.
 - Removed from `tasks.md` Session 531's section, ticked in `9816a2f`.
-- Estate messages `8223d8b2` and `91fc535c` still open, for
-  information, not logged.
-
-## Session 531: the disk at 84 %, read and listed
-
-The handoff's Next action, Session 531's row in `tasks.md`.
-
-- The climb, from the weekly disk reviews: 68.4 % on 2026-08-06, 77.2 %
-  by 08-17 (about 138 GB, unattributed: only 22 GB of files born then
-  survive), past 80 % on 08-31, then the steps Sessions 364, 463 and
-  510 already attributed. One fill day since November, 2026-12-12.
-- The owner's list, largest first, is
-  `docs/review/2026-12-15-disk-what-grew-and-what-to-free.md`. Target:
-  about 82 GB freed, to just under 79 %, so one 135 GB Path of Exile 2
-  restage at the weekly backup sawtooth's peak (40 to 50 GB) stays
-  under the 90 % line. A first draft said 70 %, adding a full
-  reinstall too; no Steam manifest is armed for one today (swept
-  2026-12-15), so that case was dropped. The 16.5 GB Qwen original
-  came off the list: `~/models/README.md` keeps it as the source of
-  the copy in service.
-- Built (`d71e888`): the risk item's title and the review digest's
-  sentence follow the projection's state. Rejected "Disk past N%",
-  because `exceeded` includes the threshold itself. Red against the
-  pre-fix code, green after.
-- Pull request #76 touches `sysadmin/files/**`, an enforced path; the
-  owner merged it as `4e82bfb`. `live-update` restarted the daemon
-  onto it, and the live list read "Disk already at or past 80%" with
-  the state `exceeded`; the schema check read `match`. Row ticked.
-- Found and left: `SNAG-FILES-006` (nested folders counted twice),
-  `-007` (the duplicate plan's cap) and `-008` (trash frees nothing
-  until emptied).
 - Estate messages `8223d8b2` and `91fc535c` still open, for
   information, not logged.
