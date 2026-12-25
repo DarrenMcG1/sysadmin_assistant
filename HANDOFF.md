@@ -1,8 +1,8 @@
-# Handoff — 2026-12-25 (Session 557)
+# Handoff — 2026-12-25 (Session 558)
 
 ## Next action
 
-Fix `SNAG-CFG-009`: re-linking `settings.json` between two estate audits raises a false warning, because a live read is set against the older audit. *(For: session)*
+Fix `SNAG-SYSD-013`: after a branch switch, the deploy check can name an already merged file as still waiting on the merge, because it compares file times. *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,31 @@ Fix `SNAG-CFG-009`: re-linking `settings.json` between two estate audits raises 
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 558: a re-linked settings file is not a disagreement
+
+Opened on the Next action, `SNAG-CFG-009`, now closed.
+
+- **`c1b05aa`**: when the estate's audit and this monitor both declare
+  one settings path and it landed on two files, the path moved between
+  the reads. The comparison waits for the next audit: nothing is raised,
+  and a warning already open stays open.
+- **Fork**: compare the declared paths. Rejected: the snag's own option,
+  waiting while the file is newer than the audit. The file was rewritten
+  at 14:00 that day, so a real disagreement would have waited until the
+  next audit; and a link to an old file reports the old file's time.
+- **If the daemon stops part-way**, nothing is lost: the comparison is
+  made afresh on each hourly run and stores no state.
+- **Limit**: one path that resolved differently for the two services at
+  every audit would stay unread and never warn. No such case is known.
+- **Merged as pull request #121 (`2194cd1`), live at 22:47:06.** The
+  first run after it read all eight surfaces and raised nothing. No
+  re-link has happened since, so the wait has not been seen live; the
+  witness is the tests, on real files and links both ways round.
+- **Next action**: picked by the session as a small open snag whose line
+  can mislead at any preflight; nothing in the roadmap files waits on
+  the owner and can start now.
+- Session 541's entry left this file; git keeps it.
 
 ## Session 557: the JSON test names a failed run
 
@@ -401,29 +426,6 @@ Opened on the Next action. Docs only. The inbox is empty.
   "Merge X into Y" says which `main` a run tested.
 - The ticked rows of Sessions 541 and 512 are removed from `tasks.md`;
   the Steam figures for the 2027-01-12 question are in the next entry.
-
-## Session 541: the two readings due 2026-12-20
-
-Opened on the Scheduled action's two overdue lines. Docs only. The inbox
-is empty.
-
-- **The Steam drop-in held, by count**: 0 `pressure-vessel-wrap`, 0
-  `steam` and 0 `glXGetMscRateOML` lines since 2026-12-13 06:54:20
-  UTC, over 6 Steam starts; before it, the same queries count about
-  11.5 M. Session 512's row is ticked with the figures. Whether the
-  pick held up stays the owner's answer on 2027-01-12.
-- **The timed prediction held and was replaced.** The 9 instants of
-  2026-11-25 are gone; 12 new ones keep the test's specimen. The new
-  date, 2027-01-07 03:00 UTC, is from the newest row's `ingested_at`
-  (2026-12-07 11:43:37) and the purge's strict `<`, read off the
-  2026-12-20 run's logged cutoff.
-- **Fork**: replaced the prediction rather than deleting it, because
-  `test_the_block_states_at_least_one_prediction` needs one.
-- **Stacked, recorded, not worked**: three other opening-block claims
-  fail (daemon start, alert count, an unnamed open row), a row under
-  Session 541 in `tasks.md`.
-- **The Next action changed** from `none`: the docs-index row from the
-  2026-12-19 run can start now, and was missed by that line.
 
 ## Scheduled housekeeping run, 2026-12-19
 
