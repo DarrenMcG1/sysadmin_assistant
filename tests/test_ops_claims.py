@@ -436,11 +436,11 @@ class TestDeployFromTheLiveFolder:
         """The original defect: a work-folder edit read as a restart owed."""
         live, work = tmp_path / "live", tmp_path / "work"
         _tree(live, self.MAIN)
-        _tree(work, self.MAIN)
+        _tree(work, {**self.MAIN, "held": "thing = 2\n"})
         self._age(live, 500.0)
         self._age(work, 2000.0)
         detail = _work_folder_detail(live, 1000.0, work)
-        assert detail and detail[0].startswith("sysadmin/")
+        assert detail and detail[0].startswith("sysadmin/held.py")
         assert "after the merge and live-update" in detail[0]
         with patch(
             "sysadmin.ops_claims._work_folder_detail",
@@ -449,6 +449,36 @@ class TestDeployFromTheLiveFolder:
             claim = check_deploy(self._unit(live))
         assert claim.verdict == "match"
         assert claim.detail == detail
+
+    def test_a_merged_module_rewritten_by_a_branch_switch_is_not_named(self, tmp_path):
+        """``SNAG-SYSD-013``: newer mtimes over the bytes the live folder holds."""
+        live, work = tmp_path / "live", tmp_path / "work"
+        _tree(live, self.MAIN)
+        _tree(work, self.MAIN)
+        self._age(live, 500.0)
+        self._age(work, 2000.0)
+        assert _work_folder_detail(live, 1000.0, work) == ()
+
+    def test_a_merged_module_written_last_does_not_hide_a_real_edit(self, tmp_path):
+        """The bytes are compared before the newest is taken, not after."""
+        live, work = tmp_path / "live", tmp_path / "work"
+        _tree(live, self.MAIN)
+        _tree(work, {**self.MAIN, "held": "thing = 2\n"})
+        self._age(work, 2000.0)
+        os.utime(work / "sysadmin" / "main.py", (3000.0, 3000.0))
+        detail = _work_folder_detail(live, 1000.0, work)
+        assert detail and detail[0].startswith("sysadmin/held.py")
+
+    def test_a_module_only_the_branch_has_is_named(self, tmp_path):
+        """No live copy to compare against is a difference, not an error."""
+        live, work = tmp_path / "live", tmp_path / "work"
+        _tree(live, {"main": "x = 1\n"})
+        _tree(work, self.MAIN)
+        self._age(work, 500.0)
+        os.utime(work / "sysadmin" / "held.py", (2000.0, 2000.0))
+        detail = _work_folder_detail(live, 1000.0, work)
+        assert detail and detail[0].startswith("sysadmin/held.py")
+
 
     def test_the_work_folder_says_nothing_when_the_daemon_runs_it(self, tmp_path):
         work = tmp_path / "work"
