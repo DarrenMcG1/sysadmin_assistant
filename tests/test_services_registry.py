@@ -1,5 +1,6 @@
 """Tests for services.yaml — schema, kind-based check selection, id resolution."""
 
+import asyncio
 import time
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from pydantic import ValidationError
 
 from sysadmin.core.config import get_config
 from sysadmin.core.unit_failure import OWN_UNIT
+from sysadmin.monitor.agent import _failed_run_reset, _timer_facts
 from sysadmin.monitor.services import (
     SKIPPED,
     CheckPlan,
@@ -22,6 +24,7 @@ from sysadmin.monitor.services import (
     parse_services,
     stored_source_name,
 )
+from sysadmin.monitor.systemd import SystemdQueryError, get_unit_status
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LIVE_SERVICES_YAML = REPO_ROOT / "services.yaml"
@@ -143,6 +146,43 @@ def _unit_epoch(unit: str, prop: str, *, user: bool) -> int | None:
         return int(value[1:])
     except ValueError:
         return None
+
+
+def _failed_run(unit: str, *, user: bool) -> str | None:
+    """How ``unit``'s newest run failed, or ``None``.
+
+    The monitor's own reading of a triggered unit, so a failure whose
+    ``Result`` was reset is still a failure here (``SNAG-SYSD-011``).
+    ``None`` for a unit that could not be read too: an unknown outcome
+    must not excuse a declaration.
+    """
+    try:
+        props = asyncio.run(get_unit_status(unit, user=user))
+    except SystemdQueryError:
+        return None
+    facts = _timer_facts({"Unit": unit}, props)
+    result = facts.get("last_result")
+    if result not in (None, "success"):
+        return (f"{unit} records Result={result}, "
+                f"ExecMainStatus={facts.get('triggered_exit_status')}")
+    return _failed_run_reset(facts)
+
+
+def _why_not_json(measured: str, failed_run: str | None) -> str:
+    """The red's wording: ``measured``, then the cause it supports.
+
+    ``SNAG-TEST-024``: a run that dies before it configures its logging
+    leaves a plain-text traceback, so it is no evidence about the
+    declaration either way.
+    """
+    if failed_run is None:
+        return f"{measured} — the declaration has gone stale"
+    return (
+        f"{measured}, but the newest run failed: {failed_run}. A run that "
+        "dies before configuring its logging writes plain text, so this says "
+        "nothing about the declaration; read that run's journal. The next "
+        "good run settles it"
+    )
 
 
 def entry(**overrides) -> ServiceEntry:
@@ -791,17 +831,21 @@ class TestLiveServicesYaml:
             f"premise failed: no application records read for "
             f"{source.log_unit}, so this test witnessed nothing"
         )
-        assert json_shaped > 0, (
+        # Still red when the run failed (SNAG-TEST-024): only the cause it
+        # names changes. The assert message is evaluated on failure alone,
+        # so a green witness never asks systemd.
+        assert json_shaped > 0, _why_not_json(
             f"{declared_name} declares format: json but none of {total} "
             f"recent application records in {source.log_unit} is a JSON "
-            "document — the declaration has gone stale"
+            "document",
+            _failed_run(source.log_unit, user=user) if scheduled else None,
         )
         if scheduled and declared_name not in TRAILING_SUMMARY_SOURCES:
-            assert newest_is_json, (
+            assert newest_is_json, _why_not_json(
                 f"{declared_name} declares format: json and the newest "
                 f"application record in {source.log_unit} is not a JSON "
-                "document, so the most recent run wrote something else — "
-                "the declaration has gone stale since that run"
+                "document",
+                _failed_run(source.log_unit, user=user),
             )
 
     def test_it_contains_no_paths(self):
@@ -955,6 +999,58 @@ class TestTheEstateTimersAreReadAtTheirService:
             "the premise behind naming the service explicitly has moved "
             "and this entry should be re-measured"
         )
+
+
+class TestTheWitnessNamesAFailedRun:
+    """``SNAG-TEST-024``: a crashed run is not a stale declaration.
+
+    The witness itself is driven, with the journal and systemd supplied,
+    so a branch that stopped asking about the run would show here.
+    """
+
+    CRASHED = {"ActiveState": "failed", "Result": "exit-code",
+               "ExecMainCode": "1", "ExecMainStatus": "1"}
+    RESET = CRASHED | {"ActiveState": "inactive", "Result": "success"}
+    GOOD = RESET | {"ExecMainStatus": "0"}
+
+    def _red(self, monkeypatch, name, shapes, props) -> str:
+        async def status(unit, user=False):
+            if props is None:
+                raise SystemdQueryError("no bus")
+            return props
+
+        here = globals()
+        monkeypatch.setitem(here, "get_unit_status", status)
+        monkeypatch.setitem(here, "_unit_epoch", lambda *a, **k: 1)
+        monkeypatch.setitem(here, "_journal_message_shapes",
+                            lambda *a, **k: shapes)
+        with pytest.raises(AssertionError) as red:
+            TestLiveServicesYaml().test_a_declared_source_really_writes_json(name)
+        return str(red.value)
+
+    @pytest.mark.parametrize("props", [CRASHED, RESET], ids=["failed", "reset"])
+    @pytest.mark.parametrize(("name", "shapes"), [
+        ("estate-manager-scan-check-timer", (9, 8, False)),
+        ("estate-manager-scan-check-timer", (9, 0, False)),
+        ("estate-manager-sweep-timer", (9, 0, False)),
+    ])
+    def test_a_failed_run_is_named(self, monkeypatch, name, shapes, props):
+        red = self._red(monkeypatch, name, shapes, props)
+        assert "the newest run failed" in red
+        assert "gone stale" not in red
+
+    @pytest.mark.parametrize("props", [GOOD, None], ids=["good", "unreadable"])
+    def test_otherwise_the_declaration_is_blamed(self, monkeypatch, props):
+        red = self._red(monkeypatch, "estate-manager-scan-check-timer",
+                        (9, 8, False), props)
+        assert "the declaration has gone stale" in red
+        assert "failed" not in red
+
+    def test_a_daemon_is_never_excused_by_a_run(self, monkeypatch):
+        """Its journal spans many runs, so one failure explains nothing."""
+        red = self._red(monkeypatch, "estate-manager-api", (9, 0, False),
+                        self.CRASHED)
+        assert "the declaration has gone stale" in red
 
 
 @pytest.mark.box
