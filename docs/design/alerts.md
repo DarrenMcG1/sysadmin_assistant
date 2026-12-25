@@ -59,6 +59,16 @@ Four rules it encodes, two of which are the opposite of the obvious version:
    `monitor: false`, and an open critical nothing will ever look at again is
    the pile-up wearing a declaration as an excuse.
 
+**An `error` that lasts is said about the monitor, never the job**
+(Session 556, the owner's ruling on estate message `b947bcd9`). Rule 4
+left a gap: a job could fail unseen for as long as systemd would not
+answer. `SysAdminAgent._check_unread` opens one row, `Monitor cannot read
+job state`, once a job has gone unread `UNREAD_STREAK` (3) checks in a
+row. One row whatever the number, because a dead user bus hides every
+user timer at once. The streak decides only the opening: it is held in
+memory, like rule 2's, so while the row is open any unread job keeps it
+judged, and the sweep closes it on the first run that reads them all.
+
 The per-service `resolve_alerts(session, service_name)` it replaced was also
 a substring `ilike`, so `venture-chat` recovering closed
 `venture-chat-large`'s alerts — a second bug nobody had filed, removed by

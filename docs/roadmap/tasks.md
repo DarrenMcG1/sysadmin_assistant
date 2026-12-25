@@ -17,7 +17,7 @@ its audit of jobs that can fail and still look fine; logged by Session
 555. The owner ruled "yes to all" on 2026-12-25. Not seen in the logs
 since 5 December, so no hurry.
 
-- [ ] **Send one warning when a job's state could not be read three
+- [x] **Send one warning when a job's state could not be read three
       checks in a row**, about the monitor and not the job. Today
       `_check_systemd`'s failed query reads `error`, and the alerting
       returns before it raises or counts anything
@@ -25,6 +25,7 @@ since 5 December, so no hurry.
       was. Not asked: turning the "stopped firing" advice into a
       warning; `SNAG-SVC-002` stands. When built, record the message
       done.
+      **Done 2026-12-25 by Session 556** (`ea55728`, live 14:19:37).
 
 ## Estate messages, 2026-12-24: the public-face audit's two
 
@@ -100,13 +101,6 @@ asked as estate message `1900f73d-829e-43e5-bc88-bf541480e60b`.
       `sysadmin.alerts`. Default meanwhile: a by-hand deploy behaves as
       before; the chance a poll lands in a pause is about 2 % a deploy
       (6 s of 300).
-
-## Session 523: three more count columns cut before counting (2026-12-13)
-
-- [x] **`SNAG-FILES-005`**: `empty_dirs_count`, `similar_folders_count`
-      and `stale_files_count` store the length of a cut list. A second
-      concern found while building `SNAG-FILES-004`; not picked.
-      **Done 2026-12-25 by Session 555** (`c65f64f`, live 13:20:17).
 
 ## Session 496: the daemon moved to the live folder (2026-12-07)
 

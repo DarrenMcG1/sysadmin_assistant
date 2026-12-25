@@ -1,8 +1,8 @@
-# Handoff — 2026-12-25 (Session 555)
+# Handoff — 2026-12-25 (Session 556)
 
 ## Next action
 
-Warn once, about the monitor and not the job, when it cannot read a job's state three checks in a row (estate message `b947bcd9`, its row in `tasks.md`). *(For: session)*
+Fix `SNAG-TEST-024`: when a job's newest run crashed before it set up logging, the JSON test blames its `format: json` line. *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,31 @@ Warn once, about the monitor and not the job, when it cannot read a job's state 
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 556: the monitor says when it cannot see
+
+Opened on the Next action, estate message
+`b947bcd9-0233-405e-9a75-224d6849c96b`, now recorded done.
+
+- **`ea55728`** opens one `warning`, "Monitor cannot read job state",
+  when a job's state has gone unread three checks in a row, and closes it
+  on the first run that reads every job. The job's own alerts do not move.
+- **Fork**: one row naming every unread job. Rejected: a row per job,
+  because a dead user bus hides 24 timers at once.
+- **Fork**: while the row is open, any unread job keeps it open.
+  Rejected: the count deciding both ends, because it is in memory and a
+  daemon restart would close a true warning and raise it again.
+- **Limits**: a daemon restarted more often than every three checks (15
+  minutes) never reaches the count. A web service whose unit cannot be
+  read still answers on its URL, so it is not counted.
+- **Merged as pull request #118 (`f17249a`), live at 14:19:37.** The
+  first run after it stored an empty `unread` list. The warning has not
+  been seen live; the witness is the real check driven against a user bus
+  made unreachable, where 24 of 24 watched user timers read `error`.
+- **The first push was lost** with every check passed: the box was at load
+  18 and GitHub dropped the idle connection. A keepalive carried the
+  second.
+- Session 539's entry left this file; git keeps it.
 
 ## Session 555: three more counts taken before the cut
 
@@ -459,20 +484,3 @@ The handoff's Next action, Session 539's row in `tasks.md`.
   (re-swept), so no filing.
 - Estate messages `8223d8b2` and `91fc535c` still open, for
   information, not logged.
-
-## Session 539: the twelfth pick after the freeze
-
-The handoff's Next action.
-
-- Only two items were left eligible: `SNAG-FILES-010` (the Flutter
-  toolchain in the duplicate clean, its last offering) and
-  `SNAG-FILES-012` (the item at zero, new). Pinning the files routes
-  and the pause were each offered twice and are off; the rest are
-  audit J's, held for 2027-02-01, or decided with no sitting owed.
-  The record lists every exclusion.
-- Offered as three (either one, or both together). The owner picked
-  both: "If they can go together we may as well kill 2 birds with 1
-  stone". The lean was the Flutter skip alone; disagree.
-- After this build no eligible item is left, so the next pick's Next
-  action is the first dated reading that falls due, unless the owner
-  names something.
