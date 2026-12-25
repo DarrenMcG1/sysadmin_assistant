@@ -142,7 +142,9 @@ each `verbose`. **pytest runs in two halves since 2026-10-24**
 `scripts/pytest-without-the-box.sh`, which gives it a network namespace
 of its own so the database refuses the connection, as on GitHub's
 runner. A test that reads the database without the `box` mark then
-fails at push rather than in CI. **The box half is skipped when every
+fails at push rather than in CI, and one that skips there instead is
+refused too, unless it skips the same way outside the namespace
+(`tests/blind_skips.py`, `SNAG-TEST-023`). **The box half is skipped when every
 file the push changes is Markdown** (owner's ruling 2026-11-04, estate
 message `efcd2dab`), so a docs-only push no longer waits on the
 journal's state. Measured 2026-10-24 by direct pytest

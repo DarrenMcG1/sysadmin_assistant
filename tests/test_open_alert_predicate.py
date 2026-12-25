@@ -287,6 +287,7 @@ class TestOneDefinitionTwoProjections:
         assert len(scopes) == 1, f"agent scope stated {len(scopes)} times: {scopes}"
 
 
+@pytest.mark.box
 class TestThePlanOnTheLiveTable:
     """The only half a fixture cannot assert.
 

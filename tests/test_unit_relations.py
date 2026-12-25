@@ -153,6 +153,7 @@ class TestAgainstThisBox:
         )
         return declared_relations(units)
 
+    @pytest.mark.box
     def test_the_live_specimen_relation_is_readable_from_the_sweeps_dirs(self, live):
         """The measurement the whole design rests on.
 

@@ -122,6 +122,7 @@ def stored() -> dict[str, int]:
     return spellings
 
 
+@pytest.mark.box
 class TestTheDeclarationMatchesWhatThisBoxEmits:
     @pytest.mark.premise
     def test_the_witness_exists_and_is_a_real_reset(self, stored):

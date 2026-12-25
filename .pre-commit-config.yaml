@@ -11,7 +11,8 @@
 # push runs on this machine, so they run live. The rest run with no database
 # to reach (scripts/pytest-without-the-box.sh), as CI runs them, so a test
 # that reads the database without the mark fails here rather than on GitHub
-# (SNAG-TEST-019).
+# (SNAG-TEST-019). One that skips there instead of failing is run again where
+# the box can be seen, and refused if it does not skip alike (SNAG-TEST-023).
 #
 # The box half is skipped when every file the push changes is Markdown: a
 # docs-only push no longer waits on the state of this machine's journal or

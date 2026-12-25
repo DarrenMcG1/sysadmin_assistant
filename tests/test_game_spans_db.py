@@ -23,7 +23,7 @@ from sysadmin.games.models import GameFocus, GameSpan
 from sysadmin.games.router import get_game_spans
 from tests.test_schema_build import build, pytestmark  # noqa: F401
 
-# ``build`` is the scratch database and ``pytestmark`` its skip.  Ruff
+# ``build`` is the scratch database and ``pytestmark`` its marks.  Ruff
 # reads a test requesting ``build`` as a redefinition (F811); it is the
 # fixture, by design.
 

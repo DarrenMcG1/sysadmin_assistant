@@ -106,6 +106,7 @@ class _ProjectedInvariants(httpx.AsyncBaseTransport):
         return await self._real.handle_async_request(request)
 
 
+@pytest.mark.box
 @pytest.mark.skipif(
     not _estate_available(), reason=f"estate-manager ({ESTATE_URL}) unreachable"
 )
@@ -351,6 +352,7 @@ def _arbitrated_rows() -> list:
         engine.dispose()
 
 
+@pytest.mark.box
 @pytest.mark.skipif(not _db_available(), reason="live projects database unreachable")
 class TestTheDeployedQuieteningLive:
     """What the running daemon actually wrote, asked of ``alerts``."""

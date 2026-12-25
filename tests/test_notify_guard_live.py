@@ -710,6 +710,7 @@ class TestTheGuardSeparatesThem:
         assert result.returncode == 2, result.stdout + result.stderr
         assert "no session bus" in result.stdout
 
+    @pytest.mark.box
     def test_it_admits_the_live_bus(self):
         """The other half of the pair: the guard must not refuse everything.
 

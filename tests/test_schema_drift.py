@@ -82,6 +82,7 @@ def _diff(target=None):
         engine.dispose()
 
 
+@pytest.mark.box
 @pytest.mark.skipif(
     not _db_available(),
     reason="local postgres (projects DB) not reachable — drift guard needs the real schema",
@@ -130,6 +131,7 @@ class TestThePremises:
         )
 
 
+@pytest.mark.box
 @pytest.mark.skipif(
     not _db_available(),
     reason="local postgres (projects DB) not reachable — drift guard needs the real schema",

@@ -132,6 +132,7 @@ class TestTheDeclaredSignatureIsStillReachable:
         assert ("kernel", signature(SYNTHETIC_LINE)) in gpu_context.declared_reset_keys()
 
 
+@pytest.mark.box
 class TestSystemdStillPublishesTheInstant:
     def test_every_declared_unit_answers_with_an_epoch(self, declared):
         """The form, from the binary — not from a string in a fixture."""

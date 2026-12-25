@@ -340,6 +340,7 @@ def _db_available() -> bool:
         return False
 
 
+@pytest.mark.box
 @pytest.mark.skipif(
     not _db_available(),
     reason="local postgres (projects DB) not reachable — the parse guard needs the real schema",
@@ -360,6 +361,7 @@ def test_the_map_is_a_population_and_not_an_empty_loop():
     )
 
 
+@pytest.mark.box
 @pytest.mark.skipif(
     not _db_available(),
     reason="local postgres (projects DB) not reachable — the parse guard needs the real schema",
@@ -494,6 +496,7 @@ class TestPurgeIsolation:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.box
 @pytest.mark.skipif(
     not _db_available(),
     reason="local postgres (projects DB) not reachable — the pairing guard needs the real schema",

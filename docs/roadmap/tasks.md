@@ -4,7 +4,7 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-24
+> **Last Updated**: 2026-12-25
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
@@ -37,18 +37,6 @@ the owner sent GitHub the request the history rewrite needs
       read it too. 0.142.0 onwards also adds `opentelemetry-api`. Until
       then a plain `uv lock --upgrade` makes the jump and the push gate
       refuses it; nothing in `pyproject.toml` caps it.
-
-## Estate message, 2026-12-24: the exposure audit's three lines
-
-From estate-auditor, `4f123a60-c110-4cef-b486-86c169a74bf6`, filed at
-the owner's word; logged by Session 546, done by Sessions 547 and 551.
-
-- [x] **Replace the example password in `SYSADMIN-SERVICE-SPEC.md:98`** (`5b0b707`),
-      the literal word "password" for the `sysadmin` role in a public
-      repository. Confirm first that the real role was never given it;
-      if it was, tell the owner, who changes it. Record the message done
-      when this row is ticked; the other, `certifi` and `starlette`, was
-      done 2026-12-24 by Session 547 (`014bfd9`).
 
 ## Scheduled housekeeping run, 2026-12-19: what a scheduled run trips on
 
@@ -226,10 +214,10 @@ handoff only; `ci.yml` unchanged.
 - **Reopen when** a push can come from anywhere other than this box
   (a second machine or committer), because then nothing guarantees
   the pre-push stage ran. The rehearsal found two tests that would
-  then need the `box` mark: `test_logs_routes.py`
-  `test_the_table_holds_rows_to_be_declared` and
-  `test_arbitrated_stops_live.py`
-  `test_the_deployed_path_has_annotated_at_least_one_row`.
+  then need the `box` mark; both have carried it since `e2f02c1`.
+- **Corrected 2026-12-25 (Session 552)**: the build test did not run at
+  each push. It skipped in the blinded half and lacked the mark, from
+  2026-10-24 until `e2f02c1`. It does now, so the choice stands.
 
 ---
 

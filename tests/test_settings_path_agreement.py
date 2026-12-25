@@ -234,6 +234,7 @@ def _estate_available() -> bool:
         return False
 
 
+@pytest.mark.box
 @pytest.mark.skipif(not _estate_available(), reason=f"estate-manager ({ESTATE_URL}) unreachable")
 class TestLive:
     @pytest.mark.premise

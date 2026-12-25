@@ -135,10 +135,13 @@ def build() -> Iterator[Build]:
         admin.dispose()
 
 
-pytestmark = pytest.mark.skipif(
-    not _db_available(),
-    reason="local postgres not reachable — the build needs real PostgreSQL",
-)
+pytestmark = [
+    pytest.mark.box,
+    pytest.mark.skipif(
+        not _db_available(),
+        reason="local postgres not reachable — the build needs real PostgreSQL",
+    ),
+]
 
 
 @pytest.mark.premise

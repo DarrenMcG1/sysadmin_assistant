@@ -23,6 +23,8 @@ from pathlib import Path
 
 import pytest
 
+from tests import blind_skips
+
 REPO = Path(__file__).resolve().parent.parent
 SCRIPT = REPO / "scripts" / "pytest-without-the-box.sh"
 HOME = Path.home()
@@ -159,3 +161,134 @@ class TestTheBlindHidesEachOne:
 
     def test_the_probe_counts_every_absence(self):
         assert PROBE_COUNT == 7
+
+
+# One test per way a skip can differ outside the blind, and two that do
+# not. The specimen is the second: ``tests/test_game_spans_db.py`` was red
+# for thirteen days on a date in the test, skipped in the blind and
+# deselected by ``-m box``.
+SKIPS = f'''
+import socket
+
+import pytest
+
+
+def _database_answers():
+    try:
+        socket.create_connection({DATABASE!r}, timeout=2).close()
+    except OSError:
+        return False
+    return True
+
+
+needs_database = pytest.mark.skipif(not _database_answers(), reason="no database")
+
+
+@needs_database
+def test_skips_in_the_blind_and_passes_outside():
+    pass
+
+
+@needs_database
+def test_skips_in_the_blind_and_fails_outside():
+    raise AssertionError("red, and no push half saw it")
+
+
+def test_skips_for_another_reason_outside():
+    pytest.skip("no rows" if _database_answers() else "no database")
+
+
+def test_skips_alike_on_both_sides():
+    pytest.skip("nothing to do with the box")
+
+
+@pytest.mark.xfail(reason="an expected failure ran, so it is not a skip")
+def test_is_expected_to_fail():
+    raise AssertionError
+'''
+
+MODULE_SKIP = f'''
+import socket
+
+import pytest
+
+try:
+    socket.create_connection({DATABASE!r}, timeout=2).close()
+except OSError:
+    pytest.skip("no database", allow_module_level=True)
+
+
+def test_never_collected_in_the_blind():
+    pass
+'''
+
+
+def _drive_the_blind(*probes: Path) -> tuple[int, str]:
+    result = subprocess.run(
+        [str(SCRIPT), "-p", "no:cacheprovider", *map(str, probes)],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        cwd=REPO,
+    )
+    return result.returncode, result.stdout + result.stderr
+
+
+@pytest.mark.box
+class TestASkipIsCheckedOutsideTheBlind:
+    """A test that skips for want of the box ran in neither push half (``SNAG-TEST-023``)."""
+
+    def test_every_skip_the_blind_caused_is_named(self, tmp_path: Path):
+        probe = tmp_path / "test_skips.py"
+        probe.write_text(SKIPS)
+        whole = tmp_path / "test_module_skip.py"
+        whole.write_text(MODULE_SKIP)
+
+        status, output = _drive_the_blind(probe, whole)
+
+        assert status != 0, output
+        assert "4 test(s) skipped only because the box was hidden" in output, output
+        named = output.split("Mark each @pytest.mark.box")[1]
+        assert f"{probe}::test_skips_in_the_blind_and_passes_outside" in named
+        assert f"{probe}::test_skips_in_the_blind_and_fails_outside" in named
+        assert f"{probe}::test_skips_for_another_reason_outside" in named
+        assert f"{whole}\n" in named
+        assert "test_skips_alike_on_both_sides" not in named
+        assert "test_is_expected_to_fail" not in named
+
+    def test_a_skip_the_box_did_not_cause_passes(self, tmp_path: Path):
+        probe = tmp_path / "test_skips.py"
+        probe.write_text('import pytest\n\n\ndef test_it():\n    pytest.skip("always")\n')
+
+        status, output = _drive_the_blind(probe)
+
+        assert status == 0, output
+        assert "1 skipped" in output, output
+
+    def test_a_red_blind_half_is_still_red(self, tmp_path: Path):
+        """The script no longer ``exec``s pytest, so its status has to be carried."""
+        probe = tmp_path / "test_red.py"
+        probe.write_text("def test_it():\n    raise AssertionError\n")
+
+        status, output = _drive_the_blind(probe)
+
+        assert status != 0, output
+
+
+class TestAMissingLedgerIsNotAnEmptyOne:
+    """If the blinded half stops before writing, nothing was checked."""
+
+    @pytest.mark.parametrize("content", [None, "", '{"half": '])
+    def test_it_is_refused(self, tmp_path: Path, content: str | None, capsys):
+        ledger = tmp_path / "skips.json"
+        if content is not None:
+            ledger.write_text(content)
+
+        assert blind_skips.main([str(ledger)]) == 1
+        assert "no readable skip ledger" in capsys.readouterr().out
+
+    def test_an_empty_one_is_clean(self, tmp_path: Path):
+        ledger = tmp_path / "skips.json"
+        ledger.write_text("{}")
+
+        assert blind_skips.main([str(ledger)]) == 0

@@ -547,6 +547,7 @@ class TestRecordedRefusedManifests:
 # ── Live half — skipped when the estate is not running ───────────────
 
 
+@pytest.mark.box
 @pytest.mark.skipif(not _estate_available(), reason=f"estate-manager ({ESTATE_URL}) unreachable")
 class TestLiveEstate:
     """The same assertions against the running producer.

@@ -329,6 +329,7 @@ class TestNoJournalRecordIsStoredTwice:
     closed this boundary, and which nothing observed for eleven days.
     """
 
+    @pytest.mark.box
     @pytest.mark.premise
     def test_the_table_the_guard_reads_is_the_live_one(self, retained: int):
         """``SNAG-TEST-007``'s convention, and why it binds a file off the glob.
@@ -346,6 +347,7 @@ class TestNoJournalRecordIsStoredTwice:
         """
         assert retained > 0, "fixture should have skipped"
 
+    @pytest.mark.box
     def test_no_record_appears_twice(self, retained: int):
         duplicates = _live_rows(DUPLICATE_RECORDS_SQL)
         assert not duplicates, (
@@ -353,6 +355,7 @@ class TestNoJournalRecordIsStoredTwice:
             f"across {retained} retained rows: {duplicates[:5]}"
         )
 
+    @pytest.mark.box
     def test_a_shared_instant_is_two_records_and_not_one_stored_twice(
         self, retained: int
     ):
