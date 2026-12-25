@@ -291,14 +291,20 @@ that sweep missed two repositories' paths and is corrected here.
    suppressed: it happens once and the review's own baseline clears it.
 
 **Driven from the branch, not stored** (the merge waits on the owner):
-200 listed, 24,269 counted. **Not the same defect fixed everywhere**:
-`empty_dirs_count`, `similar_folders_count` and `stale_files_count`
-count lists cut at 200, 100 and 500 and read exactly those figures on
-every row, which is `SNAG-FILES-005`. So `router.py`'s comment that the
-count columns in its `true_counts` "hold the real totals" is true of
-five of its seven: `empty_dirs` and `similar_folders` are not, and
-`stale_files_count`, which `/status` and `/report/delta` serve, is not
-in that list at all.
+200 listed, 24,269 counted.
+
+**The other three cut lists followed on 2026-12-25** (Session 555,
+`SNAG-FILES-005`): empty folders, similar folders and stale files were
+cut to 200, 100 and 500 and then counted, so their columns read those
+figures on every row. `_scan` now returns `<list>_total` beside each,
+and `_total()` reads it, for the columns, for `stale_files_count` in
+the findings blob and for the quick wins the tray shows. The first live
+scan stored 3,539, 3,813 and 187,975. The same one-off step applies: the
+disk review of 2026-12-28 reads it as growth in the first two (stale
+files are not trended there). The similar-folder figure is every group
+found, and its fuzzy half still compares only the first 500 folders.
+With this, all seven counts in `router.py`'s `true_counts` are totals,
+as its comment says.
 
 ## The risk item says which side of the line the disk is on (2026-12-15)
 

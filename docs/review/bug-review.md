@@ -246,7 +246,7 @@ healthy**
   three audits, so week-on-week deltas always read "unchanged".
 - **Verified:** live GET and the three latest rows; my own query showed
   the stored `empty_dirs` list at its cap on each.
-- **Recorded:** no.
+- **Recorded:** `SNAG-FILES-004` and `SNAG-FILES-005`, both closed.
 - **Fix:** count before truncating.
 
 **M10. The scan can never find a cache, so "stale caches" is dead**
