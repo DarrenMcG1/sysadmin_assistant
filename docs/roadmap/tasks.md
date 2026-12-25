@@ -18,7 +18,7 @@ our `c5b61541-b27f-42da-be7d-38a2b3c940d2`; logged by Session 553. The
 ruled on 2026-12-25 that they come out once every reader has moved.
 Nothing breaks until then.
 
-- [ ] **Move every PostgreSQL connection from TCP on localhost to the
+- [x] **Move every PostgreSQL connection from TCP on localhost to the
       socket**, in the form `driver://gaddi@/projects?host=/run/postgresql`.
       Seen: `url` and `sync_url` in `config.yaml`, their defaults in
       `sysadmin/core/config.py`, twelve test files that write the URL
@@ -26,6 +26,8 @@ Nothing breaks until then.
       push's blinded half, which hides the box by its network, still
       hides a database reached by a socket. Done when the daemon and the
       suite connect by socket; then record the message done.
+      **Done 2026-12-25 by Session 554** (`cd0fcb5`, live 11:09:00). The
+      blinded half did not hide a socket; it covers its folder now.
 
 ## Estate messages, 2026-12-24: the public-face audit's two
 
