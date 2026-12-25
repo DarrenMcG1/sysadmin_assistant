@@ -851,6 +851,34 @@ class TestTheDerivedSurfaceNeedsBothHalves:
             "publishes no checks.wiring"
         )
 
+    @pytest.mark.parametrize("standing", [False, True])
+    async def test_a_re_link_since_the_audit_neither_raises_nor_resolves(
+        self, agent, monkeypatch, standing
+    ):
+        """``SNAG-CFG-009``: one declared path, two targets."""
+        import sysadmin.estate.agent as module
+
+        monkeypatch.setattr(
+            module.hook_wiring,
+            "read_settings",
+            lambda: SurfaceResult(
+                surface="hook_wiring",
+                payload={"path": "/home/u/.claude/settings.json",
+                         "resolves_to": "/home/u/dotfiles/settings.json",
+                         "kind": None, "fault": None},
+            ),
+        )
+        session = _session([self._standing()] if standing else [])
+        pull = self._with_audit(self._audit_reading("/home/u/.claude/settings.json"))
+
+        result = await _run(agent, session, pull)
+
+        assert result.alerts_raised == 0
+        assert result.details["resolved"] == 0
+        assert result.details["unread_surfaces"][
+            hook_wiring.AGREEMENT_SURFACE
+        ].startswith(hook_wiring.RELINKED)
+
     async def test_an_unread_local_file_leaves_the_row(self, agent, monkeypatch):
         import sysadmin.estate.agent as module
 
