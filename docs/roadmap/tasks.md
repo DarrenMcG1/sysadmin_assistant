@@ -10,6 +10,23 @@
 
 ---
 
+## Estate message, 2026-12-25: PostgreSQL by the local socket
+
+From estate-manager, `54bc8ed6-6add-4d11-be14-2e2a25cbfe1c`, answering
+our `c5b61541-b27f-42da-be7d-38a2b3c940d2`; logged by Session 553. The
+`trust` lines in `pg_hba.conf` were initdb's defaults, and the owner
+ruled on 2026-12-25 that they come out once every reader has moved.
+Nothing breaks until then.
+
+- [ ] **Move every PostgreSQL connection from TCP on localhost to the
+      socket**, in the form `driver://gaddi@/projects?host=/run/postgresql`.
+      Seen: `url` and `sync_url` in `config.yaml`, their defaults in
+      `sysadmin/core/config.py`, twelve test files that write the URL
+      themselves, and `CLAUDE.md`'s table. Not yet checked: whether the
+      push's blinded half, which hides the box by its network, still
+      hides a database reached by a socket. Done when the daemon and the
+      suite connect by socket; then record the message done.
+
 ## Estate messages, 2026-12-24: the public-face audit's two
 
 Both from estate-auditor, at the owner's word; logged by Session 547.

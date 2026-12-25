@@ -585,3 +585,16 @@ sweep reads only unit files and skips templates, no `services.yaml`
 entry names one, and the log aggregator stored no row for a minted
 `estate-manager-session@mint-session-529.service`.
 
+## The reset run (`failed_run_reset`, Session 553, 2026-12-25)
+
+`reset-failed` puts a failed run's `Result` back to `success` and keeps
+its exit code. The check judges that (`_failed_run_reset` in
+`monitor/agent.py`, `SNAG-SYSD-011`) and stores its sentence under
+`failed_run_reset`; `timer_failed` fires on the key and prints it.
+
+1. **The advice reads the judgement, never the exit fields.** Five more
+   keys would let it judge for itself, and the two could then disagree.
+2. **The key is its own, not `reason`.** `reason` is shared by several
+   verdicts, and `paged_by`'s overwrites it on the same check.
+3. **`last_result` stays systemd's word**, so the row has two wordings.
+

@@ -1,8 +1,8 @@
-# Handoff — 2026-12-25 (Session 552)
+# Handoff — 2026-12-25 (Session 553)
 
 ## Next action
 
-Close `SNAG-SVC-009` in `docs/roadmap/snag_list.md`: `/api/services/actions` stays silent on a failed timer run whose failed state was reset. *(For: session)*
+Move this repository's PostgreSQL connections from TCP on localhost to the local socket, the first row in `docs/roadmap/tasks.md`. *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,24 @@ Close `SNAG-SVC-009` in `docs/roadmap/snag_list.md`: `/api/services/actions` sta
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 553: the advice names a failed run whose state was reset
+
+Opened on the Next action, `SNAG-SVC-009`, now closed.
+
+- **`fe7b2d4` and `1d741e0`**: the timer check stores why a reset run
+  failed, and `/api/services/actions` lists a `timer_failed` row for it.
+- **Fork**: the check's own sentence is stored and read. Rejected:
+  carrying the exit fields to the advice code, which would judge the run
+  a second time; and reading `reason`, which another verdict overwrites.
+- **If a poll fails or a row predates this**, the key is absent and the
+  route is silent, as before; the next poll, five minutes on, writes it.
+- **Logged**: estate message `54bc8ed6-6add-4d11-be14-2e2a25cbfe1c`, the
+  move to PostgreSQL's local socket, now the Next action.
+- **Our `c5b61541-b27f-42da-be7d-38a2b3c940d2` was closed** with the
+  answer: the `trust` lines were initdb's defaults and the owner ruled
+  them out. The same task carries it.
+- Session 536's entry left this file; git keeps it.
 
 ## Session 552: a skipped test can no longer sit out both push halves
 
@@ -471,22 +489,5 @@ The handoff's Next action.
   warning (17:11:50, 0.3 GiB of `alfred-inference.service`'s VRAM
   evicted to GTT). The alert works as built; its remedy is a restart
   of Alfred's unit.
-- Estate messages `8223d8b2` and `91fc535c` still open, for
-  information, not logged.
-
-## Session 536: the duplicate clean, live
-
-The handoff's Next action, Session 534's row in `tasks.md`.
-
-- The owner merged #82 as `cf09cd3` at 18:57:33 UTC. The timer's live
-  update restarted the daemon onto it at 19:00:19, and the schema check
-  read `match`; no update by hand was needed.
-- `GET /api/files/actions`, on the scan of 19:04:26: "Deduplicate 24354
-  groups" at 0 MB, the detail keeping the 5.8 GB and saying the clean
-  reaches only part, the action naming the Trash step; 40,748.8 MB
-  reclaimable in all, every megabyte of it the rebuildable folders. The
-  row is ticked, and `SNAG-FILES-007` and `-009` are closed.
-- Still open from the build: `SNAG-FILES-010` (the Flutter toolchain)
-  and `SNAG-FILES-011` (the scan's count).
 - Estate messages `8223d8b2` and `91fc535c` still open, for
   information, not logged.
