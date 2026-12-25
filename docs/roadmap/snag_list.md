@@ -4,7 +4,7 @@
 >
 > **Related**: [tasks.md](tasks.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-24
+> **Last Updated**: 2026-12-25
 
 ---
 
@@ -138,7 +138,7 @@
   - **Why it is left**: the specimen is fixed (`2783678`). The class is a gate change, and the freeze builds only what bites.
   - **Fix options**: mark database-skipping tests `box`, or have the blinded half fail on a database skip so the mark is forced.
   - **Measured 2026-12-25**, both runs of `-m "not box"` compared test by test: 110 tests in 26 files skip in the blind and pass live, and 3 more skip in both for different reasons. Not only the database: the estate on :8400, `systemctl --user`, the session bus and the installed unit files too. `tests/test_schema_build.py`, which builds an empty database to head, was among them, so `tasks.md`'s claim that it ran at each push was false from 2026-10-24.
-  - **Status:** Closed 2026-12-25 by Session 552, by both options. The 113 carry `box` (124 → 240 with 3 new tests). `tests/blind_skips.py` records what the blinded half skips and runs those tests again outside the blind; one that does not skip there for the same reason fails the half and is named. Driven at the original defect, `tests/test_game_spans_db.py` unmarked: refused, its five tests named. **Stated limit**: the marked tests still skip when PostgreSQL or the estate is down, so a push made then passes the box half without them.
+  - **Status:** Closed 2026-12-25 by Session 552 in `e2f02c1`, by both options. The 113 carry `box` (124 → 240 with 3 new tests). `tests/blind_skips.py` records what the blinded half skips and runs those tests again outside the blind; one that does not skip there for the same reason fails the half and is named. Driven at the original defect, `tests/test_game_spans_db.py` unmarked: refused, its five tests named. **Stated limit**: the marked tests still skip when PostgreSQL or the estate is down, so a push made then passes the box half without them.
 
 - [P4] SNAG-CFG-009: **the settings-path comparison sets a live read against an audit up to a day old, so re-linking `settings.json` between audits raises a warning that is true only of the stored audit** (2026-11-26, opened by Session 462 at dotfiles' cut-over)
   - **Symptom**: `Estate wiring check and this monitor read different settings files` (`warning`) opened at 06:20 UTC on 2026-11-26. `~/.claude/settings.json` became a regular file at 06:16; the estate's last audit, at 05:04, had published `resolves_to: ~/projects/dotfiles/claude/settings.json`.

@@ -1,8 +1,8 @@
-# Handoff — 2026-12-24 (Session 551)
+# Handoff — 2026-12-25 (Session 552)
 
 ## Next action
 
-Close `SNAG-TEST-023` in `docs/roadmap/snag_list.md`: a database test that skips without the `box` mark runs in neither push half. *(For: session)*
+Close `SNAG-SVC-009` in `docs/roadmap/snag_list.md`: `/api/services/actions` stays silent on a failed timer run whose failed state was reset. *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,29 @@ Close `SNAG-TEST-023` in `docs/roadmap/snag_list.md`: a database test that skips
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 552: a skipped test can no longer sit out both push halves
+
+Opened on the Next action. Tests and the push gate; no service code.
+
+- **`e2f02c1`** closes `SNAG-TEST-023`. The class was 113 tests in 26
+  files, not only database ones; all carry `box` now, and
+  `tests/blind_skips.py` refuses the next one at push.
+- **Fork**: whatever the blinded half skips is run again outside it, and
+  must skip there for the same reason. Rejected: matching the skip's
+  wording, or a list of allowed skips, which someone has to keep.
+- **Fork**: the tests keep their skips, so a full run still passes with
+  PostgreSQL or the estate down. The cost: a push made then runs the box
+  half without them.
+- **A push now depends on more of the box**: one that changes code goes
+  red when the estate on :8400 stops serving a key these tests read. A
+  push of Markdown alone still skips the box half.
+- **A false record corrected**: `tasks.md` rested Session 376's choice on
+  the empty-database build running at each push. It had not since
+  2026-10-24; it does now.
+- **The next action** is the only open P3 snag with no disposition. The
+  owner was offered it three times after the freeze and did not pick it.
+- Session 535's entry left this file; git keeps it.
 
 ## Session 551: the spec's example password is a placeholder
 
@@ -459,31 +482,5 @@ The handoff's Next action, Session 534's row in `tasks.md`.
   row is ticked, and `SNAG-FILES-007` and `-009` are closed.
 - Still open from the build: `SNAG-FILES-010` (the Flutter toolchain)
   and `SNAG-FILES-011` (the scan's count).
-- Estate messages `8223d8b2` and `91fc535c` still open, for
-  information, not logged.
-
-## Session 535: the duplicate clean, built
-
-The handoff's Next action, Session 534's row in `tasks.md`.
-
-- Measured first: of the stored 50 duplicate groups (5,974.6 MB), 37
-  lie wholly under `~/projects` (4,830.7 MB), which the clean never
-  enters; 8 in Wine prefixes, 4 in game folders, 1 mixed.
-- Built on `session-535-duplicate-clean`, pull request #82, left open
-  because `sysadmin/files/**` is an enforced path. `a975ba9`: the plan
-  is ranked by size before the cap and skips `drive_c` and `Games`.
-  `7a0d5aa`: the duplicates item is priced at 0 MB with the size and
-  the Trash step in the detail. Four tests red against the pre-fix
-  code; the pre-push hook passed.
-- Dry run after: 200 operations, 154.1 MB, none in Wine or game
-  folders; uncapped, 350.0 MB. So the clean frees about a third of a
-  gigabyte, after the Trash is emptied; the 5.8 GB was never in reach.
-- Fork: the skip names are a code constant beside
-  `PROTECTED_DIR_NAMES`, not a `config.yaml` key; rejected because a
-  key fans out into `config_keys.py` and its tests, and the names are a
-  safety property.
-- Found and left: `SNAG-FILES-010` (the Flutter toolchain under `~/fvm`
-  is still planned) and `SNAG-FILES-011` (the scan counts groups the
-  clean cannot reach).
 - Estate messages `8223d8b2` and `91fc535c` still open, for
   information, not logged.
