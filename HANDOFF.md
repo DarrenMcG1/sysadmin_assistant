@@ -1,8 +1,8 @@
-# Handoff — 2026-12-25 (Session 558)
+# Handoff — 2026-12-25 (Session 559)
 
 ## Next action
 
-Fix `SNAG-SYSD-013`: after a branch switch, the deploy check can name an already merged file as still waiting on the merge, because it compares file times. *(For: session)*
+Move the closed entries out of "Open Issues" in `docs/roadmap/snag_list.md`, so the open snags can be read at a glance; tests read that file. *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,30 @@ Fix `SNAG-SYSD-013`: after a branch switch, the deploy check can name an already
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 559: the deploy line names only what waits on a merge
+
+Opened on the Next action, `SNAG-SYSD-013`, now closed.
+
+- **`e4e59fe`**: the deploy check names a work-folder file as waiting on
+  the merge only when it is newer than the daemon's start and its bytes
+  differ from the live folder's copy. The verdict itself never moved.
+- **Fork**: bytes against the live folder. Rejected: asking git what
+  `main` holds, because the live folder is what the daemon serves.
+- **If a file cannot be read**, it counts as different and is named; the
+  check stores nothing, so the next run starts afresh.
+- **Limits**: a switch to a branch behind `main` still names an older
+  file as waiting. A branch edit from before the last start is not named.
+- **Merged as pull request #123 (`d4a815d`), live at 23:31:02.** Then
+  driven on the box: a switch to `2f4b74d` and back rewrote
+  `sysadmin/ops_claims.py` at 23:31:19, and the check named nothing.
+- **The first push was lost** with every check passed (exit 141, nothing
+  on the remote); the SSH keepalive carried the second.
+- **Next action**: about 152 of the 187 entries under "Open Issues" say
+  closed or fixed in their headline, a word match, some only in part. The 2026-12-19 housekeeping run left the move for a
+  sitting of its own; its row is at the top of `tasks.md`. Nothing in
+  the roadmap files waits on the owner and can start now.
+- Session 542's entry left this file; git keeps it.
 
 ## Session 558: a re-linked settings file is not a disagreement
 
@@ -408,24 +432,6 @@ Opened on the Next action. Docs only. The inbox is empty.
 - Pull request #96.
 - The oldest sections, Sessions 528 to 531's pick, are removed here to
   bring this file under the estate's 500 lines.
-
-## Session 542: the docs index names the weekly summaries
-
-Opened on the Next action. Docs only. The inbox is empty.
-
-- **#94** merged as `e16937a`: one entry in `docs/README.md` for
-  `docs/weekly/`. **#91**, the summary for 2026-W51, then merged as
-  `9cc4e18`, on project-manager's ADR-0062 §10 (the Review tab's
-  decision record), which has the weekly file merged on trust.
-- **Fork**: the index line went in a pull request of its own, not onto
-  #91's branch, whose brief allows the week's file alone.
-- **A closed and reopened pull request was tested against the old
-  `main`.** GitHub's run on #91 checked out its cached merge into
-  `037245f` and failed again; `gh pr update-branch 91` (merge commit
-  `4f31b89`) gave the run that passed. The checkout step's log line
-  "Merge X into Y" says which `main` a run tested.
-- The ticked rows of Sessions 541 and 512 are removed from `tasks.md`;
-  the Steam figures for the 2027-01-12 question are in the next entry.
 
 ## Scheduled housekeeping run, 2026-12-19
 

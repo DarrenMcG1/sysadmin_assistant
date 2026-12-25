@@ -10,6 +10,16 @@
 
 ---
 
+## Session 559: the snag list's closed entries (2026-12-25)
+
+- [ ] **Move the closed entries out of "Open Issues" in `snag_list.md`.**
+      About 152 of 187 headlines there say closed or fixed (a word
+      match; some are only half fixed and stay), so a reader looking for
+      the open ones has to filter them out. First list what
+      reads the file by section (`sysadmin/snag_claims.py`, its tests,
+      the estate's snag count), then move whole entries, unedited. Left
+      by the 2026-12-19 housekeeping run as a sitting of its own.
+
 ## Estate messages, 2026-12-24: the public-face audit's two
 
 Both from estate-auditor, at the owner's word; logged by Session 547.
