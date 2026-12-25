@@ -8,11 +8,11 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-25 09:57:02**
+> **Deploy.** The daemon restarted at **2026-12-25 11:09:00**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`.
-> That start was a deploy, the live update to `8126758` (pull request
-> #112), which carries `SNAG-SVC-009`'s fix. The units have named the live folder since the owner
+> That start was a deploy, the live update to `a034823` (pull request
+> #114), which connects to PostgreSQL by its socket. The units have named the live folder since the owner
 > installed them on 2026-12-07 (question 23's ruling,
 > estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`), and the timer
 > moves it to `origin/main` every 15 minutes. A branch checked out in
@@ -22,13 +22,12 @@
 > **200** <!--check:health-->, and the live schema is at the packaged
 > head <!--check:schema-->.
 >
-> **Alerts.** `alerts` holds **8** unresolved rows <!--check:alerts-->,
+> **Alerts.** `alerts` holds **7** unresolved rows <!--check:alerts-->,
 > not counting the two flapping titles below:
 > `estate-manager-audit-timer critical` at `critical`;
 > `Estate audit checks errored`, `llama-server degraded`,
 > `Project automation-side-income next action idle` and
 > `Project terrible next action idle` at `warning`;
-> `Project go-to-market next action idle`,
 > `Project sierra-python next action idle` and
 > `Project venture-assistant next action idle` at `info` <!--check:open_titles-->.
 >
@@ -204,6 +203,13 @@ modelling an omission rather than a phantom. None retired. Previously 3892 + 8 o
 ---
 
 ## Recently Completed
+
+### Session 554 — PostgreSQL by its local socket (2026-12-25)
+
+- The daemon, the migrations and the suite connect at
+  `/run/postgresql`, not over TCP on localhost, so the `trust` lines can
+  leave `pg_hba.conf` (`cd0fcb5`). The push's blinded half hides the
+  socket too.
 
 ### Session 553 — the advice names a failed run whose state was reset (2026-12-25)
 

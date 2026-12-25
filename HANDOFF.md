@@ -1,8 +1,8 @@
-# Handoff — 2026-12-25 (Session 553)
+# Handoff — 2026-12-25 (Session 554)
 
 ## Next action
 
-Move this repository's PostgreSQL connections from TCP on localhost to the local socket, the first row in `docs/roadmap/tasks.md`. *(For: session)*
+Fix `SNAG-FILES-005`: the file scan stores three counts (empty folders, similar folders, stale files) taken after their lists are cut short. *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,27 @@ Move this repository's PostgreSQL connections from TCP on localhost to the local
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 554: PostgreSQL by its local socket
+
+Opened on the Next action, estate message
+`54bc8ed6-6add-4d11-be14-2e2a25cbfe1c`, now recorded done.
+
+- **`cd0fcb5`** moves `config.yaml`, its defaults and the tests that
+  write the URL themselves. A test refuses a return to TCP, because a
+  live test on it would only skip once the `trust` lines are out.
+- **The open question, answered**: the push's blinded half did not hide a
+  socket. A probe connected as `gaddi` from inside its network namespace.
+- **Fork**: `/run/postgresql` joins the folders the blind covers.
+  Rejected: leaving the tests on TCP, for the reason above.
+- **Merged as pull request #114 (`a034823`), live at 11:09:00.** The
+  daemon's connection, opened that second, has no client address, which
+  means the socket. STATUS.md's opening block is re-measured for it.
+- **Not witnessed**: a login under the `peer` rule, which the `trust`
+  lines still answer ahead of. estate-manager ran that on a scratch
+  cluster. The lines are its to have taken out, once every reader has
+  moved; nothing here waits on it.
+- Session 537's entry left this file; git keeps it.
 
 ## Session 553: the advice names a failed run whose state was reset
 
@@ -474,24 +495,5 @@ The handoff's Next action, Session 537's row in `tasks.md`.
   `POST /api/files/scan`.
 - No reader outside this repository computes from `/api/files/actions`,
   so no filing.
-- Estate messages `8223d8b2` and `91fc535c` still open, for
-  information, not logged.
-
-## Session 537: the eleventh pick after the freeze
-
-The handoff's Next action.
-
-- Four options, unmarked, the lean drawn to place 2
-  (`docs/conventions/leans/2026-12-15-eleventh-work-after-the-freeze.md`).
-  The owner picked the reachable duplicate count (`SNAG-FILES-011`):
-  "just went with a to keep the building going". The lean was the
-  Flutter toolchain (`SNAG-FILES-010`): disagree. Its row is in
-  `tasks.md`, and the tally reads 14 rows, 5 agree.
-- Pinning the files routes and the pause were offered a second time and
-  not picked, so they join the left-out list.
-- Left out, with no change here: the live `llama-server degraded`
-  warning (17:11:50, 0.3 GiB of `alfred-inference.service`'s VRAM
-  evicted to GTT). The alert works as built; its remedy is a restart
-  of Alfred's unit.
 - Estate messages `8223d8b2` and `91fc535c` still open, for
   information, not logged.
