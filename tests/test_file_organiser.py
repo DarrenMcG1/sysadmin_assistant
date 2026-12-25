@@ -274,6 +274,74 @@ class TestOnlyTrueCopiesAreDuplicates:
         assert len({g["hash"] for g in groups}) == 2
 
 
+class TestTheOtherStoredCountsAreUntruncated:
+    """SNAG-FILES-005: three more counts were taken from lists already cut.
+
+    Every audit row stored 200 empty directories, 100 similar-folder
+    groups and 500 stale files, each the length of its cut list.  Driven
+    through ``_execute``, because the counts are taken there.
+    """
+
+    EMPTY = 201
+    SIMILAR = 101
+    STALE = 501
+
+    @pytest.fixture
+    def stored(self, agent, scan_config, tmp_path):
+        import asyncio
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        # 101 names, each in two parents: 202 folders in 101 groups, all
+        # but one empty.  At a threshold of 1.0 the fuzzy pass adds none,
+        # and no category claims ``.old``, so no file is misplaced too.
+        scan_config.similarity_threshold = 1.0
+        for i in range(self.SIMILAR):
+            (tmp_path / "a" / f"n{i}").mkdir(parents=True)
+            (tmp_path / "b" / f"n{i}").mkdir(parents=True)
+        for i in range(self.STALE):
+            old = tmp_path / "a" / "n0" / f"f{i}.old"
+            old.write_text("x")
+            _set_mtime_days_ago(old, 60)
+
+        added: list = []
+        session = SimpleNamespace(add=added.append)
+        config = SimpleNamespace(
+            agents=SimpleNamespace(file_organiser=scan_config),
+            projects_root=str(tmp_path / "projects"),
+        )
+        with patch("sysadmin.files.agent.get_config", return_value=config):
+            result = asyncio.run(agent._execute(session))
+        (audit,) = added
+        return audit, result
+
+    def test_the_row_counts_everything_found(self, stored):
+        audit, _ = stored
+        assert audit.empty_dirs_count == self.EMPTY
+        assert audit.similar_folders_count == self.SIMILAR
+        assert audit.stale_files_count == self.STALE
+
+    def test_the_findings_blob_repeats_the_full_counts(self, stored):
+        audit, _ = stored
+        assert audit.findings["quick_wins"]["empty_dirs"] == self.EMPTY
+        assert audit.findings["stale_files_count"] == self.STALE
+
+    def test_the_stored_lists_are_still_cut(self, stored):
+        audit, _ = stored
+        assert len(audit.findings["empty_dirs"]) == 100
+        assert len(audit.findings["similar_folders"]) == 50
+
+    def test_the_scan_s_own_lists_are_still_cut(self, agent, scan_config, stored):
+        findings = agent._scan(scan_config)
+        assert len(findings["empty_dirs"]) == 200
+        assert len(findings["similar_folders"]) == 100
+        assert len(findings["stale_files"]) == 500
+
+    def test_the_run_sums_the_full_counts(self, stored):
+        _, result = stored
+        assert result.findings_count == self.EMPTY + self.SIMILAR
+
+
 class TestWhatTheCleanReaches:
     """SNAG-FILES-011: the scan counts apart what the duplicate clean reaches.
 
