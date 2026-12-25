@@ -24,6 +24,8 @@ Three halves:
 
 from __future__ import annotations
 
+import os
+
 import httpx
 import pytest
 
@@ -183,6 +185,71 @@ class TestNotComparedIsNotAgreement:
         assert result.error.endswith(f"publishes no {named}")
 
 
+class TestAReLinkBetweenAuditsIsNotADisagreement:
+    """Rule 4, ``SNAG-CFG-009``. The audit's half is up to a day old and
+    ours is live, so one declared path with two targets is a re-link the
+    next audit will see, and two declared paths are the real fault."""
+
+    @staticmethod
+    def _file(path):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("{}", encoding="utf-8")
+        return path
+
+    def test_a_link_replaced_by_a_file_is_unread(self, tmp_path):
+        """2026-11-26 as it happened: a link at the audit, a file after."""
+        target = self._file(tmp_path / "dotfiles" / "settings.json")
+        path = tmp_path / "settings.json"
+        path.symlink_to(target)
+        audit = _audit(hook_wiring._where(path))
+
+        path.unlink()
+        self._file(path)
+        result = hook_wiring.compare_settings_paths(audit, hook_wiring.read_settings(path))
+
+        assert not result.read
+        assert result.error.startswith(hook_wiring.RELINKED)
+        assert str(target) in result.error
+        assert "2026-09-26T05:03:01+00:00" in result.error
+
+    def test_a_file_replaced_by_a_link_to_an_older_file_is_unread(self, tmp_path):
+        """The way round an mtime rule misses: the link's target was last
+        written long before the audit."""
+        target = self._file(tmp_path / "dotfiles" / "settings.json")
+        os.utime(target, (0, 0))
+        path = self._file(tmp_path / "settings.json")
+        audit = _audit(hook_wiring._where(path))
+
+        path.unlink()
+        path.symlink_to(target)
+        result = hook_wiring.compare_settings_paths(audit, hook_wiring.read_settings(path))
+
+        assert not result.read
+        assert result.error.startswith(hook_wiring.RELINKED)
+
+    def test_the_next_audit_ends_the_wait(self, tmp_path):
+        path = self._file(tmp_path / "settings.json")
+
+        result = hook_wiring.compare_settings_paths(
+            _audit(hook_wiring._where(path)), hook_wiring.read_settings(path)
+        )
+
+        assert result.read
+        assert result.payload["same_file"] is True
+
+    def test_two_declared_paths_disagree_however_fresh_the_file(self, tmp_path):
+        """The runtime rewrites the file in ordinary use, so a file newer
+        than the audit must not hold a real disagreement back."""
+        path = self._file(tmp_path / "settings.json")
+
+        result = hook_wiring.compare_settings_paths(
+            _audit({"path": "/elsewhere/settings.json"}), hook_wiring.read_settings(path)
+        )
+
+        assert result.read
+        assert result.payload["same_file"] is False
+
+
 # ---------------------------------------------------------------------------
 # The judge
 # ---------------------------------------------------------------------------
@@ -265,5 +332,7 @@ class TestLive:
             SurfaceResult(surface="audit_invariants", payload=payload), local
         )
 
+        if (result.error or "").startswith(hook_wiring.RELINKED):
+            pytest.skip(result.error)
         assert result.read, result.error
         assert result.payload["same_file"] is True, result.payload

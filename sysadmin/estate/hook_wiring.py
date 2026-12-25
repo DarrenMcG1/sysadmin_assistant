@@ -87,6 +87,7 @@ __all__ = [
     "SURFACE",
     "KIND_NOT_AN_OBJECT",
     "KIND_UNPARSEABLE",
+    "RELINKED",
     "compare_settings_paths",
     "read_settings",
 ]
@@ -130,6 +131,12 @@ KIND_UNPARSEABLE = "unparseable"
 #: The file is present, readable, valid JSON, and not an object — so it
 #: declares no hooks at all, whatever else it contains.
 KIND_NOT_AN_OBJECT = "not_an_object"
+
+
+#: How :func:`compare_settings_paths` rule 4's error begins.  Named because
+#: the live test must tell this wait, which the next audit ends, from the
+#: estate no longer publishing a path at all.
+RELINKED = "not compared: the settings path was re-linked since the last audit"
 
 
 def _where(path: Path) -> dict[str, Any]:
@@ -277,7 +284,7 @@ def compare_settings_paths(
     every check summary on ``GET /api/audit/invariants`` carries
     ``inputs``, and ``wiring``'s holds ``settings_file``.
 
-    Three rules, two of them the opposite of the obvious implementation:
+    Four rules, three of them the opposite of the obvious implementation:
 
     1. **It returns a surface, not a verdict.**  The comparison rests on
        two reads, so it is *read* only when both were — an
@@ -300,6 +307,19 @@ def compare_settings_paths(
        But the harness's own location can move too, and the day it does
        the *constant* is the stale half.  The payload carries both
        targets and the judge says they differ, which is what is known.
+
+    4. **One path that landed on two files is unread, not a
+       disagreement** (``SNAG-CFG-009``).  Their half is as old as the
+       daily audit and ours is live, so a re-link between the two reads
+       gives one declared path and two targets: on 2026-11-26 that
+       raised a warning true only of the stored audit.  Both sides are
+       asking for the same file, and the next audit settles it.  Two
+       *different* declared paths are the fault this looks for, and are
+       compared however recently the file changed.  The file's mtime is
+       deliberately not consulted: the runtime rewrites the file in
+       ordinary use, so "changed since the audit" would hold a real
+       disagreement back for most of a day, and a link put over an old
+       file reports the old file's mtime.
     """
     if audit is None or not audit.read:
         return SurfaceResult(
@@ -350,6 +370,16 @@ def compare_settings_paths(
         return SurfaceResult(
             surface=AGREEMENT_SURFACE,
             error=f"not compared: {SURFACE} published no path",
+        )
+
+    declared = ours.get("path")
+    if ours_target != theirs_target and declared and declared == theirs.get("path"):
+        return SurfaceResult(
+            surface=AGREEMENT_SURFACE,
+            error=(
+                f"{RELINKED}: {declared} was {theirs_target} at the audit "
+                f"finished {last.get('finished_at')} and is {ours_target} now"
+            ),
         )
 
     return SurfaceResult(
