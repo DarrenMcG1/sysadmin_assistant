@@ -196,6 +196,14 @@ def confirmed_groups(candidates: list[Path]) -> list[list[Path]]:
     return list(confirmed_groups_by_digest(candidates).values())
 
 
+def _total(findings: dict[str, Any], key: str) -> int:
+    """How many ``key`` the scan found, not how many it listed.
+
+    Falls back to the list's length for findings that carry no total.
+    """
+    return int(findings.get(f"{key}_total", len(findings.get(key, []))))
+
+
 class FileOrganiserAgent(BaseAgent):
     """Filesystem audit agent with trending and DB storage."""
 
@@ -216,20 +224,20 @@ class FileOrganiserAgent(BaseAgent):
         # Build the audit record
         audit = FilesystemAudit(
             scan_root=agent_config.scan_root,
-            similar_folders_count=len(findings.get("similar_folders", [])),
+            # ``_scan`` cuts four of its lists; each count is taken before
+            # the cut (SNAG-FILES-004, SNAG-FILES-005).
+            similar_folders_count=_total(findings, "similar_folders"),
             misplaced_files_count=sum(
                 len(v) for v in findings.get("misplaced_files", {}).values()
             ),
             old_downloads_count=len(findings.get("old_downloads", [])),
             large_files_count=len(findings.get("large_files", [])),
-            # The list is cut to 200 in ``_scan``; the count is taken
-            # before the cut (SNAG-FILES-004).
             duplicate_groups_count=findings.get(
                 "duplicate_groups_total", len(findings.get("duplicates", []))
             ),
-            empty_dirs_count=len(findings.get("empty_dirs", [])),
+            empty_dirs_count=_total(findings, "empty_dirs"),
             stale_project_dirs_count=len(findings.get("stale_project_dirs", [])),
-            stale_files_count=len(findings.get("stale_files", [])),
+            stale_files_count=_total(findings, "stale_files"),
             total_reclaimable_mb=total_reclaimable,
             findings=self._serialise_findings(findings),
         )
@@ -468,9 +476,13 @@ class FileOrganiserAgent(BaseAgent):
                 })
 
         return {
-            "similar_folders": similar_folders,
+            "similar_folders": similar_folders[:100],
+            # Each ``_total`` is counted before its list's cut, so the
+            # audit row stores what the scan found (SNAG-FILES-005).
+            "similar_folders_total": len(similar_folders),
             "misplaced_files": dict(misplaced_files),
             "stale_files": stale_files[:500],
+            "stale_files_total": len(stale_files),
             # Both lists are truncated before storage, so sort by size
             # first: an arbitrary 50 of 400 duplicate groups would hide
             # exactly the ones worth acting on.
@@ -490,6 +502,7 @@ class FileOrganiserAgent(BaseAgent):
                 "mb": round(reachable_bytes / (1024 * 1024), 1),
             },
             "empty_dirs": empty_dirs[:200],
+            "empty_dirs_total": len(empty_dirs),
             "stale_project_dirs": sorted(stale_project_dirs, key=lambda x: -x["size_mb"]),
             "stale_project_dirs_total_bytes": stale_total_bytes,
         }
@@ -504,7 +517,10 @@ class FileOrganiserAgent(BaseAgent):
         scan_root: Path,
         threshold: float,
     ) -> list[list[str]]:
-        """Find folders with similar names using normalisation and fuzzy matching."""
+        """Find folders with similar names using normalisation and fuzzy matching.
+
+        Returns every match, uncut: ``_scan`` counts them, then cuts.
+        """
         normalised: dict[str, list[Path]] = defaultdict(list)
         for d in dirs:
             norm = re.sub(r"[\s_-]+", "", d.name.lower())
@@ -536,7 +552,7 @@ class FileOrganiserAgent(BaseAgent):
                         seen_pairs.add(pair)
                         similar.append([str(dir1), str(dir2)])
 
-        return similar[:100]
+        return similar
 
     def _serialise_findings(self, findings: dict) -> dict:
         """Prepare findings for JSONB storage — truncate large lists."""
@@ -552,7 +568,7 @@ class FileOrganiserAgent(BaseAgent):
             "duplicates_reachable": findings.get("duplicates_reachable", {}),
             "empty_dirs": findings.get("empty_dirs", [])[:100],
             "stale_project_dirs": findings.get("stale_project_dirs", [])[:50],
-            "stale_files_count": len(findings.get("stale_files", [])),
+            "stale_files_count": _total(findings, "stale_files"),
             "quick_wins": self._identify_quick_wins(findings),
         }
 
@@ -565,7 +581,7 @@ class FileOrganiserAgent(BaseAgent):
         about what counts as a cache.
         """
         quick_wins = {
-            "empty_dirs": len(findings.get("empty_dirs", [])),
+            "empty_dirs": _total(findings, "empty_dirs"),
             "stale_caches": sum(
                 1 for d in findings.get("stale_project_dirs", [])
                 if d.get("type") in CACHE_DIR_TYPES
