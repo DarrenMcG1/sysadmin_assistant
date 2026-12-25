@@ -8,11 +8,12 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-24 22:45:15**
+> **Deploy.** The daemon restarted at **2026-12-25 09:09:34**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`.
-> That start was a deploy, the live update to `ab9df5a` (pull request
-> #107): five unused scripts deleted and one log hint reworded. The units have named the live folder since the owner
+> That start was a deploy, the live update to `2d5ca17` (pull request
+> #110): tests and the push gate only, restarted because `pyproject.toml`
+> changed. The units have named the live folder since the owner
 > installed them on 2026-12-07 (question 23's ruling,
 > estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`), and the timer
 > moves it to `origin/main` every 15 minutes. A branch checked out in
@@ -22,10 +23,20 @@
 > **200** <!--check:health-->, and the live schema is at the packaged
 > head <!--check:schema-->.
 >
-> **Alerts.** `alerts` holds **3** unresolved rows <!--check:alerts-->,
-> all at `warning`, not counting the two flapping titles below:
-> `Unusual disk / usage`, `Estate project next actions idle` and
-> `llama-server degraded` <!--check:open_titles-->.
+> **Alerts.** `alerts` holds **8** unresolved rows <!--check:alerts-->,
+> not counting the two flapping titles below:
+> `estate-manager-audit-timer critical` at `critical`;
+> `Estate audit checks errored`, `llama-server degraded`,
+> `Project automation-side-income next action idle` and
+> `Project terrible next action idle` at `warning`;
+> `Project go-to-market next action idle`,
+> `Project sierra-python next action idle` and
+> `Project venture-assistant next action idle` at `info` <!--check:open_titles-->.
+>
+> The first two are one fault, estate-manager's to fix: its daily audit
+> exited 1 at 05:04 UTC on 2026-12-25 because its `vram` check gave up
+> on `venture-chat-large.service`'s journal after 20 s. The other 14
+> checks completed.
 >
 > `Scheduled session failed: sysadmin-assistant (b8446709)`, at
 > `critical`, closed on its own at 10:00 UTC on 2026-12-13. It opened at 11:55 UTC on 2026-12-12 for the estate's
@@ -107,13 +118,14 @@
 > Clearing the disk is the owner's choice, not this repository's.
 >
 > **The idle-nudge rows are counted, no longer set aside.** One row
-> stands for all of them: `Estate project next actions idle`, opened at
+> stood for all of them until 2026-12-24: `Estate project next actions idle`, opened at
 > 17:47 UTC on 2026-12-16 by the judge run that closed the five
 > per-project rows. The judge writes one row in place of the separate
 > ones once more than five projects are idle, and on 2026-12-22 it named
 > seven: terrible (25 days), ImbaBots (23), automation-side-income,
 > gaming-rl and portfolio (15 each), go-to-market and venture-assistant
-> (9 each). At five or fewer the per-project rows come back.
+> (9 each). At five or fewer the per-project rows come back, as they did at
+> 23:46 UTC on 2026-12-24, five of them.
 > Until 2026-11-13 this block set the `Project … next action
 > idle` family aside, but two of its members had reached `warning`,
 > which asks for action, so Session 448

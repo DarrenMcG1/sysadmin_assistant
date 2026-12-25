@@ -66,6 +66,12 @@ Opened on the Next action. Tests and the push gate; no service code.
   2026-10-24; it does now.
 - **The next action** is the only open P3 snag with no disposition. The
   owner was offered it three times after the freeze and did not pick it.
+- **Merged as pull request #110 (`2d5ca17`), live at 09:09:34**, which
+  restarted the daemon because `pyproject.toml` changed. STATUS.md's
+  opening block is re-measured for it and for the eight open alerts.
+- **Seen, not worked**: the one `critical` alert is estate-manager's
+  daily audit, whose `vram` check timed out on a journal read. Nothing
+  was filed; the alert is the notice, and it closes on a clean run.
 - Session 535's entry left this file; git keeps it.
 
 ## Session 551: the spec's example password is a placeholder
