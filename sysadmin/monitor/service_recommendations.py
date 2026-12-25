@@ -436,6 +436,10 @@ class TimerPoint:
     the job are two things, and reading both from the timer is what
     SNAG-SYSD-005 was.  ``triggered_unit`` names whose result it is, and
     is ``None`` on any observation stored before that fix.
+
+    ``failed_run_reset`` is the check's sentence saying why a run whose
+    ``last_result`` reads ``success`` failed all the same, and ``None``
+    for every other run (SNAG-SVC-009).
     """
 
     checked_at: datetime
@@ -443,6 +447,7 @@ class TimerPoint:
     last_result: str | None = None
     triggered_unit: str | None = None
     is_active: bool = True
+    failed_run_reset: str | None = None
 
 
 @dataclass(frozen=True)
@@ -1064,7 +1069,7 @@ def _timer_rows(
 
     latest = points[-1]
 
-    if latest.last_result not in (None, "", "success"):
+    if latest.last_result not in (None, "", "success") or latest.failed_run_reset:
         out.append(_timer_failed_row(series, latest))
 
     stale = _timer_stale_row(series, points, settings, check_interval_seconds, now)
@@ -1077,7 +1082,7 @@ def _timer_rows(
 def _timer_failed_row(
     series: TimerSeries, latest: TimerPoint
 ) -> ServiceRecommendationInfo:
-    """systemd says the last run of the timer's service did not succeed.
+    """The last run of the timer's service did not succeed.
 
     ``EVENT_ARGUED``: ``Result`` is a recorded outcome, not a rate.  A
     gappy window cannot manufacture a failed result, and the property is
@@ -1090,6 +1095,12 @@ def _timer_failed_row(
     docstring was right, the wiring was not, and the drive exercising this
     row built a synthetic subject — which is why the emptiness went eight
     weeks unnoticed while a real one failed every morning.
+
+    **Two forms, because ``Result`` is not always the witness.**  Once a
+    unit's failed state is reset, systemd reads ``success`` over a run that
+    exited nonzero.  The check judges that and stores its sentence, which
+    this row prints in place of a ``Result`` that would contradict it
+    (SNAG-SVC-009).
     """
     # The fallback is unreachable by construction and kept because a row
     # that cannot name its unit is a row no execution sitting can close.
@@ -1098,14 +1109,22 @@ def _timer_failed_row(
     # so it cannot reach this branch; one written since carries
     # `triggered_unit` alongside the `last_result` that admits it.
     triggered = latest.triggered_unit or series.unit.removesuffix(".timer") + ".service"
+    if latest.failed_run_reset:
+        title = f"{series.service}: last scheduled run failed, then its state was reset"
+        evidence = f"{latest.failed_run_reset}. It is started by {series.unit}. "
+    else:
+        title = f"{series.service}: last scheduled run reported '{latest.last_result}'"
+        evidence = (
+            f"systemd records Result={latest.last_result} for {triggered}, "
+            f"started by {series.unit}. "
+        )
     return ServiceRecommendationInfo(
         kind="timer_failed",
         severity="advice",
         service=series.service,
-        title=f"{series.service}: last scheduled run reported '{latest.last_result}'",
+        title=title,
         detail=(
-            f"systemd records Result={latest.last_result} for {triggered}, "
-            f"started by {series.unit}. "
+            f"{evidence}"
             "The schedule is firing; what it starts is not succeeding, which "
             "an active-state check cannot see — an armed timer is 'active "
             "(waiting)' whether or not its last run worked."

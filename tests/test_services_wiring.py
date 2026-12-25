@@ -5,11 +5,18 @@ assertion added to http checks, the timer inspection, the skipped status,
 and the log-source de-duplication.
 """
 
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
+from sysadmin.core.config import ServiceActionsConfig
 from sysadmin.monitor.agent import SysAdminAgent, _timer_facts
+from sysadmin.monitor.service_recommendations import (
+    TimerPoint,
+    TimerSeries,
+    _timer_rows,
+)
 from sysadmin.monitor.services import SKIPPED, ServiceEntry
 from sysadmin.monitor.systemd import SystemdQueryError, UserBusUnavailableError
 
@@ -361,6 +368,46 @@ class TestAFailedRunWhoseResultWasReset:
         # systemd's own word is kept as it is; the judgement is beside it.
         assert details["last_result"] == "success"
         assert "progress.service exited 1" in details["reason"]
+        assert details["failed_run_reset"] == details["reason"]
+
+    @pytest.mark.asyncio
+    async def test_the_advice_row_follows_from_what_the_check_stored(self, agent):
+        """SNAG-SVC-009 — from the check's own details to the row.
+
+        Built from the live details rather than a hand-written sentence, so
+        a renamed key goes red here and not in silence on the route.
+        """
+        with patch(_UNIT_STATUS, new=two_units(
+            armed_timer(Unit="progress.service"),
+            triggered_unit(ExecMainCode="1", ExecMainStatus="1"),
+        )):
+            _, _, details = await agent._check_service(self.svc())
+
+        now = datetime.now(UTC)
+        point = TimerPoint(
+            checked_at=now,
+            last_result=details["last_result"],
+            triggered_unit=details["triggered_unit"],
+            failed_run_reset=details.get("failed_run_reset"),
+        )
+        [row] = _timer_rows(
+            TimerSeries(service="progress", unit="progress.timer", points=[point]),
+            ServiceActionsConfig(), 300, now,
+        )
+        assert row.kind == "timer_failed"
+        assert "progress.service exited 1" in row.detail
+
+    @pytest.mark.asyncio
+    async def test_a_failure_systemd_still_reports_is_not_called_reset(self, agent):
+        with patch(_UNIT_STATUS, new=two_units(
+            armed_timer(Unit="progress.service"),
+            triggered_unit(Result="exit-code", ActiveState="failed",
+                           ExecMainCode="1", ExecMainStatus="1"),
+        )):
+            status, _, details = await agent._check_service(self.svc())
+
+        assert status == "critical"
+        assert "failed_run_reset" not in details
 
     @pytest.mark.asyncio
     async def test_a_clean_exit_is_ok(self, agent):

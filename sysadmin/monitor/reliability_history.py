@@ -181,14 +181,19 @@ async def fetch_timer_series(
     one firing of a weekly timer and therefore cannot measure its
     cadence at all.  See :class:`~sysadmin.core.config.ServiceActionsConfig`.
 
-    **Four keys, extracted by Postgres.**  The blob averages ~585 bytes and
+    **``failed_run_reset``, the check's own judgement.**  A failed run whose
+    failed state was reset stores ``last_result: success``, so the check
+    writes why it is a failure under this key, and ``timer_failed`` reads
+    it rather than judging the exit code a second time (SNAG-SVC-009).
+
+    **Five keys, extracted by Postgres.**  The blob averages ~585 bytes and
     the lookback holds ~86,000 rows, so selecting ``details`` whole had
     asyncpg ship every blob and ``json.loads`` each one in this process:
     1.3 of the route's 1.8 s unthrottled, four times that under the unit's
     ``CPUQuota=``, and in C stretches that kept the GIL from the API loop
     for up to 143 ms even once the route ran on a worker thread
-    (Session 333).  ``->>`` hands back the four values as text, which is
-    what three of them already were.
+    (Session 333).  ``->>`` hands back the five values as text, which is
+    what four of them already were.
 
     A timer with no rows in the lookback yields an empty series rather
     than being dropped, so the caller can tell "never observed" from
@@ -219,13 +224,16 @@ async def fetch_timer_series(
             details["last_result"].astext,
             details["triggered_unit"].astext,
             details["is_active"].astext,
+            details["failed_run_reset"].astext,
         )
         .where(ServiceHealth.checked_at >= window_start)
         .where(ServiceHealth.service_name.in_(list(by_name)))
         .order_by(ServiceHealth.checked_at)
     )
     async for partition in _partitions(session, statement):
-        for service_name, checked_at, last_run, last_result, triggered, active in partition:
+        for (
+            service_name, checked_at, last_run, last_result, triggered, active, reset,
+        ) in partition:
             if service_name not in by_name:
                 continue
             by_name[service_name].append(
@@ -242,6 +250,7 @@ async def fetch_timer_series(
                     # ``false`` as the text "false", and absent or JSON
                     # null as NULL.
                     is_active=active != "false",
+                    failed_run_reset=reset,
                 )
             )
 
