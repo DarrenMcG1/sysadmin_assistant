@@ -10,23 +10,6 @@
 
 ---
 
-## Estate message, 2026-12-25: the monitor says when it cannot see
-
-From estate-auditor, `b947bcd9-0233-405e-9a75-224d6849c96b`, line AE5 of
-its audit of jobs that can fail and still look fine; logged by Session
-555. The owner ruled "yes to all" on 2026-12-25. Not seen in the logs
-since 5 December, so no hurry.
-
-- [x] **Send one warning when a job's state could not be read three
-      checks in a row**, about the monitor and not the job. Today
-      `_check_systemd`'s failed query reads `error`, and the alerting
-      returns before it raises or counts anything
-      (`sysadmin/monitor/agent.py`). The job's own state stays as it
-      was. Not asked: turning the "stopped firing" advice into a
-      warning; `SNAG-SVC-002` stands. When built, record the message
-      done.
-      **Done 2026-12-25 by Session 556** (`ea55728`, live 14:19:37).
-
 ## Estate messages, 2026-12-24: the public-face audit's two
 
 Both from estate-auditor, at the owner's word; logged by Session 547.
