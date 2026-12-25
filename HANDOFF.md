@@ -61,6 +61,10 @@ Opened on the Next action, `SNAG-SVC-009`, now closed.
 - **Our `c5b61541-b27f-42da-be7d-38a2b3c940d2` was closed** with the
   answer: the `trust` lines were initdb's defaults and the owner ruled
   them out. The same task carries it.
+- **Merged as pull request #112 (`8126758`), live at 09:57:02.** No
+  timer is in that state now, so the live route has not shown the row;
+  the throwaway timer is the witness. STATUS.md's opening block is
+  re-measured for the deploy.
 - Session 536's entry left this file; git keeps it.
 
 ## Session 552: a skipped test can no longer sit out both push halves
