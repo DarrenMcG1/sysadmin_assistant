@@ -328,7 +328,7 @@ def _db_available() -> bool:
 
     try:
         engine = create_engine(
-            "postgresql+psycopg2://gaddi@localhost:5432/projects",
+            "postgresql+psycopg2://gaddi@/projects?host=/run/postgresql",
             connect_args={"connect_timeout": 2},
         )
         try:
@@ -386,7 +386,7 @@ def test_purge_statements_parse():
     from sqlalchemy import create_engine
     from sqlalchemy import text as sql_text
 
-    engine = create_engine("postgresql+psycopg2://gaddi@localhost:5432/projects")
+    engine = create_engine("postgresql+psycopg2://gaddi@/projects?host=/run/postgresql")
     try:
         with engine.connect() as conn:
             for table, ts_col in TABLE_TIMESTAMP_MAP.items():
@@ -542,7 +542,7 @@ def test_every_configured_table_can_be_purged():
 
     from sysadmin.metadata import SCHEMA
 
-    engine = create_engine("postgresql+psycopg2://gaddi@localhost:5432/projects")
+    engine = create_engine("postgresql+psycopg2://gaddi@/projects?host=/run/postgresql")
     try:
         with engine.connect() as conn:
             configured = {

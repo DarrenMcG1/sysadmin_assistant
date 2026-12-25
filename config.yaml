@@ -20,9 +20,12 @@ service:
 api:
   auth_token: ""
 
+# The local socket, not TCP on localhost: PostgreSQL knows the caller by its
+# system user there, so no password is stored (owner's ruling 2026-12-25,
+# estate message 54bc8ed6-6add-4d11-be14-2e2a25cbfe1c).
 database:
-  url: postgresql+asyncpg://gaddi@localhost:5432/projects
-  sync_url: postgresql+psycopg2://gaddi@localhost:5432/projects
+  url: postgresql+asyncpg://gaddi@/projects?host=/run/postgresql
+  sync_url: postgresql+psycopg2://gaddi@/projects?host=/run/postgresql
   schema: sysadmin
 
 # PersonalAssistant integration — DORMANT since 2026-07-24.

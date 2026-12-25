@@ -44,6 +44,7 @@ from unittest.mock import patch
 from urllib.parse import urlsplit
 
 import pytest
+from sqlalchemy import make_url
 
 import sysadmin.ops_claims as ops_claims
 import sysadmin.snag_claims as snag_claims
@@ -4326,7 +4327,7 @@ def create_engine_and_session(dsn):
         dsn = snag_claims.libpq_dsn(get_config().database.sync_url)
         assert dsn.startswith("postgresql://")
         assert "+psycopg2" not in dsn
-        assert "estate" not in dsn.rsplit("/", 1)[-1]
+        assert make_url(dsn).database == "projects"
 
     def test_the_probe_cannot_drive_systemd(self):
         """The runner it hands ``UserSystemd`` raises rather than running."""

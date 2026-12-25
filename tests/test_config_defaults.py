@@ -8,6 +8,7 @@ question: the reminder ceiling ``SNAG-ESTATE-009`` now rests on, and the
 two ``reminder_hours`` leaves whose agreement was held by a comment.
 """
 
+import re
 import tokenize
 import typing
 from pathlib import Path
@@ -15,10 +16,12 @@ from pathlib import Path
 import pytest
 import yaml
 from pydantic import BaseModel
+from sqlalchemy import make_url
 
 from sysadmin.core.config import (
     AgentsConfig,
     AppConfig,
+    DatabaseConfig,
     FileOrganiserConfig,
     SchedulesConfig,
     ServiceConfig,
@@ -49,6 +52,35 @@ class TestSharedDefaults:
 
     def test_default_api_url_formats_overrides(self):
         assert default_api_url("192.168.1.10", 9000) == "http://192.168.1.10:9000"
+
+
+class TestTheDatabaseIsReachedByItsSocket:
+    """The owner's ruling of 2026-12-25 (estate message ``54bc8ed6``).
+
+    Once ``pg_hba.conf`` stops trusting TCP on localhost, a URL left on it
+    is refused. The service would say so; a live test would only skip.
+    """
+
+    @pytest.mark.parametrize("source", ["model", "shipped file"])
+    def test_both_urls_name_the_socket_and_no_host(self, source):
+        database = (
+            DatabaseConfig()
+            if source == "model"
+            else parse_config(REPO_ROOT / "config.yaml").database
+        )
+        for url in (make_url(database.url), make_url(database.sync_url)):
+            assert url.host is None and url.port is None, url
+            assert url.query["host"] == "/run/postgresql", url
+
+    def test_no_file_writes_the_tcp_url_itself(self):
+        tcp = re.compile(r"gaddi@(localhost|127\.0\.0\.1|\[::1\])")
+        paths = [
+            path
+            for folder in ("sysadmin", "sysadmin_tray", "alembic", "tests")
+            for path in (REPO_ROOT / folder).rglob("*.py")
+        ]
+        assert Path(__file__).resolve() in [path.resolve() for path in paths]
+        assert not [str(path) for path in paths if tcp.search(path.read_text(encoding="utf-8"))]
 
 
 class TestLiftedMagicNumbers:

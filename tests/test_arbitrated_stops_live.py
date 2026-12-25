@@ -328,7 +328,7 @@ def _db_available() -> bool:
 
     try:
         engine = create_engine(
-            "postgresql+psycopg2://gaddi@localhost:5432/projects",
+            "postgresql+psycopg2://gaddi@/projects?host=/run/postgresql",
             connect_args={"connect_timeout": 2},
         )
         try:
@@ -344,7 +344,7 @@ def _arbitrated_rows() -> list:
     """Annotated ``% unreachable`` rows off the live table, newest first."""
     from sqlalchemy import create_engine, text
 
-    engine = create_engine("postgresql+psycopg2://gaddi@localhost:5432/projects")
+    engine = create_engine("postgresql+psycopg2://gaddi@/projects?host=/run/postgresql")
     try:
         with engine.connect() as conn:
             return list(conn.execute(text(ARBITRATED_ROWS_SQL)).fetchall())

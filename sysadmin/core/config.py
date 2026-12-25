@@ -41,8 +41,8 @@ class ServiceConfig(BaseModel):
 
 
 class DatabaseConfig(BaseModel):
-    url: str = "postgresql+asyncpg://gaddi@localhost:5432/projects"
-    sync_url: str = "postgresql+psycopg2://gaddi@localhost:5432/projects"
+    url: str = "postgresql+asyncpg://gaddi@/projects?host=/run/postgresql"
+    sync_url: str = "postgresql+psycopg2://gaddi@/projects?host=/run/postgresql"
     schema_: str = Field(default="sysadmin", alias="schema")
 
     model_config = {"populate_by_name": True}
