@@ -843,6 +843,35 @@ class TestTimerFailed:
         report = run([score("tmr", grade="reliable")], timers=[s])
         assert "timer_failed" not in offered_kinds(report)
 
+    def _reset_run(self, *resets) -> list:
+        """The rows for a timer reading ``success``, one check per sentence."""
+        s = TimerSeries(
+            service="tmr", unit="tmr.timer",
+            points=[
+                TimerPoint(
+                    checked_at=NOW - timedelta(minutes=5 * (len(resets) - i)),
+                    last_run="t", last_result="success",
+                    triggered_unit="tmr.service", failed_run_reset=reset,
+                )
+                for i, reset in enumerate(resets)
+            ],
+        )
+        rows = run([score("tmr", grade="reliable")], timers=[s]).recommendations
+        return [r for r in rows if r.kind == "timer_failed"]
+
+    def test_a_failed_run_whose_state_was_reset_is_reported(self):
+        """``SNAG-SVC-009`` — ``Result`` says success and the run failed."""
+        [row] = self._reset_run("tmr.service exited 1 on its last run")
+        assert "tmr.service exited 1" in row.detail
+        assert "journalctl --user -u tmr.service" in row.action
+        # The other form's wording would print a success as the failure.
+        assert "'success'" not in row.title
+        assert "Result=success for" not in row.detail
+
+    def test_a_good_run_after_a_reset_one_is_silent(self):
+        """Read off the latest check, so the next good run retires the row."""
+        assert self._reset_run("tmr.service exited 1 on its last run", None) == []
+
     def test_it_survives_low_confidence(self):
         """``Result`` is a recorded outcome, not a rate."""
         s = daily_series(fires=5, since_last_fire_h=2.0, result="exit-code")
