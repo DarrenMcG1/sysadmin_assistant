@@ -65,6 +65,7 @@ def _roster() -> list[str] | None:
     return profiles if isinstance(profiles, list) else None
 
 
+@pytest.mark.box
 @pytest.mark.premise
 def test_the_arbiter_answers_and_publishes_a_roster():
     """Everything below reads the estate's profile roster.
@@ -81,6 +82,7 @@ def test_the_arbiter_answers_and_publishes_a_roster():
     assert roster, "the arbiter published an empty roster — no profile can be granted"
 
 
+@pytest.mark.box
 class TestTheProfileIsStillRegistered:
     """The half nothing else on this box would notice.
 

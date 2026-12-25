@@ -98,6 +98,7 @@ def _monitored(entries: list[dict]) -> list[dict]:
     return [e for e in entries if e.get("monitor", True)]
 
 
+@pytest.mark.box
 @pytest.mark.skipif(
     not _searx_units(),
     reason="no searxng unit installed — estate-manager has not deployed it yet",
@@ -117,6 +118,7 @@ def test_searxng_is_declared_in_services_yaml():
     )
 
 
+@pytest.mark.box
 @pytest.mark.skipif(
     not _searx_units(),
     reason="no searxng unit installed — estate-manager has not deployed it yet",
@@ -168,6 +170,7 @@ def test_searxng_is_polled_over_http_not_merely_active():
     )
 
 
+@pytest.mark.box
 @pytest.mark.skipif(
     not _searx_units(),
     reason="no searxng unit installed — estate-manager has not deployed it yet",
@@ -191,6 +194,7 @@ def test_an_unmonitored_searx_unit_says_why():
         )
 
 
+@pytest.mark.box
 @pytest.mark.skipif(
     not _searx_units(),
     reason="no searxng unit installed — estate-manager has not deployed it yet",

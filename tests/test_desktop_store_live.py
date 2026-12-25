@@ -437,6 +437,7 @@ def reading():
     return asyncio.run(_drive())
 
 
+@pytest.mark.box
 class TestTheUnderstudyAgainstTheRealDatabase:
     @pytest.mark.premise
     def test_the_premises_hold_or_nothing_below_means_anything(self, reading):

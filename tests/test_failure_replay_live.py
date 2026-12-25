@@ -337,6 +337,7 @@ class TestTheGuardIsTheOneOnDisk:
         assert GUARD.is_file()
         assert GUARD.stat().st_mode & 0o111
 
+    @pytest.mark.box
     def test_the_live_bus_is_admitted(self):
         """The discriminating witness for the negatives above.
 

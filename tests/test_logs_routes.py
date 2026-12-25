@@ -242,6 +242,7 @@ def _live_source_reading() -> tuple[set[str], set[str]]:
     return declared, stored
 
 
+@pytest.mark.box
 @pytest.mark.skipif(
     not _db_available(),
     reason="local postgres (projects DB) not reachable — this claim needs the real rows",

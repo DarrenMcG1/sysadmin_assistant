@@ -48,6 +48,12 @@
 # `UV_OFFLINE` resolves from the cache alone, so the half depends on
 # coverage having been fetched once, not on the hour.
 #
+# **A skip is checked again outside the blind** (SNAG-TEST-023). A test
+# that skips when the box is absent does not fail in here, and without the
+# mark the `box` half does not run it either. tests/blind_skips.py records
+# each skip and its reason, then runs those tests alone where the box can
+# be seen; one that does not skip there for the same reason fails the half.
+#
 # Arguments are passed to pytest after `-m "not box"`.
 set -euo pipefail
 
@@ -55,7 +61,10 @@ cd "$(dirname "$0")/.."
 
 export UV_OFFLINE=1
 
-exec unshare -rnm sh -c '
+ledger_dir=$(mktemp -d)
+trap 'rm -rf "$ledger_dir"' EXIT
+
+unshare -rnm sh -c '
     uid=$1 gid=$2 home=$3
     shift 3
     ip link set lo up || exit
@@ -66,4 +75,7 @@ exec unshare -rnm sh -c '
         mount -t tmpfs -o mode=0700 none "$dir" || exit
     done
     exec unshare -U --map-user="$uid" --map-group="$gid" "$@"
-' sh "$(id -u)" "$(id -g)" "$HOME" .venv/bin/python -m pytest -q -m "not box" "$@"
+' sh "$(id -u)" "$(id -g)" "$HOME" .venv/bin/python -m pytest -q -m "not box" \
+    -p tests.blind_skips --skip-ledger="$ledger_dir/skips.json" "$@"
+
+.venv/bin/python -m tests.blind_skips "$ledger_dir/skips.json"

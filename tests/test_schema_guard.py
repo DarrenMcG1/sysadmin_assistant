@@ -402,6 +402,7 @@ class TestMain:
         assert "behind" in captured.err
 
 
+@pytest.mark.box
 @pytest.mark.skipif(
     not _db_available(),
     reason="local postgres (projects DB) not reachable — the two readers "

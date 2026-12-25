@@ -122,6 +122,7 @@ class TestTheRepositoryShipsOneLauncher:
         ]
 
 
+@pytest.mark.box
 @pytest.mark.skipif(
     not _installed_sysadmin_units(USER_UNIT_DIR),
     reason="no sysadmin user unit is installed here (CI)",
@@ -144,6 +145,7 @@ class TestTheBoxRunsWhatGitHolds:
         assert entries == [], f"the tray would start twice at login: {entries}"
 
 
+@pytest.mark.box
 @pytest.mark.skipif(
     not _installed_sysadmin_units(SYSTEM_UNIT_DIR),
     reason="no sysadmin system unit is installed here (CI)",

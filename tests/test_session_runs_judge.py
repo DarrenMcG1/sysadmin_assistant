@@ -252,6 +252,7 @@ class TestTheTitle:
 # ── The live half ────────────────────────────────────────────────────
 
 
+@pytest.mark.box
 @pytest.mark.skipif(
     not _estate_available(), reason=f"estate-manager ({ESTATE_URL}) unreachable"
 )

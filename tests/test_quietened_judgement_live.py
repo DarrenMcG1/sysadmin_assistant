@@ -222,6 +222,7 @@ def reading():
     return _drive()
 
 
+@pytest.mark.box
 class TestTheQuieteningAgainstTheRealDatabase:
     @pytest.mark.premise
     def test_the_premises_hold_or_nothing_below_means_anything(self, reading):

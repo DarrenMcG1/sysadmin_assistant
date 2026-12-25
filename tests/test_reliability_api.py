@@ -401,6 +401,7 @@ def blip_reading() -> dict:
     return asyncio.run(_blip_drive())
 
 
+@pytest.mark.box
 class TestTheBlipLogReadAgainstTheRealQuery:
     def test_only_fault_lines_near_a_blip_are_read(self, blip_reading):
         log = blip_reading["logs"]["snagprobe-blip"]

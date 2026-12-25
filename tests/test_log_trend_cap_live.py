@@ -129,6 +129,7 @@ def reading() -> dict:
     return asyncio.run(_drive())
 
 
+@pytest.mark.box
 class TestTheOldestGroupOfEachShapeSurvivesTheCap:
     @pytest.mark.premise
     def test_the_cap_binds_and_the_probe_is_six_groups_of_one_shape(self, reading):
@@ -171,6 +172,7 @@ class TestTheOldestGroupOfEachShapeSurvivesTheCap:
         assert served == present
 
 
+@pytest.mark.box
 class TestTheQueryOrderIsTheStatedOne:
     def test_the_uncapped_rows_arrive_in_the_documented_order(self, reading):
         """Every key, including the byte-order tie-break, in one comparison."""

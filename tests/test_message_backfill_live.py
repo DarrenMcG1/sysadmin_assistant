@@ -319,6 +319,7 @@ class TestTheShapeIsDecidedAtReadTime:
         )
 
 
+@pytest.mark.box
 @pytest.mark.premise
 class TestThePremises:
     """A constant observation is not evidence unless something could move it."""
@@ -356,6 +357,7 @@ class TestThePremises:
         assert not (set(reading["ids"].values()) & reading["baseline_frozen"])
 
 
+@pytest.mark.box
 class TestTheRepairAgainstRealRows:
     def test_the_frozen_row_is_rewritten_to_what_the_reader_would_have_stored(
         self, reading
@@ -439,6 +441,7 @@ class TestTheRepairAgainstRealRows:
         assert reading["second_blind"] is True
 
 
+@pytest.mark.box
 class TestTheDryRunReallyWritesNothing:
     """The worst failure this tool can have, driven rather than inferred.
 
@@ -486,6 +489,7 @@ class TestTheDryRunReallyWritesNothing:
         assert stored == ENVELOPE, "a dry run wrote to the table"
 
 
+@pytest.mark.box
 class TestNothingSurvivesTheRollback:
     def test_no_probe_row_reached_the_table(self, reading):
         async def check() -> int:

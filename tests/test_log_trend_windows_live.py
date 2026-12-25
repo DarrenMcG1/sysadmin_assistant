@@ -150,6 +150,7 @@ def probe(reading) -> SignatureTrend:
     return only
 
 
+@pytest.mark.box
 class TestTheCountsSplitAtTheWindow:
     @pytest.mark.premise
     def test_the_probe_was_read_and_nothing_was_cut(self, reading):
