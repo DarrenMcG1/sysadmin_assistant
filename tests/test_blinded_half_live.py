@@ -32,11 +32,21 @@ HOME = Path.home()
 SETTINGS = HOME / ".claude" / "settings.json"
 UNIT_DIRS = (HOME / ".config" / "systemd" / "user", Path("/etc/systemd/system"))
 DATABASE = ("127.0.0.1", 5432)
+SOCKET = "/run/postgresql/.s.PGSQL.5432"
 
 
 def _database_answers() -> bool:
     try:
         with socket.create_connection(DATABASE, timeout=2):
+            return True
+    except OSError:
+        return False
+
+
+def _socket_answers() -> bool:
+    try:
+        with socket.socket(socket.AF_UNIX) as client:
+            client.connect(SOCKET)
             return True
     except OSError:
         return False
@@ -76,6 +86,15 @@ def test_the_database_refuses():
     except OSError:
         return
     raise AssertionError("the database answered inside the blind")
+
+
+def test_the_database_socket_refuses():
+    try:
+        with socket.socket(socket.AF_UNIX) as client:
+            client.connect({SOCKET!r})
+    except OSError:
+        return
+    raise AssertionError("the database answered by its socket inside the blind")
 
 
 def test_the_claude_settings_are_absent():
@@ -125,6 +144,9 @@ class TestTheBoxIsVisibleOutsideTheBlind:
     def test_the_database_answers(self):
         assert _database_answers(), f"nothing listens on {DATABASE}"
 
+    def test_the_database_socket_answers(self):
+        assert _socket_answers(), f"nothing listens on {SOCKET}"
+
     def test_the_claude_settings_exist(self):
         assert SETTINGS.is_file(), SETTINGS
 
@@ -154,13 +176,13 @@ class TestTheBlindHidesEachOne:
         )
         output = result.stdout + result.stderr
         assert result.returncode == 0, output
-        # Seven passed and none deselected: a probe the script's `-m` had
+        # Eight passed and none deselected: a probe the script's `-m` had
         # filtered out would pass this vacuously.
         assert f"{PROBE_COUNT} passed" in output, output
         assert "deselected" not in output, output
 
     def test_the_probe_counts_every_absence(self):
-        assert PROBE_COUNT == 7
+        assert PROBE_COUNT == 8
 
 
 # One test per way a skip can differ outside the blind, and two that do

@@ -11,10 +11,11 @@
 # **The blind is a network namespace, not a patch.** `unshare -rn` gives
 # the run a network stack of its own with only `lo`, so every localhost
 # service (PostgreSQL on 5432, the estate on 8400, the broker) answers
-# "connection refused", as on the runner. Patching the connection in
-# Python would guard the patch's idea of every route to the database
-# (asyncpg, psycopg2, `psql`, estate-manager's own interpreter) rather
-# than the absence itself.
+# "connection refused", as on the runner. PostgreSQL's socket is a file,
+# which no network namespace hides, so its folder is among the mounts
+# below. Patching the connection in Python would guard the patch's idea of
+# every route to the database (asyncpg, psycopg2, `psql`, estate-manager's
+# own interpreter) rather than the absence itself.
 #
 # **Two namespaces, nested.** The outer one maps us to root, which is
 # what lets it raise `lo`; with `lo` down, `Errno 99` fails tests the
@@ -24,6 +25,7 @@
 # **The rest of the box is blinded by a mount namespace** (SNAG-TEST-020).
 # The `box` mark covers four things besides the database: the Claude
 # settings, the journal, `systemctl --user` and the installed unit files.
+# The database is here too, for the socket this repository connects by.
 # An empty tmpfs is laid over each directory that holds them, so a test
 # reading one without the mark meets an absence, as on the runner:
 #
@@ -34,8 +36,9 @@
 #                              which is all `systemctl --user` connects by
 #   /var/log/journal,          the persistent and volatile journal, system
 #   /run/log/journal           and user alike
+#   /run/postgresql            the database's socket
 #
-# Only those six go, so the venv, estate-lib and uv's cache stay where
+# Only those seven go, so the venv, estate-lib and uv's cache stay where
 # they are and the half costs no clone. The rest of `~/projects` is not
 # hidden: the `box` mark does not cover it. `unshare -m` makes the mounts
 # private, so nothing outside the run sees them, and they go when it
@@ -70,7 +73,7 @@ unshare -rnm sh -c '
     ip link set lo up || exit
     for dir in "$home/.claude" "$home/.config/systemd/user" \
                /etc/systemd/system "/run/user/$uid" \
-               /var/log/journal /run/log/journal; do
+               /var/log/journal /run/log/journal /run/postgresql; do
         [ -d "$dir" ] || continue
         mount -t tmpfs -o mode=0700 none "$dir" || exit
     done

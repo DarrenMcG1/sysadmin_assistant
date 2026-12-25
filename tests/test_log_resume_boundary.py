@@ -296,7 +296,7 @@ def _live_rows(statement: str) -> list[tuple]:
     from sqlalchemy import create_engine, text
 
     engine = create_engine(
-        "postgresql+psycopg2://gaddi@localhost:5432/projects",
+        "postgresql+psycopg2://gaddi@/projects?host=/run/postgresql",
         connect_args={"connect_timeout": 2},
     )
     try:

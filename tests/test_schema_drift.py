@@ -40,7 +40,7 @@ express.
 import pytest
 from sqlalchemy import create_engine, text
 
-SYNC_URL = "postgresql+psycopg2://gaddi@localhost:5432/projects"
+SYNC_URL = "postgresql+psycopg2://gaddi@/projects?host=/run/postgresql"
 
 
 def _db_available() -> bool:

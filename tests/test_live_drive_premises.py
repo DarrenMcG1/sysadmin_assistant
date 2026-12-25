@@ -550,7 +550,7 @@ class TestTheConnectionDetector:
     def test_a_written_out_dsn_is_seen(self, tmp_path):
         path = tmp_path / "test_probe.py"
         path.write_text(
-            'URL = "postgresql+psycopg2://gaddi@localhost:5432/projects"\n',
+            'URL = "postgresql+psycopg2://gaddi@/projects?host=/run/postgresql"\n',
             encoding="utf-8",
         )
         assert _opens_a_live_connection(path) is True
@@ -689,7 +689,7 @@ class TestTheConnectionDetector:
         path = tmp_path / "test_something_else.py"
         path.write_text(
             "def test_it(tmp_path):\n"
-            '    return create_engine("postgresql+psycopg2://gaddi@localhost:5432/projects")\n',
+            '    return create_engine("postgresql+psycopg2://gaddi@/projects?host=/run/postgresql")\n',
             encoding="utf-8",
         )
         assert _dodges_the_rule(path, frozenset()) is True
@@ -707,7 +707,7 @@ class TestTheConnectionDetector:
             "import pytest\n\n\n"
             "@pytest.mark.premise\n"
             "def test_the_box_is_as_assumed():\n"
-            '    engine = create_engine("postgresql+psycopg2://gaddi@localhost:5432/projects")\n'
+            '    engine = create_engine("postgresql+psycopg2://gaddi@/projects?host=/run/postgresql")\n'
             "    assert engine\n",
             encoding="utf-8",
         )

@@ -23,7 +23,7 @@ from sysadmin.monitor.services import composed_log_sources, stored_source_name
 
 from .conftest import set_services
 
-SYNC_URL = "postgresql+psycopg2://gaddi@localhost:5432/projects"
+SYNC_URL = "postgresql+psycopg2://gaddi@/projects?host=/run/postgresql"
 
 #: A service whose journal is declared beside it, with a **name distinct
 #: from its unit** — the shape that makes the identity choice testable.

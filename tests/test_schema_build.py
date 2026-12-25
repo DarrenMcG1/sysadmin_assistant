@@ -41,13 +41,13 @@ from dataclasses import dataclass
 
 import pytest
 from alembic.config import Config
-from sqlalchemy import MetaData, create_engine, text
+from sqlalchemy import MetaData, create_engine, make_url, text
 
 from alembic import command
 from sysadmin.core.config import get_config
 from sysadmin.core.schema_guard import ALEMBIC_DIR, SchemaStatus, packaged_head
 
-ADMIN_URL = "postgresql+psycopg2://gaddi@localhost:5432/projects"
+ADMIN_URL = "postgresql+psycopg2://gaddi@/projects?host=/run/postgresql"
 
 
 def _db_available() -> bool:
@@ -109,7 +109,8 @@ def build() -> Iterator[Build]:
     from sysadmin.core import schema_guard
 
     name = f"sysadmin_build_{uuid.uuid4().hex[:12]}"
-    url = ADMIN_URL.rsplit("/", 1)[0] + f"/{name}"
+    # Not a string edit: the URL's last "/" is in the socket's path.
+    url = make_url(ADMIN_URL).set(database=name).render_as_string(hide_password=False)
     admin = create_engine(ADMIN_URL, isolation_level="AUTOCOMMIT")
 
     with admin.connect() as conn:

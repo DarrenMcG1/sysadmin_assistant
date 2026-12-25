@@ -140,8 +140,8 @@ uv would otherwise take its newest.
 each `verbose`. **pytest runs in two halves since 2026-10-24**
 (`SNAG-TEST-019`): `-m box` against the box, and `-m "not box"` through
 `scripts/pytest-without-the-box.sh`, which gives it a network namespace
-of its own so the database refuses the connection, as on GitHub's
-runner. A test that reads the database without the `box` mark then
+of its own and hides the database's socket, so the database cannot be
+reached, as on GitHub's runner. A test that reads the database without the `box` mark then
 fails at push rather than in CI, and one that skips there instead is
 refused too, unless it skips the same way outside the namespace
 (`tests/blind_skips.py`, `SNAG-TEST-023`). **The box half is skipped when every
@@ -196,12 +196,11 @@ Run `./scripts/claude-postflight.sh` to verify docs are updated.
 
 | Setting | Value |
 |---------|-------|
-| Host | `localhost` |
-| Port | `5432` |
+| Socket | `/run/postgresql`, never TCP on `localhost` (owner's ruling 2026-12-25; no password is stored) |
 | Database | `projects` |
 | User | `gaddi` |
 | Schema | `sysadmin` |
-| Connection | `postgresql://gaddi@localhost:5432/projects` |
+| Connection | `postgresql://gaddi@/projects?host=/run/postgresql` |
 
 **Backend Port:** `8500`
 

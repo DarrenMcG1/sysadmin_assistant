@@ -95,7 +95,7 @@ def _db_available() -> bool:
 
     try:
         engine = create_engine(
-            "postgresql+psycopg2://gaddi@localhost:5432/projects",
+            "postgresql+psycopg2://gaddi@/projects?host=/run/postgresql",
             connect_args={"connect_timeout": 2},
         )
         try:
