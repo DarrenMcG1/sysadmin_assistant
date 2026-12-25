@@ -529,6 +529,7 @@ def test_sysadmin_agent_prunes_removed_and_keeps_survivors():
     agent = SysAdminAgent()
     agent._degraded_counts = {"stays": 2, "goes": 2}
     agent._failure_counts = {"stays": 1, "goes": 1}
+    agent._unread_counts = {"stays": 1, "goes": 1}
     agent._last_status = {"stays": "degraded", "goes": "ok"}
     # Staged by a run still in flight when the reload landed.
     agent._staged_status = {"goes": "critical"}
@@ -539,6 +540,7 @@ def test_sysadmin_agent_prunes_removed_and_keeps_survivors():
     assert dropped == ["goes"]
     assert agent._degraded_counts == {"stays": 2}
     assert agent._failure_counts == {"stays": 1}
+    assert agent._unread_counts == {"stays": 1}
     assert agent._last_status == {"stays": "degraded"}
     assert agent._staged_status == {}
 

@@ -200,6 +200,40 @@ def service_alert_title(service_name: str, kind: str) -> str:
 #: it, and two statements of it could disagree.
 DEGRADED_STREAK = 3
 
+#: Consecutive checks a job's state goes unread before the monitor says so
+#: about itself.  The owner's figure (2026-12-25, estate message
+#: ``b947bcd9``), so its own constant: :data:`DEGRADED_STREAK` moving
+#: must not move it.
+UNREAD_STREAK = 3
+
+#: The one title for that, whatever the number of jobs.  One dead bus hides
+#: every user timer at once, and one row per job would be a dozen toasts for
+#: one fault.  It names no service, and ends in no service alert kind, so a
+#: job's own rows and this one never close each other.
+UNREAD_TITLE = "Monitor cannot read job state"
+
+#: Jobs named in the message before "and N more"; ``details`` names all.
+UNREAD_NAMED = 5
+
+
+def unread_message(unread: dict[str, str]) -> str:
+    """What the monitor could not see, from job name to why.
+
+    It claims only the last check, because a row already open is rewritten
+    from whatever that check could not read.
+    """
+    names = sorted(unread)
+    shown = ", ".join(names[:UNREAD_NAMED])
+    if len(names) > UNREAD_NAMED:
+        shown += f" and {len(names) - UNREAD_NAMED} more"
+    why = truncate_at_word(" ".join(unread[names[0]].split()), REASON_CHARS)
+    return (
+        f"The monitor could not read the state of {shown} at its last check, "
+        f"so a failure there would go unseen. This is the monitor's fault, "
+        f"not a report that they are down. {names[0]}: {why}"
+    )
+
+
 #: Ceiling on a check's ``reason`` as quoted into a ``degraded`` message.
 #: **Derived, not picked**: it clears the longest reason whose wording
 #: this module fixes — the GPU-context one, 165 characters for the
@@ -306,6 +340,9 @@ RESOLVABLE_TITLE_PATTERNS = tuple(
     "High VRAM usage on %",
     "Critical disk usage on %",
     "High disk usage on %",
+    # _check_unread — judged on every run that leaves a job unread while
+    # the row is open, so the first run that reads them all closes it.
+    UNREAD_TITLE,
 )
 
 #: The stall-ladder outcome of a run that did nothing about stalls —
@@ -464,6 +501,9 @@ class SysAdminAgent(BaseAgent):
     def __init__(self) -> None:
         self._degraded_counts: dict[str, int] = {}
         self._failure_counts: dict[str, int] = {}
+        # Consecutive checks that could not read a job's state, for the
+        # monitor's own warning. Rebuilt from each run's unread jobs.
+        self._unread_counts: dict[str, int] = {}
         # Services auto-restarted in this outage: one restart per outage,
         # cleared on the next healthy poll. Without it the reset below
         # restarts a broken unit every `auto_restart_after_checks` polls for
@@ -574,11 +614,12 @@ class SysAdminAgent(BaseAgent):
         known = {s.name for s in get_services().services}
         dropped = sorted(
             (set(self._degraded_counts) | set(self._failure_counts)
-             | set(self._last_status)) - known
+             | set(self._unread_counts) | set(self._last_status)) - known
         )
         for name in dropped:
             self._degraded_counts.pop(name, None)
             self._failure_counts.pop(name, None)
+            self._unread_counts.pop(name, None)
             self._restarted.discard(name)
             self._last_status.pop(name, None)
             # A reload can land mid-run; a staged name would otherwise
@@ -865,6 +906,8 @@ class SysAdminAgent(BaseAgent):
         # open alerts are protected from the resolve below — see
         # _resolve_recovered.
         unhealthy: set[str] = set()
+        # Jobs whose state this run could not read, with why.
+        unread: dict[str, str] = {}
         # Services whose own savepoint rolled back. Named rather than
         # counted in agent_runs.details: which service could not be
         # written decides whether it matters, the lesson
@@ -903,6 +946,12 @@ class SysAdminAgent(BaseAgent):
                 )
                 if status not in ("ok", SKIPPED):
                     unhealthy.add(svc.name)
+                if status == "error":
+                    unread[svc.name] = str(
+                        details.get("triggered_error")
+                        or details.get("error")
+                        or "no reason recorded"
+                    )
 
                 # SNAG-AGENT-011. Ask the estate whether this outage was
                 # its doing — at most once per run, and only once
@@ -981,6 +1030,9 @@ class SysAdminAgent(BaseAgent):
                         {"service": svc.name, "status": status},
                     )
 
+        # Jobs the monitor could not see, said once about the monitor.
+        alerts_raised += await self._check_unread(session, unread)
+
         # --- Resource snapshot ---
         snapshot = await self._take_resource_snapshot(config)
 
@@ -1026,6 +1078,8 @@ class SysAdminAgent(BaseAgent):
                 # blob reads as "the isolation did not run", which is
                 # the confusion this whole area exists to remove.
                 "write_failures": write_failures,
+                # Jobs whose state could not be read, warned about or not.
+                "unread": sorted(unread),
                 # Recorded so a run that escalated an existing stall is
                 # distinguishable from one that found a new one — the two
                 # sum into `alerts_raised` and mean different things.
@@ -1839,6 +1893,7 @@ class SysAdminAgent(BaseAgent):
             # queried), so nothing is known about the service.  Raise no
             # alert against it and leave the streak counters untouched —
             # an unmeasurable check is neither a success nor a failure.
+            # `_check_unread` says it about the monitor instead.
             return 0
 
         if status == "ok":
@@ -2049,6 +2104,42 @@ class SysAdminAgent(BaseAgent):
             )
 
         return 0
+
+    async def _check_unread(self, session, unread: dict[str, str]) -> int:
+        """Warn once, about the monitor, when it stays blind to a job.
+
+        The owner's ruling of 2026-12-25 (estate message ``b947bcd9``).
+        A check that cannot be made raises nothing against its job, rightly,
+        so without this a job could fail unseen for as long as systemd would
+        not answer.
+
+        The streak decides only when the row **opens**.  While it is open,
+        any unread job keeps it open: the counts are in memory, and after a
+        daemon restart they would otherwise close a warning that is still
+        true and raise it again two checks later.  The sweep in
+        :meth:`_resolve_recovered` closes it on the first run that reads
+        every job.
+
+        Returns:
+            Rows written: 1 when the warning opens, else 0.
+        """
+        self._unread_counts = {
+            name: self._unread_counts.get(name, 0) + 1 for name in unread
+        }
+        if not unread:
+            return 0
+        if (
+            UNREAD_TITLE not in self._open_titles
+            and max(self._unread_counts.values()) < UNREAD_STREAK
+        ):
+            return 0
+        return await self._raise_judged(
+            session,
+            severity="warning",
+            title=UNREAD_TITLE,
+            message=unread_message(unread),
+            details={"unread": dict(sorted(unread.items()))},
+        )
 
     # --- Alert recovery ---
 
