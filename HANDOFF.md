@@ -1,8 +1,8 @@
-# Handoff — 2026-12-25 (Session 556)
+# Handoff — 2026-12-25 (Session 557)
 
 ## Next action
 
-Fix `SNAG-TEST-024`: when a job's newest run crashed before it set up logging, the JSON test blames its `format: json` line. *(For: session)*
+Fix `SNAG-CFG-009`: re-linking `settings.json` between two estate audits raises a false warning, because a live read is set against the older audit. *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,27 @@ Fix `SNAG-TEST-024`: when a job's newest run crashed before it set up logging, t
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 557: the JSON test names a failed run
+
+Opened on the Next action, `SNAG-TEST-024`, now closed.
+
+- **`34de35f`**: when a scheduled job's log is not JSON, the test asks
+  systemd how the newest run ended. A failed run is named, with its
+  `Result` and exit status; only a run that did not fail blames the
+  `format: json` line. Tests only, so the daemon does not restart.
+- **Fork**: it stays red on a failed run. Rejected: a skip, because the
+  run says nothing about the declaration and a skip goes unread.
+- **Fork**: the monitor's own reading of a run, so one whose failed state
+  was reset still counts as failed. Rejected: `Result` alone, which the
+  2026-12-07 boot showed can read `success` after a failure.
+- **Limits**: a unit systemd cannot be asked about still blames the
+  declaration. A run that failed after its logging was set up and ended
+  in plain text gets the failed-run wording too.
+- **Next action**: picked by the session as the smallest open snag that
+  puts a false warning in front of the owner; nothing in the roadmap
+  files waits on the owner and can start now.
+- Session 540's two entries left this file; git keeps them.
 
 ## Session 556: the monitor says when it cannot see
 
@@ -446,41 +467,3 @@ with the tree. Docs only; the Next action above is unchanged.
 - Left, decided: about 50 snags marked CLOSED still sit under Open
   Issues in `snag_list.md`. Moving them is a large diff that the snag
   guards read, so it is a sitting of its own, not this run's.
-
-## Session 540, continued: the Flutter skip and the zero item, live
-
-- The owner merged #88 as `0df2dec` at 17:45:38 UTC. `live-update`,
-  started by hand, restarted the daemon onto it; the schema check read
-  `match`.
-- The daemon's scan at 17:49:51 stored the new figures, and
-  `GET /api/files/actions` read "Deduplicate 1595 groups", fifth in the
-  list. The row is ticked; `SNAG-FILES-010` and `SNAG-FILES-012` are
-  closed, the second on its test, since the box's clean still reaches
-  something.
-- No eligible item is left from the picks after the freeze, and the
-  first dated reading is under Scheduled action, so the Next action is
-  `none`. Nothing in `tasks.md`, `snag_list.md` or
-  `ideas.md` waits on the owner and can start now.
-
-## Session 540: the Flutter skip and the zero item, built
-
-The handoff's Next action, Session 539's row in `tasks.md`.
-
-- Measured first: an uncapped dry run planned 9,980 copies, 350.0 MB,
-  7,825 of them (103.5 MB) under `~/fvm`, every keeper there too. The
-  only `.git`-named directory in the plan was `~/fvm/cache.git`.
-- Fork: `fvm` joins `DUPLICATE_SKIP_DIR_NAMES`. Rejected: a rule for
-  any `*.git` directory, which would guard nothing on this box.
-- Fork: no duplicates item when the clean reaches nothing. Rejected: an
-  item with no clean in its action.
-- Built on `session-540-fvm-and-zero`: `92921dc` (the skip) and
-  `fae1c21` (the zero item). Dry run after: 2,155 copies, 246.6 MB,
-  none under `~/fvm`; the scan read 1,595 groups, equal to it. Four
-  tests fail against the old code.
-- `sysadmin/files/**` is an enforced path, so the pull request waits
-  on the owner's merge. After it, the item reads "Deduplicate 1595
-  groups" once the daemon's next scan runs (every 24 hours).
-- No reader outside this repository reads `/api/files/actions`
-  (re-swept), so no filing.
-- Estate messages `8223d8b2` and `91fc535c` still open, for
-  information, not logged.
