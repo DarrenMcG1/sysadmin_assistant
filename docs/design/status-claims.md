@@ -79,8 +79,9 @@ Six rules, three of them the opposite of the obvious implementation:
    only at a merge. Sweeping the work folder made every branch edit a
    restart owed that the restart could not serve. A unit naming no
    folder is `unknown`, and a newer work-folder module is named on the
-   `match` as waiting on the merge (`SNAG-SYSD-013` is that line's
-   limit). **The schema check asks the same folder** (Session 502,
+   `match` as waiting on the merge, only when its bytes differ from the
+   live folder's copy: a branch switch rewrites mtimes and changes no
+   file (`SNAG-SYSD-013`). **The schema check asks the same folder** (Session 502,
    2026-12-10): it runs that folder's own `scripts/check-migrations.sh`,
    through its own virtualenv, and reads the verdict off the exit
    status. It read the work folder's head until then, so a branch's

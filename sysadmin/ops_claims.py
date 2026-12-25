@@ -2321,9 +2321,9 @@ def check_deploy(unit: UnitState) -> Claim:
     the restart would have served none of them.  A unit that names no
     folder is ``unknown`` rather than a fall back to the work folder,
     because the fall back is that defect again.  When the two folders
-    differ, a work-folder edit newer than the start is still named in
-    ``detail``, saying what it waits on, for the same reason as the
-    unserved module above.
+    differ, a work-folder edit newer than the start, whose bytes the live
+    folder does not hold, is still named in ``detail``, saying what it
+    waits on, for the same reason as the unserved module above.
     """
     label = "Daemon serves the code on disk"
     if not unit.loaded or unit.entered_at is None:
@@ -2383,6 +2383,18 @@ def check_deploy(unit: UnitState) -> Claim:
     )
 
 
+def _same_bytes(path: Path, other: Path) -> bool:
+    """Whether two files hold the same bytes; one that cannot be read does not.
+
+    A module only a branch has is absent from the live folder, so a
+    missing copy must read as different or the new file goes unnamed.
+    """
+    try:
+        return path.read_bytes() == other.read_bytes()
+    except OSError:
+        return False
+
+
 def _work_folder_detail(
     folder: Path, entered_at: float, work_root: Path | None = None
 ) -> tuple[str, ...]:
@@ -2390,16 +2402,25 @@ def _work_folder_detail(
 
     Empty when the daemon runs this checkout, since the sweep has
     already judged it, and when nothing in the work folder's import
-    graph is newer than the start.  Otherwise the newest such module,
-    and what it waits on: the merge, then ``live-update`` moving the
-    live folder.  A walk that fails here says nothing rather than
-    turning the claim unknown, because it is not the population the
-    verdict is drawn from.
+    graph is both newer than the start and different from the live
+    folder's copy.  Otherwise the newest such module, and what it waits
+    on: the merge, then ``live-update`` moving the live folder.  A walk
+    that fails here says nothing rather than turning the claim unknown,
+    because it is not the population the verdict is drawn from.
+
+    The bytes are compared because a branch switch, a rebase or a stash
+    pop rewrites mtimes without changing a file, and a module the live
+    folder already holds waits on nothing (``SNAG-SYSD-013``).  The
+    filter runs before the newest is taken, or a merged file written
+    last would hide a real edit written before it.
     """
     work_root = work_root or REPO_ROOT
     if folder.resolve() == work_root.resolve():
         return ()
-    newest = sweep_sources(work_root / PACKAGE).served
+    served, _ = daemon_modules(work_root / PACKAGE)
+    newest = newest_source(
+        path for path in served if not _same_bytes(path, folder / path.relative_to(work_root))
+    )
     if newest is None or newest[1] <= entered_at:
         return ()
     path, stamp = newest
