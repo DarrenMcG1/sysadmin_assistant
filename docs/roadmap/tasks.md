@@ -10,24 +10,21 @@
 
 ---
 
-## Estate message, 2026-12-25: PostgreSQL by the local socket
+## Estate message, 2026-12-25: the monitor says when it cannot see
 
-From estate-manager, `54bc8ed6-6add-4d11-be14-2e2a25cbfe1c`, answering
-our `c5b61541-b27f-42da-be7d-38a2b3c940d2`; logged by Session 553. The
-`trust` lines in `pg_hba.conf` were initdb's defaults, and the owner
-ruled on 2026-12-25 that they come out once every reader has moved.
-Nothing breaks until then.
+From estate-auditor, `b947bcd9-0233-405e-9a75-224d6849c96b`, line AE5 of
+its audit of jobs that can fail and still look fine; logged by Session
+555. The owner ruled "yes to all" on 2026-12-25. Not seen in the logs
+since 5 December, so no hurry.
 
-- [x] **Move every PostgreSQL connection from TCP on localhost to the
-      socket**, in the form `driver://gaddi@/projects?host=/run/postgresql`.
-      Seen: `url` and `sync_url` in `config.yaml`, their defaults in
-      `sysadmin/core/config.py`, twelve test files that write the URL
-      themselves, and `CLAUDE.md`'s table. Not yet checked: whether the
-      push's blinded half, which hides the box by its network, still
-      hides a database reached by a socket. Done when the daemon and the
-      suite connect by socket; then record the message done.
-      **Done 2026-12-25 by Session 554** (`cd0fcb5`, live 11:09:00). The
-      blinded half did not hide a socket; it covers its folder now.
+- [ ] **Send one warning when a job's state could not be read three
+      checks in a row**, about the monitor and not the job. Today
+      `_check_systemd`'s failed query reads `error`, and the alerting
+      returns before it raises or counts anything
+      (`sysadmin/monitor/agent.py`). The job's own state stays as it
+      was. Not asked: turning the "stopped firing" advice into a
+      warning; `SNAG-SVC-002` stands. When built, record the message
+      done.
 
 ## Estate messages, 2026-12-24: the public-face audit's two
 
@@ -106,9 +103,10 @@ asked as estate message `1900f73d-829e-43e5-bc88-bf541480e60b`.
 
 ## Session 523: three more count columns cut before counting (2026-12-13)
 
-- [ ] **`SNAG-FILES-005`**: `empty_dirs_count`, `similar_folders_count`
+- [x] **`SNAG-FILES-005`**: `empty_dirs_count`, `similar_folders_count`
       and `stale_files_count` store the length of a cut list. A second
       concern found while building `SNAG-FILES-004`; not picked.
+      **Done 2026-12-25 by Session 555** (`c65f64f`, live 13:20:17).
 
 ## Session 496: the daemon moved to the live folder (2026-12-07)
 

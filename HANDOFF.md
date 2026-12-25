@@ -1,8 +1,8 @@
-# Handoff — 2026-12-25 (Session 554)
+# Handoff — 2026-12-25 (Session 555)
 
 ## Next action
 
-Fix `SNAG-FILES-005`: the file scan stores three counts (empty folders, similar folders, stale files) taken after their lists are cut short. *(For: session)*
+Warn once, about the monitor and not the job, when it cannot read a job's state three checks in a row (estate message `b947bcd9`, its row in `tasks.md`). *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,30 @@ Fix `SNAG-FILES-005`: the file scan stores three counts (empty folders, similar 
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 555: three more counts taken before the cut
+
+Opened on the Next action, `SNAG-FILES-005`, now closed.
+
+- **`c65f64f`** stores the empty-folder, similar-folder and stale-file
+  counts from before their lists are cut. The tray's quick-wins figure
+  and the findings blob's `stale_files_count` had the same fault and
+  took the same fix.
+- **Fork**: a total beside each list, the `SNAG-FILES-004` shape.
+  Rejected: returning the lists whole and cutting them at storage, which
+  leaves a later reader of the scan to forget the cut.
+- **Merged as pull request #116 (`81445ef`), live at 13:20:17.** The first
+  scan after it, at 13:24:31 UTC, stored 3,539, 3,813 and 187,975, the
+  branch's figures exactly, against 200, 100 and 500.
+- **Expect one false jump**: the weekly disk review of 2026-12-28
+  compares against a row from before the fix, so it will read about
+  3,300 more empty folders and 3,700 more similar groups. The next
+  review's baseline is clean. Not suppressed, as for `SNAG-FILES-004`.
+- **Alfred was told first**, for information, because its digest passes
+  `empty_dirs` through: `f66e9938-82eb-4eff-869e-cdd6ba8c80e2`.
+- **Logged**: estate message `b947bcd9-0233-405e-9a75-224d6849c96b`, now
+  the Next action.
+- Session 538's two entries left this file; git keeps them.
 
 ## Session 554: PostgreSQL by its local socket
 
@@ -452,48 +476,3 @@ The handoff's Next action.
 - After this build no eligible item is left, so the next pick's Next
   action is the first dated reading that falls due, unless the owner
   names something.
-
-## Session 538, continued: the reachable duplicate count, live
-
-- The owner merged #85 as `b7b0cd7` at 23:08:02 UTC. `live-update`,
-  started by hand, moved the daemon onto it; the schema check read
-  `match`.
-- `POST /api/files/scan` answered 401 (it needs the token), so the
-  scan that settled the row was the daemon's own, at 23:12:03 after
-  the restart. Before it, the stored audit showed the old wording, the
-  fallback for an audit without the key, as built.
-- `GET /api/files/actions`: "Deduplicate 7941 groups", 9,980 copies
-  holding 350 MB, the scan's 24,353 groups in the detail; the item
-  ranks fourth. The row is ticked and `SNAG-FILES-011` is closed.
-- Still open: `SNAG-FILES-010` (the Flutter toolchain) and
-  `SNAG-FILES-012` (the item at zero).
-
-## Session 538: the reachable duplicate count, built
-
-The handoff's Next action, Session 537's row in `tasks.md`.
-
-- Measured first: an uncapped dry run of the clean reached 7,941
-  groups, 9,980 copies, 350.0 MB, in 4 s.
-- Fork: the scan counts the reachable part by the clean's own rule and
-  stores it beside its own figures (`duplicates_reachable`); the item
-  is titled by it. Rejected: a dry run at read time, which walks and
-  hashes the home folder on every read of the action list.
-- Built on `session-538-reachable-duplicates`: `1bb6df4` (the scan; the
-  clean's pruning rule moved to `agent.py`) and `a5907e5` (the item).
-  The live scan matched the dry run in all three figures; the title
-  test failed against the old code. Pull request #85, left open for the
-  owner's merge, because `sysadmin/files/**` is an enforced path.
-- The first push was refused on the pin of `projects_root`'s readers:
-  the scan is an eighth. `0da1644` moves the pin, and `9a6f9b3` says so
-  in `CLAUDE.md`.
-- Rendered after: the item falls from second to fourth, ranked by what
-  the clean reaches. Found and left: `SNAG-FILES-012` (the item at zero
-  reads "Deduplicate 0 groups"), and the weekly review prints 24,354
-  and 7,941 with no line between them (`docs/design/files.md`).
-- After the merge the stored audit predates the key, so the item keeps
-  its old wording until the next scan (every 24 hours) or a
-  `POST /api/files/scan`.
-- No reader outside this repository computes from `/api/files/actions`,
-  so no filing.
-- Estate messages `8223d8b2` and `91fc535c` still open, for
-  information, not logged.
