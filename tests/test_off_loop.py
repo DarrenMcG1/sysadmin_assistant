@@ -119,7 +119,7 @@ def test_the_reader_finds_the_session_on_a_route_that_takes_it():
     assert get_db_session in _dependency_calls("/api/units/status")
 
 
-# ── fetch_timer_series reads four keys, not the blob ─────────────────
+# ── fetch_timer_series reads five keys, not the blob ─────────────────
 
 
 @pytest.fixture
@@ -149,7 +149,9 @@ async def test_the_query_extracts_keys_rather_than_selecting_details(
             dialect=postgresql.dialect(), compile_kwargs={"literal_binds": True}
         )
     )
-    for key in ("last_run", "last_result", "triggered_unit", "is_active"):
+    for key in (
+        "last_run", "last_result", "triggered_unit", "is_active", "failed_run_reset",
+    ):
         assert f"service_health.details ->> '{key}'" in sql
     # The whole column, selected bare, is what put the decode in this process.
     assert "service_health.details," not in sql
@@ -162,9 +164,10 @@ async def test_extracted_values_become_timer_points(timer_service, mock_config, 
     _rows(
         mock_session,
         [
-            ("nightly-timer", t0, "Thu 2026-10-01 03:00 BST", "success", "nightly.service", "true"),
-            ("nightly-timer", t1, None, None, None, None),
-            ("retired-timer", t1, "x", "success", "x.service", "true"),
+            ("nightly-timer", t0, "Thu 2026-10-01 03:00 BST", "success", "nightly.service", "true",
+             "nightly.service exited 1"),
+            ("nightly-timer", t1, None, None, None, None, None),
+            ("retired-timer", t1, "x", "success", "x.service", "true", None),
         ],
     )
     [series] = await fetch_timer_series(mock_session, mock_config, now=NOW)
@@ -176,13 +179,15 @@ async def test_extracted_values_become_timer_points(timer_service, mock_config, 
     assert first.last_result == "success"
     assert first.triggered_unit == "nightly.service"
     assert first.is_active is True
+    assert first.failed_run_reset == "nightly.service exited 1"
+    assert second.failed_run_reset is None
     # Absent keys come back NULL: no run recorded, and armed by default.
     assert (second.last_run, second.last_result, second.triggered_unit) == (None, None, None)
     assert second.is_active is True
 
 
 async def test_only_a_json_false_reads_inactive(timer_service, mock_config, mock_session):
-    _rows(mock_session, [("nightly-timer", NOW, None, None, None, "false")])
+    _rows(mock_session, [("nightly-timer", NOW, None, None, None, "false", None)])
     [series] = await fetch_timer_series(mock_session, mock_config, now=NOW)
     assert series.points[0].is_active is False
 
@@ -210,7 +215,7 @@ async def test_the_read_streams_a_partition_at_a_time(
 
 async def test_every_partition_is_read(timer_service, mock_config, mock_session):
     rows = [
-        ("nightly-timer", NOW - timedelta(minutes=i), None, None, None, "true")
+        ("nightly-timer", NOW - timedelta(minutes=i), None, None, None, "true", None)
         for i in range(5, 0, -1)
     ]
     _rows(mock_session, rows)

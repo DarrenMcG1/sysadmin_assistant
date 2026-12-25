@@ -1711,9 +1711,16 @@ class SysAdminAgent(BaseAgent):
                     # `last_result` stays systemd's raw `Result`: the
                     # recommendation row prints it as "systemd records
                     # Result=…", which a rewritten value would make false.
+                    # The row reads `failed_run_reset` instead, a key of
+                    # its own because `reason` is shared: `paged` below
+                    # overwrites it (SNAG-SVC-009).
                     reset = _failed_run_reset(status_info)
                     if reset is not None:
-                        failed = {**status_info, "reason": reset}
+                        failed = {
+                            **status_info,
+                            "reason": reset,
+                            "failed_run_reset": reset,
+                        }
                 if failed is not None:
                     paged = await self._paged_by_its_run(svc)
                     if paged is not None:
