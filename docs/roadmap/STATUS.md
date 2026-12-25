@@ -8,11 +8,11 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-25 14:19:37**
+> **Deploy.** The daemon restarted at **2026-12-25 22:47:06**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`.
-> That start was a deploy, the live update to `f17249a` (pull request
-> #118), which warns when the monitor cannot read a job's state. The units have named the live folder since the owner
+> That start was a deploy, the live update to `2194cd1` (pull request
+> #121), which stops a re-linked settings file reading as a disagreement. The units have named the live folder since the owner
 > installed them on 2026-12-07 (question 23's ruling,
 > estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`), and the timer
 > moves it to `origin/main` every 15 minutes. A branch checked out in
