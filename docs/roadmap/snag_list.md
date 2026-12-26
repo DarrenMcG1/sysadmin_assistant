@@ -13,12 +13,6 @@
 _Open entries only. When one closes, declare it in its headline as before,
 then move the whole entry to the top of **Settled Issues** below._
 
-- [P4] SNAG-SVC-010: **a launcher that crashed can be quietened by an unstarted `failed` row its firing did not write** (2026-12-14, opened by Session 530 as the stated limit of the launcher's double-page fix)
-  - **Symptom**: none seen. `estate-manager-sessions-timer` reads `degraded`, not `critical`, when its triggered unit failed and a paging run row started and ended at one instant at or after the timer's last trigger (`runs_ended_unstarted_since` in `sysadmin/estate/client.py`).
-  - **Cause**: `estate-sessions next`, a set-time run's `ExecStopPost`, writes such rows through the same slot code as the launcher. One landing in the half hour after the trigger, while the launcher failed for a reason of its own, excuses the launcher's critical, and the one page left is item 4's, about a different fault.
-  - **Why it is left**: it needs two faults in one half hour, and bounding the window needs the launcher's `ExecMainExitTimestamp`, which `get_unit_status` in `sysadmin/monitor/systemd.py` does not read; that file is an enforced path, so its pull request waits on the owner.
-  - **Fix options**: read the launcher's exit instant and require the row to precede it; or ask estate-manager to mark rows the launcher itself ended.
-
 - [P4] SNAG-API-006: **the API token stops other users' processes and not the owner's own, because the tray runs as `gaddi` and must read it** (2026-10-20, opened by Session 391 as the stated limit of `SNAG-API-005`'s token half)
   - **Symptom**: `/run/credentials/sysadmin.service/api-token` is `0440 root:root` with an ACL granting `gaddi`. That ACL is what lets the tray send the token, and it lets any other `gaddi` process read it too, so such a process can fire all 13 mutating routes.
   - **Why it is left**: no design in which the tray holds the token closes it. A boundary against the owner's own processes would need the tray under a separate uid, and a same-uid process can already read the tray's memory or drive the desktop. The token does refuse every process under another uid: `postgres`, `mosquitto`, `libvirt-qemu`, `nobody` and the rest (13 uids own processes on this box, measured 2026-10-20).
@@ -470,6 +464,15 @@ readers skip a section for ("closed", "fixed" and the like,
 `CLOSED_HEADING_WORDS` in `sysadmin/snag_claims.py`) on purpose: both go
 on reading these entries, so a next action naming one is told it is
 closed, and an open entry moved here by mistake still counts as open._
+
+- [P4] SNAG-SVC-010: **a launcher that crashed can be quietened by an unstarted `failed` row its firing did not write** (2026-12-14, opened by Session 530 as the stated limit of the launcher's double-page fix; **CLOSED 2026-12-26 by Session 561**)
+  - **Symptom**: none seen. `estate-manager-sessions-timer` reads `degraded`, not `critical`, when its triggered unit failed and a paging run row started and ended at one instant at or after the timer's last trigger (`runs_ended_unstarted_since` in `sysadmin/estate/client.py`).
+  - **Cause**: `estate-sessions next`, a set-time run's `ExecStopPost`, writes such rows through the same slot code as the launcher. One landing in the half hour after the trigger, while the launcher failed for a reason of its own, excuses the launcher's critical, and the one page left is item 4's, about a different fault.
+  - **Why it is left**: it needs two faults in one half hour, and bounding the window needs the launcher's `ExecMainExitTimestamp`, which `get_unit_status` in `sysadmin/monitor/systemd.py` does not read; that file is an enforced path, so its pull request waits on the owner.
+  - **Fix options**: read the launcher's exit instant and require the row to precede it; or ask estate-manager to mark rows the launcher itself ended.
+  - **Status:** Closed 2026-12-26 by Session 561 in `3beb7ed` and `5d2a654`, by the first option. The row must fall between the timer's last trigger and the launcher's exit, and the exit's whole second counts because systemd's rendering drops the fraction. An exit that is empty or cannot be read keeps the critical. With the upper bound removed, the 2 tests on a late row fail.
+  - **Driven**: the real reads at the live launcher gave 10:30:00 to 10:30:08 UTC on 2026-12-26 and matched none of the 500 runs served. The case itself has never happened, so its witness is the tests.
+  - **Stated limit**: a row `estate-sessions next` writes during the launcher's own few seconds still excuses it, and so does one written between the trigger and the end of a launcher started by hand later in the half hour.
 
 - [P2] SNAG-TEST-027: **the weekly review tests queue for a real GPU lease between 00:00 and 05:55, so the full suite hangs while anything holds the card** (2026-12-24, opened by Session 545, found by its postflight and not worked; **CLOSED 2026-12-24 by Session 546**)
   - **Symptom**: the postflight's gate, started at 00:12 on 2026-12-24, stood still for 17 minutes in `tests/test_disk_review.py`, 804 tests passed, and exited red when interrupted. Repeated alone, the file hit a 60 s limit on all 11 runs. The arbiter's log names each: `disk_review requested sysadmin-review (wait 20427s, hold 600s)`, behind `venture-drain`'s nightly lease (granted 00:00:18, deadline 07:15:18).

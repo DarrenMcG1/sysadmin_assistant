@@ -26,6 +26,7 @@ from sysadmin.monitor.log_aggregator import CRITICAL_SIGNATURES
 from sysadmin.monitor.models.service_health import STATUS_READINGS, is_fault
 from sysadmin.monitor.services import ServiceEntry, check_plan
 from sysadmin.monitor.systemd import (
+    EXIT_INSTANT_PROP,
     START_INSTANT_PROP,
     START_INSTANT_TIMESTAMP_FLAG,
     SystemdQueryError,
@@ -581,6 +582,7 @@ class TestThePropertyAndTheFlagTravelTogether:
         args = run.await_args.args[0]
         assert START_INSTANT_TIMESTAMP_FLAG in args
         assert START_INSTANT_PROP in args[-1]
+        assert EXIT_INSTANT_PROP in args[-1]
 
     @pytest.mark.asyncio
     async def test_not_asking_adds_neither(self):
@@ -601,6 +603,7 @@ class TestThePropertyAndTheFlagTravelTogether:
         args = run.await_args.args[0]
         assert START_INSTANT_TIMESTAMP_FLAG not in args
         assert START_INSTANT_PROP not in args[-1]
+        assert EXIT_INSTANT_PROP not in args[-1]
 
     @pytest.mark.asyncio
     async def test_the_timer_properties_are_still_requested_either_way(self):

@@ -63,6 +63,7 @@ from sysadmin.monitor.services import (
     get_services,
 )
 from sysadmin.monitor.systemd import (
+    EXIT_INSTANT_PROP,
     START_INSTANT_PROP,
     SystemdQueryError,
     get_unit_status,
@@ -1597,13 +1598,13 @@ class SysAdminAgent(BaseAgent):
         Session 529, the launcher's double page.  Read only for an entry
         declaring ``failure_paged_by: session_runs`` and only once its
         triggered unit has failed, so it costs nothing on a healthy poll.
-        Two reads, the timer's last trigger as ``@<epoch>`` and the
-        estate's ended runs, then
+        Three reads, the timer's last trigger and its launcher's exit as
+        ``@<epoch>`` and the estate's ended runs, then
         :func:`~sysadmin.estate.client.runs_ended_unstarted_since`.
 
         **Every way of not knowing keeps the critical.**  An unreadable
-        timer, a trigger that does not parse, an unread 8400 or no
-        matching row each answer ``None``: a launcher that crashed before
+        timer or launcher, a trigger or exit that does not parse, an unread
+        8400 or no matching row each answer ``None``: a launcher that crashed before
         writing any row has the timer's critical as its only page, and
         two pages beat none.  The trigger is asked for again with
         ``start_instant`` rather than added to the first read, because
@@ -1623,7 +1624,21 @@ class SysAdminAgent(BaseAgent):
             )
             return None
         since = parse_start_instant(timer.get("LastTriggerUSec"))
-        if since is None:
+        launcher_unit = (timer.get("Unit") or "").strip()
+        if since is None or not launcher_unit:
+            return None
+        try:
+            launcher = await get_unit_status(
+                launcher_unit, user=svc.user, start_instant=True
+            )
+        except Exception as e:  # noqa: BLE001 - unread keeps the critical
+            logger.warning(
+                "paged_by_run_unread",
+                extra={"service": svc.name, "what": "launcher", "error": str(e)},
+            )
+            return None
+        until = parse_start_instant(launcher.get(EXIT_INSTANT_PROP))
+        if until is None:
             return None
         base_url = get_config().agents.estate_judge.base_url
         async with self._http.borrow() as http:
@@ -1634,7 +1649,7 @@ class SysAdminAgent(BaseAgent):
                 extra={"service": svc.name, "what": "session_runs", "error": error},
             )
             return None
-        ids = estate_client.runs_ended_unstarted_since(payload, since)
+        ids = estate_client.runs_ended_unstarted_since(payload, since, until)
         if not ids:
             return None
         shown = ", ".join(run_id[:8] for run_id in ids)
