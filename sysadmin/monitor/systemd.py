@@ -139,7 +139,16 @@ async def is_active(unit: str, user: bool = False) -> bool:
 #: and never on its own — see that argument's docstring.
 START_INSTANT_PROP = "ActiveEnterTimestamp"
 
-#: The rendering ``START_INSTANT_PROP`` is read in.
+#: The property naming when a unit's main process last exited.
+#:
+#: Behind the same gate and for the same reason: its default rendering is
+#: the ambiguous local wall clock.  Empty while a run is in progress and
+#: for a run whose main process never started (a failed ``ExecStartPre=``,
+#: measured 2026-12-26), which :func:`parse_start_instant` reads as
+#: ``None``.  Read by ``SysAdminAgent._paged_by_its_run`` (SNAG-SVC-010).
+EXIT_INSTANT_PROP = "ExecMainExitTimestamp"
+
+#: The rendering both instants are read in.
 #:
 #: ``@<epoch>`` at second granularity, which is
 #: :func:`~sysadmin.monitor.journal.since_timestamp`'s own form and needs
@@ -183,10 +192,11 @@ async def get_unit_status(
     """Get detailed status of a systemd unit.
 
     Args:
-        start_instant: also read :data:`START_INSTANT_PROP`, adding
+        start_instant: also read :data:`START_INSTANT_PROP` and
+            :data:`EXIT_INSTANT_PROP`, adding
             :data:`START_INSTANT_TIMESTAMP_FLAG` to the invocation.
 
-            **The property and the flag travel together and neither can
+            **The properties and the flag travel together and none can
             be asked for alone**, which is ``metadata.py``'s rule that
             the flags travel with the exclusions.  ``--timestamp=`` is a
             *command* flag rather than a per-property one, so it also
@@ -235,7 +245,7 @@ async def get_unit_status(
     ]
     args = ["show", unit]
     if start_instant:
-        props = [*props, START_INSTANT_PROP]
+        props = [*props, START_INSTANT_PROP, EXIT_INSTANT_PROP]
         args.append(START_INSTANT_TIMESTAMP_FLAG)
     prop_args = ",".join(props)
 
