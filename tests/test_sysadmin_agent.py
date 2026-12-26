@@ -1013,6 +1013,8 @@ class TestUpdatedByDeclaration:
 #: it under ``--timestamp=unix`` (read off the live timer that evening).
 _TRIGGER_EPOCH = 1797280204
 _FIRING_NOW = "2026-12-14T20:30:05.120000+00:00"
+#: The launcher's exit, eight seconds on, as the live one took on 2026-12-26.
+_EXIT_EPOCH = _TRIGGER_EPOCH + 8
 _LAUNCHER_ARMED = {
     "is_active": True, "ActiveState": "active",
     "Unit": "launcher.service", "LastTriggerUSec": f"@{_TRIGGER_EPOCH}",
@@ -1064,14 +1066,20 @@ class TestLauncherDoublePage:
             200, json=payload, request=httpx.Request("GET", url)
         )
 
-    async def _check(self, agent, svc):
+    async def _check(self, agent, svc, exited: str | Exception = f"@{_EXIT_EPOCH}"):
         """The box's renderings: ``LastTriggerUSec`` is ``@<epoch>`` only
         when ``start_instant`` asks for ``--timestamp=unix``, and the wall
-        clock otherwise, so a read that dropped the flag parses nothing."""
+        clock otherwise, so a read that dropped the flag parses nothing.
+        The launcher's exit instant is served only under the flag, as the
+        property is requested only with it."""
 
         async def fake(unit, user=False, *, start_instant=False):
             if unit == "launcher.service":
-                return _LAUNCHER_FAILED
+                if not start_instant:
+                    return _LAUNCHER_FAILED
+                if isinstance(exited, Exception):
+                    raise exited
+                return {**_LAUNCHER_FAILED, "ExecMainExitTimestamp": exited}
             trigger = (
                 f"@{_TRIGGER_EPOCH}" if start_instant
                 else "Mon 2026-12-14 20:30:04 GMT"
@@ -1151,6 +1159,53 @@ class TestLauncherDoublePage:
         status, _, _ = await self._check(agent, launcher)
 
         assert status == "degraded"
+
+    @pytest.mark.asyncio
+    async def test_a_row_written_after_the_launcher_exited_does_not_excuse_it(
+        self, agent, launcher, http_client
+    ):
+        """SNAG-SVC-010: ``estate-sessions next`` wrote it eleven minutes on,
+        in the same half hour as a launcher that crashed on its own."""
+        later = "2026-12-14T20:41:30.000000+00:00"
+        self._answer(http_client, _runs(_run_row(started_at=later, ended_at=later)))
+        status, _, details = await self._check(agent, launcher)
+
+        assert status == "critical"
+        assert "paged_by" not in details
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("instant", "expected"),
+        [
+            ("2026-12-14T20:30:12.999999+00:00", "degraded"),
+            ("2026-12-14T20:30:13.000000+00:00", "critical"),
+        ],
+    )
+    async def test_the_exit_second_counts_whole_and_the_next_does_not(
+        self, agent, launcher, http_client, instant, expected
+    ):
+        """``@<epoch>`` truncates the exit too, so a row stamped inside that
+        second may be the launcher's own and one in the next cannot be."""
+        self._answer(
+            http_client, _runs(_run_row(started_at=instant, ended_at=instant))
+        )
+        status, _, _ = await self._check(agent, launcher)
+
+        assert status == expected
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "exited", ["", SystemdQueryError("no answer")], ids=["empty", "unread"]
+    )
+    async def test_an_unknown_exit_keeps_the_critical(
+        self, agent, launcher, http_client, exited
+    ):
+        """Empty is what systemd renders when the main process never ran,
+        and such a launcher wrote no row."""
+        self._answer(http_client, _runs(_run_row()))
+        status, _, _ = await self._check(agent, launcher, exited)
+
+        assert status == "critical"
 
     @pytest.mark.asyncio
     async def test_an_unread_estate_keeps_the_critical(

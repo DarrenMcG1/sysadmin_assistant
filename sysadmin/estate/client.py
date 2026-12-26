@@ -25,7 +25,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 import httpx
@@ -407,16 +407,16 @@ def _run_instant(value: Any) -> datetime | None:
 
 
 def runs_ended_unstarted_since(
-    payload: dict[str, Any], since: datetime
+    payload: dict[str, Any], since: datetime, until: datetime
 ) -> tuple[str, ...]:
-    """Ids of paging runs a firing at or after ``since`` ended without starting.
+    """Ids of paging runs one firing, ``since`` to ``until``, ended unstarted.
 
     The launcher's double page (Session 529).  When systemd will not start
     a set-time run's unit, the estate ends that row ``failed`` and, if it
     was the last the slot could try, exits the launcher 1 (its
     ``fire_once``), so phone item 4 pages for the row and the
     ``kind: timer`` check for the exit: one fault, two pages.  This finds
-    the rows that make the second one redundant.  Three conditions, each
+    the rows that make the second one redundant.  Four conditions, each
     the opposite of a case that must keep its page:
 
     1. **A paging outcome.**  An ordinary firing whose unit will not start
@@ -429,12 +429,20 @@ def runs_ended_unstarted_since(
        is not excused by it.
     3. **At or after ``since``**, the timer's last trigger.  Rows of an
        earlier firing belong to a launcher exit already read.
+    4. **No later than ``until``**, the launcher's exit.  ``estate-sessions
+       next``, a set-time run's ``ExecStopPost``, writes such rows too, at
+       any minute before the next firing; one written after the launcher
+       had gone says nothing about why it failed (SNAG-SVC-010).  One
+       written during the launcher's own few seconds still passes.
 
-    ``since`` is truncated to the second (``@<epoch>``), which moves it
-    earlier, so the comparison errs toward finding the row.  An
+    Both bounds are truncated to the second (``@<epoch>``).  For
+    ``since`` that moves it earlier and errs toward finding the row;
+    ``until`` would err the other way and drop the row of a launcher that
+    exited within the second, so the whole of its second counts.  An
     unparseable instant drops the row, which keeps the critical: two
     pages are better than none.
     """
+    exited_by = until + timedelta(seconds=1)
     ids: list[str] = []
     for run in payload.get("runs") or ():
         if not isinstance(run, dict):
@@ -448,7 +456,7 @@ def runs_ended_unstarted_since(
         ended = _run_instant(run.get("ended_at"))
         if started is None or ended is None or started != ended:
             continue
-        if started < since:
+        if not since <= started < exited_by:
             continue
         ids.append(run_id)
     return tuple(ids)
