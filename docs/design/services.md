@@ -543,10 +543,11 @@ So no single key quietens it: the launcher's `Result` alone would
 silence the ordinary path's only page, and the row's reason alone the
 third path's. The entry declares `failure_paged_by: session_runs`, and
 on a failed triggered unit `SysAdminAgent._paged_by_its_run` reads the
-timer's `LastTriggerUSec` as `@<epoch>` and the runs route, and the
+timer's `LastTriggerUSec` and the launcher's `ExecMainExitTimestamp`
+as `@<epoch>`, and the runs route, and the
 check reads `degraded` when
 `estate.client.runs_ended_unstarted_since` finds a paging row that
-firing ended without starting. Three rules:
+firing ended without starting. Four rules:
 
 - **Started and ended at one instant.** The estate stamps both from the
   firing's `now` for a row it never started. A run the same firing's
@@ -554,8 +555,15 @@ firing ended without starting. Three rules:
   keeps its page.
 - **At or after the last trigger**, truncated to the second, so the
   comparison errs toward finding the row.
-- **Every way of not knowing keeps the `critical`**: the timer
-  unreadable, the trigger unparsed, 8400 unread, no row. Two pages beat
+- **No later than the launcher's exit** (Session 561, 2026-12-26,
+  `SNAG-SVC-010`). `estate-sessions next`, a set-time run's
+  `ExecStopPost`, writes unstarted `failed` rows through the same slot
+  code, and until this bound one landing any time before the next firing
+  quietened a launcher that had crashed for its own reason. The exit's
+  whole second counts, because the rendering drops the fraction.
+- **Every way of not knowing keeps the `critical`**: the timer or the
+  launcher unreadable, the trigger unparsed, the exit empty (the main
+  process never ran), 8400 unread, no row. Two pages beat
   none.
 
 `degraded` and not `ok`, as for the update window: the row is still
@@ -568,12 +576,10 @@ Two limits, stated:
 - **The one page left is slower.** The timer check paged within a
   300 s poll; the estate judge behind item 4 pulls hourly, so the
   owner hears of an unstarted slot run up to an hour later.
-- **A row the launcher did not write can excuse it.** `estate-sessions
-  next`, a set-time run's `ExecStopPost`, writes unstarted `failed`
-  rows through the same slot code. One landing after the trigger
-  quietens a launcher that crashed for its own reason in the same half
-  hour. Bounding it needs the launcher's exit time, a property
-  `monitor/systemd.py` (an enforced path) does not read today.
+- **A row the launcher did not write can still excuse it, inside the
+  launcher's own run**: eight seconds on 2026-12-26, where it was the
+  half hour. A launcher started by hand later in the half hour widens
+  that to the time since the trigger.
 
 Driven live on 2026-12-14 against the timer and `:8400`: the trigger
 read `@1797280204`, the route served 203 rows, and the predicate matched
