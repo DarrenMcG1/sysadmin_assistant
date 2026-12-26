@@ -4,7 +4,7 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-25
+> **Last Updated**: 2026-12-26
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
@@ -12,7 +12,8 @@
 
 ## Session 559: the snag list's closed entries (2026-12-25)
 
-- [ ] **Move the closed entries out of "Open Issues" in `snag_list.md`.**
+- [x] **Move the closed entries out of "Open Issues" in `snag_list.md`.**
+      Done 2026-12-26 by Session 560: 152 moved, 35 left.
       About 152 of 187 headlines there say closed or fixed (a word
       match; some are only half fixed and stay), so a reader looking for
       the open ones has to filter them out. First list what
