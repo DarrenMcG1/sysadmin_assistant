@@ -1,8 +1,8 @@
-# Handoff — 2026-12-25 (Session 559)
+# Handoff — 2026-12-26 (Session 560)
 
 ## Next action
 
-Move the closed entries out of "Open Issues" in `docs/roadmap/snag_list.md`, so the open snags can be read at a glance; tests read that file. *(For: session)*
+Fix `SNAG-SVC-010`: a crashed launcher's alert can be quietened by a row its firing did not write; its pull request waits on the owner. *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,28 @@ Move the closed entries out of "Open Issues" in `docs/roadmap/snag_list.md`, so 
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 560: the snag list opens on what is open
+
+Opened on the Next action, the row at the top of `tasks.md`, now ticked.
+
+- **`e54efcd`**: 152 entries that declare their own closure moved, unedited
+  and in the same order, from "Open Issues" to a new "Settled Issues"
+  section in `docs/roadmap/snag_list.md`. The 35 open ones stay. Both snag
+  readers, this repository's and the estate's, read 237 entries and 35
+  open before and after, and every entry's text compared equal.
+- **Fork**: one file, a second section. Rejected: an archive file, which
+  drops the entries from the estate's snag rows and breaks their links;
+  and "Fixed Issues", whose table makes the estate's reader skip bullets.
+- **Fork**: the heading says "Settled", not "Closed". Both readers skip a
+  section headed with a closing word, and a next action naming a closed
+  snag would then be told the id is a typo.
+- **Limit**: nothing checks that a session closing a snag moves it. A
+  line under "Open Issues" asks for it.
+- **Next action**: picked by the session as the one open snag that
+  declares no disposition. Its fix reads a launcher's exit time in
+  `sysadmin/monitor/systemd.py`, an enforced path.
+- Session 543's entry left this file; git keeps it.
 
 ## Session 559: the deploy line names only what waits on a merge
 
@@ -411,27 +433,6 @@ Opened on the Next action. The inbox is empty.
   named `clone`, six tests in `tests/test_estate_docs_notice.py` fail,
   and in one with the right name they pass.
 - Pull request #97.
-
-## Session 543: STATUS.md's three failing claims
-
-Opened on the Next action. Docs only. The inbox is empty.
-
-- **The daemon start was a boot**, not a deploy: shut down 21:04 on
-  2026-12-18, up at 09:37:05 on 2026-12-19, daemon active at 09:37:22.
-- **Three alerts are open, not the row's two**: `High disk usage on /`,
-  `Estate project next actions idle` (the roll-up that replaced the five
-  per-project rows on 2026-12-16; seven projects idle) and `llama-server
-  degraded`, opened 20:32 UTC on 2026-12-21 after a Deadlock session and
-  still open, 1.0 GiB evicted. That last one closes on its own, so the
-  count will drift when it does.
-- **Fork**: the Deploy paragraph's list of eleven earlier restarts was
-  cut to the last deploy, not extended, since the block says to rewrite
-  a claim in place; git keeps the list.
-- **Stacked, recorded, not worked**: the postflight's vacuous-guard gate
-  flags one assert of Session 540's, `SNAG-TEST-026` in the snag list.
-- Pull request #96.
-- The oldest sections, Sessions 528 to 531's pick, are removed here to
-  bring this file under the estate's 500 lines.
 
 ## Scheduled housekeeping run, 2026-12-19
 
