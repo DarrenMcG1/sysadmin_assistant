@@ -13,6 +13,14 @@
 _Open entries only. When one closes, declare it in its headline as before,
 then move the whole entry to the top of **Settled Issues** below._
 
+- [P3] SNAG-SVC-011: **a check landing while Alfred's frontend rebuilds in a deploy pages the phone as an outage** (2026-12-26, opened by Session 562 while reading Alfred's deploys)
+  - **Symptom**: `alfred-frontend unreachable` opened `critical` at 09:11:04 UTC on 2026-12-17, was published to `estate/alerts/raised` with `alert_kind: alfred-down` (phone item 1) at 09:11:09, and closed at 09:16:08. The frontend was down from 09:10:54 to 09:11:08 because `alfred-live.service` was deploying it, and that unit was still running when the check read it.
+  - **Cause**: `updated_by` excuses an inactive `kind: timer` only (`SysAdminAgent._check_systemd`). On `alfred` and `alfred-frontend`, both `kind: http`, it holds the `auto_restart` and leaves the `critical` as it was, by Session 525's design.
+  - **How often**: 32 frontend restarts from 2026-12-15 20:54 to 2026-12-26 20:21 UTC, two boots left out, each down 7 to 28 s and 475 s in all. At one check every 300 s that expects about 1.6 hits; one landed. The timers' pauses came to 171 s over the same days.
+  - **Why it is left**: found while reading, a second concern for Session 562.
+  - **Fix options**: read a down `kind: http` entry as `degraded` while its updater runs, as the timers are, so the `degraded` streak still warns on the third check if a deploy hangs; or read the service once more after the updater ends. The first delays the page for a real outage that begins during a deploy to the first check after it.
+  - **Status:** Open — owed, one sitting, by either option.
+
 - [P4] SNAG-API-006: **the API token stops other users' processes and not the owner's own, because the tray runs as `gaddi` and must read it** (2026-10-20, opened by Session 391 as the stated limit of `SNAG-API-005`'s token half)
   - **Symptom**: `/run/credentials/sysadmin.service/api-token` is `0440 root:root` with an ACL granting `gaddi`. That ACL is what lets the tray send the token, and it lets any other `gaddi` process read it too, so such a process can fire all 13 mutating routes.
   - **Why it is left**: no design in which the tray holds the token closes it. A boundary against the owner's own processes would need the tray under a separate uid, and a same-uid process can already read the tray's memory or drive the desktop. The token does refuse every process under another uid: `postgres`, `mosquitto`, `libvirt-qemu`, `nobody` and the rest (13 uids own processes on this box, measured 2026-10-20).

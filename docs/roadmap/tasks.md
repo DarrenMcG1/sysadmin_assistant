@@ -57,33 +57,19 @@ the same three timers; 23 of 24 pauses since 2026-12-05 were by-hand
 unit (`docs/conventions/leans/2026-12-14-alfred-update-window-signal.md`);
 asked as estate message `1900f73d-829e-43e5-bc88-bf541480e60b`.
 
-- [ ] **When Alfred marks `1900f73d` done, read the first deploy
-      through the unit.** Alfred closed it 2026-12-14 17:41 UTC only to
-      log it (their `tasks.md` row 574, `3ff5185a`), not built. Trigger:
-      the message's done note, or Alfred's `CLAUDE.md` naming
-      `systemctl --user start alfred-live.service`.
-      **The trigger fired 2026-12-15 20:54 UTC**: Alfred's done note
-      cites their `d15e0bc7` (merge `af1a5da1`), and their `CLAUDE.md`
-      line 28 now names the unit. **First half read 2026-12-19** by the
-      scheduled housekeeping run: since 20:54 that day,
-      `alfred-evaluate.timer` logged 14 `Stopped` lines, two of them at
-      the ends of boots (2026-12-17 16:20:18, 2026-12-18 21:04:49), and
-      the unit's journal 12 `PAUSED   alfred-evaluate.timer`, so 12
-      against 12. Second half unwitnessed: no `service_health` row since
-      then carries "stopped while", and no critical names an Alfred
-      timer; no poll has landed in a pause yet. Seen, not worked: the
-      deploy paused at 2026-12-17 09:10:51 and `alfred-frontend
-      unreachable` opened critical at 09:11:04, resolved 09:16:08,
-      outside this row's three timers.
-      Then by-hand deploys are gone when the count of `Stopped` lines
-      on `alfred-evaluate.timer` (`journalctl --user -u
-      alfred-evaluate.timer`, less shutdowns) equals the count of
-      `PAUSED   alfred-evaluate.timer` in the unit's journal, and a poll inside a pause reads
-      `degraded` with reason "stopped while alfred-live.service runs"
-      in `sysadmin.service_health` rather than a `critical` in
-      `sysadmin.alerts`. Default meanwhile: a by-hand deploy behaves as
-      before; the chance a poll lands in a pause is about 2 % a deploy
-      (6 s of 300).
+- [x] **When Alfred marks `1900f73d` done, read the first deploy
+      through the unit.** Done 2026-12-26 by Session 562. No deploy was
+      made by hand: since 2026-12-15 20:54 UTC each of the three timers
+      was paused 40 times by the unit and stopped 42 times, the other two
+      at shutdowns, and all 120 moves of the live folder read back (99
+      since 2026-12-19) are in the unit's journal. No check landed in a
+      pause: 40 pauses came to 171 s, so about 0.6 of a check was
+      expected. Driven instead against real systemd units, where the
+      excuse held while the updater ran and ended with it
+      (`docs/design/services.md`, "The update window"). Closed without a
+      live row, because a failure there opens a `critical` naming an
+      Alfred timer. The frontend critical of 2026-12-17 is
+      `SNAG-SVC-011`.
 
 ## Session 496: the daemon moved to the live folder (2026-12-07)
 
