@@ -1,5 +1,5 @@
 # Project Status Dashboard
-**Last Updated**: 2026-12-25
+**Last Updated**: 2026-12-26
 
 > **The box as it stands.** This block holds only the claims
 > `scripts/check-ops-claims.sh` re-measures at every preflight, one
@@ -8,11 +8,11 @@
 > stood here until 2026-10-19 are in
 > [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-25 23:31:02**
+> **Deploy.** The daemon restarted at **2026-12-26 19:45:18**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`.
-> That start was a deploy, the live update to `d4a815d` (pull request
-> #123), which stops the deploy check naming a merged file as waiting. The units have named the live folder since the owner
+> That start was a deploy, the live update to `c8c2c40` (pull request
+> #126), which bounds the session launcher's excuse by its exit. The units have named the live folder since the owner
 > installed them on 2026-12-07 (question 23's ruling,
 > estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`), and the timer
 > moves it to `origin/main` every 15 minutes. A branch checked out in
@@ -290,7 +290,8 @@ modelling an omission rather than a phantom. None retired. Previously 3892 + 8 o
   inactive Alfred timer reads `degraded` while the unit runs, and the
   `auto_restart` on `alfred` and `alfred-frontend` is held. By-hand
   deploys (23 of 24 since 2026-12-05) are not seen until Alfred deploys
-  through the unit, the owner's pick; asked as `1900f73d`.
+  through the unit, the owner's pick; asked as `1900f73d`. Alfred has
+  since 2026-12-15, with none by hand by 2026-12-26 (Session 562).
 
 ### Session 521 — the true duplicate figure is stored (2026-12-13)
 

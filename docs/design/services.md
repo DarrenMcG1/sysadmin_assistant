@@ -518,8 +518,21 @@ them. The script's flock on `~/.local/state/alfred/live-update.lock`
 would have caught every run, read passively from `/proc/locks`; the
 owner picked instead that Alfred deploy through the unit, "one deploy
 path" (`../conventions/leans/2026-12-14-alfred-update-window-signal.md`),
-and the ask is message `1900f73d-829e-43e5-bc88-bf541480e60b`. Until
-Alfred's sessions switch, a by-hand deploy behaves as before.
+and the ask is message `1900f73d-829e-43e5-bc88-bf541480e60b`.
+Alfred's sessions switched on 2026-12-15 (their `d15e0bc7`), and no
+deploy was made by hand from then to 2026-12-26 (Session 562): the unit
+paused each timer 40 times, and nothing else but two shutdowns stopped
+one. A by-hand deploy would still behave as before.
+
+**Driven against real systemd on 2026-12-26**, because no check had
+landed in a pause. `_check_service` was given an installed, inactive
+timer and a transient `Type=oneshot` unit as its `updated_by`. While the
+oneshot ran the timer read `degraded`, "stopped while
+sa-drive-updater.service runs"; once it was stopped, a fresh agent read
+`critical`. What stays unseen is the daemon itself meeting a pause.
+
+**The frontend's rebuild is not excused**, only its `auto_restart`
+held, so a check landing in one still pages (`SNAG-SVC-011`).
 
 estate-manager's `live-update` stops no timers, so it declares nothing.
 

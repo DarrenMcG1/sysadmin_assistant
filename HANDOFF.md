@@ -1,8 +1,8 @@
-# Handoff — 2026-12-26 (Session 561)
+# Handoff — 2026-12-26 (Session 562)
 
 ## Next action
 
-Re-read Alfred's deploys since 2026-12-19: any made by hand, and any health check landing in a pause (Session 525's row in `tasks.md`). *(For: session)*
+Stop a check that lands while Alfred's frontend rebuilds in a deploy from paging the phone (`SNAG-SVC-011`). *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,32 @@ Re-read Alfred's deploys since 2026-12-19: any made by hand, and any health chec
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 562: Alfred deploys only through its unit
+
+Opened on the Next action, Session 525's row in `tasks.md`, now ticked.
+Docs only.
+
+- **By hand: none.** Since 2026-12-15 20:54 UTC `alfred-live.service`
+  paused each of the three timers 40 times (28 since 2026-12-19). The
+  only other stops are two shutdowns. Every move of the live folder in
+  its git reflog, 99 since 2026-12-19, is in the unit's journal too,
+  which also covers deploys that pause no timer.
+- **A check in a pause: none.** The 40 pauses came to 171 s, so about
+  0.6 of a check was expected; the nearest came 9.6 s after one ended.
+- **Fork**: the excuse was driven against real systemd units and the row
+  closed. Rejected: keeping it open for a live row, which could take
+  weeks and would teach nothing new; if the excuse fails live, a
+  `critical` naming an Alfred timer says so.
+- **Limit**: the drive called the check from the work folder; the daemon
+  itself has still not met a pause.
+- **Found, not worked**: `SNAG-SVC-011`, the frontend's rebuild paging
+  as an outage, once since 2026-12-15. The old row noted it as seen.
+- STATUS.md's deploy line moved to the 19:45:18 restart, Session 561's.
+- **Next action**: that snag, picked by the session because it puts a
+  false page on the phone; nothing in the roadmap files waits on the
+  owner and can start now.
+- Session 545's entry left this file; git keeps it.
 
 ## Session 561: a crashed launcher is excused only by its own row
 
@@ -411,32 +437,6 @@ Opened on the Next action.
   estate-auditor: `certifi`, `starlette` and the example password in
   `SYSADMIN-SERVICE-SPEC.md`. Two rows in `tasks.md`, now the Next
   action, ahead of `SNAG-TEST-023`.
-
-## Session 545: the vacuous-guard gate passes again
-
-Opened on the Next action, late on 2026-12-23.
-
-- **`8f0a1bd`** closes `SNAG-TEST-026`: the test's findings hold an old
-  download too, so its last assert has an item to read.
-- **The gate had a second cause by then.** The purge of 2026-12-23
-  removed the last stored GPU reset line (its alert opened 00:57 UTC on
-  2026-11-23), so `tests/test_critical_signature_live.py` skips, and the
-  gate named its six asserts and one comprehension. Each is now declared
-  with that reason, as Session 422 did for the journal. Gate after: exit
-  0. The next stored reset brings those tests back by themselves.
-- **Fork**: a second finding, not dropping the assert: it alone catches
-  the duplicate clean named under another item's action (driven).
-- **Estate message `32515849-a2c7-40d4-a03a-4b55282809b0` was closed**,
-  done: estate-manager's setup step for `estate_service`, their
-  `53edafa`, pull request 135, merged 23:29 UTC on 2026-12-23 and in
-  their live folder. The row in `tasks.md` stays until a scheduled run
-  passes on it.
-- **Stacked, recorded, not worked**: `SNAG-TEST-027`. The postflight on
-  merged `main`, run after midnight, hung on it, so its gate never
-  finished; the gate's exit 0 is from 23:58, on the same code but for
-  one comment's wording. Run no full suite here between 00:00 and 05:55
-  until it is fixed. `SNAG-TEST-023` was the Next action before it.
-- Pull request #98, then the one carrying this entry.
 
 ## Scheduled housekeeping run, 2026-12-19
 
