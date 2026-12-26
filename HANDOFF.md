@@ -63,9 +63,9 @@ Opened on the Next action, `SNAG-SVC-010`, now closed.
 - **Limits**: a row written by another run during the launcher's own few
   seconds still excuses it. The case has never happened, so the witness
   is the tests.
-- **Its pull request waits on the owner**, because
-  `sysadmin/monitor/systemd.py` is an enforced path. Until it merges the
-  daemon runs the old rule. No migration and no config change.
+- **Merged by the owner as pull request #126 (`c8c2c40`), live at
+  19:45:18 UTC.** The first check after it, at 19:50:18, read the
+  launcher's timer `ok` and opened no alert.
 - **Next action**: picked by the session as the one open row whose
   second half can be read now; nothing in the roadmap files waits on the
   owner and can start now.
