@@ -1,8 +1,8 @@
-# Handoff — 2026-12-26 (Session 560)
+# Handoff — 2026-12-26 (Session 561)
 
 ## Next action
 
-Fix `SNAG-SVC-010`: a crashed launcher's alert can be quietened by a row its firing did not write; its pull request waits on the owner. *(For: session)*
+Re-read Alfred's deploys since 2026-12-19: any made by hand, and any health check landing in a pause (Session 525's row in `tasks.md`). *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,32 @@ Fix `SNAG-SVC-010`: a crashed launcher's alert can be quietened by a row its fir
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 561: a crashed launcher is excused only by its own row
+
+Opened on the Next action, `SNAG-SVC-010`, now closed.
+
+- **`3beb7ed`, `5d2a654`**: when the session launcher fails, a run row
+  turns its critical down only if it was written between the timer's
+  last trigger and the launcher's exit. A row written later says nothing
+  about why the launcher failed, so the phone still hears of it.
+- **Fork**: read the exit time here. Rejected: asking estate-manager to
+  mark the rows its launcher ended, a change in two repositories for a
+  fault never seen.
+- **Fork**: the exit's whole second counts. Rejected: a strict bound,
+  which would page twice when a launcher fails within a second.
+- **If the exit time is empty or unread**, the critical stays; the check
+  stores nothing, so the next poll starts afresh.
+- **Limits**: a row written by another run during the launcher's own few
+  seconds still excuses it. The case has never happened, so the witness
+  is the tests.
+- **Its pull request waits on the owner**, because
+  `sysadmin/monitor/systemd.py` is an enforced path. Until it merges the
+  daemon runs the old rule. No migration and no config change.
+- **Next action**: picked by the session as the one open row whose
+  second half can be read now; nothing in the roadmap files waits on the
+  owner and can start now.
+- Session 544's entry left this file; git keeps it.
 
 ## Session 560: the snag list opens on what is open
 
@@ -411,28 +437,6 @@ Opened on the Next action, late on 2026-12-23.
   one comment's wording. Run no full suite here between 00:00 and 05:55
   until it is fixed. `SNAG-TEST-023` was the Next action before it.
 - Pull request #98, then the one carrying this entry.
-
-## Session 544: Python 3.12 pinned for fresh clones
-
-Opened on the Next action. The inbox is empty.
-
-- **`f7578fb`** adds `.python-version`, reading 3.12. The launcher's own
-  step, `uv sync --all-extras --frozen`, in a fresh clone: Python 3.14.7
-  and 7 failures before, 3.12.12 and the six coverage-arc tests passing
-  after.
-- **The seventh failure is estate-manager's to fix**: the clone's venv
-  lacks `estate_service`. Filed as
-  `32515849-a2c7-40d4-a03a-4b55282809b0`, asking for a second setup
-  step in its `service/sessions.yaml`; a row in `tasks.md` waits on it.
-  With that install run by hand, the `not box` half passes, 4,689.
-- **Fork**: 3.12, not 3.12.12. It matches `scripts/live-update` and
-  leaves `ci.yml`'s `UV_PYTHON` the only patch-level pin to move.
-  Rejected: `estate_service` as a declared dependency, which would bring
-  its own dependencies into the lockfile.
-- **A rehearsal clone must be named `sysadmin_assistant`**: in a folder
-  named `clone`, six tests in `tests/test_estate_docs_notice.py` fail,
-  and in one with the right name they pass.
-- Pull request #97.
 
 ## Scheduled housekeeping run, 2026-12-19
 
