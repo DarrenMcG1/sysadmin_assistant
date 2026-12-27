@@ -75,6 +75,12 @@ than by argument:
    disk figures as evidence so the review remains auditable.  The
    fallback digest names the disk review rather than staying silent,
    because an omission a reader has to infer is one they will not infer.
+
+**It opens with what needs the owner, and a quiet week is one line**
+(2026-12-27, estate message ``a01cc129``).  :func:`needs_owner` decides
+which: what is wrong *now*, from the open alerts, and any service the
+week graded failing.  The model is no longer asked what to look at first,
+because it answered by a different rule and one page gave two answers.
 """
 
 import logging
@@ -92,8 +98,10 @@ from sysadmin.core.gpu_lease import (
     release_review_lease,
 )
 from sysadmin.core.models.agent_run import AgentRun
-from sysadmin.core.models.alert import Alert
+from sysadmin.core.models.alert import Alert, unresolved
+from sysadmin.core.review_opening import build_opening
 from sysadmin.core.text import strip_markdown
+from sysadmin.monitor.agent import disk_alert_title
 from sysadmin.monitor.models.health_review import HealthReview
 from sysadmin.monitor.models.resource_snapshot import ResourceSnapshot
 from sysadmin.monitor.reliability import LOW_COVERAGE_FRACTION, ReliabilityScore
@@ -158,6 +166,22 @@ NARRATED_METRICS: tuple[tuple[str, str], ...] = (
 #: regardless.
 STEADY_FRACTION = 0.10
 
+#: Where every open alert, and every graded service, is listed.
+NEEDS_ENDPOINTS = "GET /api/sysadmin/alerts and /api/services/actions"
+
+#: Open alerts another page already carries, so this one leaves them out:
+#: ``/`` is the disk review's (rule 5), and an idle next action is the
+#: estate's weekly project review's.  Log faults are the log review's and
+#: are left out by agent, in :func:`_gather_open_alerts`.
+COVERED_ELSEWHERE = frozenset(
+    {disk_alert_title("/", critical=True), disk_alert_title("/", critical=False)}
+)
+
+#: How the estate judge ends an idle nudge's title, one project's and the
+#: roll-up's.  Spelt here because this package may not import the judge
+#: (``tests/test_import_boundary.py``); a test pins both to its titles.
+NUDGE_TITLE_ENDINGS = (" next action idle", " next actions idle")
+
 REVIEW_SYSTEM_PROMPT = (
     "You are a pragmatic systems administrator reviewing one Linux "
     "workstation's week. Write in UK English. Refer to services by the "
@@ -165,11 +189,10 @@ REVIEW_SYSTEM_PROMPT = (
 )
 
 REVIEW_INSTRUCTIONS = (
-    "Write three brief plain-text sections: 1) The week: how the "
+    "Write two brief plain-text sections: 1) The week: how the "
     "machine held up, judging from SERVICE RELIABILITY and ALERT "
-    "ACTIVITY; 2) Look at first: at most three entries taken from "
-    "SERVICE RELIABILITY only, named exactly as spelt above, or "
-    "'nothing' if that list is empty; 3) Watch: anything in RESOURCE "
+    "ACTIVITY, with services named exactly as spelt above; "
+    "2) Watch: anything in RESOURCE "
     "TREND or ANOMALIES moving the wrong way that is not yet urgent, or "
     "'nothing' if there is none. Do not discuss disk space; a separate "
     "review covers it. Figures are reported separately, so do not state "
@@ -361,6 +384,9 @@ async def gather_review_data(
         "confidence": confidence,
         "comparable": coverage["comparable"],
         "coverage": coverage,
+        "needs_owner": needs_owner(
+            await _gather_open_alerts(session), advice.recommendations
+        ),
         "services": _service_facts(scores, advice),
         "alerts": await _gather_alerts(session, window_start, previous_start, now),
         "anomalies": await _gather_anomalies(
@@ -529,6 +555,72 @@ def _service_facts(scores: list[ReliabilityScore], advice: Any) -> dict[str, Any
             for r in advice.recommendations[:TOP_ACTIONS]
         ],
     }
+
+
+async def _gather_open_alerts(session: AsyncSession) -> list[Alert]:
+    """Alerts nobody has closed, loud enough to be spoken, critical first."""
+    rows = (
+        await session.execute(
+            select(Alert)
+            .where(
+                unresolved(),
+                Alert.severity.in_(("critical", "warning")),
+                Alert.agent != "log_aggregator",
+            )
+            .order_by(Alert.created_at)
+        )
+    ).scalars()
+    return sorted(rows, key=lambda a: a.severity != "critical")
+
+
+def needs_owner(open_alerts: list[Alert], recs: list[Any]) -> list[str]:
+    """What is wrong now, then what the week graded failing, one line each.
+
+    An alert already closed is not listed however loud it was, since it
+    recovered without the owner.  Lesser grades are left to the figures:
+    every stored review to 2026-12-21 held at least one ``unreliable``
+    service, so counting them would leave no quiet week.  ``timer_stale`` is
+    left out with them: at 05:45 on a Monday it reads a timer that fires
+    only by day as stopped (``SNAG-SVC-013``).
+    """
+    lines, titles = [], []
+    for alert in open_alerts:
+        if (
+            alert.title in COVERED_ELSEWHERE
+            or alert.title.endswith(NUDGE_TITLE_ENDINGS)
+            or (alert.details or {}).get("anomaly")
+        ):
+            continue
+        since = alert.created_at.astimezone()
+        lines.append(f"{alert.title}, open since {since.day} {since:%B}")
+        titles.append(alert.title)
+
+    for rec in recs:
+        if rec.severity != "risk" or any(
+            title.startswith(f"{rec.service} ") for title in titles
+        ):
+            continue
+        lines.append(rec.title)
+    return lines
+
+
+def quiet_line(data: dict[str, Any]) -> str:
+    """The whole review of a week with nothing in :func:`needs_owner`.
+
+    Rule 4 for the one-line case: a window the monitor mostly missed is
+    not called quiet.
+    """
+    if data["confidence"] == "low":
+        return (
+            "Nothing the monitor saw needs you, but it made only "
+            f"{data['coverage']['percent']}% of its checks this week, so it "
+            "may not have been quiet."
+        )
+    summary = data["services"]["summary"]
+    return (
+        f"Quiet week: nothing needs you. {summary['reliable']} of "
+        f"{summary['services_scored']} services were reliable."
+    )
 
 
 async def _gather_alerts(
@@ -966,18 +1058,13 @@ def build_fallback_narrative(data: dict[str, Any]) -> str:
     """Deterministic digest used when llama-server is unavailable."""
     services = data["services"]
     lines = [
-        f"Weekly system health review ({data['period_days']} days) — "
-        "generated without LLM narration.",
+        f"{build_opening(data['needs_owner'], NEEDS_ENDPOINTS)}\n",
         build_facts_section(data),
+        "Generated without LLM narration.",
     ]
 
-    risky = [row for row in services["top"] if row["severity"] == "risk"]
-    if risky:
-        lines.append(
-            f"{len(risky)} of these are ranked risk — look at those first."
-        )
     for row in services["top"][:3]:
-        line = f"Look at first: {row['title']} — {row['action']}"
+        line = f"Recommended: {row['title']} — {row['action']}"
         # ``SNAG-SVC-004``.  Gated on truthiness alone, not on
         # ``!= row["kind"]``: the producer already writes the field
         # only when the step was promoted, so a second test here would
@@ -992,8 +1079,6 @@ def build_fallback_narrative(data: dict[str, Any]) -> str:
         if row.get("stands_for"):
             line += " Also stands for: " + "; ".join(row["stands_for"]) + "."
         lines.append(line)
-    if not services["recommendations_total"]:
-        lines.append("No service needed attention this period.")
 
     # Rule 5, stated rather than left to be noticed.  A reader who knows
     # a disk review exists can go and read it; one who does not would
@@ -1032,6 +1117,9 @@ async def generate_review(
         logger.info("health_review_skipped_no_data")
         return None
 
+    if not data["needs_owner"]:
+        return await _store(session, data, quiet_line(data))
+
     # Rule 1: inference outlives this host's
     # idle_in_transaction_session_timeout (1min), so the read transaction
     # ends here and the INSERT below opens a fresh one.
@@ -1052,20 +1140,34 @@ async def generate_review(
         if owns_client:
             await client.shutdown()
 
-    llm_used = narrative is not None
-    if narrative is not None:
-        # Numbers first and deterministically; the model's prose after,
-        # with the markdown it emits against instructions removed.
-        narrative = f"{build_facts_section(data)}\n\n{strip_markdown(narrative)}"
-    else:
-        narrative = build_fallback_narrative(data)
+    if narrative is None:
         logger.warning("health_review_llm_unavailable_used_fallback")
+        return await _store(session, data, build_fallback_narrative(data))
 
+    # What needs the owner, then the numbers, both deterministic; the
+    # model's prose last, with the markdown it emits against instructions
+    # removed.
+    opening = build_opening(data["needs_owner"], NEEDS_ENDPOINTS)
+    return await _store(
+        session,
+        data,
+        f"{opening}\n\n{build_facts_section(data)}\n\n{strip_markdown(narrative)}",
+        model_used=config.llm.model,
+    )
+
+
+async def _store(
+    session: AsyncSession,
+    data: dict[str, Any],
+    narrative: str,
+    model_used: str | None = None,
+) -> HealthReview:
+    """Add the row; ``model_used`` is given only when the model wrote prose."""
     review = HealthReview(
         period_days=data["period_days"],
         narrative=narrative,
-        llm_used=llm_used,
-        model_used=config.llm.model if llm_used else None,
+        llm_used=model_used is not None,
+        model_used=model_used,
         confidence=data["confidence"],
         stats=data,
     )

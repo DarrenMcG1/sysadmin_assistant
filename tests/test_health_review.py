@@ -36,11 +36,16 @@ from sysadmin.core.config import (
     ServiceActionsConfig,
     SysAdminAgentConfig,
 )
+from sysadmin.core.contracts import ServiceRecommendationInfo
+from sysadmin.core.models.alert import Alert
+from sysadmin.estate.judgements import SURFACE_TITLE_PATTERNS
 from sysadmin.monitor.health_review import (
     COVERAGE_AGENT,
     NARRATED_METRICS,
+    NUDGE_TITLE_ENDINGS,
     REVIEW_INSTRUCTIONS,
     STEADY_FRACTION,
+    _gather_open_alerts,
     build_facts_section,
     build_fallback_narrative,
     build_review_prompt,
@@ -50,6 +55,8 @@ from sysadmin.monitor.health_review import (
     generate_review,
     grade_phrase,
     movement_phrase,
+    needs_owner,
+    quiet_line,
 )
 from sysadmin.monitor.reliability import LOW_COVERAGE_FRACTION
 from tests.review_prompts import (
@@ -92,6 +99,7 @@ DATA = {
         "previous_percent": 96.33,
         "comparable": False,
     },
+    "needs_owner": ["llama-server degraded, open since 21 August"],
     "services": {
         "summary": {
             "services_scored": 30,
@@ -1009,7 +1017,8 @@ class TestGenerateReview:
             )
 
         assert review.llm_used is True
-        assert review.narrative.startswith("Window: 7 days")
+        assert review.narrative.startswith("Needs you: llama-server degraded")
+        assert review.narrative.split("\n\n")[1] == build_facts_section(DATA)
         assert review.narrative.endswith("The box held up.")
         assert review.stats == DATA
         assert review.confidence == "low"
@@ -1058,6 +1067,106 @@ class TestGenerateReview:
             patch(f"{MOD}.get_config", return_value=_config()),
         ):
             assert await generate_review(self._session()) is None
+
+
+    @pytest.mark.asyncio
+    async def test_a_quiet_week_is_one_line_and_asks_no_model(self):
+        quiet = _data(needs_owner=[], confidence="high")
+        client = _llm("prose")
+        with (
+            patch(f"{MOD}.gather_review_data", new=AsyncMock(return_value=quiet)),
+            patch(f"{MOD}.get_config", return_value=_config()),
+        ):
+            review = await generate_review(self._session(), llm_client=client)
+
+        client.generate.assert_not_awaited()
+        assert review.narrative == (
+            "Quiet week: nothing needs you. 27 of 30 services were reliable."
+        )
+        assert review.llm_used is False
+        assert review.model_used is None
+        assert review.stats == quiet
+
+
+# ── What needs the owner ─────────────────────────────────────────────
+
+
+def _alert(title, severity="warning", **details):
+    return Alert(
+        agent="sysadmin",
+        severity=severity,
+        title=title,
+        details=details,
+        created_at=datetime(2026, 12, 21, 12, 0, tzinfo=UTC),
+    )
+
+
+def _rec(service, severity="risk", kind="outage"):
+    return ServiceRecommendationInfo(
+        kind=kind, severity=severity, service=service, title=f"{service}: bad week"
+    )
+
+
+class TestNeedsOwner:
+    def test_an_open_alert_says_since_when(self):
+        assert needs_owner([_alert("llama-server degraded")], []) == [
+            "llama-server degraded, open since 21 December"
+        ]
+
+    @pytest.mark.parametrize(
+        "alert",
+        [
+            _alert("High disk usage on /"),
+            _alert("Critical disk usage on /", "critical"),
+            _alert("Estate project next actions idle"),
+            _alert("Project portfolio next action idle"),
+            _alert("Unusual CPU usage", anomaly=True),
+        ],
+        ids=lambda a: a.title,
+    )
+    def test_what_another_page_covers_is_left_to_it(self, alert):
+        assert needs_owner([alert], []) == []
+
+    def test_another_mount_is_this_reviews_to_say(self):
+        """The disk review reads ``/`` alone."""
+        assert needs_owner([_alert("High disk usage on /efi")], [])
+
+    def test_the_nudge_endings_are_the_estates_own_titles(self):
+        idle = [t for t in SURFACE_TITLE_PATTERNS["projects_attention"] if "idle" in t]
+        assert len(idle) == len(NUDGE_TITLE_ENDINGS)
+        for ending in NUDGE_TITLE_ENDINGS:
+            assert any(title.endswith(ending) for title in idle)
+
+    def test_only_a_failing_grade_is_taken(self):
+        recs = [
+            _rec("venture-chat"),
+            _rec("searxng", "advice"),
+            _rec("backup-timer", "advice", "timer_stale"),
+        ]
+        assert needs_owner([], recs) == ["venture-chat: bad week"]
+
+    def test_one_service_is_said_once(self):
+        lines = needs_owner(
+            [_alert("llama-server degraded")], [_rec("llama-server"), _rec("llama")]
+        )
+        assert lines == [
+            "llama-server degraded, open since 21 December",
+            "llama: bad week",
+        ]
+
+    @pytest.mark.asyncio
+    async def test_critical_alerts_come_first(self):
+        session = AsyncMock()
+        result = MagicMock()
+        result.scalars.return_value = [_alert("a"), _alert("b", "critical")]
+        session.execute = AsyncMock(return_value=result)
+        assert [a.title for a in await _gather_open_alerts(session)] == ["b", "a"]
+
+    def test_a_week_the_monitor_missed_is_never_called_quiet(self):
+        line = quiet_line(_data(needs_owner=[]))
+        assert "Quiet week" not in line
+        assert "17.01% of its checks" in line
+        assert "\n" not in line
 
 
 # ── Wiring ───────────────────────────────────────────────────────────
