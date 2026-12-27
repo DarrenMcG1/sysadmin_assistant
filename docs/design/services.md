@@ -531,8 +531,40 @@ oneshot ran the timer read `degraded`, "stopped while
 sa-drive-updater.service runs"; once it was stopped, a fresh agent read
 `critical`. What stays unseen is the daemon itself meeting a pause.
 
-**The frontend's rebuild is not excused**, only its `auto_restart`
-held, so a check landing in one still pages (`SNAG-SVC-011`).
+**A service that stops answering is excused too** (Session 563,
+2026-12-27, `SNAG-SVC-011`). Until then only the `auto_restart` was held,
+and a check landing in the frontend's rebuild, 7 to 28 s on every
+frontend deploy, paged the phone. `SysAdminAgent._check_through_update`
+now reads an `unreachable` `kind: http` entry as `degraded` while its
+updater runs, so `alfred` and `alfred-frontend` both have it, and a
+deploy that hangs warns on the third check and pages once the updater
+ends. Four readings stay an outage:
+
+- **A service already down before the check.** `degraded` resets the
+  failure count, so an excuse there would push back the very restart the
+  updater's hold is keeping. The count and `_restarted` are the test.
+- **A unit in `failed`, or one that cannot be read.** Alfred's updater may
+  run up to an hour (a desktop build), so without this a deploy that broke
+  the frontend early would stay quiet for the rest of it.
+- **An idle updater**, after one more look at the URL. The updater ends
+  about 0.1 s *before* the frontend listens, because its restart returns
+  at `exec`, so a check in that tenth of a second still pages. Left: it
+  is about one deploy in 3,000.
+- **A 5xx.** Something answered, so the service is not between two starts.
+
+Rejected: reading the service once more after the updater ends, which
+would hold every other check in the run for up to that hour. The price of
+the choice is that a real outage beginning inside a deploy, with the unit
+not `failed`, pages at the first check after it.
+
+**Driven against real units on 2026-12-27**, transient ones: with the
+updater running and the service in its `ExecStartPre` the check read
+`degraded`, once it served `ok`, with the updater stopped `unreachable`,
+and with the updater running and the unit failed `unreachable`.
+
+**Not covered**: `alfred-bus` and `alfred-telegram` read the backend's
+URL, declare no updater and still go `critical` in a backend restart, on
+the desk and not the phone (`SNAG-SVC-012`).
 
 estate-manager's `live-update` stops no timers, so it declares nothing.
 

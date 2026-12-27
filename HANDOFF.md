@@ -1,8 +1,8 @@
-# Handoff — 2026-12-27 (scheduled housekeeping run)
+# Handoff — 2026-12-27 (Session 563)
 
 ## Next action
 
-Stop a check that lands while Alfred's frontend rebuilds in a deploy from paging the phone (`SNAG-SVC-011`). *(For: session)*
+Make `tests/test_snag_claims.py` pass in parts and in any order, so the push tests can run in parallel (`SNAG-TEST-028`). *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,37 @@ Stop a check that lands while Alfred's frontend rebuilds in a deploy from paging
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 563: a rebuild in a deploy no longer pages the phone
+
+Opened on the Next action, `SNAG-SVC-011`, now closed.
+
+- **`334b536`**: a service that does not answer while its updater runs
+  reads `degraded`, not `unreachable`. It covers `alfred` as well as
+  `alfred-frontend`. A deploy that hangs warns on the third check and
+  pages once the updater ends.
+- **Still an outage at once**: a service already down before the deploy, a
+  unit in `failed` or unreadable, a 5xx, or no updater running.
+- **Fork**: excuse it as the timers are. Rejected: reading the service
+  again after the updater ends, which would hold every other check for up
+  to an hour. The price: a real outage beginning inside a deploy, its unit
+  not `failed`, pages at the first check after it.
+- **Limit**: the updater ends about 0.1 s before the frontend listens, so
+  a check in that gap still pages.
+- **Driven** against transient systemd units; the daemon itself has not
+  yet met a rebuild.
+- **Merged as pull request #130 (`e4ca7c9`), live at 11:15:11 UTC.** The
+  first check after it, at 11:20:11, read both Alfred services `ok` and
+  opened no alert.
+- **Found, not worked**: `SNAG-SVC-012`, two false criticals on the desk
+  when a check lands in Alfred's backend restart.
+- **Close note read**: Alfred on
+  `f66e9938-82eb-4eff-869e-cdd6ba8c80e2`, the `empty_dirs` correction:
+  the key is named nowhere in its app code, nothing to change. No task
+  waited on it.
+- **Next action**: picked by the session because every push waits about
+  7 min 40 s on the `not box` half, most of it that one file.
+- Session 546's entry left this file; git keeps it.
 
 ## Scheduled housekeeping run, 2026-12-27
 
@@ -453,20 +484,3 @@ Opened on the Next action.
   "next action idle" rows opened at 09:38 UTC, before the deploy.
 - Still open from the exposure audit: the example password in
   `SYSADMIN-SERVICE-SPEC.md`. `SNAG-TEST-023` comes after these.
-
-## Session 546: no test queues for the real GPU
-
-Opened on the Next action.
-
-- **`0923f87`** closes `SNAG-TEST-027`: an autouse fixture in
-  `tests/conftest.py` refuses the arbiter's port to every test. The full
-  suite may run between 00:00 and 05:55 again, though it was driven with
-  a forced night budget, not at that hour.
-- **Fork**: one guard for every test, not a stub in each of the two
-  files, which the next review's tests would have to remember. Keyed on
-  the port, not on exempt file names, so the live drive at a dead port
-  still uses the real client.
-- **Estate message `4f123a60-c110-4cef-b486-86c169a74bf6` logged**, from
-  estate-auditor: `certifi`, `starlette` and the example password in
-  `SYSADMIN-SERVICE-SPEC.md`. Two rows in `tasks.md`, now the Next
-  action, ahead of `SNAG-TEST-023`.

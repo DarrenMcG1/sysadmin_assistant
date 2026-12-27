@@ -13,13 +13,12 @@
 _Open entries only. When one closes, declare it in its headline as before,
 then move the whole entry to the top of **Settled Issues** below._
 
-- [P3] SNAG-SVC-011: **a check landing while Alfred's frontend rebuilds in a deploy pages the phone as an outage** (2026-12-26, opened by Session 562 while reading Alfred's deploys)
-  - **Symptom**: `alfred-frontend unreachable` opened `critical` at 09:11:04 UTC on 2026-12-17, was published to `estate/alerts/raised` with `alert_kind: alfred-down` (phone item 1) at 09:11:09, and closed at 09:16:08. The frontend was down from 09:10:54 to 09:11:08 because `alfred-live.service` was deploying it, and that unit was still running when the check read it.
-  - **Cause**: `updated_by` excuses an inactive `kind: timer` only (`SysAdminAgent._check_systemd`). On `alfred` and `alfred-frontend`, both `kind: http`, it holds the `auto_restart` and leaves the `critical` as it was, by Session 525's design.
-  - **How often**: 32 frontend restarts from 2026-12-15 20:54 to 2026-12-26 20:21 UTC, two boots left out, each down 7 to 28 s and 475 s in all. At one check every 300 s that expects about 1.6 hits; one landed. The timers' pauses came to 171 s over the same days.
-  - **Why it is left**: found while reading, a second concern for Session 562.
-  - **Fix options**: read a down `kind: http` entry as `degraded` while its updater runs, as the timers are, so the `degraded` streak still warns on the third check if a deploy hangs; or read the service once more after the updater ends. The first delays the page for a real outage that begins during a deploy to the first check after it.
-  - **Status:** Open — owed, one sitting, by either option.
+- [P4] SNAG-SVC-012: **a check landing in Alfred's backend restart opens two false criticals on the desk, `alfred-bus` and `alfred-telegram`** (2026-12-27, opened by Session 563 while closing `SNAG-SVC-011`)
+  - **Symptom**: both read the backend's `/api/health`, so while a deploy restarts it, 4 to 5 s in the three restarts timed on 2026-12-26 and 27, each reads `unreachable` and opens `critical`. Seen at 18:14 UTC on 2026-11-19 and 15:24 UTC on 2026-12-12, both rows each time, closed five minutes later. Neither declares an `outage_kind`, so the bus carries no `alfred-down` mark and phone item 1 is not raised.
+  - **Cause**: neither entry declares `updated_by`, and `ServiceEntry` refuses one there: it is allowed only on a timer or an entry with `auto_restart`. They have no unit either, which `_check_through_update` needs to tell a restart from a unit systemd has given up on.
+  - **Why it is left**: a second concern for Session 563, which was the phone.
+  - **Fix options**: let the two entries name `alfred` as the service they are read through, and say nothing about them while that one is down; or allow `updated_by` on an entry without a unit. The first also covers a real backend outage, where the two rows repeat the `alfred` one.
+  - **Status:** Open — owed, one small sitting, by either option.
 
 - [P4] SNAG-TEST-028: **a fixture in `tests/test_snag_claims.py` drops modules SQLAlchemy still remembers, so the file passes only whole and in order** (2026-12-27, opened by the scheduled housekeeping run while splitting the push stage to run faster)
   - **Symptom**: `TestTheUnsweptPortCheck::test_a_rolled_up_payload_is_unknown` passes alone and fails after `TestTheUnheldModuleCheck::test_a_population_the_process_holds_entirely_refutes_it`, with `Table 'sysadmin.unit_audits' is already defined for this MetaData instance`. The second test passes alone too, and failed the same way, on `sysadmin.filesystem_audits`, when the file was cut into blocks of whole classes. Whole and in its own order the file passes.
@@ -480,6 +479,16 @@ readers skip a section for ("closed", "fixed" and the like,
 `CLOSED_HEADING_WORDS` in `sysadmin/snag_claims.py`) on purpose: both go
 on reading these entries, so a next action naming one is told it is
 closed, and an open entry moved here by mistake still counts as open._
+
+- [P3] SNAG-SVC-011: **a check landing while Alfred's frontend rebuilds in a deploy pages the phone as an outage** (2026-12-26, opened by Session 562 while reading Alfred's deploys; **CLOSED 2026-12-27 by Session 563**)
+  - **Symptom**: `alfred-frontend unreachable` opened `critical` at 09:11:04 UTC on 2026-12-17, was published to `estate/alerts/raised` with `alert_kind: alfred-down` (phone item 1) at 09:11:09, and closed at 09:16:08. The frontend was down from 09:10:54 to 09:11:08 because `alfred-live.service` was deploying it, and that unit was still running when the check read it.
+  - **Cause**: `updated_by` excuses an inactive `kind: timer` only (`SysAdminAgent._check_systemd`). On `alfred` and `alfred-frontend`, both `kind: http`, it holds the `auto_restart` and leaves the `critical` as it was, by Session 525's design.
+  - **How often**: 32 frontend restarts from 2026-12-15 20:54 to 2026-12-26 20:21 UTC, two boots left out, each down 7 to 28 s and 475 s in all. At one check every 300 s that expects about 1.6 hits; one landed. The timers' pauses came to 171 s over the same days.
+  - **Why it is left**: found while reading, a second concern for Session 562.
+  - **Fix options**: read a down `kind: http` entry as `degraded` while its updater runs, as the timers are, so the `degraded` streak still warns on the third check if a deploy hangs; or read the service once more after the updater ends. The first delays the page for a real outage that begins during a deploy to the first check after it.
+  - **Status:** Closed 2026-12-27 by Session 563 in `334b536` (pull request #130), by the first option. An entry already down, a unit in `failed` and a 5xx are still an outage at once. Live from 11:15:11 UTC.
+  - **Driven**: against transient systemd units, where a service in its `ExecStartPre` read `degraded` while its updater ran. The daemon itself has not yet met a rebuild.
+  - **Stated limit**: the updater ends about 0.1 s before the frontend listens, so a check in that gap still pages.
 
 - [P4] SNAG-SVC-010: **a launcher that crashed can be quietened by an unstarted `failed` row its firing did not write** (2026-12-14, opened by Session 530 as the stated limit of the launcher's double-page fix; **CLOSED 2026-12-26 by Session 561**)
   - **Symptom**: none seen. `estate-manager-sessions-timer` reads `degraded`, not `critical`, when its triggered unit failed and a paging run row started and ended at one instant at or after the timer's last trigger (`runs_ended_unstarted_since` in `sysadmin/estate/client.py`).
