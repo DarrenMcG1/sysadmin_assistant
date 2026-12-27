@@ -45,13 +45,14 @@ Re-measure STATUS.md's opening block, which counts 7 unresolved alerts where the
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
 
-## Session 565: a push waits a minute and a half, not seven
+## Session 565: a push takes 2 min 19 s, its slow half run in parallel
 
 Opened on the Next action, the row in `tasks.md`, now ticked.
 
 - **`ed2a602`**: the push's `not box` half runs as eight pytest
   processes inside the one blind, 95 s where one piece took 451 s, both
-  measured on a busy box. The new file is `tests/blind_parts.py`.
+  measured on a busy box. Its own push took 2 min 19 s, 42 s of it the
+  box half, which a docs-only push skips. The new file is `tests/blind_parts.py`.
 - **The floor is one test**, 71 s:
   `tests/test_config_defaults.py::TestEveryConfigLeafHasAReader::test_no_declared_leaf_is_unread`.
   More parts would not help; that test would have to be made faster.
