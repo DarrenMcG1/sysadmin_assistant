@@ -160,9 +160,9 @@ Before committing, update ALL relevant docs:
 - [ ] **snag_list.md** - Mark bugs fixed with date
 - [ ] **ideas.md** - Note if ideas were implemented
 
-**Auto-generated files (auto-staged by pre-commit hook):**
-- **docs/roadmap/auto_snag_list.md** - Auto-captured errors
-- **audit-report.md** - Automated audit output
+The pre-commit hook would also stage `docs/roadmap/auto_snag_list.md`
+and `audit-report.md`, but neither file exists and nothing here writes
+them (checked 2026-12-27).
 
 Run `./scripts/claude-postflight.sh` to verify docs are updated.
 
@@ -204,7 +204,7 @@ Run `./scripts/claude-postflight.sh` to verify docs are updated.
 
 **Backend Port:** `8500`
 
-**Configuration source:** settings live in `config.yaml` (validated by Pydantic models in `sysadmin/core/config.py`); per-service topology lives in `services.yaml`, keyed by project id and resolved through the `.project.yaml` manifests via `estate.registry` (the parse moved to `estate-lib` on 2026-08-13, ADR-0005; `sysadmin/registry/` no longer exists). `projects.yaml` is retired — project state lives in each repository's `.project.yaml`, and the old file is kept as `docs/projects-registry-legacy.yaml` until its comments have all moved into `decisions:` blocks. **No environment variable carries a setting** — there is no `.env` file. What systemd sets to describe what the unit arranged is read as a handover, not a setting: `CREDENTIALS_DIRECTORY` (`monitor/mqtt_alerts.py`, ADR-0003) and `NOTIFY_SOCKET` with `WATCHDOG_USEC` (`core/sd_notify.py`), none of which config.yaml could hold because the unit decides them. Database URLs are set under the `database:` section of `config.yaml`.
+**Configuration source:** settings live in `config.yaml` (validated by Pydantic models in `sysadmin/core/config.py`); per-service topology lives in `services.yaml`, keyed by project id and resolved through the `.project.yaml` manifests via `estate.registry` (the parse moved to `estate-lib` on 2026-08-13, ADR-0005; `sysadmin/registry/` no longer exists). `projects.yaml` is retired — project state lives in each repository's `.project.yaml`, and the old file is kept as `docs/projects-registry-legacy.yaml` until its comments have all moved into `decisions:` blocks. **No environment variable carries a setting** — there is no `.env` file. What systemd sets to describe what the unit arranged is read as a handover, not a setting: `CREDENTIALS_DIRECTORY` (`monitor/mqtt_alerts.py`, ADR-0003, and `core/api_token.py`) and `NOTIFY_SOCKET` with `WATCHDOG_USEC` (`core/sd_notify.py`), none of which config.yaml could hold because the unit decides them. Database URLs are set under the `database:` section of `config.yaml`.
 
 ---
 

@@ -17,8 +17,8 @@ carry out) tidy-up actions.
 
 It is built for exactly one box and does not try to be Prometheus, so the code
 is unlikely to be useful to you directly. **The written record might be.** The
-roadmap alone runs to about 39,700 lines — of roughly 52,200 lines of Markdown
-in the repository altogether, measured 2026-12-06 — and it exists because most
+roadmap alone runs to about 37,200 lines — of roughly 51,700 lines of Markdown
+in the repository altogether, measured 2026-12-27 — and it exists because most
 repositories keep their reasoning in someone's head and ship only the result.
 This one keeps the reasoning: what each change was measured against, which
 options were rejected and why, which guards were deliberately falsified, which
@@ -128,9 +128,10 @@ entry per service, keyed by project id, no paths in it, and added by the project
 that owns the service on the day its units are created — and project identity in
 a `.project.yaml` manifest inside each repository.
 
-**No environment variables are read and there is no `.env` file**, including the
-database URL, which sits under `database:` in `config.yaml`. Both files are
-re-read on `SIGHUP` or `POST /api/sysadmin/reload`, which also re-times the
+**No environment variable carries a setting and there is no `.env` file**; the
+database URL too sits under `database:` in `config.yaml`. What systemd hands the
+process, its credentials folder and watchdog socket, is read from the
+environment. Both files are re-read on `SIGHUP` or `POST /api/sysadmin/reload`, which also re-times the
 scheduler; the handful of settings that genuinely need a restart are named in
 the reload's response rather than silently ignored.
 
@@ -161,15 +162,15 @@ answers the same question before you commit.
 
 ```bash
 uv sync --all-extras     # dev and tray extras; a bare `uv sync` prunes them
-uv run pytest            # backend + tray suites — ~4,800 tests
+uv run pytest            # backend + tray suites — ~5,000 tests
 uv run ruff check .      # lint (CI runs this)
 uv run mypy sysadmin     # backend types only
 ./scripts/lint_check.sh  # combined pre-commit gate
 ./scripts/smoke_test.sh  # against a running instance
 ```
 
-There is more test code than source: about **77,700 lines of tests** against
-roughly 52,000 of backend and 6,160 of tray, measured 2026-09-22. Tests build
+There is more test code than source: about **88,900 lines of tests** against
+roughly 56,900 of backend and 6,080 of tray, measured 2026-12-27. Tests build
 the real application via `create_app` with a stubbed lifespan, so there is no
 synthetic test app to drift.
 
