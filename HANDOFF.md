@@ -1,11 +1,14 @@
-# Handoff — 2026-12-27 (Session 568)
+# Handoff — 2026-12-27 (Session 569)
 
 ## Next action
 
-Make the weekly Log, Disk and System Health Reviews open with what needs the owner, one line each, and say a quiet week in one line. *(For: session)*
+Pick whether the local model's prose stays at the end of the weekly reviews or is dropped; `tasks.md`'s first section gives both and what was seen. *(For: owner, ~5 min)*
 
 ## Scheduled action
 
+- 2026-12-28: read the first three real reviews in the new shape, written at
+  05:00, 05:15 and 05:45 (`GET /api/sysadmin/review`, `/api/logs/review`,
+  `/api/files/review`), and check each opens with `Needs you:` or is one line.
 - 2027-01-04: ask the owner whether the sweep-witness pick held up
   (`docs/conventions/option-trial.md`, the first row).
 - 2027-01-07: ask the owner whether the first pick after the freeze
@@ -44,6 +47,37 @@ Make the weekly Log, Disk and System Health Reviews open with what needs the own
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 569: the weekly reviews open with what needs the owner
+
+Opened on the Next action, planning-manager's message
+`a01cc129-cc1f-4475-8771-007ce4d1f7a1`, now done.
+
+- **`8e5a790`, `8177d68`, `b4bf714`**: the log, disk and health reviews open
+  with `Needs you:` lines. A week with none is stored as one line and the
+  model is not asked. A week that mostly went unread is not called quiet.
+- **What counts**: errors, new or growing (logs); alerts open now and
+  services graded failing (health); a threshold crossed or close (disk).
+- **Fork**: those rules, not Tier 2's `risk` and `unreliable` rungs, which
+  every stored week held, so no week would ever have been quiet.
+- **Fork**: the model is no longer asked what to look at first. Driven live
+  it ranked three warnings above the errors the page opened with.
+- **Load**: it takes finding the point of three pages off the owner's mind
+  and adds nothing to remember.
+- **Driven** live on all three with nothing stored: disk was a quiet week,
+  logs had three lines, health three. The health review's own prose was not
+  seen under its new prompt, because the card was busy both times.
+- **Merged as pull request #138 (`a0179c1`), live at 23:40:06 UTC.** Alfred,
+  which shows the text, was told in `1675f94c-40a7-4558-9bf2-5d39c2031105`.
+- **The deploy opened one warning**, `Estate scan could not reach sources`:
+  the estate's 23:40 scan met the daemon restarting. Its 23:50 scan was
+  clean, so the row should close at the next check, and STATUS.md's count
+  of 4 leaves it out.
+- **Found, not worked**: `SNAG-SVC-013`, a daytime timer read as stopped
+  every night.
+- **Waiting on the owner**: whether the model's prose stays, a row in
+  `tasks.md`. Default meanwhile: it stays.
+- Session 552's entry left this file; git keeps it.
 
 ## Session 568: two estate messages logged
 
@@ -450,32 +484,3 @@ Opened on the Next action, `SNAG-SVC-009`, now closed.
   the throwaway timer is the witness. STATUS.md's opening block is
   re-measured for the deploy.
 - Session 536's entry left this file; git keeps it.
-
-## Session 552: a skipped test can no longer sit out both push halves
-
-Opened on the Next action. Tests and the push gate; no service code.
-
-- **`e2f02c1`** closes `SNAG-TEST-023`. The class was 113 tests in 26
-  files, not only database ones; all carry `box` now, and
-  `tests/blind_skips.py` refuses the next one at push.
-- **Fork**: whatever the blinded half skips is run again outside it, and
-  must skip there for the same reason. Rejected: matching the skip's
-  wording, or a list of allowed skips, which someone has to keep.
-- **Fork**: the tests keep their skips, so a full run still passes with
-  PostgreSQL or the estate down. The cost: a push made then runs the box
-  half without them.
-- **A push now depends on more of the box**: one that changes code goes
-  red when the estate on :8400 stops serving a key these tests read. A
-  push of Markdown alone still skips the box half.
-- **A false record corrected**: `tasks.md` rested Session 376's choice on
-  the empty-database build running at each push. It had not since
-  2026-10-24; it does now.
-- **The next action** is the only open P3 snag with no disposition. The
-  owner was offered it three times after the freeze and did not pick it.
-- **Merged as pull request #110 (`2d5ca17`), live at 09:09:34**, which
-  restarted the daemon because `pyproject.toml` changed. STATUS.md's
-  opening block is re-measured for it and for the eight open alerts.
-- **Seen, not worked**: the one `critical` alert is estate-manager's
-  daily audit, whose `vram` check timed out on a journal read. Nothing
-  was filed; the alert is the notice, and it closes on a clean run.
-- Session 535's entry left this file; git keeps it.

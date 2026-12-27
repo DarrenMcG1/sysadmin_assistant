@@ -138,7 +138,8 @@ that has since moved to 8400. It is one of three LLM-narrated reviews this
 service produces, beside the log review (`monitor/log_review.py`) and the
 health review (`monitor/health_review.py`); this said "the only" one
 until 2026-09-30, and was false for as long as either of the other two
-had existed. Two rules govern any LLM-narrated
+had existed. All three open with what needs the owner, and a quiet week is
+one line ([health-review.md](health-review.md)). Two rules govern any LLM-narrated
 review here, both learned from live runs:
 
 1. **Commit the read transaction before calling the LLM.** This host sets
