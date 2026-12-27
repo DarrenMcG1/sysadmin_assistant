@@ -13,13 +13,6 @@
 _Open entries only. When one closes, declare it in its headline as before,
 then move the whole entry to the top of **Settled Issues** below._
 
-- [P4] SNAG-SVC-012: **a check landing in Alfred's backend restart opens two false criticals on the desk, `alfred-bus` and `alfred-telegram`** (2026-12-27, opened by Session 563 while closing `SNAG-SVC-011`)
-  - **Symptom**: both read the backend's `/api/health`, so while a deploy restarts it, 4 to 5 s in the three restarts timed on 2026-12-26 and 27, each reads `unreachable` and opens `critical`. Seen at 18:14 UTC on 2026-11-19 and 15:24 UTC on 2026-12-12, both rows each time, closed five minutes later. Neither declares an `outage_kind`, so the bus carries no `alfred-down` mark and phone item 1 is not raised.
-  - **Cause**: neither entry declares `updated_by`, and `ServiceEntry` refuses one there: it is allowed only on a timer or an entry with `auto_restart`. They have no unit either, which `_check_through_update` needs to tell a restart from a unit systemd has given up on.
-  - **Why it is left**: a second concern for Session 563, which was the phone.
-  - **Fix options**: let the two entries name `alfred` as the service they are read through, and say nothing about them while that one is down; or allow `updated_by` on an entry without a unit. The first also covers a real backend outage, where the two rows repeat the `alfred` one.
-  - **Status:** Open — owed, one small sitting, by either option.
-
 - [P4] SNAG-API-006: **the API token stops other users' processes and not the owner's own, because the tray runs as `gaddi` and must read it** (2026-10-20, opened by Session 391 as the stated limit of `SNAG-API-005`'s token half)
   - **Symptom**: `/run/credentials/sysadmin.service/api-token` is `0440 root:root` with an ACL granting `gaddi`. That ACL is what lets the tray send the token, and it lets any other `gaddi` process read it too, so such a process can fire every mutating route (written as 13 when this was opened; the running code has 12, counted 2026-12-27).
   - **Why it is left**: no design in which the tray holds the token closes it. A boundary against the owner's own processes would need the tray under a separate uid, and a same-uid process can already read the tray's memory or drive the desktop. The token does refuse every process under another uid: `postgres`, `mosquitto`, `libvirt-qemu`, `nobody` and the rest (13 uids own processes on this box, measured 2026-10-20).
@@ -471,6 +464,15 @@ readers skip a section for ("closed", "fixed" and the like,
 `CLOSED_HEADING_WORDS` in `sysadmin/snag_claims.py`) on purpose: both go
 on reading these entries, so a next action naming one is told it is
 closed, and an open entry moved here by mistake still counts as open._
+
+- [P4] SNAG-SVC-012: **a check landing in Alfred's backend restart opens two false criticals on the desk, `alfred-bus` and `alfred-telegram`** (2026-12-27, opened by Session 563 while closing `SNAG-SVC-011`; **CLOSED 2026-12-27 by Session 567**)
+  - **Symptom**: both read the backend's `/api/health`, so while a deploy restarts it, 4 to 5 s in the three restarts timed on 2026-12-26 and 27, each reads `unreachable` and opens `critical`. Seen at 18:14 UTC on 2026-11-19 and 15:24 UTC on 2026-12-12, both rows each time, closed five minutes later. Neither declares an `outage_kind`, so the bus carries no `alfred-down` mark and phone item 1 is not raised.
+  - **Cause**: neither entry declares `updated_by`, and `ServiceEntry` refuses one there: it is allowed only on a timer or an entry with `auto_restart`. They have no unit either, which `_check_through_update` needs to tell a restart from a unit systemd has given up on.
+  - **Why it is left**: a second concern for Session 563, which was the phone.
+  - **Fix options**: let the two entries name `alfred` as the service they are read through, and say nothing about them while that one is down; or allow `updated_by` on an entry without a unit. The first also covers a real backend outage, where the two rows repeat the `alfred` one.
+  - **Status:** Closed 2026-12-27 by Session 567 in `81df9b0`, by the first option: both entries declare `read_through: alfred`. When the backend's URL does not answer 200 their check records `error`, "not read", and opens nothing; the `alfred` entry reports the outage. A real backend outage is one row too, where it was three.
+  - **Driven**: 18 tests, two of them whole runs, and 8 mutations each red. The two shipped entries were checked against the live backend (`ok`), a closed port and a 404 (`error`). The daemon itself has not yet met a restart.
+  - **Stated limit**: a slow 200, over five seconds, still counts towards `degraded` on all three.
 
 - [P4] SNAG-TEST-028: **a fixture in `tests/test_snag_claims.py` drops modules SQLAlchemy still remembers, so the file passes only whole and in order** (2026-12-27, opened by the scheduled housekeeping run while splitting the push stage to run faster; **CLOSED 2026-12-27 by Session 564**)
   - **Symptom**: `TestTheUnsweptPortCheck::test_a_rolled_up_payload_is_unknown` passes alone and fails after `TestTheUnheldModuleCheck::test_a_population_the_process_holds_entirely_refutes_it`, with `Table 'sysadmin.unit_audits' is already defined for this MetaData instance`. The second test passes alone too, and failed the same way, on `sysadmin.filesystem_audits`, when the file was cut into blocks of whole classes. Whole and in its own order the file passes.

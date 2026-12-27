@@ -562,9 +562,31 @@ updater running and the service in its `ExecStartPre` the check read
 `degraded`, once it served `ok`, with the updater stopped `unreachable`,
 and with the updater running and the unit failed `unreachable`.
 
-**Not covered**: `alfred-bus` and `alfred-telegram` read the backend's
-URL, declare no updater and still go `critical` in a backend restart, on
-the desk and not the phone (`SNAG-SVC-012`).
+**A field read out of another entry's URL is not an outage of its own**
+(`read_through`, Session 567, 2026-12-27, `SNAG-SVC-012`).
+`alfred-bus` and `alfred-telegram` read fields of the backend's
+`/api/health`, so a check in a backend restart opened a `critical` for each
+beside the backend's own, on 2026-11-19 and 2026-12-12. They now name
+`alfred`, and `SysAdminAgent._check_read_through` records `error` for any
+answer but a 200. Four rules:
+
+- **`error`, not `skipped` or `degraded`.** The field was not read, which is
+  what `error` means: it opens nothing, closes nothing, moves no streak and
+  is left out of the reliability score. `skipped` would let the sweep close
+  a bus fault nobody saw clear, and `degraded` would warn on the third check
+  of a backend outage already on the board.
+- **It is left out of the "monitor cannot read" warning**, since the named
+  entry says why.
+- **The named entry's own reading is not consulted.** The polls are
+  milliseconds apart, and a backend stopping between them would still open
+  the row. If the outage lasts, the named entry's next check reports it.
+- **The load refuses a silence nobody else breaks**: the named entry must be
+  monitored, poll the same URL and read through nothing itself, and the
+  declaring entry must have an `expect:` and no unit.
+
+Rejected: `updated_by` on these two, which covers a deploy and leaves a
+real backend outage as three rows. A 200 slower than five seconds still
+counts towards `degraded` on all three, since its field was read.
 
 estate-manager's `live-update` stops no timers, so it declares nothing.
 
