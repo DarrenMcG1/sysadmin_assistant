@@ -2,7 +2,7 @@
 
 ## Next action
 
-Log estate-auditor's message `24f9d189` in `tasks.md`, under the 2027-02-01 reading: six ideas it thinks droppable. *(For: session)*
+Log estate-auditor's message `24f9d189` in `tasks.md`, on the row for the owner's v2 list reading: six ideas it thinks droppable. *(For: session)*
 
 ## Scheduled action
 
