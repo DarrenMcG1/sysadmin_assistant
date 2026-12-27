@@ -25,8 +25,9 @@ class LogReview(UUIDPrimaryKeyMixin, Base):
     signature and reported ``entry_count = error_count = 100``, both of
     them the query's ``LIMIT`` rather than a measurement.
 
-    ``llm_used`` is False when llama-server was unavailable and the
-    narrative is the deterministic digest instead — the review still
+    ``llm_used`` is False when the week was quiet and the narrative is one
+    line, or llama-server was unavailable and it is the deterministic
+    digest instead — the review still
     exists, it just is not prose.  ``confidence`` is copied from the
     trend report rather than recomputed: a review generated off a
     truncated window must say so on its own face, because the narrative

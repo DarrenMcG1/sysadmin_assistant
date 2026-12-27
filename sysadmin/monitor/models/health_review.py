@@ -27,8 +27,9 @@ class HealthReview(UUIDPrimaryKeyMixin, Base):
     ``narrative`` — and the two live mirrors of it are ``disk_reviews``
     and ``log_reviews``, which is what this follows.
 
-    ``llm_used`` is False when llama-server was unavailable and the
-    narrative is the deterministic digest instead.
+    ``llm_used`` is False when the week was quiet and the narrative is one
+    line, or llama-server was unavailable and it is the deterministic
+    digest instead.
 
     ``confidence`` is a column rather than a key inside ``stats``, the
     call :class:`~sysadmin.monitor.models.log_review.LogReview` made for
