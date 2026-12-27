@@ -42,8 +42,9 @@
 #
 # `updated_by: <oneshot>.service` names the unit that updates a service in
 # place. While it runs (`activating`), an inactive `kind: timer` reads
-# degraded rather than critical, and an `auto_restart` is held until it
-# finishes. Declared on Alfred's five entries for `alfred-live.service`
+# degraded rather than critical, a `kind: http` entry with a unit that stops
+# answering reads degraded rather than unreachable, and an `auto_restart` is
+# held until it finishes. Declared on Alfred's five entries for `alfred-live.service`
 # (Session 525); a deploy made outside the unit is not seen by it.
 # Reasoning: docs/design/services.md, "The update window".
 

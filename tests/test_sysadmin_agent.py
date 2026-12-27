@@ -920,6 +920,161 @@ class TestUpdateWindow:
         assert status == "critical"
 
 
+class TestHttpThroughAnUpdate:
+    """SNAG-SVC-011: a check landing in Alfred's rebuild paged the phone."""
+
+    @pytest.fixture
+    def web(self):
+        return ServiceEntry(
+            name="web", kind="http", url="http://localhost:3100",
+            systemd={"unit": "web.service", "scope": "user"},
+            auto_restart=True, updated_by="updater.service",
+            outage_kind="alfred-down",
+        )
+
+    async def _check(self, agent, http_client, web, answers, states):
+        http_client.get = AsyncMock(side_effect=answers)
+        fake = _units(states)
+        with patch("sysadmin.monitor.agent.get_unit_status", side_effect=fake):
+            return await agent._check_service(web), fake.calls
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("fault", [
+        httpx.ConnectError("refused"),
+        httpx.ReadTimeout("slow"),
+        httpx.RemoteProtocolError("closed mid-shutdown"),
+    ])
+    @pytest.mark.parametrize("unit_state", ["activating", "active", "inactive"])
+    async def test_no_answer_while_its_updater_runs_is_degraded(
+        self, agent, http_client, mock_session, web, fault, unit_state
+    ):
+        (status, _, details), _ = await self._check(
+            agent, http_client, web, [fault],
+            {"updater.service": _UPDATING,
+             "web.service": {"is_active": False, "ActiveState": unit_state}},
+        )
+
+        assert status == "degraded"
+        assert details["reason"] == "not answering while updater.service runs"
+        assert details["updated_by"] == "updater.service"
+        # What was seen is kept beside why it was excused.
+        assert details["error"]
+        with patch.object(agent, "raise_alert", new_callable=AsyncMock) as ra:
+            await agent._handle_status(mock_session, web, status, details)
+        ra.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_a_deploy_that_hangs_still_warns_and_then_pages(
+        self, agent, http_client, mock_session, web
+    ):
+        refused = httpx.ConnectError("refused")
+        with patch.object(agent, "raise_alert", new_callable=AsyncMock) as ra:
+            for _ in range(DEGRADED_STREAK):
+                (status, _, details), _ = await self._check(
+                    agent, http_client, web, [refused],
+                    {"updater.service": _UPDATING, "web.service": _UPDATING},
+                )
+                await agent._handle_status(mock_session, web, status, details)
+            ra.assert_called_once()
+            assert ra.call_args.kwargs["severity"] == "warning"
+            assert "updater.service runs" in ra.call_args.kwargs["message"]
+
+            # The updater ends and the service is still down: the page.
+            ra.reset_mock()
+            agent._updaters = {}
+            (status, _, details), _ = await self._check(
+                agent, http_client, web, [refused, refused],
+                {"updater.service": _UPDATER_IDLE},
+            )
+            await agent._handle_status(mock_session, web, status, details)
+        assert ra.call_args.kwargs["severity"] == "critical"
+        assert ra.call_args.kwargs["details"]["alert_kind"] == "alfred-down"
+
+    @pytest.mark.asyncio
+    async def test_an_idle_updater_costs_one_more_look_and_keeps_the_outage(
+        self, agent, http_client, web
+    ):
+        refused = httpx.ConnectError("refused")
+        (status, _, details), _ = await self._check(
+            agent, http_client, web, [refused, refused],
+            {"updater.service": _UPDATER_IDLE},
+        )
+
+        assert status == "unreachable"
+        assert details == {"error": "connection refused"}
+        assert http_client.get.await_count == 2
+
+    @pytest.mark.asyncio
+    async def test_a_deploy_that_ended_between_the_reads_is_ok(
+        self, agent, http_client, web
+    ):
+        (status, _, _), _ = await self._check(
+            agent, http_client, web,
+            [httpx.ConnectError("refused"), MagicMock(status_code=200)],
+            {"updater.service": _UPDATER_IDLE,
+             "web.service": {"is_active": True, "ActiveState": "active"}},
+        )
+
+        assert status == "ok"
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("unit", [
+        {"is_active": False, "ActiveState": "failed"},
+        SystemdQueryError("no ActiveState"),
+    ])
+    async def test_a_unit_given_up_on_or_unread_is_still_an_outage(
+        self, agent, http_client, web, unit
+    ):
+        (status, _, _), _ = await self._check(
+            agent, http_client, web, [httpx.ConnectError("refused")],
+            {"updater.service": _UPDATING, "web.service": unit},
+        )
+
+        assert status == "unreachable"
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("already", ["counting", "restarted"])
+    async def test_an_outage_older_than_the_deploy_is_not_excused(
+        self, agent, http_client, web, already
+    ):
+        """``degraded`` resets the count its restart is waiting on."""
+        if already == "counting":
+            agent._failure_counts["web"] = 2
+        else:
+            agent._restarted.add("web")
+        (status, _, _), calls = await self._check(
+            agent, http_client, web, [httpx.ConnectError("refused")],
+            {"updater.service": _UPDATING, "web.service": _UPDATING},
+        )
+
+        assert status == "unreachable"
+        assert calls == []
+
+    @pytest.mark.asyncio
+    async def test_a_5xx_during_a_deploy_is_not_excused(
+        self, agent, http_client, web
+    ):
+        (status, _, _), calls = await self._check(
+            agent, http_client, web, [MagicMock(status_code=500)],
+            {"updater.service": _UPDATING},
+        )
+
+        assert status == "critical"
+        assert calls == []
+
+    @pytest.mark.asyncio
+    async def test_an_undeclared_service_reads_no_updater(
+        self, agent, http_client, http_service
+    ):
+        (status, _, _), calls = await self._check(
+            agent, http_client, http_service, [httpx.ConnectError("refused")], {},
+        )
+
+        assert status == "unreachable"
+        assert calls == []
+        assert http_client.get.await_count == 1
+
+
 class TestRestartHeldByUpdater:
     @pytest.fixture
     def backend(self):

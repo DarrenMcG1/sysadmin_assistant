@@ -1218,7 +1218,7 @@ class SysAdminAgent(BaseAgent):
             if plan.connect:
                 return await self._check_tcp(svc)
             if plan.poll_url:
-                return await self._check_http_and_unit(svc, plan, session)
+                return await self._check_through_update(svc, plan, session)
             return await self._check_systemd(svc, inspect_timer=plan.inspect_timer)
         except Exception as e:
             logger.error(
@@ -1226,6 +1226,74 @@ class SysAdminAgent(BaseAgent):
                 extra={"service": svc.name, "error": str(e)},
             )
             return "unreachable", None, {"error": str(e)}
+
+    async def _check_through_update(
+        self, svc: ServiceEntry, plan, session=None
+    ) -> tuple[str, int | None, dict]:
+        """The URL check, with a service its updater is restarting excused.
+
+        ``SNAG-SVC-011``: Alfred's frontend answers nothing for the 7 to
+        28 s its rebuild takes, and a check landing there paged the phone.
+        A service that does not answer while its ``updated_by`` oneshot
+        runs reads ``degraded``, as a paused timer does, so a deploy that
+        hangs still warns on the ``degraded`` streak.
+
+        Three readings keep their ``unreachable``:
+
+        * **A service already down before this check.**  ``degraded``
+          resets the failure count, so excusing it would push back the
+          restart the outage is counting towards.
+        * **A unit systemd has given up on** (``failed``), which no
+          deploy is still starting: a deploy that broke the service is
+          news at once.  An unreadable unit counts as this one.
+        * **An updater that is not running**, after one more look at the
+          URL, since the updater may have finished between the two reads.
+
+        A 5xx is left alone: something answered, so it is not a restart.
+        """
+        reading = await self._check_http_and_unit_or_unreachable(svc, plan, session)
+        status, elapsed_ms, details = reading
+        if (
+            status != "unreachable"
+            or not svc.updated_by
+            or not svc.systemd_unit
+            or self._failure_counts.get(svc.name, 0)
+            or svc.name in self._restarted
+        ):
+            return reading
+        if not await self._updater_running(svc):
+            return await self._check_http_and_unit(svc, plan, session)
+        try:
+            unit_info = await get_unit_status(svc.systemd_unit, user=svc.user)
+        except SystemdQueryError as e:
+            logger.warning(
+                "unit_assertion_unavailable",
+                extra={
+                    "service": svc.name, "unit": svc.systemd_unit, "error": str(e)
+                },
+            )
+            return reading
+        if unit_info.get("ActiveState") == "failed":
+            return reading
+        return "degraded", elapsed_ms, {
+            **details,
+            "reason": f"not answering while {svc.updated_by} runs",
+            "updated_by": svc.updated_by,
+        }
+
+    async def _check_http_and_unit_or_unreachable(
+        self, svc: ServiceEntry, plan, session=None
+    ) -> tuple[str, int | None, dict]:
+        """:meth:`_check_http_and_unit`, a dropped connection included.
+
+        A server shutting down can close a connection it had accepted,
+        which httpx raises as a transport error ``_check_http`` does not
+        catch.  It is the same outage as a refused connection.
+        """
+        try:
+            return await self._check_http_and_unit(svc, plan, session)
+        except httpx.TransportError as e:
+            return "unreachable", None, {"error": str(e) or type(e).__name__}
 
     @staticmethod
     def _skip_details(svc: ServiceEntry) -> dict:
