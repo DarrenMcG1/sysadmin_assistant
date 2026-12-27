@@ -1,8 +1,8 @@
-# Handoff — 2026-12-27 (Session 563)
+# Handoff — 2026-12-27 (Session 564)
 
 ## Next action
 
-Make `tests/test_snag_claims.py` pass in parts and in any order, so the push tests can run in parallel (`SNAG-TEST-028`). *(For: session)*
+Run the push's `not box` tests in parallel parts, `tests/test_snag_claims.py` split too, so a push stops waiting 7 min 40 s (its row in `tasks.md`). *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,22 @@ Make `tests/test_snag_claims.py` pass in parts and in any order, so the push tes
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 564: the slowest test file can be split
+
+Opened on the Next action, `SNAG-TEST-028`, now closed.
+
+- **`80e782b`**: the unheld-module tests take out and put back one entry
+  of `sys.modules`, not the whole of it. Tests only.
+- **Fork**: that, not importing the model modules before the copy, which
+  would need a list kept in step with every new model.
+- **Driven** in the blind half: whole, reversed, three shuffles, and all
+  349 tests each in a process of its own. The 55 `box` tests passed
+  reversed. The new test went red with the old fixture put back.
+- **Not done**: the push still runs the half in one piece, so it is no
+  faster yet. That is a change to the gate, with its own ways to fail
+  quietly, so it is the Next action and a row in `tasks.md`.
+- Session 547's entry left this file; git keeps it.
 
 ## Session 563: a rebuild in a deploy no longer pages the phone
 
@@ -457,30 +473,3 @@ Opened on the Next action. Docs only.
   says what was there. The lean records keep every option, lean and pick.
 - No pull request's title, body or comments needed a change. What is
   left is the next row, `a5f77584`.
-
-## Session 547: `certifi` and `starlette` updated, with `fastapi`
-
-Opened on the Next action.
-
-- **`014bfd9`**, pull request #101, live at 10:12:00: `certifi`
-  2026.11.20, `starlette` 1.11.2, `fastapi` 0.136.3. osv.dev lists
-  nothing against the three. `fastapi` moved because 0.129.0 caps
-  `starlette` below 1.0.
-- **Fork**: `fastapi` 0.136.3, not the newest, 0.168.4. From 0.137.0
-  `app.routes` is a tree, and what walks it here finds 2 of 52 routes.
-  No cap in `pyproject.toml`: the push gate already refuses the jump.
-  The move is a row in `tasks.md`.
-- Driven before and after, in process against the live database: 39 GET
-  responses and the OpenAPI schema unchanged, 12 write routes still
-  refuse a foreign origin; the event stream read over a socket.
-- **The first push was lost**: every gate passed, then exit 141 and
-  nothing on GitHub, the connection having closed under a six-minute
-  hook. `GIT_SSH_COMMAND='ssh -o ServerAliveInterval=30'` on the push
-  carried the second. gaming-rl's training doubles the hook's time.
-- **Two estate messages logged, not worked**, both from estate-auditor:
-  `23104e88-0291-4c02-abea-bc8d6143144c` (now the Next action) and
-  `a5f77584-c919-459a-93a4-44d41173ae7c`, which waits on it.
-- Seen, not worked: STATUS.md's Alerts paragraph is behind the box. Five
-  "next action idle" rows opened at 09:38 UTC, before the deploy.
-- Still open from the exposure audit: the example password in
-  `SYSADMIN-SERVICE-SPEC.md`. `SNAG-TEST-023` comes after these.

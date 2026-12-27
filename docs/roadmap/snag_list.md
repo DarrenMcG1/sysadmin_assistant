@@ -20,14 +20,6 @@ then move the whole entry to the top of **Settled Issues** below._
   - **Fix options**: let the two entries name `alfred` as the service they are read through, and say nothing about them while that one is down; or allow `updated_by` on an entry without a unit. The first also covers a real backend outage, where the two rows repeat the `alfred` one.
   - **Status:** Open — owed, one small sitting, by either option.
 
-- [P4] SNAG-TEST-028: **a fixture in `tests/test_snag_claims.py` drops modules SQLAlchemy still remembers, so the file passes only whole and in order** (2026-12-27, opened by the scheduled housekeeping run while splitting the push stage to run faster)
-  - **Symptom**: `TestTheUnsweptPortCheck::test_a_rolled_up_payload_is_unknown` passes alone and fails after `TestTheUnheldModuleCheck::test_a_population_the_process_holds_entirely_refutes_it`, with `Table 'sysadmin.unit_audits' is already defined for this MetaData instance`. The second test passes alone too, and failed the same way, on `sysadmin.filesystem_audits`, when the file was cut into blocks of whole classes. Whole and in its own order the file passes.
-  - **Cause**, by reading: `_an_uncontaminated_process` wraps each test in `patch.dict("sys.modules")`, which on exit removes every module first imported inside it. The tables those modules declared stay in SQLAlchemy's metadata, so the next import of one declares its table twice.
-  - **What it costs**: the file is the slowest in the `not box` half, about three and a half minutes, and it cannot be split to run in parallel. A new test placed before the wrong neighbour would fail for a reason that is not its own.
-  - **Why it is left**: the run's brief allowed the six standard files and no code.
-  - **Fix options**: import the model modules before the fixture takes its copy; or have the fixture remove and restore only `LAZY_EDGE_MODULE`.
-  - **Status:** Open — owed, one small sitting, by either option.
-
 - [P4] SNAG-API-006: **the API token stops other users' processes and not the owner's own, because the tray runs as `gaddi` and must read it** (2026-10-20, opened by Session 391 as the stated limit of `SNAG-API-005`'s token half)
   - **Symptom**: `/run/credentials/sysadmin.service/api-token` is `0440 root:root` with an ACL granting `gaddi`. That ACL is what lets the tray send the token, and it lets any other `gaddi` process read it too, so such a process can fire every mutating route (written as 13 when this was opened; the running code has 12, counted 2026-12-27).
   - **Why it is left**: no design in which the tray holds the token closes it. A boundary against the owner's own processes would need the tray under a separate uid, and a same-uid process can already read the tray's memory or drive the desktop. The token does refuse every process under another uid: `postgres`, `mosquitto`, `libvirt-qemu`, `nobody` and the rest (13 uids own processes on this box, measured 2026-10-20).
@@ -479,6 +471,16 @@ readers skip a section for ("closed", "fixed" and the like,
 `CLOSED_HEADING_WORDS` in `sysadmin/snag_claims.py`) on purpose: both go
 on reading these entries, so a next action naming one is told it is
 closed, and an open entry moved here by mistake still counts as open._
+
+- [P4] SNAG-TEST-028: **a fixture in `tests/test_snag_claims.py` drops modules SQLAlchemy still remembers, so the file passes only whole and in order** (2026-12-27, opened by the scheduled housekeeping run while splitting the push stage to run faster; **CLOSED 2026-12-27 by Session 564**)
+  - **Symptom**: `TestTheUnsweptPortCheck::test_a_rolled_up_payload_is_unknown` passes alone and fails after `TestTheUnheldModuleCheck::test_a_population_the_process_holds_entirely_refutes_it`, with `Table 'sysadmin.unit_audits' is already defined for this MetaData instance`. The second test passes alone too, and failed the same way, on `sysadmin.filesystem_audits`, when the file was cut into blocks of whole classes. Whole and in its own order the file passes.
+  - **Cause**, by reading: `_an_uncontaminated_process` wraps each test in `patch.dict("sys.modules")`, which on exit removes every module first imported inside it. The tables those modules declared stay in SQLAlchemy's metadata, so the next import of one declares its table twice.
+  - **What it costs**: the file is the slowest in the `not box` half, about three and a half minutes, and it cannot be split to run in parallel. A new test placed before the wrong neighbour would fail for a reason that is not its own.
+  - **Why it is left**: the run's brief allowed the six standard files and no code.
+  - **Fix options**: import the model modules before the fixture takes its copy; or have the fixture remove and restore only `LAZY_EDGE_MODULE`.
+  - **Status:** Closed 2026-12-27 by Session 564 in `80e782b`, by the second option: the fixture takes out and puts back only `LAZY_EDGE_MODULE`. Importing the models first would have needed a list kept in step with every new model.
+  - **Driven**: the 348 `not box` tests passed whole, reversed, in three shuffles, and each alone in a process of its own; the 55 `box` tests passed reversed. `test_a_test_here_leaves_the_next_one_its_models` runs the failing pair, and goes red with the old fixture put back.
+  - **Not done here**: the push still runs that half in one piece. Its row is in `tasks.md`.
 
 - [P3] SNAG-SVC-011: **a check landing while Alfred's frontend rebuilds in a deploy pages the phone as an outage** (2026-12-26, opened by Session 562 while reading Alfred's deploys; **CLOSED 2026-12-27 by Session 563**)
   - **Symptom**: `alfred-frontend unreachable` opened `critical` at 09:11:04 UTC on 2026-12-17, was published to `estate/alerts/raised` with `alert_kind: alfred-down` (phone item 1) at 09:11:09, and closed at 09:16:08. The frontend was down from 09:10:54 to 09:11:08 because `alfred-live.service` was deploying it, and that unit was still running when the check read it.
