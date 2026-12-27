@@ -6,7 +6,10 @@
 > paragraph each. When a claim changes, rewrite its sentence here rather
 > than adding a dated paragraph above it. The dated announcements that
 > stood here until 2026-10-19 are in
-> [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md).
+> [archive/status_opening_block_2026-10-19.md](archive/status_opening_block_2026-10-19.md),
+> and the closed disk and failed-session rows' accounts, moved on
+> 2026-12-27, in
+> [archive/status_opening_block_2026-12-27.md](archive/status_opening_block_2026-12-27.md).
 >
 > **Deploy.** The daemon restarted at **2026-12-27 11:15:11**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
@@ -23,132 +26,39 @@
 > **200** <!--check:health-->, and the live schema is at the packaged
 > head <!--check:schema-->.
 >
-> **Alerts.** `alerts` holds **7** unresolved rows <!--check:alerts-->,
+> **Alerts.** `alerts` holds **3** unresolved rows <!--check:alerts-->,
 > not counting the two flapping titles below:
-> `estate-manager-audit-timer critical` at `critical`;
-> `Estate audit checks errored`, `llama-server degraded`,
-> `Project automation-side-income next action idle` and
-> `Project terrible next action idle` at `warning`;
+> `llama-server degraded` at `warning`;
 > `Project sierra-python next action idle` and
 > `Project venture-assistant next action idle` at `info` <!--check:open_titles-->.
 >
-> The first two are one fault, estate-manager's to fix: its daily audit
-> exited 1 at 05:04 UTC on 2026-12-25 because its `vram` check gave up
-> on `venture-chat-large.service`'s journal after 20 s. The other 14
-> checks completed.
->
-> `Scheduled session failed: sysadmin-assistant (b8446709)`, at
-> `critical`, closed on its own at 10:00 UTC on 2026-12-13. It opened at 11:55 UTC on 2026-12-12 for the estate's
-> scheduled run of this repository, which failed at its first setup
-> step, `uv sync --all-extras --frozen`, at 11:30 UTC. `pyproject.toml`
-> named estate-lib by a path relative to the work folder, which does not
-> resolve from the run's clone four levels under the home folder.
-> Session 509 made the path absolute (`6732972`), and the same sync
-> passed in a fresh clone. The row closed 22 hours after the run
-> ended, as `judge_session_runs` keeps it. The
-> next scheduled run here, no earlier than 11:30 on 2026-12-19, is the
-> first real test of the fix.
->
-> `Unusual disk / usage` opened at 14:17 UTC on 2026-12-24 because `/`
-> had dropped: 75.9 % against a seven-day mean of 84.1 %. What freed the
-> space was not measured. `High disk usage on /` had closed at 12:27 UTC
-> that day; it opened at 11:29:47 UTC on 2026-12-12, with `/`
-> at 85.6 %, after `/` filled that morning (below). The one before it
-> opened at 12:34 UTC on 2026-11-09 with `/` at 80.1 %, against a
-> warning line of 80 %. A World of Warcraft install under
-> `~/Games/battlenet` wrote about 75 GB between 16:24 on 2026-11-04 and
-> 02:54 the next morning, taking `/` from 76 % to 81 %. The row has
-> opened three times from 2026-11-05 and closed twice, and it stayed
-> open from 2026-11-09 to 05:04 UTC on 2026-12-12, when the critical
-> row replaced it, because `/` kept climbing, from
-> 79.9 % that day to 87.0 % on 2026-11-26. Session 463 measured what
-> fills it: pgBackRest's WAL archive in `/var/lib/pgbackrest`. That
-> directory is unreadable to this user, so the figure is inferred: `du`
-> sees 76 GiB less than `df`. PostgreSQL wrote about 177 GB of WAL from
-> 02:02 on 2026-11-22 to 07:50 on 2026-11-26, nearly all of it
-> full-page images. The cluster's lifetime update counter puts 422 M
-> row updates in the `venture` database, against under 5 M in any
-> other. The archive is cut back each Sunday at about 02:03, when a new
-> full backup expires the set from a fortnight before: −37.7 GiB on
-> 2026-11-22. A Stable Diffusion install of 25 GiB on 2026-11-23 is the
-> one-off step. So the line is a sawtooth, and the straight-line date
-> of 2026-12-02 was wrong. `/` peaked at 87.7 % at 22:13 UTC on
-> 2026-11-28 (88.4 % was predicted) and fell to 84.3 % when Sunday's
-> full backup expired 2026-11-15's set at 02:05:45 UTC on 2026-11-29.
-> Session 463 predicted a peak near 85 % before Sunday 2026-12-06, from
-> about 1.9 GiB a day of growth. The measured peak was 87.0 %, at
-> 16:45 UTC on 2026-12-05: `/` grew about 7 GB a day from 84.2 % on
-> 2026-11-29, and what filled it was not measured. Sunday's full backup
-> took it to 84.4 % between 02:00 and 02:10 UTC on 2026-12-06, and it
-> read 84.9 % at 11:34 UTC on 2026-12-07.
->
-> **`/` filled twice on 2026-12-12, both times by Steam** (Session 510,
-> Steam's `logs/content_log.txt` read against `resource_snapshots`,
-> whose `used_gb` is GiB). At 04:52:58 UTC Steam's scheduled update of
-> Baldur's Gate 3, unplayed since May 2025, found the game's files
-> missing and downloaded all of it again: 155,606,497,931 bytes staged,
-> exactly the 144.9 GiB `/` gained by 05:14, from 86.4 % to 95.8 %. At
-> 10:35:46 an update of Path of Exile 2 staged a whole 135 GB copy
-> beside the 144 GiB install (Steam's *Single File Mode*). `/` read
-> 100.0 %, 0.5 GiB free, from 10:54 to 11:04, Steam's writes failed with
-> `errno 28` (no space left) from 10:50:41, and alfred-glance's Gradle
-> run failed on the same full disk at 11:05. Between 11:04:47 and
-> 11:09:47 `/` lost 155.2 GiB. The Baldur's Gate 3 folder is gone,
-> `steamapps/common` last changed at 11:07:57, the game's Steam manifest
-> was left as it was (so Steam did not uninstall it), and the Trash
-> holds nothing of it. Filelight, KDE's disk-usage map, was open from
-> 11:07:45 to 11:10:25. So the owner deleted the folder by hand, most
-> likely from Filelight: inferred, not measured. About 10 GiB of that
-> drop is not accounted for; Steam re-requested 11,789 MB of Path of
-> Exile 2's partial download when it resumed at 11:08:56, which may be
-> part of it. Path of Exile 2's commit at 11:26:50 deleted the old copy:
-> −84.4 GiB by 11:29, to 85.6 %.
->
-> **The morning's first fill was armed four times over, until the owner
-> uninstalled them.** Four Steam
-> manifests still read installed (`StateFlags 4`) for folders that are
-> gone or empty: Baldur's Gate 3 (144.9 GiB), Oblivion Remastered
-> (119.2), Total War: Warhammer III (84.3) and Armored Core VI (60.5),
-> 408.9 GiB against about 220 GiB free. A patch to any of them made
-> Steam download the whole game again, as at 04:52. The owner
-> uninstalled all four in Steam the same evening, which removed the
-> manifests; a sweep of every manifest against its folder then found
-> none missing or empty, with 231 GiB free.
-> Clearing the disk is the owner's choice, not this repository's.
->
-> **The idle-nudge rows are counted, no longer set aside.** One row
-> stood for all of them until 2026-12-24: `Estate project next actions idle`, opened at
-> 17:47 UTC on 2026-12-16 by the judge run that closed the five
-> per-project rows. The judge writes one row in place of the separate
-> ones once more than five projects are idle, and on 2026-12-22 it named
-> seven: terrible (25 days), ImbaBots (23), automation-side-income,
-> gaming-rl and portfolio (15 each), go-to-market and venture-assistant
-> (9 each). At five or fewer the per-project rows come back, as they did at
-> 23:46 UTC on 2026-12-24, five of them.
-> Until 2026-11-13 this block set the `Project … next action
-> idle` family aside, but two of its members had reached `warning`,
-> which asks for action, so Session 448
-> withdrew the set-aside and named the rows. Moving each repository's
-> next action is that repository's work, not this one's. These rows
-> turn over most mornings, so the count and names above will drift, and
-> the preflight reports each drift.
+> **The idle-nudge rows are counted, not set aside**, since Session 448
+> on 2026-11-13, because two of them had reached `warning`, which asks
+> for action. At five idle projects or fewer the judge writes a row for
+> each; above five, one row, `Estate project next actions idle`. Moving
+> each repository's next action is that repository's work, not this
+> one's. These rows turn over most mornings, so the count and names above
+> will drift, and the preflight reports each drift.
 >
 > **A boot opens a row that closes on its own.** `venture-pipeline
-> degraded` followed 5 of 12 boots up to 2026-12-08, and the 20:44 boot
-> on 2026-12-10, where it opened at 20:59 UTC and closed at 21:55:
-> venture-assistant's dedupe heartbeat goes stale while the box is off.
-> The two other boot rows stopped at that boot, their owners' fixes
-> in place: `alfred-backend.service` waited 6 s for PostgreSQL before
+> degraded` followed 8 of 15 boots up to 2026-12-19, the latest, and the
+> last three each closed in about an hour: venture-assistant's dedupe
+> heartbeat goes stale while the box is off.
+> The two other boot rows stopped at the boot of 2026-12-10, their
+> owners' fixes in place: `alfred-backend.service` waited 6 s for PostgreSQL before
 > its migration, and dotfiles' live updater met the same DNS failure,
 > retried and finished, so neither `Log error: alfred-backend.service`
 > nor `dotfiles-live-timer critical` opened.
 >
-> **Deadlock opens a row that closes on its own.** `llama-server
-> degraded` reads `warning` when part of `alfred-inference.service`'s
-> VRAM has been evicted to GTT, system memory the card reaches over
-> PCIe, so the server still answers. It has opened 25 times since
-> 2026-09-30. The latest opened at 20:32 UTC on 2026-12-21 and was still
-> open at 20:04 on 2026-12-22, with 1.0 GiB evicted. `game_spans` has
+> **Deadlock opens a row that has always closed, and the open one is the
+> longest yet.** `llama-server degraded` reads `warning` when part of
+> `alfred-inference.service`'s VRAM has been evicted to GTT, system
+> memory the card reaches over PCIe, so the server still answers. It has
+> opened 25 times since 2026-09-30, and none of the first 24 stayed open
+> much over a day. The latest opened at 20:32 UTC on 2026-12-21 and was
+> still open at 20:10 on 2026-12-27, with 1.0 GiB evicted. The unit has
+> not restarted since the boot of 2026-12-19, and the check's own remedy
+> is a restart of it. `game_spans` has
 > recorded games since 2026-11-12, and 14 of the 16 rows opened since
 > then opened while Deadlock was running, 0.3 to 2.4 GiB evicted each
 > time. The latest opened two minutes after Deadlock closed, but its

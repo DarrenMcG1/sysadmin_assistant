@@ -1,8 +1,8 @@
-# Handoff — 2026-12-27 (Session 565)
+# Handoff — 2026-12-27 (Session 566)
 
 ## Next action
 
-Re-measure STATUS.md's opening block, which counts 7 unresolved alerts where the box had 5 (its row in `tasks.md`). *(For: session)*
+Close `SNAG-SVC-012`: a check that lands in Alfred's backend restart opens two false criticals on the desk. *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,26 @@ Re-measure STATUS.md's opening block, which counts 7 unresolved alerts where the
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 566: STATUS.md's opening block matches the box
+
+Opened on the Next action, the row in `tasks.md`, now ticked. Docs only.
+
+- **3 unresolved alerts**, where the block said 7: `llama-server
+  degraded` and two idle nudges. `check-ops-claims.sh` exits 0.
+- **Fork**: the disk, Steam and failed-session accounts, all of closed
+  rows, moved unedited to
+  `docs/roadmap/archive/status_opening_block_2026-12-27.md`. Rejected:
+  updating them in place, since the block is for what is true now.
+- **`llama-server degraded` has been open six days**, where no earlier
+  one lasted much over a day: 1.0 GiB of `alfred-inference.service`'s
+  VRAM is still in system memory. It still answers. Not restarted, because
+  the unit is Alfred's; a restart or the next boot is the check's remedy.
+- **Still not logged**: estate-auditor's message
+  `24f9d189-64e9-4638-80d6-44f34e0a0d85`, left for a sweep.
+- **Next action**: picked by the session, the newest open snag and one
+  that puts false criticals in front of the owner.
+- Session 549's entry left this file; git keeps it.
 
 ## Session 565: a push takes 2 min 19 s, its slow half run in parallel
 
@@ -463,25 +483,3 @@ Opened on the Next action, the owner's ruling in estate message
   restarted the daemon. STATUS.md's opening block is re-measured for it,
   and for the disk rows: `/` fell under its 80 % line that day.
 - Session 533's entry left this file; git keeps it.
-
-## Session 549: the history rewritten from 2026-12-15 on
-
-Opened on the Next action. Docs here; the script is private, outside any
-repository.
-
-- **ADR-0017** records the owner's pick and supersedes ADR-0009 §4's
-  refusal for this case. **The owner ran it at 20:48**: 86 commits
-  rewritten, 26 merged branches deleted, no file at the tip changed, the
-  three clones on this box moved. The 27 cited hashes are replaced.
-- **An old hash** quoted elsewhere resolves only through `commit-map` in
-  the private run folder.
-- **Fork**: the script, plan and hash list stay out of this public
-  repository, since they say what was removed. Merged branches were
-  deleted rather than rewritten.
-- **The request to GitHub is sent**, by the owner the same evening:
-  through its privacy form and by email to its data protection officer.
-  A free account cannot open an ordinary support ticket, as the plan had
-  assumed. They may refuse it; `PLAN.md` gives the choices then left.
-- **Estate message `bcd6326c-0042-4af7-bd67-da09614bc179` logged**, from
-  estate-auditor: five scripts to retire. A row in `tasks.md`, not worked.
-- Session 532's entry left this file; git keeps it.

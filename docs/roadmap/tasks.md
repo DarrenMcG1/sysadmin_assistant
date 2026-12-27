@@ -38,28 +38,11 @@ the owner sent GitHub the request the history rewrite needs
       then a plain `uv lock --upgrade` makes the jump and the push gate
       refuses it; nothing in `pyproject.toml` caps it.
 
-## Session 564: the push's slow half can now be split (2026-12-27)
-
-- [x] **Run the push's `not box` half in parallel parts.** *Done
-      2026-12-27 by Session 565, `ed2a602`: 95 s.* It took about
-      7 min 40 s in one piece, over 3 min of it
-      `tests/test_snag_claims.py`, which passes in any split since
-      `80e782b`. Six parts by whole file took 3 min 48 s, nearly all
-      that file, so it has to be split too; its longest single test takes
-      about 27 s. Settle: `pytest-xdist` or parts started by
-      `scripts/pytest-without-the-box.sh`; how the skip ledger
-      (`tests/blind_skips.py`) is joined across parts; and that a part
-      which dies or collects nothing fails the push. No other file has
-      been tried split or out of order.
-
 ## Scheduled housekeeping run, 2026-12-27: STATUS.md is behind the box
 
-- [ ] **Re-measure STATUS.md's opening block.** It accounts for 7
-      unresolved alerts and `scripts/check-ops-claims.sh` measured 5.
-      It also still calls the scheduled run of 2026-12-19 the first test
-      to come of Session 509's estate-lib path fix; that run's sync
-      passed. Not corrected by the scheduled run, whose brief allowed
-      only the six standard files.
+- [x] **Re-measure STATUS.md's opening block.** *Done 2026-12-27 by
+      Session 566: 3 unresolved, and the closed rows' accounts moved to
+      [archive/status_opening_block_2026-12-27.md](archive/status_opening_block_2026-12-27.md).*
 
 ## Session 496: the daemon moved to the live folder (2026-12-07)
 
