@@ -144,12 +144,15 @@ of its own and hides the database's socket, so the database cannot be
 reached, as on GitHub's runner. A test that reads the database without the `box` mark then
 fails at push rather than in CI, and one that skips there instead is
 refused too, unless it skips the same way outside the namespace
-(`tests/blind_skips.py`, `SNAG-TEST-023`). **The box half is skipped when every
+(`tests/blind_skips.py`, `SNAG-TEST-023`). **The blinded half runs
+in eight parts at once since 2026-12-27** (`tests/blind_parts.py`), which
+fails if a part dies or any test does not run exactly once. **The box half is skipped when every
 file the push changes is Markdown** (owner's ruling 2026-11-04, estate
 message `efcd2dab`), so a docs-only push no longer waits on the
-journal's state. Measured 2026-10-24 by direct pytest
-runs, the halves took 14 s and 186 s, against 170 s for the full suite
-in one run; ruff and mypy take under 0.3 s together. Installed
+journal's state. Measured 2026-12-27, the halves took
+43 s and 95 s, the second 451 s in one piece; its longest single test
+takes 71 s, so more parts would not help. ruff and mypy took under 0.3 s
+together on 2026-10-24. Installed
 2026-10-14; on a fresh clone installing it is the owner's step, because the agent's hooks refuse the line:
 `GIT_CONFIG_GLOBAL=/dev/null pre-commit install --hook-type pre-push`.
 
