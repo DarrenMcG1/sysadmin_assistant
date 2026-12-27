@@ -10,6 +10,18 @@
 
 ---
 
+## Estate message, 2026-12-27: shorter weekly reviews
+
+- [ ] **Open the weekly Log, Disk and System Health Reviews with what
+      needs the owner, one line each, and say a quiet week in one line**
+      (planning-manager, estate message
+      `a01cc129-cc1f-4475-8771-007ce4d1f7a1`, on the owner's words of
+      2026-12-25; logged by Session 568). It read the page of 2026-12-21:
+      the log review gives its figures and then says much of them again as
+      prose, and Alfred's digest card shows only a review's first line,
+      which in the log and health reviews is the window and its counts. A
+      suggestion; the design is this repository's.
+
 ## Estate messages, 2026-12-24: the public-face audit's two
 
 Both from estate-auditor, at the owner's word; logged by Session 547.
@@ -146,6 +158,17 @@ of the row below is overtaken; the reading of audit J's items stands.
         persisted state, the absolute CPU backstop,
         `estate.provenance.checkout()`, and rebuilding the web UI inside
         Alfred's frontend.
+      - **estate-auditor suggests dropping six ideas** (its audit AS, estate
+        message `24f9d189-64e9-4638-80d6-44f34e0a0d85`, logged by Session
+        568): the five just above, and *Housekeeping follow-ups from the
+        2026-08-04 ~/projects reorganisation*. On its reading none moved an
+        aim or took load off the owner. Its reasons, one each: none of the
+        drop-in folders exists; the broker has not lost its state since; the
+        CPU threshold would rest on nothing observed; no check has been
+        wrong for want of the provenance call; the housekeeping left is one
+        folder clean-up, not an idea; the web UI would be a second dashboard
+        for what the desktop shows. A suggestion, not a ruling: keep or drop
+        is the owner's that day, and all six stay until then.
 
 ---
 
