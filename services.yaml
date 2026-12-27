@@ -47,6 +47,11 @@
 # held until it finishes. Declared on Alfred's five entries for `alfred-live.service`
 # (Session 525); a deploy made outside the unit is not seen by it.
 # Reasoning: docs/design/services.md, "The update window".
+#
+# `read_through: <entry>` is for an entry that reads one field out of another
+# entry's URL. When that URL does not answer 200 the field was not read, so
+# this one records `error` and opens nothing; the named entry reports the
+# outage (SNAG-SVC-012).
 
 schema: 1
 
@@ -101,6 +106,7 @@ services:
     kind: http
     url: http://localhost:8100/api/health
     expect: { path: bus, equals: ok }
+    read_through: alfred   # no 200, no reading: the outage is that entry's
 
   # Alfred's in-process Telegram bot, read out of the same 200 (their
   # ADR-0139 §8; announced in estate message d01b0798). `ok` means a
@@ -118,6 +124,7 @@ services:
     kind: http
     url: http://localhost:8100/api/health
     expect: { path: telegram, equals: ok }
+    read_through: alfred   # no 200, no reading: the outage is that entry's
 
   - project: alfred
     name: alfred-frontend

@@ -1,8 +1,8 @@
-# Handoff — 2026-12-27 (Session 566)
+# Handoff — 2026-12-27 (Session 567)
 
 ## Next action
 
-Close `SNAG-SVC-012`: a check that lands in Alfred's backend restart opens two false criticals on the desk. *(For: session)*
+Log estate-auditor's message `24f9d189` in `tasks.md`, on the row for the owner's v2 list reading: six ideas it thinks droppable. *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,26 @@ Close `SNAG-SVC-012`: a check that lands in Alfred's backend restart opens two f
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 567: an Alfred restart is one alert, not three
+
+Opened on the Next action, `SNAG-SVC-012`, now closed.
+
+- **`81df9b0`**: `alfred-bus` and `alfred-telegram` declare
+  `read_through: alfred`. While the backend's URL gives no 200 their check
+  records `error`, "not read", and only the `alfred` entry alerts.
+- **Fork**: that, not `updated_by` on the two entries, which covers a deploy
+  and leaves a real backend outage as three rows.
+- **Fork**: `error`, not `skipped`, under which the sweep would close a bus
+  fault nobody saw clear.
+- **Load**: it takes two repeated toasts off a backend outage and adds
+  nothing to remember; a new entry sharing a polled URL without the key
+  fails a test.
+- **Limits**: a 200 slower than five seconds still counts on all three. The
+  daemon itself has not yet met a restart.
+- **Next action**: picked by the session. No open snag is owed work and
+  nothing in the roadmap files waits on the owner today.
+- Session 550's entry left this file; git keeps it.
 
 ## Session 566: STATUS.md's opening block matches the box
 
@@ -461,27 +481,3 @@ Opened on the Next action, the last line of estate message
   on it.
 - Session 534's entry left this file; git keeps it.
 
-## Session 550: five unused scripts retired
-
-Opened on the Next action, the owner's ruling in estate message
-`bcd6326c-0042-4af7-bd67-da09614bc179`.
-
-- **`b3adbd8` and `9239fea`** delete the five; git keeps them. The first
-  also rewords the warning in `load_services` that told a reader to run
-  `migrate_registry.py`, and the test pins the new words.
-- **Fork**: the hint names both causes of an empty registry, no manifests
-  and a wrong `projects_root`, not the first alone; this box has its
-  manifests, so a wrong root is the likelier one here.
-- **Mentions left as they are**: the roadmap archives and
-  `docs/review/bug-review.md`, which record what was run. A docstring in
-  estate-manager's `audit/checks/consumers.py` cites
-  `migrate_registry.py` as a measurement of 2026-08-17; it runs nothing.
-- `docs/ARCHITECTURE.md` also listed the worktrees script, which the
-  message had not named.
-- estate-auditor closed `e69cb4bd-50c6-4077-b791-870a2aba9be2`, this
-  repository's note of the changed hashes: its live records carry the new
-  ones (their `3ff5faf`). Nothing is owed here.
-- **Merged as pull request #107 (`ab9df5a`), live at 22:45:15**, which
-  restarted the daemon. STATUS.md's opening block is re-measured for it,
-  and for the disk rows: `/` fell under its 80 % line that day.
-- Session 533's entry left this file; git keeps it.

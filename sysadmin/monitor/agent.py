@@ -947,7 +947,9 @@ class SysAdminAgent(BaseAgent):
                 )
                 if status not in ("ok", SKIPPED):
                     unhealthy.add(svc.name)
-                if status == "error":
+                # Not the monitor's blindness: the entry it is read through
+                # reports the outage (SNAG-SVC-012).
+                if status == "error" and "read_through" not in details:
                     unread[svc.name] = str(
                         details.get("triggered_error")
                         or details.get("error")
@@ -1217,6 +1219,8 @@ class SysAdminAgent(BaseAgent):
         try:
             if plan.connect:
                 return await self._check_tcp(svc)
+            if plan.poll_url and svc.read_through:
+                return await self._check_read_through(svc, plan, session)
             if plan.poll_url:
                 return await self._check_through_update(svc, plan, session)
             return await self._check_systemd(svc, inspect_timer=plan.inspect_timer)
@@ -1226,6 +1230,31 @@ class SysAdminAgent(BaseAgent):
                 extra={"service": svc.name, "error": str(e)},
             )
             return "unreachable", None, {"error": str(e)}
+
+    async def _check_read_through(
+        self, svc: ServiceEntry, plan, session=None
+    ) -> tuple[str, int | None, dict]:
+        """A field read out of another entry's 200 (``SNAG-SVC-012``).
+
+        No answer, or any answer but a 200, says nothing about this service,
+        and the entry named by ``read_through`` polls the same URL and
+        reports it.  ``error`` rather than ``skipped``: the sweep closes a
+        skipped service's open rows, and a fault last seen here has not been
+        seen to clear.
+
+        The other entry's own reading is not consulted: the two polls are
+        milliseconds apart, and a backend that stops between them would
+        otherwise still open this row.  A lasting outage is its next check's.
+        """
+        reading = await self._check_http_and_unit_or_unreachable(svc, plan, session)
+        status, elapsed_ms, details = reading
+        if status != "unreachable" and "status_code" not in details:
+            return reading
+        return "error", elapsed_ms, {
+            **details,
+            "reason": f"not read: {svc.read_through}'s url did not answer 200",
+            "read_through": svc.read_through,
+        }
 
     async def _check_through_update(
         self, svc: ServiceEntry, plan, session=None
