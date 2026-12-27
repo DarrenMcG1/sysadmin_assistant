@@ -59,6 +59,9 @@ still open and no code for it in the tree.
 - **Run in six parts at once**, by test file, each through
   `scripts/pytest-without-the-box.sh`: 3 min 48 s, nearly all of it
   `tests/test_snag_claims.py`.
+- **Found, not worked**: `SNAG-TEST-028`. That file passes only whole
+  and in order, because a fixture in it drops modules SQLAlchemy still
+  remembers; two attempts to split it went red for that reason alone.
 - **Corrected**: Session 525's ticked row removed from `tasks.md`, and
   the two pointers to it in `ideas.md`; that file's contracts path and
   token wording; `CLAUDE.md`'s two generated files, which do not exist,
