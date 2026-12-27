@@ -19,6 +19,27 @@ reviews answer different questions and no migration should be able to
 disturb another's rows. It does **not** reuse `project_reviews`, which
 its own roadmap entry named and migration 014 dropped on 2026-08-24.
 
+**All three weekly reviews open with what needs the owner, one line each,
+and a quiet week is one line** (Session 569, 2026-12-27, estate message
+`a01cc129`). `core/review_opening.py` holds the shape; each review holds
+its own rule, and the rules were set by reading every stored review:
+
+- **Logs**: new or growing faults logged at error level. Tier 2 ranks every
+  new signature `risk`, warnings included, and all 18 weeks held one.
+- **Health**: alerts open now at `warning` or above, then services graded
+  `failing`. Every week held an `unreliable` service, so that grade would
+  leave no quiet week. `timer_stale` is left out because it is wrong at
+  05:45 on a Monday (`SNAG-SVC-013`). `/` and the idle nudges are left to
+  the pages that already carry them.
+- **Disk**: a threshold crossed or close, with the largest single saving.
+
+A week that mostly went unread is never called quiet, and a quiet week
+does not ask the model, so `llm_used` is false for it too. The model is
+no longer asked what to look at first: driven live, it ranked three kernel
+warnings above the errors the page had just opened with. Alfred's card
+cuts the first line at 90 characters and the phone at 120, so a log line
+puts the service, the count and the message before anything else.
+
 The two rules every Tier 3 follows apply (commit the read transaction
 before inference; give the model no numbers rather than instructing it
 not to use them). Three more, each settled against the live tables:

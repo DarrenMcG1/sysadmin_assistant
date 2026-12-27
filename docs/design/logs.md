@@ -1097,7 +1097,8 @@ path ran 65–243 with six of eight over. The disk review's
 `hold_to_word_limit` moved to `sysadmin/core/word_limit.py` rather than
 being copied, with the two things that differed made parameters: the
 condense prompt (`condense_instructions("the log review", …)` names this
-review's three sections) and the log-event prefix
+review's sections, three then and two since 2026-12-27, when the page began
+to open with what needs the owner: [health-review.md](health-review.md)) and the log-event prefix
 (`log_review_narrative_condensed`, `…_trimmed`), so a trimmed week is
 still attributable in `log_entries`. On those eight drives the condense
 pass brought all six long drafts to 52–134 and none was trimmed. It is
