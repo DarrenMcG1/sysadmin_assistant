@@ -41,7 +41,7 @@ the owner sent GitHub the request the history rewrite needs
 ## Scheduled housekeeping run, 2026-12-27: STATUS.md is behind the box
 
 - [x] **Re-measure STATUS.md's opening block.** *Done 2026-12-27 by
-      Session 566: 3 unresolved, and the closed rows' accounts moved to
+      Session 566: 5 unresolved, and the closed rows' accounts moved to
       [archive/status_opening_block_2026-12-27.md](archive/status_opening_block_2026-12-27.md).*
 
 ## Session 496: the daemon moved to the live folder (2026-12-07)

@@ -49,8 +49,10 @@ Close `SNAG-SVC-012`: a check that lands in Alfred's backend restart opens two f
 
 Opened on the Next action, the row in `tasks.md`, now ticked. Docs only.
 
-- **3 unresolved alerts**, where the block said 7: `llama-server
-  degraded` and two idle nudges. `check-ops-claims.sh` exits 0.
+- **5 unresolved alerts**, where the block said 7: `llama-server
+  degraded`, three idle nudges, and learning-manager's scheduled session
+  that ended at 20:00 UTC with a call refused. The last nudge and that
+  row opened at 20:16, during the session. `check-ops-claims.sh` exits 0.
 - **Fork**: the disk, Steam and failed-session accounts, all of closed
   rows, moved unedited to
   `docs/roadmap/archive/status_opening_block_2026-12-27.md`. Rejected:

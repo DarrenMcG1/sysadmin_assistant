@@ -26,11 +26,18 @@
 > **200** <!--check:health-->, and the live schema is at the packaged
 > head <!--check:schema-->.
 >
-> **Alerts.** `alerts` holds **3** unresolved rows <!--check:alerts-->,
+> **Alerts.** `alerts` holds **5** unresolved rows <!--check:alerts-->,
 > not counting the two flapping titles below:
+> `Scheduled session failed: learning-manager (e8d6f74b)` at `critical`;
 > `llama-server degraded` at `warning`;
+> `Project data-tools next action idle`,
 > `Project sierra-python next action idle` and
 > `Project venture-assistant next action idle` at `info` <!--check:open_titles-->.
+>
+> The first is learning-manager's to read: auto mode refused one call in
+> its scheduled session, which ended at 20:00 UTC on 2026-12-27, so its
+> work on `scheduled/2026-12-27-e8d6f74b` may not be whole. The row
+> closes on its own 22 hours after the session ended.
 >
 > **The idle-nudge rows are counted, not set aside**, since Session 448
 > on 2026-11-13, because two of them had reached `warning`, which asks
