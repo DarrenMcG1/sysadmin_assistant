@@ -1,8 +1,8 @@
-# Handoff — 2026-12-27 (Session 567)
+# Handoff — 2026-12-27 (Session 568)
 
 ## Next action
 
-Log estate-auditor's message `24f9d189` in `tasks.md`, on the row for the owner's v2 list reading: six ideas it thinks droppable. *(For: session)*
+Make the weekly Log, Disk and System Health Reviews open with what needs the owner, one line each, and say a quiet week in one line. *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,24 @@ Log estate-auditor's message `24f9d189` in `tasks.md`, on the row for the owner'
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 568: two estate messages logged
+
+Opened on the Next action, estate-auditor's message. Docs only.
+
+- **`24f9d189-64e9-4638-80d6-44f34e0a0d85`** (estate-auditor) is on the
+  2027-02-01 row in `tasks.md`: six ideas it thinks droppable. Five were
+  already on that row from audit J; the sixth is the housekeeping left
+  from the `~/projects` reorganisation. No idea was dropped or edited.
+- **`a01cc129-cc1f-4475-8771-007ce4d1f7a1`** (planning-manager, new
+  tonight) is a row of its own: shorter weekly reviews. Not designed or
+  started.
+- **Fork**: both logged in one sweep. Rejected: leaving the second for
+  another session, which would open on nothing but logging it.
+- **Next action**: picked by the session, the new row, because the owner's
+  own words are behind it. Nothing in the roadmap files waits on the owner
+  today.
+- Session 551's entry left this file; git keeps it.
 
 ## Session 567: an Alfred restart is one alert, not three
 
@@ -461,25 +479,3 @@ Opened on the Next action. Tests and the push gate; no service code.
   daily audit, whose `vram` check timed out on a journal read. Nothing
   was filed; the alert is the notice, and it closes on a clean run.
 - Session 535's entry left this file; git keeps it.
-
-## Session 551: the spec's example password is a placeholder
-
-Opened on the Next action, the last line of estate message
-`4f123a60-c110-4cef-b486-86c169a74bf6`. Docs only.
-
-- **`5b0b707`** writes `<password>` in `SYSADMIN-SERVICE-SPEC.md:98`.
-- **No real role uses the old word.** The cluster has no `sysadmin` role,
-  and `gaddi`, which the service connects as, has a stored password that
-  does not match it. `config.yaml` has named `gaddi` since its first
-  commit, and no SQL file, script or session transcript on this box
-  creates a `sysadmin` role. A role made by hand and since dropped would
-  leave no trace; it could not be used now either.
-- **Fork**: compared against the stored verifier, printing only yes or
-  no, not by trying a login, whose answer would not have settled it.
-- **Fork**: a placeholder, not the live address. The spec is the original
-  design and differs from the box in more than this line.
-- **Filed at estate-manager**, a second concern about the cluster's
-  settings: `c5b61541-b27f-42da-be7d-38a2b3c940d2`. Nothing here waits
-  on it.
-- Session 534's entry left this file; git keeps it.
-
