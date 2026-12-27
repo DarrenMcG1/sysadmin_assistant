@@ -11,11 +11,11 @@
 > 2026-12-27, in
 > [archive/status_opening_block_2026-12-27.md](archive/status_opening_block_2026-12-27.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-27 11:15:11**
+> **Deploy.** The daemon restarted at **2026-12-27 22:51:55**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`.
-> That start was a deploy, the live update to `e4ca7c9` (pull request
-> #130), which excuses a service its updater is restarting. The units have named the live folder since the owner
+> That start was a deploy, the live update to `4fc6cdf` (pull request
+> #135), which makes an Alfred restart one alert, not three. The units have named the live folder since the owner
 > installed them on 2026-12-07 (question 23's ruling,
 > estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`), and the timer
 > moves it to `origin/main` every 15 minutes. A branch checked out in

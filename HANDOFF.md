@@ -61,6 +61,8 @@ Opened on the Next action, `SNAG-SVC-012`, now closed.
   fails a test.
 - **Limits**: a 200 slower than five seconds still counts on all three. The
   daemon itself has not yet met a restart.
+- **Merged as pull request #135 (`4fc6cdf`), live at 22:51:55 UTC.** The
+  first check after it, at 22:56:55, read all three entries `ok`.
 - **Next action**: picked by the session. No open snag is owed work and
   nothing in the roadmap files waits on the owner today.
 - Session 550's entry left this file; git keeps it.
