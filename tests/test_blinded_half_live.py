@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-from tests import blind_skips
+from tests import blind_parts, blind_skips
 
 REPO = Path(__file__).resolve().parent.parent
 SCRIPT = REPO / "scripts" / "pytest-without-the-box.sh"
@@ -295,6 +295,104 @@ class TestASkipIsCheckedOutsideTheBlind:
         status, output = _drive_the_blind(probe)
 
         assert status != 0, output
+
+
+@pytest.mark.box
+class TestThePartsAreOneWholeRun:
+    """Split, the half can go green by not running a test; one process could not."""
+
+    def test_every_test_runs_once_across_the_parts(self, tmp_path: Path):
+        ran = tmp_path / "ran"
+        ran.mkdir()
+        probes = []
+        for number in range(12):
+            probe = tmp_path / f"test_probe_{number}.py"
+            probe.write_text(
+                "import uuid\nfrom pathlib import Path\n\n\n"
+                "def test_it():\n"
+                f"    (Path({str(ran)!r}) / f'{number}-{{uuid.uuid4()}}').touch()\n"
+            )
+            probes.append(probe)
+
+        status, output = _drive_the_blind(*probes)
+
+        assert status == 0, output
+        assert f"12 passed in {blind_parts.PARTS} parts" in output, output
+        assert sorted(int(path.name.split("-")[0]) for path in ran.iterdir()) == list(range(12))
+
+    def test_a_part_that_dies_is_red_though_it_exits_zero(self, tmp_path: Path):
+        probe = tmp_path / "test_dies.py"
+        probe.write_text("import os\n\n\ndef test_it():\n    os._exit(0)\n")
+
+        status, output = _drive_the_blind(probe)
+
+        assert status != 0, output
+        assert "left no record of what it ran" in output, output
+        assert "test_dies.py::test_it ran 0 times" in output, output
+
+    def test_a_half_that_collects_nothing_is_red(self, tmp_path: Path):
+        probe = tmp_path / "test_nothing.py"
+        probe.write_text("")
+
+        status, output = _drive_the_blind(probe)
+
+        assert status == pytest.ExitCode.NO_TESTS_COLLECTED, output
+
+    def test_a_file_that_cannot_be_imported_is_red_and_shown_once(self, tmp_path: Path):
+        probe = tmp_path / "test_broken.py"
+        probe.write_text("raise RuntimeError('broken probe')\n")
+        sound = tmp_path / "test_sound.py"
+        sound.write_text("def test_it():\n    pass\n")
+
+        status, output = _drive_the_blind(probe, sound)
+
+        assert status != 0, output
+        assert output.count("E   RuntimeError: broken probe") == 1, output
+
+    def test_a_red_test_is_shown(self, tmp_path: Path):
+        probe = tmp_path / "test_red.py"
+        probe.write_text("def test_it():\n    raise AssertionError('seen from the push')\n")
+
+        status, output = _drive_the_blind(probe)
+
+        assert status == pytest.ExitCode.TESTS_FAILED, output
+        assert "seen from the push" in output, output
+
+
+class TestTheJoinRefusesAnIncompleteRun:
+    @staticmethod
+    def _record(collected: list[str], ran: list[str]) -> dict:
+        return {"collected": collected, "deselected": 0, "ran": ran, "outcomes": {}}
+
+    def test_a_whole_run_has_no_fault(self):
+        both = ["a", "b"]
+        assert blind_parts.faults([self._record(both, ["b"]), self._record(both, ["a"])]) == []
+
+    def test_a_test_nobody_ran_and_one_run_twice_are_named(self):
+        both = ["a", "b"]
+        found = blind_parts.faults([self._record(both, ["a"]), self._record(both, ["a"])])
+        assert found == ["a ran 2 times", "b ran 0 times"]
+
+    def test_parts_that_collected_differently_are_refused(self):
+        # A claim is a position in the list, so two lists make it mean two things.
+        found = blind_parts.faults(
+            [self._record(["a", "b"], ["a"]), self._record(["b", "a"], ["b"])]
+        )
+        assert found == ["the parts did not collect the same tests in the same order"]
+
+    def test_no_record_at_all_is_a_fault_each(self):
+        assert len(blind_parts.faults([None, None])) == 2
+
+    def test_a_long_list_is_cut_and_counted(self):
+        found = blind_parts.faults([self._record([f"t{n:02}" for n in range(30)], [])])
+        assert len(found) == blind_parts.NAMED + 1
+        assert found[-1] == "and 20 more did not run exactly once"
+
+    def test_every_split_file_exists(self):
+        # A renamed one would quietly become a single slow unit again.
+        assert blind_parts.SPLIT
+        for name in blind_parts.SPLIT:
+            assert (REPO / "tests" / name).is_file(), name
 
 
 class TestAMissingLedgerIsNotAnEmptyOne:

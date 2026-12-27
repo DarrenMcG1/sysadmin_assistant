@@ -57,6 +57,10 @@
 # each skip and its reason, then runs those tests alone where the box can
 # be seen; one that does not skip there for the same reason fails the half.
 #
+# **It runs in parts, at once**, all inside the one blind.
+# tests/blind_parts.py starts them, joins their skip ledgers, and fails
+# the half when a part dies or any test did not run exactly once.
+#
 # Arguments are passed to pytest after `-m "not box"`.
 set -euo pipefail
 
@@ -78,7 +82,7 @@ unshare -rnm sh -c '
         mount -t tmpfs -o mode=0700 none "$dir" || exit
     done
     exec unshare -U --map-user="$uid" --map-group="$gid" "$@"
-' sh "$(id -u)" "$(id -g)" "$HOME" .venv/bin/python -m pytest -q -m "not box" \
-    -p tests.blind_skips --skip-ledger="$ledger_dir/skips.json" "$@"
+' sh "$(id -u)" "$(id -g)" "$HOME" .venv/bin/python -m tests.blind_parts \
+    "$ledger_dir/skips.json" -m "not box" "$@"
 
 .venv/bin/python -m tests.blind_skips "$ledger_dir/skips.json"
