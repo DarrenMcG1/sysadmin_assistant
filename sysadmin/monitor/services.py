@@ -267,6 +267,15 @@ class ServiceEntry(BaseModel):
     #: A condition on the JSON body of a 200 — see :class:`HttpExpectation`.
     #: Read only by :meth:`~sysadmin.monitor.agent.SysAdminAgent._check_http`.
     expect: HttpExpectation | None = None
+    #: The entry whose URL this one reads its ``expect:`` field out of:
+    #: ``alfred``, for ``alfred-bus`` and ``alfred-telegram``
+    #: (``SNAG-SVC-012``).  Without a 200 there is no body, so nothing is
+    #: known about this service and the outage is the named entry's alone:
+    #: the check reads ``error``, which opens no alert and closes none
+    #: (:meth:`~sysadmin.monitor.agent.SysAdminAgent._check_read_through`).
+    #: :class:`ServicesFile` holds the two URLs equal and the named entry
+    #: monitored, so an outage quietened here is always reported there.
+    read_through: str | None = None
     #: The oneshot that updates this service in place, in the entry's own
     #: scope: Alfred's ``alfred-live.service``, which stops the Alfred
     #: timers for the seconds a backend change takes to deploy and
@@ -359,6 +368,14 @@ class ServiceEntry(BaseModel):
                 f"{self.kind} with systemd "
                 f"{'declared' if self.systemd else 'absent'}"
             )
+        if self.read_through and (self.expect is None or self.systemd):
+            # `expect` already requires kind http. Without one the entry
+            # has nothing of its own to read, and with a unit it has an
+            # outage of its own, which this would hide.
+            raise ValueError(
+                f"{self.name}: read_through requires an expect: and no "
+                "systemd unit"
+            )
         if self.failure_paged_by and self.kind != "timer":
             # One reader, the triggered unit's failed Result, which only a
             # timer check reads: `holds_vram`'s refusal, for its reason.
@@ -433,6 +450,23 @@ class ServicesFile(BaseModel):
                 "service names must be unique — a duplicate silently wins or "
                 f"loses depending on load order: {', '.join(duplicates)}"
             )
+        by_name = {entry.name: entry for entry in self.services}
+        for entry in self.services:
+            if entry.read_through is None:
+                continue
+            source = by_name.get(entry.read_through)
+            if (
+                source is None
+                or source.url != entry.url
+                or not source.monitor
+                or source.read_through
+            ):
+                # Each of these would leave an outage nobody reports.
+                raise ValueError(
+                    f"{entry.name}: read_through must name a monitored entry "
+                    "with the same url and no read_through of its own, got "
+                    f"{entry.read_through!r}"
+                )
         return self
 
     @property
