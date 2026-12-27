@@ -38,6 +38,19 @@ the owner sent GitHub the request the history rewrite needs
       then a plain `uv lock --upgrade` makes the jump and the push gate
       refuses it; nothing in `pyproject.toml` caps it.
 
+## Session 564: the push's slow half can now be split (2026-12-27)
+
+- [ ] **Run the push's `not box` half in parallel parts.** It takes about
+      7 min 40 s in one piece, over 3 min of it
+      `tests/test_snag_claims.py`, which passes in any split since
+      `80e782b`. Six parts by whole file took 3 min 48 s, nearly all
+      that file, so it has to be split too; its longest single test takes
+      about 27 s. Settle: `pytest-xdist` or parts started by
+      `scripts/pytest-without-the-box.sh`; how the skip ledger
+      (`tests/blind_skips.py`) is joined across parts; and that a part
+      which dies or collects nothing fails the push. No other file has
+      been tried split or out of order.
+
 ## Scheduled housekeeping run, 2026-12-27: STATUS.md is behind the box
 
 - [ ] **Re-measure STATUS.md's opening block.** It accounts for 7

@@ -5646,7 +5646,7 @@ class TestTheUnheldModuleCheck:
     KEY = "deploy_counts_an_unheld_module"
 
     @pytest.fixture(autouse=True)
-    def _an_uncontaminated_process(self):
+    def _an_uncontaminated_process(self, monkeypatch):
         """The premise the check refuses on, removed so the drives can run.
 
         Under the whole suite this fixture is load-bearing rather than
@@ -5658,10 +5658,14 @@ class TestTheUnheldModuleCheck:
         holds 35 ``sysadmin`` modules and none of them is this one,
         measured, so what is modelled here is production and not a
         convenience.
+
+        **Only that module is taken out and put back**, never the whole of
+        ``sys.modules`` (``SNAG-TEST-028``).  ``patch.dict`` on it drops
+        every module first imported inside the test, while the tables those
+        modules declared stay in SQLAlchemy's metadata, so the next test to
+        import one declared its table twice and failed for this one's reason.
         """
-        with patch.dict("sys.modules"):
-            sys.modules.pop(snag_claims.LAZY_EDGE_MODULE, None)
-            yield
+        monkeypatch.delitem(sys.modules, snag_claims.LAZY_EDGE_MODULE, raising=False)
 
     def _run(self):
         return CHECKS[self.KEY].run()
@@ -5673,7 +5677,7 @@ class TestTheUnheldModuleCheck:
         assert any("counted and not held" in line for line in result.detail)
         assert any(snag_claims.LAZY_EDGE_MODULE.split(".")[-1] in line for line in result.detail)
 
-    def test_a_process_that_already_imported_it_says_it_does_not_know(self):
+    def test_a_process_that_already_imported_it_says_it_does_not_know(self, monkeypatch):
         """The premise, and the one this sitting tripped over by hand.
 
         Importing the lazy module into the measuring process shrinks the
@@ -5681,8 +5685,8 @@ class TestTheUnheldModuleCheck:
         that this process cannot witness it — never ``mismatch``, which
         is what a naive drive would have published as a landed fix.
         """
-        with patch.dict("sys.modules", {snag_claims.LAZY_EDGE_MODULE: object()}):
-            result = self._run()
+        monkeypatch.setitem(sys.modules, snag_claims.LAZY_EDGE_MODULE, object())
+        result = self._run()
         assert result.verdict == "unknown"
         assert "already imported" in result.note
 
@@ -5794,6 +5798,28 @@ class TestTheUnheldModuleCheck:
         assert result.verdict == "mismatch"
         assert "no longer counts a module the process may not" in result.note
         assert any("counted and not held: none" in line for line in result.detail)
+
+    def test_a_test_here_leaves_the_next_one_its_models(self):
+        """``SNAG-TEST-028``: the pair that failed when this file was split.
+
+        Run in a process of its own, because the fault needs the model
+        modules to be imported *first* inside this class, and in a whole
+        run an earlier test has always imported them already.
+        """
+        here = f"{Path(__file__).relative_to(REPO_ROOT)}::"
+        result = subprocess.run(
+            [
+                sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                f"{here}{type(self).__name__}::"
+                "test_a_population_the_process_holds_entirely_refutes_it",
+                f"{here}TestTheUnsweptPortCheck::test_a_rolled_up_payload_is_unknown",
+            ],
+            capture_output=True,
+            text=True,
+            cwd=REPO_ROOT,
+        )
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert "2 passed" in result.stdout, result.stdout
 
 
 class TestEveryCheckCanSayItDoesNotKnow:
