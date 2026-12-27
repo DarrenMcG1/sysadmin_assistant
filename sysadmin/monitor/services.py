@@ -273,7 +273,9 @@ class ServiceEntry(BaseModel):
     #: restarts the backend itself (``docs/design/services.md``, *The
     #: update window*).  While it runs (``ActiveState=activating``, where a
     #: oneshot's ``ExecStart`` runs) an inactive timer reads ``degraded``
-    #: rather than ``critical``, and the ``auto_restart`` is held.
+    #: rather than ``critical``, a ``kind: http`` entry with a unit that does
+    #: not answer reads ``degraded`` rather than ``unreachable``, and the
+    #: ``auto_restart`` is held.
     #:
     #: A deploy made outside the unit is invisible to this, which is why
     #: Alfred was asked to deploy through it (message
