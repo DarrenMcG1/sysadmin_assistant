@@ -18,6 +18,11 @@ deterministic digest of the same facts — with ``llm_used=False``.  The
 structured inputs are stored alongside the narrative (``stats``) so the
 prose stays auditable against the data it was written from.
 
+**It opens with what needs the owner, and a quiet week is one line**
+(2026-12-27, estate message ``a01cc129``): :func:`needs_owner` is the
+threshold risk and the largest single saving, so the model is no longer
+asked what to clear first.
+
 llama-server calls go through :class:`LLMClient`, which is constructed
 per run (never shared across scheduler event loops — SNAG-AGENT-003).
 """
@@ -36,6 +41,7 @@ from sysadmin.core.gpu_lease import (
     acquire_review_lease,
     release_review_lease,
 )
+from sysadmin.core.review_opening import build_opening
 
 # Re-exported: this was strip_markdown's original home, and the project
 # review needs it too — see sysadmin/core/text.py for why it moved.
@@ -86,15 +92,15 @@ REVIEW_SYSTEM_PROMPT = (
 # a direction.  A model with no numbers in its context cannot restate or
 # derive one.  All real figures live in build_facts_section.
 REVIEW_INSTRUCTIONS = (
-    "Write three brief plain-text sections: 1) Where the mess is coming "
+    "Write two brief plain-text sections: 1) Where the mess is coming "
     "from: which categories explain the growth, judging from the listed "
-    "items; 2) Clear first: at most three of the listed items, named by "
-    "their category; 3) Watch: anything trending the wrong way that is "
-    "not yet urgent, or 'nothing' if there is none. Figures are reported "
+    "items, named by their category; 2) Watch: anything trending the wrong "
+    "way that is not yet urgent, or 'nothing' if there is none. Figures are reported "
     "separately, so do not state any number, size, count, percentage or "
     f"date — describe magnitude in words. Hard limit {NARRATIVE_WORD_LIMIT} "
     "words. Plain prose only: no markdown, no headings, no numbered or "
-    "bulleted lists."
+    "bulleted lists. Begin directly with the first section: do not "
+    "introduce, acknowledge or restate the request."
 )
 
 # The second pass's ask, used only when the first pass runs over the
@@ -102,7 +108,7 @@ REVIEW_INSTRUCTIONS = (
 # what was measured to choose them.
 CONDENSE_INSTRUCTIONS = condense_instructions(
     "the disk review",
-    "where the mess is coming from, what to clear first, and what to watch",
+    "where the mess is coming from, and what to watch",
 )
 
 # Number-free names for each recommendation kind.  The Tier 2 titles
@@ -119,6 +125,9 @@ KIND_PHRASES = {
     "empty_dirs": "empty directories",
     "similar_folders": "similarly named folder pairs",
 }
+
+#: Where every recommendation is listed.
+ACTIONS_ENDPOINT = "GET /api/files/actions"
 
 # Megabyte thresholds for the qualitative size bands.
 SIZE_BANDS = ((10240, "very large"), (1024, "large"), (0.1, "moderate"))
@@ -173,12 +182,60 @@ async def gather_review_data(
     )
     disk["projection"] = projection._asdict() if projection else None
 
+    actions = _action_facts(latest, baseline, agent_config, projection)
     return {
         "period_days": period_days,
+        "needs_owner": needs_owner(disk, actions),
         "disk": disk,
         "audit": _audit_facts(latest, baseline),
-        "actions": _action_facts(latest, baseline, agent_config, projection),
+        "actions": actions,
     }
+
+
+def needs_owner(disk: dict[str, Any], actions: dict[str, Any]) -> list[str]:
+    """The threshold risk and the largest saving, as one line, or nothing.
+
+    Tidying that is not pressed by a threshold is advice and stays in the
+    figures.  A disk nobody read is listed, because the quiet line would
+    otherwise be said about an unknown.
+    """
+    if disk["current_percent"] is None:
+        return [
+            f"no readings of disk {disk['mount']} this week, so how full it is "
+            "is not known"
+        ]
+    projection = disk.get("projection")
+    if not actions["risk_count"] or not projection:
+        return []
+
+    line = f"disk {disk['mount']} is {disk['current_percent']}% full, "
+    if projection["state"] == "exceeded":
+        line += f"already past {projection['percent']:.0f}%"
+    else:
+        line += (
+            f"on course to cross {projection['percent']:.0f}% around "
+            f"{projection['date']}"
+        )
+    saving = max(actions["top"], key=lambda a: a["reclaimable_mb"], default=None)
+    if saving and saving["reclaimable_mb"] > 0:
+        line += (
+            f". Largest saving, {forecast.format_mb(saving['reclaimable_mb'])}: "
+            f"{saving['title']}"
+        )
+    return [line]
+
+
+def quiet_line(data: dict[str, Any]) -> str:
+    """The whole review of a week with nothing in :func:`needs_owner`."""
+    disk = data["disk"]
+    reclaimable = data["actions"]["total_reclaimable_mb"]
+    line = (
+        f"Quiet week: nothing needs you. Disk {disk['mount']} is "
+        f"{disk['current_percent']}% full"
+    )
+    if reclaimable:
+        line += f", and {forecast.format_mb(reclaimable)} could be cleared"
+    return line + "."
 
 
 async def _gather_disk(
@@ -486,22 +543,12 @@ def build_fallback_narrative(data: dict[str, Any]) -> str:
     """Deterministic digest used when llama-server is unavailable."""
     actions = data["actions"]
     lines = [
-        f"Weekly disk review ({data['period_days']} days) — "
-        "generated without LLM narration.",
+        f"{build_opening(data['needs_owner'], ACTIONS_ENDPOINT)}\n",
         build_facts_section(data),
+        "Generated without LLM narration.",
     ]
-    if actions["risk_count"]:
-        # The risk item stands for a crossing ahead or one already made;
-        # the sentence follows the projection's state, as its title does.
-        projection = data["disk"].get("projection") or {}
-        if projection.get("state") == "exceeded":
-            lines.append("A disk threshold is already crossed — see the risk action.")
-        else:
-            lines.append(
-                "A disk threshold crossing is projected — see the risk action."
-            )
     for item in actions["top"][:3]:
-        lines.append(f"Clear first: {item['title']} — {item['action']}")
+        lines.append(f"Recommended: {item['title']} — {item['action']}")
     return "\n".join(lines)
 
 
@@ -524,6 +571,9 @@ async def generate_review(
     if not data:
         logger.info("disk_review_skipped_no_data")
         return None
+
+    if not data["needs_owner"]:
+        return await _store(session, data, quiet_line(data))
 
     # Inference can take minutes and Postgres may enforce
     # idle_in_transaction_session_timeout (1min on this host, which
@@ -559,19 +609,33 @@ async def generate_review(
         if owns_client:
             await client.shutdown()
 
-    llm_used = narrative is not None
-    if narrative is not None:
-        # Numbers first, deterministically; the model's prose follows
-        narrative = f"{build_facts_section(data)}\n\n{narrative}"
-    else:
-        narrative = build_fallback_narrative(data)
+    if narrative is None:
         logger.warning("disk_review_llm_unavailable_used_fallback")
+        return await _store(session, data, build_fallback_narrative(data))
 
+    # What needs the owner, then the numbers, both deterministic; the
+    # model's prose last
+    opening = build_opening(data["needs_owner"], ACTIONS_ENDPOINT)
+    return await _store(
+        session,
+        data,
+        f"{opening}\n\n{build_facts_section(data)}\n\n{narrative}",
+        model_used=config.llm.model,
+    )
+
+
+async def _store(
+    session: AsyncSession,
+    data: dict[str, Any],
+    narrative: str,
+    model_used: str | None = None,
+) -> DiskReview:
+    """Add the row; ``model_used`` is given only when the model wrote prose."""
     review = DiskReview(
-        period_days=period_days,
+        period_days=data["period_days"],
         narrative=narrative,
-        llm_used=llm_used,
-        model_used=config.llm.model if llm_used else None,
+        llm_used=model_used is not None,
+        model_used=model_used,
         stats=data,
     )
     session.add(review)

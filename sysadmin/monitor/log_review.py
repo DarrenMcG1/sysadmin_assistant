@@ -59,6 +59,11 @@ And one this tier adds, which the other two could not have found:
    ``0xN`` and that ``0`` is a digit by construction — an empty
    population on this box today, reachable the moment a driver logs an
    address.
+
+**It opens with what needs the owner, and a quiet week is one line**
+(2026-12-27, estate message ``a01cc129``).  :func:`_errors_in` decides
+which, and the model is no longer asked what to look at first: it ranked
+the same list by a different rule, so one page gave two answers.
 """
 
 import logging
@@ -74,6 +79,7 @@ from sysadmin.core.gpu_lease import (
     acquire_review_lease,
     release_review_lease,
 )
+from sysadmin.core.review_opening import build_opening
 from sysadmin.core.text import strip_markdown
 from sysadmin.core.word_limit import (
     NARRATIVE_WORD_LIMIT,
@@ -82,8 +88,10 @@ from sysadmin.core.word_limit import (
 )
 from sysadmin.monitor.log_actions import (
     NOISE_MIN_OCCURRENCES,
+    IncidentMember,
     LogRecommendation,
     RecommendationKind,
+    capped_signature,
     quoted_signature,
     recommend,
 )
@@ -112,6 +120,15 @@ TOP_ACTIONS = 5
 #: ordering is by absolute error movement, so what it drops is the
 #: sources that did not move.
 TOP_SOURCES = 5
+
+#: Levels at which a new or growing fault needs the owner.  Tier 2 ranks
+#: every new signature ``risk``, warnings included, and all 18 reviews
+#: stored to 2026-12-21 held at least one, so its rung alone would never
+#: leave a quiet week.  The level is the logging program's own judgement.
+NEEDS_OWNER_LEVELS = frozenset({"error", "critical"})
+
+#: Where every recommendation is listed, with the command that reads it.
+ACTIONS_ENDPOINT = "GET /api/logs/actions"
 
 #: Occurrence bands — the only volume the prompt is allowed to see.
 #:
@@ -161,17 +178,17 @@ REVIEW_SYSTEM_PROMPT = (
 )
 
 REVIEW_INSTRUCTIONS = (
-    "Write three brief plain-text sections: 1) What broke: which "
+    "Write two brief plain-text sections: 1) What broke: which "
     "services and faults account for this week, judging from the "
-    "OUTSTANDING FAULTS list; 2) Look at first: at most three entries "
-    "taken from the OUTSTANDING FAULTS list only, never from VOLUME "
-    "CHANGES, named by their service exactly as spelt above; 3) Watch: "
+    "OUTSTANDING FAULTS list only, never from VOLUME CHANGES, named by "
+    "their service exactly as spelt above; 2) Watch: "
     "anything in VOLUME CHANGES moving the wrong way that is not yet "
     "urgent, or 'nothing' if there is none. Figures are reported "
     "separately, so do not state any number, count, multiple, "
     "percentage or date — describe magnitude in words. Hard limit "
     f"{NARRATIVE_WORD_LIMIT} words. Plain prose only: no markdown, no "
-    "headings, no numbered or bulleted lists."
+    "headings, no numbered or bulleted lists. Begin directly with the "
+    "first section: do not introduce, acknowledge or restate the request."
 )
 
 # The second pass's ask, used only when the first pass runs over the
@@ -179,10 +196,14 @@ REVIEW_INSTRUCTIONS = (
 # (2026-09-30).  See :mod:`sysadmin.core.word_limit` for the three steps.
 CONDENSE_INSTRUCTIONS = condense_instructions(
     "the log review",
-    "what broke, what to look at first, and what to watch",
+    "what broke, and what to watch",
 )
 
 _DIGIT = re.compile(r"\d")
+
+#: A normalised log line's own timestamp and level, which say nothing on a
+#: page that is about this week's errors.
+_LINE_HEADER = re.compile(r"^N-N-N N:N:N(?:[,.]N)? (?:ERROR|CRITICAL|WARNING) ")
 
 
 def figure_free(text: str) -> bool:
@@ -343,6 +364,10 @@ async def gather_review_data(
 
     declared = {(n.source, n.signature) for n in config.known_noise}
     recs = recommend(report, declared, log_source_scopes(), unit_relations())
+    # What needs the owner leads the list the prompt and the digest are cut
+    # from, or a loud new warning outranks the error the page opened with.
+    needing = [rec for rec in recs if _errors_in(rec, report)]
+    recs = needing + [rec for rec in recs if rec not in needing]
 
     return {
         "period_days": report.window_days,
@@ -351,6 +376,9 @@ async def gather_review_data(
         "confidence": str(report.confidence),
         "truncated": report.truncated,
         "declared_noise": len(declared),
+        "needs_owner": [
+            _need_line(rec, _errors_in(rec, report)[0]) for rec in needing
+        ],
         "actions": _action_facts(recs),
         "signatures": _signature_facts(report),
         "sources": _source_facts(report),
@@ -361,6 +389,60 @@ async def gather_review_data(
             "runs_instrumented": report.coverage.runs_instrumented,
         },
     }
+
+
+def _errors_in(
+    rec: LogRecommendation, report: LogTrendReport
+) -> list[LogRecommendation | IncidentMember]:
+    """The faults in this row that need the owner: new or growing, at error level.
+
+    An incident counts when **any** signature it folded is an error, since
+    its anchor is the line that came first and is often only a warning.
+    """
+    if rec.severity != "risk":
+        return []
+    loud = {
+        t.alert_title for t in report.signatures if t.severity in NEEDS_OWNER_LEVELS
+    }
+    faults: list[LogRecommendation | IncidentMember] = [rec, *rec.members]
+    return [f for f in faults if f.alert_title in loud]
+
+
+def _need_line(
+    rec: LogRecommendation, fault: LogRecommendation | IncidentMember
+) -> str:
+    """Service, count, then the error itself, for a card that cuts at 90.
+
+    Not the row's title, whose first 90 characters can all go on "New fault
+    from", the unit and the line's own timestamp.
+    """
+    state = "growing" if rec.kind is RecommendationKind.SURGE else "new"
+    times = "once" if rec.occurrences == 1 else f"{rec.occurrences} times"
+    if rec.members:
+        times += f" across {len(rec.members)} signatures"
+    said = _LINE_HEADER.sub("", capped_signature(fault.signature))
+    return f"{fault.source.removesuffix('.service')}, {state}, {times}: {said}"
+
+
+def quiet_line(data: dict[str, Any]) -> str:
+    """The whole review of a week with nothing in ``needs_owner``.
+
+    A window that was not read is not called quiet, which is
+    :func:`direction_phrase`'s rule for the one-line case.
+    """
+    if data["confidence"] == Confidence.LOW.value or data["truncated"]:
+        return (
+            "Nothing needs you in the logs that were read, but parts of this "
+            "week went unread, so it may not have been quiet."
+        )
+    line = "Quiet week: nothing needs you. No new or growing errors in the logs"
+    warnings = data["actions"]["risk_count"]
+    if warnings:
+        noun = "warning" if warnings == 1 else "warnings"
+        line += f", and {warnings} new or growing {noun}"
+    if data["confidence"] == Confidence.MEDIUM.value:
+        line += "; a small part of the week went unread"
+    return line + "."
 
 
 def _action_facts(recs: list[LogRecommendation]) -> dict[str, Any]:
@@ -466,12 +548,6 @@ def build_facts_section(data: dict[str, Any]) -> str:
     else:
         lines.append("Errors by source: no source changed its error count.")
 
-    for item in actions["top"][:3]:
-        line = f"- {item['title']} ({item['occurrences']} occurrences)"
-        if item["member_count"]:
-            line += f", covering {item['member_count']} signatures"
-        lines.append(line)
-
     # ports_checked's rule: a qualifier the reader has to infer is one
     # they will not infer.  Both of these change what the numbers above
     # are worth, so both are stated rather than left in `stats`.
@@ -538,18 +614,12 @@ def build_fallback_narrative(data: dict[str, Any]) -> str:
     """Deterministic digest used when llama-server is unavailable."""
     actions = data["actions"]
     lines = [
-        f"Weekly log review ({data['period_days']} days) — "
-        "generated without LLM narration.",
+        f"{build_opening(data['needs_owner'], ACTIONS_ENDPOINT)}\n",
         build_facts_section(data),
+        "Generated without LLM narration.",
     ]
-    if actions["risk_count"]:
-        lines.append(
-            f"{actions['risk_count']} of these are ranked risk — look at those first."
-        )
     for item in actions["top"][:3]:
-        lines.append(f"Look at first: {item['title']} — {item['action']}")
-    if not actions["total"]:
-        lines.append("Nothing new broke this period.")
+        lines.append(f"Recommended: {item['title']} — {item['action']}")
     return "\n".join(lines)
 
 
@@ -573,6 +643,9 @@ async def generate_review(
     if data is None:
         logger.info("log_review_skipped_no_data")
         return None
+
+    if not data["needs_owner"]:
+        return await _store(session, data, quiet_line(data))
 
     # Rule 1: inference outlives this host's
     # idle_in_transaction_session_timeout (1min), so the read transaction
@@ -605,19 +678,33 @@ async def generate_review(
         if owns_client:
             await client.shutdown()
 
-    llm_used = narrative is not None
-    if narrative is not None:
-        # Numbers first and deterministically; the model's prose after
-        narrative = f"{build_facts_section(data)}\n\n{narrative}"
-    else:
-        narrative = build_fallback_narrative(data)
+    if narrative is None:
         logger.warning("log_review_llm_unavailable_used_fallback")
+        return await _store(session, data, build_fallback_narrative(data))
 
+    # What needs the owner, then the numbers, both deterministic; the
+    # model's prose last
+    opening = build_opening(data["needs_owner"], ACTIONS_ENDPOINT)
+    return await _store(
+        session,
+        data,
+        f"{opening}\n\n{build_facts_section(data)}\n\n{narrative}",
+        model_used=config.llm.model,
+    )
+
+
+async def _store(
+    session: AsyncSession,
+    data: dict[str, Any],
+    narrative: str,
+    model_used: str | None = None,
+) -> LogReview:
+    """Add the row; ``model_used`` is given only when the model wrote prose."""
     review = LogReview(
         period_days=data["period_days"],
         narrative=narrative,
-        llm_used=llm_used,
-        model_used=config.llm.model if llm_used else None,
+        llm_used=model_used is not None,
+        model_used=model_used,
         confidence=data["confidence"],
         stats=data,
     )

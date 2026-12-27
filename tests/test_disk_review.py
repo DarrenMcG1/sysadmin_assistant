@@ -31,6 +31,7 @@ from sysadmin.files.review import (
     build_review_prompt,
     gather_review_data,
     generate_review,
+    needs_owner,
     run_weekly_review,
     size_band,
     strip_markdown,
@@ -124,6 +125,10 @@ def _llm(response):
 
 DATA = {
     "period_days": 7,
+    "needs_owner": [
+        "disk / is 78.0% full, on course to cross 80% around 2026-08-10. Largest "
+        "saving, 24.4 GB: Delete 50 rebuildable dependency directories"
+    ],
     "disk": {
         "mount": "/",
         "current_percent": 78.0,
@@ -481,28 +486,49 @@ class TestFallback:
         text = build_fallback_narrative(DATA)
         assert "without LLM narration" in text
         assert "78.0% used" in text
-        assert "Clear first: Delete 50 rebuildable dependency directories" in text
+        assert "Recommended: Delete 50 rebuildable dependency directories" in text
         assert text == build_fallback_narrative(DATA)
 
-    def test_the_risk_sentence_follows_the_projection_state(self):
+    def test_the_digest_opens_the_same_way(self):
+        first = build_fallback_narrative(DATA).splitlines()[0]
+        assert first == f"Needs you: {DATA['needs_owner'][0]}"
+
+
+class TestNeedsOwner:
+    RISK = {**DATA["actions"], "risk_count": 1}
+    PAST = {
+        **DATA["disk"],
+        "current_percent": 84.0,
+        "projection": {
+            "percent": 80.0,
+            "state": "exceeded",
+            "days_from_now": None,
+            "date": None,
+        },
+    }
+
+    def test_a_crossing_ahead_names_its_date_and_the_largest_saving(self):
+        assert needs_owner(DATA["disk"], self.RISK) == DATA["needs_owner"]
+
+    def test_a_disk_already_past_is_not_told_as_the_future(self):
         # 2026-12-15: the digest said a crossing "is projected" on a disk
         # already at 84 %, past the 80 % line it named.
-        ahead = {**DATA, "actions": {**DATA["actions"], "risk_count": 1}}
-        past = {
-            **ahead,
-            "disk": {
-                **DATA["disk"],
-                "current_percent": 84.0,
-                "projection": {
-                    "percent": 80.0, "state": "exceeded",
-                    "days_from_now": None, "date": None,
-                },
-            },
-        }
+        (line,) = needs_owner(self.PAST, self.RISK)
+        assert line.startswith("disk / is 84.0% full, already past 80%")
+        assert "on course" not in line
 
-        assert "crossing is projected" in build_fallback_narrative(ahead)
-        assert "already crossed" in build_fallback_narrative(past)
-        assert "projected" not in build_fallback_narrative(past)
+    def test_nothing_to_reclaim_is_not_offered(self):
+        (line,) = needs_owner(self.PAST, {**self.RISK, "top": []})
+        assert line == "disk / is 84.0% full, already past 80%"
+
+    def test_tidying_alone_does_not_need_the_owner(self):
+        assert needs_owner(DATA["disk"], DATA["actions"]) == []
+
+    def test_an_unread_disk_is_never_a_quiet_week(self):
+        unread = {**DATA["disk"], "current_percent": None, "projection": None}
+        (line,) = needs_owner(unread, DATA["actions"])
+        assert "not known" in line
+
 
 class TestGenerateReview:
     def _session(self, data):
@@ -522,9 +548,28 @@ class TestGenerateReview:
             review = await generate_review(session, llm_client=_llm("Mess is in ~/Downloads."))
 
         assert review.llm_used is True
-        assert review.narrative.startswith("Disk /: 78.0% used")
+        assert review.narrative.startswith("Needs you: disk / is 78.0% full")
+        assert review.narrative.split("\n\n")[1] == build_facts_section(DATA)
         assert review.narrative.endswith("Mess is in ~/Downloads.")
         assert review.stats == DATA
+
+    @pytest.mark.asyncio
+    async def test_a_quiet_week_is_one_line_and_asks_no_model(self):
+        quiet = {**DATA, "needs_owner": []}
+        client = _llm("prose")
+        with (
+            patch(f"{MOD}.gather_review_data", new=AsyncMock(return_value=quiet)),
+            patch(f"{MOD}.get_config", return_value=_config()),
+        ):
+            review = await generate_review(self._session(quiet), llm_client=client)
+
+        client.generate.assert_not_awaited()
+        assert review.narrative == (
+            "Quiet week: nothing needs you. Disk / is 78.0% full, "
+            "and 25.3 GB could be cleared."
+        )
+        assert review.llm_used is False
+        assert review.stats == quiet
 
     @pytest.mark.asyncio
     async def test_read_transaction_is_committed_before_inference(self):
@@ -613,12 +658,12 @@ class TestTheWordLimitIsWired:
     it on 2026-09-30; what stays here is what only this review decides.
     """
 
-    def test_the_condense_prompt_is_the_one_measured_on_2026_09_29(self):
-        """The move changed where the text is built, not the text."""
+    def test_the_condense_prompt_names_this_reviews_sections(self):
+        """Measured 2026-09-29 with a third part, dropped on 2026-12-27."""
         assert CONDENSE_INSTRUCTIONS == (
             "Shorten the disk review below to at most 120 words. Keep its "
-            "three parts in order: where the mess is coming from, what to "
-            "clear first, and what to watch. Do not add anything that is "
+            "parts in order: where the mess is coming from, and what to "
+            "watch. Do not add anything that is "
             "not already in it, and do not state any number. Plain prose "
             "only: no markdown, no headings, no lists."
         )
@@ -639,7 +684,7 @@ class TestTheWordLimitIsWired:
         ):
             review = await generate_review(session, llm_client=client)
 
-        facts, prose = review.narrative.split("\n\n", 1)
+        _, facts, prose = review.narrative.split("\n\n", 2)
         assert facts == build_facts_section(DATA)
         assert review.llm_used is True
         assert prose.endswith(TRUNCATION_MARKER)

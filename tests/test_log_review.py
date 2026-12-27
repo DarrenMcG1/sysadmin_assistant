@@ -11,32 +11,46 @@ reach the model, *and* the signature — which is the one string this tier
 hands over verbatim — must be excluded the moment it carries one.
 """
 
+from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
 from sysadmin.core.config import AgentsConfig, AppConfig, LogAggregatorConfig
+from sysadmin.core.review_opening import build_opening
 from sysadmin.core.text import TRUNCATION_MARKER, word_count
 from sysadmin.monitor.log_actions import (
     NOISE_MIN_OCCURRENCES,
     SIGNATURE_DETAIL_CHARS,
+    RecommendationKind,
 )
 from sysadmin.monitor.log_review import (
     CONDENSE_INSTRUCTIONS,
     NARRATIVE_WORD_LIMIT,
     REVIEW_INSTRUCTIONS,
     STORM_OCCURRENCES,
+    _errors_in,
+    _need_line,
     build_facts_section,
     build_fallback_narrative,
     build_review_prompt,
     confidence_phrase,
     direction_phrase,
     figure_free,
+    gather_review_data,
     generate_review,
     occurrence_band,
+    quiet_line,
 )
 from sysadmin.monitor.log_signature import signature_digest
-from sysadmin.monitor.log_trends import RATIO_MIN_COUNT, Confidence
+from sysadmin.monitor.log_trends import (
+    RATIO_MIN_COUNT,
+    ChangeKind,
+    Confidence,
+    LogTrendReport,
+    SignatureTrend,
+)
 from tests.review_prompts import (
     assert_no_figure_reaches_the_model,
     assert_the_digits_are_in_the_instructions,
@@ -65,6 +79,9 @@ DATA = {
     "confidence": "medium",
     "truncated": False,
     "declared_noise": 0,
+    "needs_owner": [
+        "mosquitto, new, 6 times across 6 signatures: Main process exited"
+    ],
     "actions": {
         "total": 11,
         "by_kind": {"new_signature": 8, "surge": 1, "noise": 2},
@@ -421,11 +438,9 @@ class TestFactsSection:
         facts = build_facts_section(DATA)
         assert "46 distinct fault signatures" in facts
         assert "8 of them first seen" in facts
-        assert "39885 occurrences" in facts
 
-    def test_it_names_the_signatures_an_incident_swallowed(self):
-        """SNAG-ESTATE-001: a roll-up that cannot name anything is a count."""
-        assert "covering 6 signatures" in build_facts_section(DATA)
+    def test_it_does_not_repeat_what_the_opening_said(self):
+        assert "mosquitto" not in build_facts_section(DATA)
 
     def test_confidence_is_stated_in_words_not_left_to_be_inferred(self):
         assert "counts are floors" in build_facts_section(DATA)
@@ -453,11 +468,133 @@ class TestFallback:
         narrative = build_fallback_narrative(DATA)
         assert "without LLM narration" in narrative
         assert "46 distinct fault signatures" in narrative
-        assert "Look at first: New incident: mosquitto.service" in narrative
+        assert "Recommended: New incident: mosquitto.service" in narrative
 
-    def test_a_quiet_week_says_so(self):
-        data = {**DATA, "actions": {"total": 0, "by_kind": {}, "risk_count": 0, "top": []}}
-        assert "Nothing new broke" in build_fallback_narrative(data)
+    def test_the_digest_opens_the_same_way(self):
+        first = build_fallback_narrative(DATA).splitlines()[0]
+        assert first == f"Needs you: {DATA['needs_owner'][0]}"
+
+
+def _trend(severity: str, title: str):
+    return SimpleNamespace(severity=severity, alert_title=title)
+
+
+def _rec(title: str, *, severity="risk", kind="new_signature", occurrences=1, members=()):
+    def fault(name):
+        return SimpleNamespace(
+            source="x.service", signature=f"said {name}", alert_title=name
+        )
+
+    rec = fault(title)
+    rec.severity = severity
+    rec.kind = RecommendationKind(kind)
+    rec.occurrences = occurrences
+    rec.members = tuple(fault(m) for m in members)
+    return rec
+
+
+class TestNeedsOwner:
+    """Tier 2 ranks every new signature ``risk``; the level splits them."""
+
+    REPORT = SimpleNamespace(
+        signatures=[
+            _trend("error", "err"),
+            _trend("critical", "crit"),
+            _trend("warning", "warn"),
+        ]
+    )
+
+    def _lines(self, *recs):
+        found = [(rec, _errors_in(rec, self.REPORT)) for rec in recs]
+        return [_need_line(rec, faults[0]) for rec, faults in found if faults]
+
+    def test_errors_need_the_owner_and_warnings_do_not(self):
+        assert self._lines(
+            _rec("err"), _rec("warn"), _rec("crit", kind="surge", occurrences=3)
+        ) == ["x, new, once: said err", "x, growing, 3 times: said crit"]
+
+    @pytest.mark.asyncio
+    async def test_an_error_leads_a_louder_warning_everywhere(self):
+        """Live 2026-12-27: the page opened with errors, and its prose
+        then ranked three kernel warnings above them."""
+        now = datetime(2026, 12, 27, 12, 0, tzinfo=UTC)
+
+        def trend(severity, count):
+            return SignatureTrend(
+                signature=severity,
+                alert_title=f"Log {severity}: x — {severity}",
+                source="x.service",
+                severity=severity,
+                sample=severity,
+                current=count,
+                previous=0,
+                total=count,
+                first_seen=now - timedelta(hours=count),
+                last_seen=now,
+                change=ChangeKind.NEW,
+            )
+
+        report = LogTrendReport(
+            generated_at=now,
+            window_days=7,
+            window_start=now - timedelta(days=7),
+            previous_start=now - timedelta(days=14),
+            confidence=Confidence.HIGH,
+            signatures=[trend("warning", 9), trend("error", 1)],
+        )
+        with (
+            patch(f"{MOD}.build_trend_report", new=AsyncMock(return_value=report)),
+            patch(f"{MOD}.get_config", return_value=_config()),
+            patch(f"{MOD}.log_source_scopes", return_value={}),
+            patch(f"{MOD}.unit_relations", return_value={}),
+        ):
+            data = await gather_review_data(AsyncMock())
+
+        assert len(data["needs_owner"]) == 1
+        assert "error" in data["needs_owner"][0]
+        assert [t["signature"] for t in data["actions"]["top"]] == ["error", "warning"]
+
+    def test_an_incident_counts_when_only_a_folded_line_is_an_error(self):
+        """The live row of 2026-12-21: the USB stick's incident is anchored
+        on a warning and holds an error, so the error is what is quoted."""
+        rec = _rec("warn", occurrences=4, members=("warn", "err"))
+        assert self._lines(rec) == ["x, new, 4 times across 2 signatures: said err"]
+
+    def test_long_standing_noise_is_advice_even_at_error_level(self):
+        assert self._lines(_rec("err", severity="advice", kind="noise")) == []
+
+    def test_the_error_survives_a_card_that_cuts_at_ninety(self):
+        """Alfred's digest card, ``components/digest/summary.ts``."""
+        rec = _rec("err", occurrences=4)
+        rec.source = "venture-assistant-backend.service"
+        rec.signature = "N-N-N N:N:N,N ERROR app.main: reddit fetch failed [httpx.X]"
+        line = build_opening(self._lines(rec), "GET /x")
+        assert "reddit fetch failed" in line[:90]
+
+
+class TestQuietLine:
+    def _data(self, **overrides):
+        actions = {**DATA["actions"], "risk_count": 0}
+        return {**DATA, "needs_owner": [], "actions": actions, **overrides}
+
+    def test_a_week_read_in_full_is_one_plain_line(self):
+        assert quiet_line(self._data(confidence="high")) == (
+            "Quiet week: nothing needs you. No new or growing errors in the logs."
+        )
+
+    def test_the_warnings_left_out_are_counted(self):
+        data = self._data(confidence="high", actions={"risk_count": 3})
+        assert "and 3 new or growing warnings" in quiet_line(data)
+
+    def test_a_small_gap_is_said(self):
+        assert "a small part of the week went unread" in quiet_line(self._data())
+
+    @pytest.mark.parametrize("gap", [{"confidence": "low"}, {"truncated": True}])
+    def test_an_unread_week_is_never_called_quiet(self, gap):
+        line = quiet_line(self._data(**gap))
+        assert "Quiet week" not in line
+        assert "went unread" in line
+        assert "\n" not in line
 
 
 class TestGenerateReview:
@@ -479,7 +616,8 @@ class TestGenerateReview:
             )
 
         assert review.llm_used is True
-        assert review.narrative.startswith("Window: 7 days")
+        assert review.narrative.startswith("Needs you: mosquitto, new, 6 times")
+        assert review.narrative.split("\n\n")[1] == build_facts_section(DATA)
         assert review.narrative.endswith("Mosquitto crashed.")
         assert review.stats == DATA
 
@@ -529,6 +667,23 @@ class TestGenerateReview:
         assert review.confidence == "medium"
 
     @pytest.mark.asyncio
+    async def test_a_quiet_week_is_one_line_and_asks_no_model(self):
+        quiet = {**DATA, "needs_owner": []}
+        client = _llm("prose")
+        with (
+            patch(f"{MOD}.gather_review_data", new=AsyncMock(return_value=quiet)),
+            patch(f"{MOD}.get_config", return_value=_config()),
+        ):
+            review = await generate_review(self._session(), llm_client=client)
+
+        client.generate.assert_not_awaited()
+        assert review.narrative == quiet_line(quiet)
+        assert "\n" not in review.narrative
+        assert review.llm_used is False
+        assert review.model_used is None
+        assert review.stats == quiet
+
+    @pytest.mark.asyncio
     async def test_nothing_observed_is_no_review_at_all(self):
         with (
             patch(f"{MOD}.gather_review_data", new=AsyncMock(return_value=None)),
@@ -565,10 +720,10 @@ class TestTheWordLimitIsHeld:
         assert f"Hard limit {NARRATIVE_WORD_LIMIT} words" in REVIEW_INSTRUCTIONS
 
     def test_the_condense_prompt_names_this_reviews_sections(self):
-        """The three sections :data:`REVIEW_INSTRUCTIONS` asks for, in order."""
+        """The sections :data:`REVIEW_INSTRUCTIONS` asks for, in order."""
         assert CONDENSE_INSTRUCTIONS.startswith("Shorten the log review below")
         assert (
-            "what broke, what to look at first, and what to watch"
+            "what broke, and what to watch"
             in CONDENSE_INSTRUCTIONS
         )
 
@@ -584,7 +739,7 @@ class TestTheWordLimitIsHeld:
         ):
             review = await generate_review(session, llm_client=client)
 
-        facts, prose = review.narrative.split("\n\n", 1)
+        _, facts, prose = review.narrative.split("\n\n", 2)
         assert facts == build_facts_section(DATA)
         assert prose == _prose(9)
         assert review.llm_used is True
@@ -604,7 +759,7 @@ class TestTheWordLimitIsHeld:
         ):
             review = await generate_review(self._session(), llm_client=client)
 
-        prose = review.narrative.split("\n\n", 1)[1]
+        prose = review.narrative.split("\n\n", 2)[2]
         assert review.llm_used is True
         assert prose.endswith(TRUNCATION_MARKER)
         assert word_count(prose.removesuffix(TRUNCATION_MARKER)) <= NARRATIVE_WORD_LIMIT
