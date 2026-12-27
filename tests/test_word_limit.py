@@ -3,7 +3,7 @@
 Moved from ``tests/test_disk_review.py`` with the mechanism, on
 2026-09-30, when the log review adopted it.  Each review's own test file
 keeps what is particular to it: that its first prompt states the limit
-this module holds, that its condense prompt names its own three
+this module holds, that its condense prompt names its own
 sections, and that ``generate_review`` stores the held prose.
 """
 
@@ -176,4 +176,4 @@ class TestCondenseInstructions:
 
     def test_the_review_and_its_parts_are_named(self):
         assert INSTRUCTIONS.startswith("Shorten the test review below")
-        assert "Keep its three parts in order: one, two, and three." in INSTRUCTIONS
+        assert "Keep its parts in order: one, two, and three." in INSTRUCTIONS

@@ -11,7 +11,7 @@ is not held here, because nothing it has stored needed holding.
 The mechanism was built for the disk review in Session 293 and moved
 here when the log review adopted it, with the two things that differed
 made parameters: the second pass's prompt, which names the review and
-its three sections, and the prefix of the log events, so a week that
+its sections, and the prefix of the log events, so a week that
 needed the trim is still attributable to one review in ``log_entries``.
 Everything else is one rule, stated once:
 
@@ -47,7 +47,7 @@ CONDENSE_WORD_TARGET = 120
 def condense_instructions(review: str, parts: str) -> str:
     """The second pass's instruction for one review.
 
-    ``review`` names the text ("the disk review") and ``parts`` its three
+    ``review`` names the text ("the disk review") and ``parts`` its
     sections in order, in words, because a condense that drops a section
     is the one outcome a cut would have avoided.  The rest — no new
     content, no number, no markdown — is the same for every review, so it
@@ -55,7 +55,7 @@ def condense_instructions(review: str, parts: str) -> str:
     """
     return (
         f"Shorten {review} below to at most {CONDENSE_WORD_TARGET} words. "
-        f"Keep its three parts in order: {parts}. Do not add anything that "
+        f"Keep its parts in order: {parts}. Do not add anything that "
         "is not already in it, and do not state any number. Plain prose "
         "only: no markdown, no headings, no lists."
     )
@@ -92,12 +92,12 @@ async def hold_to_word_limit(
 
     1. **Keep it as written** — about half the disk review's first passes
        already fit, and none of the log review's have.
-    2. **Ask once more, shorter.**  A condensed review keeps all three
-       sections, which a cut cannot.
+    2. **Ask once more, shorter.**  A condensed review keeps every
+       section, which a cut cannot.
     3. **Trim at a sentence boundary, visibly**
        (:func:`~sysadmin.core.text.trim_to_words`) — the only step that
        guarantees the limit.  It trims the condensed text when there is
-       one, since that carries all three sections in fewer words, and the
+       one, since that carries every section in fewer words, and the
        original when the second pass came back empty or not at all.
 
     A second pass that fails is not a failed review: the first pass's
