@@ -4,7 +4,7 @@
 >
 > **Related**: [tasks.md](tasks.md) | [snag_list.md](snag_list.md)
 >
-> **Last Updated**: 2026-12-19
+> **Last Updated**: 2026-12-27
 
 ---
 
@@ -15,7 +15,7 @@ The feature freeze after 1.0 was lifted at the owner's word on
 2026-12-07"); these lines may now be built, picked with the owner. The
 inbox below predates the freeze.
 
-- Honour a declared updater's window: while `alfred-live.service` is active, excuse the three Alfred timers it stops and hold `auto_restart` on `alfred` (Session 476, 2026-12-02, from estate message `de2b6d71`; judged in tasks.md's Session 476 rows, removed by Session 487 and readable at `51ae4b1`; both readings ship as known issues until one bites; Alfred said on 2026-12-02 that interrupting their migration is safe today, unenforced). **Picked by the owner on 2026-12-14** (Session 524); the build is its row in `tasks.md`. **Built 2026-12-14** (Session 525) as `updated_by`, keyed on the unit. Alfred deploys through the unit since 2026-12-15 (their `af1a5da1`); the reading that by-hand deploys are gone is the Session 525 row in `tasks.md`.
+- Honour a declared updater's window: while `alfred-live.service` is active, excuse the three Alfred timers it stops and hold `auto_restart` on `alfred` (Session 476, 2026-12-02, from estate message `de2b6d71`; judged in tasks.md's Session 476 rows, removed by Session 487 and readable at `51ae4b1`; both readings ship as known issues until one bites; Alfred said on 2026-12-02 that interrupting their migration is safe today, unenforced). **Picked by the owner on 2026-12-14** (Session 524). **Built 2026-12-14** (Session 525) as `updated_by`, keyed on the unit. Alfred deploys through the unit since 2026-12-15 (their `af1a5da1`); none was made by hand from then to 2026-12-26 (Session 562; `docs/design/services.md`, "The update window").
 - Read the certificate served on 443 and alert ahead of its expiry, as a second witness beside `estate-manager-cert-timer`'s unit result (Session 455, 2026-11-17; *Explored & Rejected* below turned it down when every service was on localhost).
 
 ---
@@ -652,14 +652,15 @@ Nothing on the backend needs to change to make this possible:
 
 - **The API is unchanged.** The same 25+ endpoints the PA dashboard consumed are
   still served on :8500, and their response shapes are now pinned by
-  `sysadmin/contracts.py` (the tray's contracts) rather than hand-copied — so a
+  `sysadmin/core/contracts.py` (the tray's contracts) rather than hand-copied — so a
   web client and the tray can't drift apart the way they used to.
 - **`GET /api/sysadmin/events`** (SSE, Session 17) means a browser client can
   subscribe with `EventSource` instead of polling, which the tray still doesn't
   do — the web UI could be the first real consumer.
 - **Mutating routes are bearer-auth protected** (Session 12: service actions,
-  alert ack, DND, scans, file/branch actions). A browser UI therefore needs the
-  `api.auth_token` — and since it can't hold a shared secret safely, the sane
+  alert ack, DND, scans, file actions). A browser UI therefore needs the
+  API token, a systemd credential since 2026-10-20 — and since it can't hold a
+  shared secret safely, the sane
   shape is for Alfred's *backend* to proxy the mutating calls and hold the token
   server-side, leaving the browser to hit read-only GETs directly. Worth
   deciding before any UI work starts, not after.

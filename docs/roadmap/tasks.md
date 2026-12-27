@@ -4,7 +4,7 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-26
+> **Last Updated**: 2026-12-27
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
@@ -40,36 +40,23 @@ the owner sent GitHub the request the history rewrite needs
 
 ## Scheduled housekeeping run, 2026-12-19: what a scheduled run trips on
 
-- [ ] **Read the first scheduled run's `not box` half on the venv as
+- [x] **Read the first scheduled run's `not box` half on the venv as
       built.** estate-manager did what Session 544 asked in
       `32515849-a2c7-40d4-a03a-4b55282809b0`: a second setup step in its
       `service/sessions.yaml` installs `estate_service` editable in the
-      clone, live since 2026-12-23. Done when that half passes with
-      nothing installed by hand. Default meanwhile: a scheduled run
-      installs nothing itself, and reports a red here.
+      clone, live since 2026-12-23. Done 2026-12-27
+      by that day's scheduled run: the clone's venv came up on Python 3.12.12 with `estate_service` from the estate's live
+      folder, nothing was installed by hand, and the half gave 4,742
+      passed and 2 skipped, all 4,744 collected.
 
-## Session 525: the Alfred update window, built (2026-12-14)
+## Scheduled housekeeping run, 2026-12-27: STATUS.md is behind the box
 
-The measurement Session 524's row asked for: the script still pauses
-the same three timers; 23 of 24 pauses since 2026-12-05 were by-hand
-`live-update` runs, among them the one incident (three criticals,
-2026-12-12 15:24:47). The owner picked that Alfred deploy through the
-unit (`docs/conventions/leans/2026-12-14-alfred-update-window-signal.md`);
-asked as estate message `1900f73d-829e-43e5-bc88-bf541480e60b`.
-
-- [x] **When Alfred marks `1900f73d` done, read the first deploy
-      through the unit.** Done 2026-12-26 by Session 562. No deploy was
-      made by hand: since 2026-12-15 20:54 UTC each of the three timers
-      was paused 40 times by the unit and stopped 42 times, the other two
-      at shutdowns, and all 120 moves of the live folder read back (99
-      since 2026-12-19) are in the unit's journal. No check landed in a
-      pause: 40 pauses came to 171 s, so about 0.6 of a check was
-      expected. Driven instead against real systemd units, where the
-      excuse held while the updater ran and ended with it
-      (`docs/design/services.md`, "The update window"). Closed without a
-      live row, because a failure there opens a `critical` naming an
-      Alfred timer. The frontend critical of 2026-12-17 is
-      `SNAG-SVC-011`.
+- [ ] **Re-measure STATUS.md's opening block.** It accounts for 7
+      unresolved alerts and `scripts/check-ops-claims.sh` measured 5.
+      It also still calls the scheduled run of 2026-12-19 the first test
+      to come of Session 509's estate-lib path fix; that run's sync
+      passed. Not corrected by the scheduled run, whose brief allowed
+      only the six standard files.
 
 ## Session 496: the daemon moved to the live folder (2026-12-07)
 
