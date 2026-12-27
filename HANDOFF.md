@@ -1,8 +1,8 @@
-# Handoff — 2026-12-27 (Session 564)
+# Handoff — 2026-12-27 (Session 565)
 
 ## Next action
 
-Run the push's `not box` tests in parallel parts, `tests/test_snag_claims.py` split too, so a push stops waiting 7 min 40 s (its row in `tasks.md`). *(For: session)*
+Re-measure STATUS.md's opening block, which counts 7 unresolved alerts where the box had 5 (its row in `tasks.md`). *(For: session)*
 
 ## Scheduled action
 
@@ -44,6 +44,34 @@ Run the push's `not box` tests in parallel parts, `tests/test_snag_claims.py` sp
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 565: a push takes 2 min 19 s, its slow half run in parallel
+
+Opened on the Next action, the row in `tasks.md`, now ticked.
+
+- **`ed2a602`**: the push's `not box` half runs as eight pytest
+  processes inside the one blind, 95 s where one piece took 451 s, both
+  measured on a busy box. Its own push took 2 min 19 s, 42 s of it the
+  box half, which a docs-only push skips. The new file is `tests/blind_parts.py`.
+- **The floor is one test**, 71 s:
+  `tests/test_config_defaults.py::TestEveryConfigLeafHasAReader::test_no_declared_leaf_is_unread`.
+  More parts would not help; that test would have to be made faster.
+- **Fork**: parts of our own. Rejected: `pytest-xdist`, which is not
+  installed here, so it needs a download and a new dependency.
+- **Fork**: the parts share a queue. Rejected: a fixed plan, which needs
+  a list of durations that goes stale.
+- **A part that dies, or a test not run exactly once, fails the push.**
+  Three mutations of those checks each went red.
+- **Order**: every test file passed alone, and
+  `tests/test_config_defaults.py` also test by test and reversed.
+- **Limits**: GitHub's CI still runs in one piece, and a push no longer
+  leaves a `--lf` cache.
+- **Not logged**: estate-auditor's message
+  `24f9d189-64e9-4638-80d6-44f34e0a0d85`, six ideas it thinks droppable
+  at the reading of 2027-02-01. Still open in the inbox for a sweep.
+- **Next action**: picked by the session as the one open row that can
+  start now; nothing in the roadmap files waits on the owner today.
+- Session 548's entry left this file; git keeps it.
 
 ## Session 564: the slowest test file can be split
 
@@ -457,19 +485,3 @@ repository.
 - **Estate message `bcd6326c-0042-4af7-bd67-da09614bc179` logged**, from
   estate-auditor: five scripts to retire. A row in `tasks.md`, not worked.
 - Session 532's entry left this file; git keeps it.
-
-## Session 548: personal details out of the public files
-
-Opened on the Next action. Docs only.
-
-- **`ff2fc80`** does what estate message
-  `23104e88-0291-4c02-abea-bc8d6143144c` asked: the details it names are
-  out of the five files it lists, and no newer file held any. The
-  comment above `stack` in `.project.yaml` says only what the stack is.
-- **From now on** a session writes none of them here: the global
-  `CLAUDE.md` rule keeps them in the session, and what waits is
-  recorded without the reason.
-- **Fork**: each line was cut, not blanked with a marker, since a marker
-  says what was there. The lean records keep every option, lean and pick.
-- No pull request's title, body or comments needed a change. What is
-  left is the next row, `a5f77584`.

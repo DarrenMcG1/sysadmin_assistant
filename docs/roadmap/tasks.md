@@ -40,7 +40,8 @@ the owner sent GitHub the request the history rewrite needs
 
 ## Session 564: the push's slow half can now be split (2026-12-27)
 
-- [ ] **Run the push's `not box` half in parallel parts.** It takes about
+- [x] **Run the push's `not box` half in parallel parts.** *Done
+      2026-12-27 by Session 565, `ed2a602`: 95 s.* It took about
       7 min 40 s in one piece, over 3 min of it
       `tests/test_snag_claims.py`, which passes in any split since
       `80e782b`. Six parts by whole file took 3 min 48 s, nearly all
