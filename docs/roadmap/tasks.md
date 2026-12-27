@@ -38,17 +38,6 @@ the owner sent GitHub the request the history rewrite needs
       then a plain `uv lock --upgrade` makes the jump and the push gate
       refuses it; nothing in `pyproject.toml` caps it.
 
-## Scheduled housekeeping run, 2026-12-19: what a scheduled run trips on
-
-- [x] **Read the first scheduled run's `not box` half on the venv as
-      built.** estate-manager did what Session 544 asked in
-      `32515849-a2c7-40d4-a03a-4b55282809b0`: a second setup step in its
-      `service/sessions.yaml` installs `estate_service` editable in the
-      clone, live since 2026-12-23. Done 2026-12-27
-      by that day's scheduled run: the clone's venv came up on Python 3.12.12 with `estate_service` from the estate's live
-      folder, nothing was installed by hand, and the half gave 4,742
-      passed and 2 skipped, all 4,744 collected.
-
 ## Scheduled housekeeping run, 2026-12-27: STATUS.md is behind the box
 
 - [ ] **Re-measure STATUS.md's opening block.** It accounts for 7
