@@ -472,6 +472,7 @@ closed, and an open entry moved here by mistake still counts as open._
   - **Fix options**: let the two entries name `alfred` as the service they are read through, and say nothing about them while that one is down; or allow `updated_by` on an entry without a unit. The first also covers a real backend outage, where the two rows repeat the `alfred` one.
   - **Status:** Closed 2026-12-27 by Session 567 in `81df9b0`, by the first option: both entries declare `read_through: alfred`. When the backend's URL does not answer 200 their check records `error`, "not read", and opens nothing; the `alfred` entry reports the outage. A real backend outage is one row too, where it was three.
   - **Driven**: 18 tests, two of them whole runs, and 8 mutations each red. The two shipped entries were checked against the live backend (`ok`), a closed port and a 404 (`error`). The daemon itself has not yet met a restart.
+  - **Live** from 22:51:55 UTC (pull request #135); the first check after it, at 22:56:55, read all three Alfred entries `ok`.
   - **Stated limit**: a slow 200, over five seconds, still counts towards `degraded` on all three.
 
 - [P4] SNAG-TEST-028: **a fixture in `tests/test_snag_claims.py` drops modules SQLAlchemy still remembers, so the file passes only whole and in order** (2026-12-27, opened by the scheduled housekeeping run while splitting the push stage to run faster; **CLOSED 2026-12-27 by Session 564**)
