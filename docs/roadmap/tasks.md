@@ -4,7 +4,7 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-27
+> **Last Updated**: 2026-12-28
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
@@ -12,30 +12,10 @@
 
 ## Estate message, 2026-12-27: shorter weekly reviews
 
-- [x] **Open the weekly Log, Disk and System Health Reviews with what
-      needs the owner, one line each, and say a quiet week in one line**
-      (done 2026-12-27 by Session 569, `8e5a790`, `8177d68`, `b4bf714`)
-      (planning-manager, estate message
-      `a01cc129-cc1f-4475-8771-007ce4d1f7a1`, on the owner's words of
-      2026-12-25; logged by Session 568). It read the page of 2026-12-21:
-      the log review gives its figures and then says much of them again as
-      prose, and Alfred's digest card shows only a review's first line,
-      which in the log and health reviews is the window and its counts. A
-      suggestion; the design is this repository's.
-- [ ] **Owner: pick what becomes of the model's prose in the three weekly
-      reviews** (found by Session 569; the second half of the same message).
-      A week with something in it still ends with up to 150 words from the
-      local model, written from the figures above them.
-      - Keep it: nothing changes.
-      - Drop it: the page ends at the figures. The model, its prompts, the
-        word limit and the Monday GPU leases then have no other use here
-        and can be deleted.
-
-      What was seen: the log review ran 1,763 characters with prose and
-      932 without on 2026-12-27, before its lines were shortened. On
-      2026-12-21 the health prose said "most services were experiencing
-      repeated outages" in a week when 55 of 61 were reliable. Default
-      meanwhile: it stays.
+- [x] **Owner: pick what becomes of the model's prose in the three weekly
+      reviews** (done 2026-12-28 by Session 570, `1f4a904`: the owner picked
+      to drop it) (the second half of planning-manager's estate message
+      `a01cc129-cc1f-4475-8771-007ce4d1f7a1`; found by Session 569).
 
 ## Estate messages, 2026-12-24: the public-face audit's two
 

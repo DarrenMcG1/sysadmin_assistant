@@ -1,14 +1,14 @@
-# Handoff — 2026-12-27 (Session 569)
+# Handoff — 2026-12-28 (Session 570)
 
 ## Next action
 
-Pick whether the local model's prose stays at the end of the weekly reviews or is dropped; `tasks.md`'s first section gives both and what was seen. *(For: owner, ~5 min)*
+Fix `SNAG-SVC-013`: a timer that fires only by day reads as stopped every night, in the service advice and the weekly health review's count. *(For: session)*
 
 ## Scheduled action
 
-- 2026-12-28: read the first three real reviews in the new shape, written at
-  05:00, 05:15 and 05:45 (`GET /api/sysadmin/review`, `/api/logs/review`,
-  `/api/files/review`), and check each opens with `Needs you:` or is one line.
+- 2027-01-04: read the three weekly reviews written that morning and check
+  each ends at its figures, or is one line (`GET /api/sysadmin/review`,
+  `/api/logs/review`, `/api/files/review`).
 - 2027-01-04: ask the owner whether the sweep-witness pick held up
   (`docs/conventions/option-trial.md`, the first row).
 - 2027-01-07: ask the owner whether the first pick after the freeze
@@ -43,10 +43,46 @@ Pick whether the local model's prose stays at the end of the weekly reviews or i
   preflight reports it, then a session re-measures it.
 - 2027-01-25: ask the owner whether GitHub has answered the request sent
   2026-12-24 (its row in `tasks.md` says what follows either answer).
+- 2027-01-25: ask the owner whether the weekly reviews' prose pick held
+  up (`docs/conventions/option-trial.md`, the sixteenth row).
 - 2027-02-01: the owner reads the v2 list in `ideas.md`; the
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 570: the weekly reviews end at their figures
+
+Opened on the Next action, the owner's pick, which was to drop the model's
+prose. No reason given; the session had leaned the same way.
+
+- **`1f4a904`**: the model client, its prompts, the word limit, the GPU
+  lease and their settings are deleted, about 6,000 lines with their tests.
+  `gpu_pci_slot` is a top-level key now, because the resource collector and
+  the VRAM check still read it.
+- **What decided it in the evidence**: that morning's health prose said no
+  new faults over figures that said 14.
+- **Fork**: `llm_used` and `model_used` stay on the tables and responses,
+  false and null on new reviews. Rejected: a migration to drop them, since
+  37 stored log and health reviews carry them and two contracts would move.
+- **Fork**: the old digest's "Recommended" lines went too. The pick was a
+  page that ends at its figures, and the opening already names what matters.
+- **Closed with it**: `SNAG-GPU-003`, `SNAG-LOG-012` and `SNAG-SYSD-009`,
+  whose cause was the model. **Opened**: `SNAG-DOCS-036`, three sentences
+  in two files that wait on the owner's merge.
+- **Load**: it takes two paragraphs a week, one of them wrong, off the
+  owner's reading, and adds nothing to remember.
+- **Driven** against the live tables with nothing stored: all three pages end
+  at their figures. The stored reviews are this morning's, with prose, until
+  Monday 2027-01-04.
+- **The scheduled reading of the first reviews in the new shape is done**:
+  health and logs opened with `Needs you:`, disk was one line.
+- **Told**: estate-manager, whose `sysadmin-review` profile has no requester
+  left (`d3fdd6d2-6545-497d-b20e-19d1263082c0`), and Alfred
+  (`b08adfd9-8127-4b2a-aaed-091b231bf4f6`).
+- **Merged as pull request #140 (`83b176a`), live at 10:38:42 UTC.**
+- **Next action**: picked by the session, the newest open snag. Nothing in
+  the roadmap files waits on the owner today.
+- Session 553's entry left this file; git keeps it.
 
 ## Session 569: the weekly reviews open with what needs the owner
 
@@ -462,25 +498,3 @@ Opened on the Next action, estate message
   cluster. The lines are its to have taken out, once every reader has
   moved; nothing here waits on it.
 - Session 537's entry left this file; git keeps it.
-
-## Session 553: the advice names a failed run whose state was reset
-
-Opened on the Next action, `SNAG-SVC-009`, now closed.
-
-- **`fe7b2d4` and `1d741e0`**: the timer check stores why a reset run
-  failed, and `/api/services/actions` lists a `timer_failed` row for it.
-- **Fork**: the check's own sentence is stored and read. Rejected:
-  carrying the exit fields to the advice code, which would judge the run
-  a second time; and reading `reason`, which another verdict overwrites.
-- **If a poll fails or a row predates this**, the key is absent and the
-  route is silent, as before; the next poll, five minutes on, writes it.
-- **Logged**: estate message `54bc8ed6-6add-4d11-be14-2e2a25cbfe1c`, the
-  move to PostgreSQL's local socket, now the Next action.
-- **Our `c5b61541-b27f-42da-be7d-38a2b3c940d2` was closed** with the
-  answer: the `trust` lines were initdb's defaults and the owner ruled
-  them out. The same task carries it.
-- **Merged as pull request #112 (`8126758`), live at 09:57:02.** No
-  timer is in that state now, so the live route has not shown the row;
-  the throwaway timer is the witness. STATUS.md's opening block is
-  re-measured for the deploy.
-- Session 536's entry left this file; git keeps it.

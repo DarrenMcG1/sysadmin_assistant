@@ -338,7 +338,7 @@ counts those paragraphs stated are derived by `check_movement` at every run._
   - **Cause**: `_observed_cadence` takes the usual gap between runs, 30 minutes here, and `_timer_stale_row` calls three of those late. Neither knows the calendar has a night in it, so the row stands from about 22:00 to 07:00.
   - **Reach**: advice on one route and one more in the weekly health review's count of recommendations. No alert, and no line in the review's opening, which leaves `timer_stale` out for this reason.
   - **Fix options**: compare against systemd's own next elapse, so a timer is late only once that has passed; or against the longest gap seen in the window, which misses a real stop for as long as the night lasts.
-  - **Status:** Open. If fixed, decide again whether a stopped timer belongs in the opening: nothing else on the box says one has stopped.
+  - **Status:** Open — owed, P4, the Next action since 2026-12-28. If fixed, decide again whether a stopped timer belongs in the opening: nothing else on the box says one has stopped.
 
 - [P4] SNAG-SVC-005: **the handover guard honours a statement, so an agent moved to a timer without the key is invisible to it** (2026-09-03, opened by Session 160 as the stated cost of `SNAG-SVC-002`'s guard)
   - **Symptom**: `sysadmin/monitor/handover.py` reads an `agent:` key on a `kind: timer` services.yaml entry and reports when the named agent is still scheduled and enabled here. The key is a **declaration**. An author who moves a scheduled job to a `oneshot` + `.timer` — which `monitorable-project.md` requires of every new one — and writes no key gets no warning, which is exactly the state the guard exists for arriving unseen
