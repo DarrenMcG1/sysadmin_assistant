@@ -23,7 +23,11 @@ from sysadmin.monitor.systemd import SystemdQueryError, UserBusUnavailableError
 _UNIT_STATUS = "sysadmin.monitor.agent.get_unit_status"
 
 
-def two_units(timer: dict, triggered: dict | None):
+#: ``armed_timer``'s next elapse as ``--timestamp=unix`` renders it.
+NEXT_ELAPSE = "@1786258800"
+
+
+def two_units(timer: dict, triggered: dict | None, next_elapse=NEXT_ELAPSE):
     """A ``get_unit_status`` stand-in that can tell two units apart.
 
     SNAG-SYSD-005.  A ``kind: timer`` check reads the timer **and** the
@@ -33,10 +37,17 @@ def two_units(timer: dict, triggered: dict | None):
     life of that bug because their stub could not hold two units.
 
     ``triggered=None`` models a triggered unit systemd will not answer for.
+    ``next_elapse`` is what the ``start_instant`` read of the timer answers;
+    an exception is raised.
     """
     served = {"Unit": timer.get("Unit", "nightly.service"), **timer}
 
-    async def _dispatch(unit, user=False):
+    async def _dispatch(unit, user=False, *, start_instant=False):
+        if start_instant:
+            if isinstance(next_elapse, Exception):
+                raise next_elapse
+            return {**served, "LastTriggerUSec": "@1786172401",
+                    "NextElapseUSecRealtime": next_elapse}
         if unit == served["Unit"]:
             if triggered is None:
                 raise SystemdQueryError(f"systemctl show {unit} exited with code 1")
@@ -185,6 +196,31 @@ class TestTimerInspection:
         assert details["last_run_recorded"] is True
         assert details["last_result"] == "success"
 
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("answer", "stored"),
+        [
+            (NEXT_ELAPSE, "2026-08-09T07:00:00+00:00"),
+            ("", None),
+            (SystemdQueryError("no bus"), None),
+        ],
+        ids=["read", "none named", "unread"],
+    )
+    async def test_the_next_run_is_stored_as_an_instant(
+        self, agent, answer, stored
+    ):
+        """A failed read never costs the check its verdict, and ``last_run``
+        keeps the rendering whose change counts as a firing."""
+        svc = ServiceEntry(name="nightly", kind="timer",
+                           systemd={"unit": "nightly.timer"})
+        with patch(_UNIT_STATUS, new=two_units(
+            armed_timer(), triggered_unit(), next_elapse=answer,
+        )):
+            status, _, details = await agent._check_service(svc)
+        assert status == "ok"
+        assert details.get("next_run_at") == stored
+        assert details["last_run"] == "Sat 2026-08-08 08:00:01 BST"
+
     def test_a_timer_that_has_never_fired_says_so(self):
         facts = _timer_facts({"LastTriggerUSec": "0"}, triggered_unit())
         assert facts["last_run_recorded"] is False
@@ -289,7 +325,7 @@ class TestTheTimerIsNotTheJob:
         svc = ServiceEntry(name="nightly", kind="timer",
                            systemd={"unit": "nightly.timer"})
 
-        async def _only_the_timer(unit, user=False):
+        async def _only_the_timer(unit, user=False, *, start_instant=False):
             return timer
 
         with patch(_UNIT_STATUS, new=_only_the_timer):

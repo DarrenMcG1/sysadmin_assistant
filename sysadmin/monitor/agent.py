@@ -374,6 +374,9 @@ _NO_JOURNAL_HORIZON: dict[str, Any] = {
 }
 
 
+#: The timer property naming its next firing, read in two renderings.
+_NEXT_ELAPSE_PROP = "NextElapseUSecRealtime"
+
 #: Timer properties worth recording, under readable names.  ``systemctl
 #: show`` returns microseconds-since-epoch as strings and "0" for "never",
 #: neither of which is worth carrying into the details blob raw.
@@ -383,7 +386,7 @@ _NO_JOURNAL_HORIZON: dict[str, Any] = {
 #: subject rather than recorded as a timer fact in its own right.
 _TIMER_PROPS = {
     "LastTriggerUSec": "last_run",
-    "NextElapseUSecRealtime": "next_run",
+    _NEXT_ELAPSE_PROP: "next_run",
 }
 
 #: Properties read from the unit the timer *starts*, under readable names.
@@ -1758,6 +1761,31 @@ class SysAdminAgent(BaseAgent):
             "paged_by": list(ids),
         }
 
+    async def _next_run_at(self, svc: ServiceEntry) -> datetime | None:
+        """The timer's next elapse as an instant, or ``None`` if unread.
+
+        A second read, because ``start_instant`` re-renders every timestamp
+        in its call and ``last_run`` must keep the rendering its stored rows
+        have (:func:`~sysadmin.monitor.systemd.get_unit_status`).
+
+        ``None`` is not "on time".  Measured 2026-12-28 on throwaway timers:
+        systemd names no next elapse while the started unit is still running
+        or once a calendar has nothing left.
+
+        Only the ``timer_stale`` advice reads it, so a failed read costs that
+        advice its better evidence and never the check its verdict.
+        """
+        try:
+            timer = await get_unit_status(
+                svc.systemd_unit or "", user=svc.user, start_instant=True
+            )
+        except SystemdQueryError as e:
+            logger.warning(
+                "timer_next_run_unread", extra={"service": svc.name, "error": str(e)}
+            )
+            return None
+        return parse_start_instant(timer.get(_NEXT_ELAPSE_PROP))
+
     async def _check_systemd(
         self,
         svc: ServiceEntry,
@@ -1827,6 +1855,10 @@ class SysAdminAgent(BaseAgent):
                 }
                 if triggered_error is not None:
                     status_info["triggered_error"] = triggered_error
+                if "next_run" in status_info:
+                    due = await self._next_run_at(svc)
+                    if due is not None:
+                        status_info["next_run_at"] = due.isoformat()
 
             elapsed_ms = int((time.monotonic() - start) * 1000)
 
