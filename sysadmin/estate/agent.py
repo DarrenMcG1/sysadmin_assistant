@@ -42,7 +42,7 @@ defect this repository has now found at three different scales.  So 8400
 being down costs a log line and ``details['unread_surfaces']``, and
 nothing else.
 
-**What this agent does not do is escalate, and Session 53 settled why
+**This agent invents no rung of its own, and Session 53 settled why
 rather than leaving it deliberate-but-unexamined** (SNAG-ESTATE-003).
 Session 39's argument — a warning that fires once is indistinguishable
 from one that got fixed — does apply to these families, and
@@ -54,6 +54,15 @@ scan; and the family most in need of escalation already arrives
 pre-escalated from the producer — an idle nudge carries the estate's own
 rung (``info`` at 7 days, ``warning`` at 14), which this agent takes
 verbatim.
+
+**It does deliver the producer's, since 2026-12-28** (Session 572).
+Taking the rung verbatim was true only of the run that opened the row:
+the held branch passes the new one to ``refresh_alert``, which refuses
+every rise.  So a nudge first seen at 7 days stayed ``info`` for good,
+and one first seen after 14 spoke.  Measured: 13 of the 35 rows opened at
+``info`` stood past the loud mark unsaid.  A rise on
+:data:`RISING_SURFACES` now resolves the quiet row and raises the loud
+one, :mod:`sysadmin.core.escalation`'s rule 1.
 
 Both still hold, and the snag's proposed alternative — *a third,
 repeat-without-*``critical`` *rung here in* ``core`` — was **measured and
@@ -88,6 +97,7 @@ from sqlalchemy import select, update
 from sysadmin.core.agent import AgentResult, BaseAgent
 from sysadmin.core.async_http import LoopBoundClient
 from sysadmin.core.config import EstateJudgeConfig, get_config
+from sysadmin.core.escalation import Step, step_for
 from sysadmin.core.models.alert import Alert, unresolved
 from sysadmin.estate import client, hook_wiring, judgements
 from sysadmin.units.models import UnitAudit
@@ -105,6 +115,16 @@ logger = logging.getLogger(__name__)
 #: The patterns survive as the documented partition and as what the test
 #: asserts, not as runtime machinery.
 SURFACE_DETAIL_KEY = "estate_surface"
+
+#: Surfaces on which a standing row may rise to a louder rung.
+#:
+#: ``projects_attention`` alone, because a nudge's rung is the estate's
+#: and climbs with the days its action has stood: it falls only when the
+#: action changes, which closes the row.  ``audit_findings`` is left out
+#: on purpose.  Its quiet rung comes from a port sweep up to six hours old
+#: (``SNAG-ESTATE-009``), so a dev server restarted between sweeps can
+#: read ``info``, ``warning``, ``info``, and each rise would toast.
+RISING_SURFACES = frozenset({"projects_attention"})
 
 
 class EstateJudgeAgent(BaseAgent):
@@ -192,7 +212,7 @@ class EstateJudgeAgent(BaseAgent):
         standing = {a.title: a for a in open_alerts}
         open_titles = set(standing)
 
-        raised = refreshed = 0
+        raised = refreshed = escalated = 0
         for judgement in judged:
             # Built once, above the branch: a raise and a refresh handed
             # the same judgement must put the same blob in the row, or
@@ -223,14 +243,22 @@ class EstateJudgeAgent(BaseAgent):
                 # `SysAdminAgent._raise_judged` states for two
                 # identically-named GPUs, and for its reason.
                 held = standing.get(judgement.title)
-                if held is not None and self.refresh_alert(
-                    held,
-                    message=judgement.message,
-                    details=details,
-                    severity=judgement.severity,
-                ):
-                    refreshed += 1
-                continue
+                if held is None or not self._rises(judgement, held):
+                    if held is not None and self.refresh_alert(
+                        held,
+                        message=judgement.message,
+                        details=details,
+                        severity=judgement.severity,
+                    ):
+                        refreshed += 1
+                    continue
+                # Fall through to the raise: the tray has suppressed the
+                # quiet row's fingerprint, so only a new row is heard.
+                # Taken out of `standing` so a second judgement of this
+                # title in the same run is suppressed, not raised again.
+                await self._resolve_quiet_row(session, held)
+                del standing[judgement.title]
+                escalated += 1
             await self.raise_alert(
                 session,
                 severity=judgement.severity,
@@ -270,6 +298,10 @@ class EstateJudgeAgent(BaseAgent):
                 # Beside `raised` and never summed into it: no row was
                 # written, and `alerts_raised` counts rows.
                 "refreshed": refreshed,
+                # How many of `raised` replaced a quieter row. Counted
+                # inside it, because a row was written, and never in
+                # `resolved`, because nothing recovered.
+                "escalated": escalated,
                 "resolved": resolved,
                 "by_surface": per_surface,
                 "surfaces_read": sorted(read),
@@ -390,6 +422,33 @@ class EstateJudgeAgent(BaseAgent):
             )
         )
         return list(result.scalars().all())
+
+    @staticmethod
+    def _rises(judgement: judgements.Judgement, held: Alert) -> bool:
+        """Is this a louder rung that the standing row should climb to?"""
+        return (
+            judgement.surface in RISING_SURFACES
+            and step_for(judgement.severity, held.severity) is Step.ESCALATE
+        )
+
+    async def _resolve_quiet_row(self, session, held: Alert) -> None:
+        """Close the row a louder one is about to replace.
+
+        By id, not through ``resolve_alerts``, whose substring match is
+        wider than one row.  Executed before the raise is added, because
+        ``uq_alerts_open_agent_title`` admits one open row per title.  Both
+        writes share the run's transaction, so a run that fails between
+        them keeps the quiet row and the next run tries again.
+        """
+        await session.execute(
+            update(Alert)
+            .where(Alert.id == held.id)
+            .values(resolved=True, resolved_at=datetime.now(UTC))
+        )
+        self._queue_event(
+            "alert.resolved",
+            {"agent": self.name, "match": held.title, "count": 1},
+        )
 
     async def _resolve_gone(
         self,
