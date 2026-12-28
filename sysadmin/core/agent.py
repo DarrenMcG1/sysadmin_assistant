@@ -213,8 +213,7 @@ class BaseAgent(ABC):
         then handed the *same* session to :meth:`_execute` — which opens
         a transaction and leaves it idle for as long as the agent's work
         takes.  This host sets ``idle_in_transaction_session_timeout`` to
-        one minute (the rule ``files/review.py`` already records for LLM
-        calls), so PostgreSQL terminated the backend under any agent
+        one minute, so PostgreSQL terminated the backend under any agent
         whose work ran longer than that, and the run's every write —
         *including this row* — went down with it.
 

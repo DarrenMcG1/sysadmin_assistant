@@ -296,7 +296,7 @@ which is estate-manager's own remedy for `SNAG-ESTATE-090`.
 
 **Why not now.** The full reasoning and every figure live in
 `LLMClient.generate`'s docstring
-([sysadmin/core/llm_client.py](../../sysadmin/core/llm_client.py)) — a
+(`sysadmin/core/llm_client.py`, deleted 2026-12-28; git keeps it) — a
 pointer rather than a copy, so the two cannot come to disagree. The
 headline: it would rescue roughly one narrative every forty weeks.
 

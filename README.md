@@ -63,7 +63,7 @@ every one but the game detector raising alerts through it:
 | `FileOrganiserAgent` | 24 h | filesystem audit — duplicates, misplaced files, large files, stale caches |
 
 Scheduled jobs beside them cover a morning briefing, retention pruning, a
-nightly reliability snapshot, and three weekly LLM-narrated reviews (health,
+nightly reliability snapshot, and three weekly reviews (health,
 disk, logs). Supporting modules add disk-usage forecasting, recommendation
 endpoints for each domain, an SSE event bus, and do-not-disturb handling.
 
@@ -86,7 +86,6 @@ digests. A backend-side notifier stands in when the tray is not running.
   async + asyncpg; Alembic migrations use psycopg2
 - APScheduler, psutil, GitPython, httpx
 - PyQt6 for the tray (optional extra: `.[tray]`)
-- llama.cpp (`llama-server`) for the optional narrated reviews, over HTTP
 
 Managed by `uv`; the lockfile is `uv.lock`. Note that `dev` and `tray` are
 optional dependencies rather than dependency groups, so a bare `uv sync` prunes

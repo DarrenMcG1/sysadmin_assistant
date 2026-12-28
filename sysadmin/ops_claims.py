@@ -76,8 +76,8 @@ Six rules, three of them the opposite of the obvious implementation:
    :func:`daemon_modules` is the narrowing and it is a **walk of the
    source, not a trace of an import** — the opposite of what the entry
    proposed.  A trace answers with what a process *did* import, which
-   misses :mod:`sysadmin.core.llm_client`, lazily imported inside three
-   review functions and named at module scope nowhere; the sitting that
+   misses a module imported only inside functions, as the reviews' model
+   client was until 2026-12-28; the sitting that
    opened this concluded from exactly that that the population had to
    come from the running daemon over a new surface.  It does not.  A
    function-level ``import`` is in the tree as plainly as a top-level
@@ -1754,10 +1754,9 @@ def _imported_names(tree: ast.AST, me: str, is_init: bool) -> set[str]:
     whole reason this is an AST walk rather than a runtime trace: a
     *function-level* import is an edge the daemon takes at its first call
     and a constructed ``create_app()`` never takes at all.
-    :mod:`sysadmin.core.llm_client` is imported inside three review
-    functions and by nothing at module scope, so a population measured by
-    importing the app drops it and stops reporting the one restart it
-    genuinely owes.
+    A population measured by importing the app drops such a module and
+    stops reporting the one restart it genuinely owes.  The case that
+    showed it was the reviews' model client, gone since 2026-12-28.
 
     A ``from`` target may name a module or an attribute of one and the
     syntax cannot tell them apart, so both readings are returned and the

@@ -33,16 +33,17 @@ its own rule, and the rules were set by reading every stored review:
   the pages that already carry them.
 - **Disk**: a threshold crossed or close, with the largest single saving.
 
-A week that mostly went unread is never called quiet, and a quiet week
-does not ask the model, so `llm_used` is false for it too. The model is
-no longer asked what to look at first: driven live, it ranked three kernel
-warnings above the errors the page had just opened with. Alfred's card
+**Each review ends at its figures since 2026-12-28** (Session 570, the
+owner's pick, [the record](../conventions/leans/2026-12-28-weekly-review-prose.md)):
+the local model's prose is gone, and with it the prompts, the GPU lease
+and the word limit. What follows about a prompt, a narrative or a digest
+is history. `llm_used` stays on the row, true only on older reviews.
+
+A week that mostly went unread is never called quiet. Alfred's card
 cuts the first line at 90 characters and the phone at 120, so a log line
 puts the service, the count and the message before anything else.
 
-The two rules every Tier 3 follows apply (commit the read transaction
-before inference; give the model no numbers rather than instructing it
-not to use them). Three more, each settled against the live tables:
+Three rules, each settled against the live tables:
 
 1. **The alert delta counts distinct titles, never rows.** This
    repository has written down four times that `alerts` holds one row

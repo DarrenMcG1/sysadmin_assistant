@@ -1088,8 +1088,9 @@ permanently disabled, every restart re-reads five minutes, and five
 minutes at 673 lines overflows the 500-line ceiling. Fixing **either**
 half stops the truncation; only the priority half stops the re-read.
 
-**The weekly log review's 150-word limit is held by code, as the disk
-review's is** (Session 294, 2026-09-30). Split at the blank line after
+**The weekly log review's 150-word limit was held by code, as the disk
+review's was** (Session 294, 2026-09-30; gone with the model's prose on
+2026-12-28, so this is history). Split at the blank line after
 the facts block, every stored log review's prose was over: 190, 195,
 197 and 211 words. Unlike the disk review's bimodal overrun this one is
 steady, and eight live drives of the 2026-09-30 prompt on the leased

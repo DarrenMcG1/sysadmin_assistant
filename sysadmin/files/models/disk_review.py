@@ -1,4 +1,4 @@
-"""Weekly LLM-narrated disk reviews."""
+"""Weekly disk reviews."""
 
 from datetime import datetime
 
@@ -17,10 +17,8 @@ class DiskReview(UUIDPrimaryKeyMixin, Base):
     questions from different sources, and keeping them apart means
     neither migration can disturb the other's rows.
 
-    ``llm_used`` is False when the week was quiet and the narrative is one
-    line, or llama-server was unavailable and it is the deterministic
-    digest instead — the review still
-    exists, it just isn't prose.  ``stats`` keeps the structured inputs
+    ``llm_used`` is True only on a review from before 2026-12-28, when a
+    local model still wrote prose after the figures.  ``stats`` keeps the structured inputs
     (occupancy delta, audit deltas, per-kind reclaim) so the narrative
     stays auditable against the data it was written from.
     """

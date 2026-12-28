@@ -1,4 +1,4 @@
-"""Weekly LLM-narrated system health reviews (Session 25, Tier 3)."""
+"""Weekly system health reviews (Session 25, Tier 3)."""
 
 from datetime import datetime
 
@@ -23,13 +23,12 @@ class HealthReview(UUIDPrimaryKeyMixin, Base):
     ``project_reviews`` table design"; that table left with the projects
     domain on 2026-08-13 (ADR-0005), was frozen, and was dropped by
     migration 014 on 2026-08-24.  What survives of that design is the
-    *shape* — deterministic facts in ``stats``, hybrid narrative in
+    *shape* — facts in ``stats``, the text in
     ``narrative`` — and the two live mirrors of it are ``disk_reviews``
     and ``log_reviews``, which is what this follows.
 
-    ``llm_used`` is False when the week was quiet and the narrative is one
-    line, or llama-server was unavailable and it is the deterministic
-    digest instead.
+    ``llm_used`` is True only on a review from before 2026-12-28, when a
+    local model still wrote prose after the figures.
 
     ``confidence`` is a column rather than a key inside ``stats``, the
     call :class:`~sysadmin.monitor.models.log_review.LogReview` made for

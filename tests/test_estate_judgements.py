@@ -1127,8 +1127,7 @@ class TestTheFloorNamesTheLimb:
 
     def test_the_comparand_is_the_producers_not_ours(self):
         """Same percent, the producer's threshold moved: the verdict
-        follows the published number, whatever ``llm.gpu_busy_threshold``
-        says on this side."""
+        follows the published number."""
         out = _judge_floor(_starving(gpu_floor=_floor(percent=39, threshold=40)))
         assert out[0].details["floor_verdict"] == FLOOR_WOULD_GRANT
 

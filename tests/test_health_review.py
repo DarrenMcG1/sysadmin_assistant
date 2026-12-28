@@ -1,30 +1,9 @@
 """Tests for the weekly system health review — Session 25, Tier 3.
 
-Mirrors ``tests/test_log_review.py``: the gather is mocked so the pure
-banding, phrasing and fallback can be driven without a database, and
-inference is a ``MagicMock`` throughout — no test in this file touches
-the GPU.
-
-Three of these pin defects the **live run** found and no fixture would
-have, which is the reason this file was written after driving the module
-against the real tables rather than before:
-
-* the prompt named only ``unreliable``/``failing`` services and so
-  dropped two degraded ones with real outages the instant a third went
-  unreliable (:class:`TestFlappiest`);
-* handed "The monitor was down for much of this period", the model
-  published "The machine was down for much of the week" — the inversion
-  the rule exists to prevent (:class:`TestConfidencePhrase`);
-* the model opened with a conversational preamble that would have
-  reached the briefing verbatim (:class:`TestPromptStructure`).
-
-And one pins the claim **all three** Tier 3 modules make, in the narrow
-form that is true of all three (:class:`TestPromptIsFigureFree`).  The
-rule itself is stated once, in :mod:`tests.review_prompts`; each module
-asserts its own prompt against it.
+The gather is mocked so the opening, the figures and the quiet line can be
+driven without a database.
 """
 
-import copy
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -43,38 +22,21 @@ from sysadmin.monitor.health_review import (
     COVERAGE_AGENT,
     NARRATED_METRICS,
     NUDGE_TITLE_ENDINGS,
-    REVIEW_INSTRUCTIONS,
-    STEADY_FRACTION,
     _gather_open_alerts,
     build_facts_section,
-    build_fallback_narrative,
-    build_review_prompt,
     confidence_phrase,
     coverage_confidence,
-    direction_phrase,
     generate_review,
-    grade_phrase,
-    movement_phrase,
     needs_owner,
     quiet_line,
 )
 from sysadmin.monitor.reliability import LOW_COVERAGE_FRACTION
-from tests.review_prompts import (
-    assert_no_figure_reaches_the_model,
-    assert_the_digits_are_in_the_instructions,
-)
 
 MOD = "sysadmin.monitor.health_review"
 
 
 def _config():
     return AppConfig(agents=AgentsConfig(sysadmin=SysAdminAgentConfig()))
-
-
-def _llm(response):
-    client = MagicMock()
-    client.generate = AsyncMock(return_value=response)
-    return client
 
 
 #: Shaped on the live payload of 2026-08-25: 30 services scored, mean
@@ -254,56 +216,15 @@ class TestTheCurrencyIsDistinctTitles:
     faults, which is the true and readable statement.
     """
 
-    def test_the_prompt_sentence_is_written_from_titles_not_rows(self):
-        """Falsified by phrasing ``rows``: a 2,485x fall reads the same
-        as a 2.3x one through :func:`direction_phrase`, so the assertion
-        is on the *number that was used*, not on the wording."""
-        # Titles fell (-22) while rows also fell.  Flip only the titles:
-        # if the module were reading rows, the sentence would not move.
-        rose = _data_alerts(distinct_titles=50, previous_distinct_titles=39, title_delta=11)
-        assert "raised more distinct faults" in build_review_prompt(rose)
-        # Rows are unchanged between the two payloads and still say
-        # "fell", so a rows-reading implementation cannot pass both.
-        assert rose["alerts"]["rows"] < rose["alerts"]["previous_rows"]
-
-    def test_rows_are_recorded_as_evidence_and_never_phrased(self):
-        prompt = build_review_prompt(DATA)
-        assert "59650" not in prompt and "59,650" not in prompt
-        # …but the facts section, which is deterministic and not the
-        # model's, names both so a future reader can tell a week with
-        # more faults from a week with one loud one.
+    def test_titles_lead_and_rows_are_named_as_evidence(self):
+        # Both are named so a future reader can tell a week with more
+        # faults from a week with one loud one.
         facts = build_facts_section(DATA)
         assert "24 and 59650 raw alert rows" in facts
         assert "17 this period against 39 last" in facts
 
 
 # ── Rule 4: the refusal is asymmetric ────────────────────────────────
-
-
-class TestDirectionIsAsymmetric:
-    """A rise survives an unwatched window; a fall does not.
-
-    ``log_review.direction_phrase``'s argument against a different
-    mechanism.  Monitor downtime is one-directional in exactly the way
-    read truncation is: it can hide alerts that were never recorded and
-    can never invent one.
-    """
-
-    def test_a_rise_is_trustworthy_however_unequal_the_windows(self):
-        assert direction_phrase(5, comparable=False) == "raised more distinct faults"
-        assert direction_phrase(5, comparable=True) == "raised more distinct faults"
-
-    def test_a_fall_is_stated_plainly_when_both_windows_were_watched(self):
-        assert direction_phrase(-5, comparable=True) == "raised fewer distinct faults"
-
-    def test_a_fall_is_refused_when_the_windows_were_not_watched_equally(self):
-        """Falsified by making the phrase symmetric — this is the only
-        one of the four that changes, which is what 'asymmetric' means."""
-        phrase = direction_phrase(-5, comparable=False)
-        assert "may be the watching rather than the machine" in phrase
-
-    def test_no_change_is_no_change_either_way(self):
-        assert direction_phrase(0, comparable=False) == direction_phrase(0, comparable=True)
 
 
 class TestComparable:
@@ -313,11 +234,6 @@ class TestComparable:
     check would report poor coverage and still let every delta through
     unqualified.
     """
-
-    def test_a_fall_survives_the_refusal_only_when_both_windows_are_good(self):
-        good = _data(comparable=True, confidence="high")
-        assert "raised fewer distinct faults." in build_review_prompt(good)
-        assert "may be the watching" not in build_review_prompt(good)
 
     def test_confidence_reuses_the_scorers_own_threshold(self):
         """Never a second copy of 0.5 — imported, so the two cannot drift.
@@ -410,15 +326,6 @@ class TestDiskIsDeferred:
     def test_no_disk_metric_is_narrated(self):
         assert not any("disk" in key for key, _ in NARRATED_METRICS)
 
-    def test_the_prompt_states_the_omission_rather_than_hiding_it(self):
-        prompt = build_review_prompt(DATA)
-        assert "disk is covered by a separate review" in prompt
-        assert "do not discuss disk space" in REVIEW_INSTRUCTIONS.lower()
-
-    def test_the_prompt_carries_no_disk_figure(self):
-        prompt = build_review_prompt(DATA)
-        assert "78.1" not in prompt and "77.3" not in prompt
-
     def test_the_evidence_is_kept_so_the_review_stays_auditable(self):
         """Refusing a *sentence* is not refusing the data — a reader
         auditing ``stats`` must be able to see the mount this review
@@ -427,178 +334,22 @@ class TestDiskIsDeferred:
         assert evidence["current_percent"] == 78.1
         assert evidence["narrated_by"] == "GET /api/files/review"
 
-    def test_the_fallback_names_the_review_that_does_cover_disk(self):
-        """An omission a reader has to infer is one they will not infer:
-        without this line, a reader concludes the review looked at the
-        disk and found nothing worth saying."""
-        narrative = build_fallback_narrative(DATA)
-        assert "GET /api/files/review" in narrative
-        assert "not covered here" in narrative
-
-
 # ── Rule 2: no figure reaches the model from the data ────────────────
-
-
-class TestPromptIsFigureFree:
-    """The precise claim, asserted through the shared statement of it.
-
-    Session 79 stated the narrow form here and drove the two siblings
-    from this module, because their docstrings claimed something wider
-    than they held.  Both are reworded now (``SNAG-DOCS-004``), so each
-    module asserts its own prompt and the rule itself lives once, in
-    :mod:`tests.review_prompts` — which also records why the instruction
-    half is out of scope and why an API path may carry a digit.
-    """
-
-    def test_no_digit_reaches_the_data_half(self):
-        assert_no_figure_reaches_the_model(
-            build_review_prompt(DATA), REVIEW_INSTRUCTIONS
-        )
-
-    def test_the_instruction_block_is_where_the_digits_are(self):
-        assert_the_digits_are_in_the_instructions(REVIEW_INSTRUCTIONS)
-
-    def test_a_service_name_is_not_filtered_the_way_a_signature_is(self):
-        """A name is not a measurement.
-
-        ``log_review`` drops a signature carrying a digit, because a
-        signature is a rendering of a log line.  A service called
-        ``postgres15`` is a *name*, and a gate that cannot tell the two
-        apart would delete the service from the review entirely — a worse
-        outcome than the model reading a digit that says nothing about
-        the week.  Empty population on this box (0 of 30), so this
-        asserts the policy rather than an observation.
-        """
-        named = _data(
-            services={
-                **DATA["services"],
-                "flappiest": [
-                    {**DATA["services"]["flappiest"][0], "service": "postgres15"}
-                ],
-            }
-        )
-        assert "postgres15" in build_review_prompt(named)
 
 
 # ── The flappiest list ───────────────────────────────────────────────
 
 
 class TestFlappiest:
-    def test_every_service_that_dropped_out_is_named(self):
-        """The defect the live run found and no fixture would have.
-
-        The first draft listed only ``unreliable``/``failing`` services
-        and fell back to the whole list when there were none.  Driven
-        against the live table it dropped ``searxng`` and
-        ``alfred-frontend`` — both degraded, both with real outages — at
-        the exact moment ``venture-chat`` went unreliable.  A rule that
-        hides two faults the instant a third appears is worse than no
-        rule, and the instruction block already caps the model at three.
-        """
-        prompt = build_review_prompt(DATA)
-        for service in ("venture-chat", "searxng", "alfred-frontend"):
-            assert service in prompt
-
-    def test_the_grade_travels_with_each_name(self):
-        """What replaced the filter: the model ranks off the grade word,
-        so dropping the grade would make the fix worse than the defect."""
-        prompt = build_review_prompt(DATA)
-        assert "venture-chat: dropped out repeatedly, graded unreliable." in prompt
-        assert "alfred-frontend: dropped out once, graded degraded." in prompt
-
-    def test_no_outage_says_so_rather_than_saying_nothing(self):
-        quiet = _data(services={**DATA["services"], "flappiest": []})
-        assert "No service dropped out this period." in build_review_prompt(quiet)
-
     def test_the_facts_section_orders_by_episodes(self):
         facts = build_facts_section(DATA)
         assert "venture-chat 3, searxng 2, alfred-frontend 1" in facts
 
 
-class TestGradePhrase:
-    """A roll-up takes the loudest rung it swallows — as prose."""
-
-    def test_failing_outranks_unreliable_outranks_degraded(self):
-        assert "failed outright" in grade_phrase({"failing": 1, "unreliable": 9, "degraded": 9})
-        assert "was unreliable" in grade_phrase({"failing": 0, "unreliable": 1, "degraded": 9})
-        assert "degraded" in grade_phrase({"failing": 0, "unreliable": 0, "degraded": 1})
-
-    def test_a_clean_week_is_a_result(self):
-        assert grade_phrase({"failing": 0, "unreliable": 0, "degraded": 0}) == (
-            "every service held up"
-        )
-
-
 # ── Resource movement ────────────────────────────────────────────────
 
 
-class TestMovementPhrase:
-    def test_inside_the_band_is_steady(self):
-        assert movement_phrase(100.0, 100.0) == "held steady"
-        assert movement_phrase(100.0 * (1 + STEADY_FRACTION / 2), 100.0) == "held steady"
-
-    def test_outside_the_band_has_a_direction(self):
-        assert movement_phrase(100.0 * (1 + STEADY_FRACTION * 2), 100.0) == (
-            "ran higher than last period"
-        )
-        assert movement_phrase(100.0 * (1 - STEADY_FRACTION * 2), 100.0) == (
-            "ran lower than last period"
-        )
-
-    def test_an_unsampled_metric_says_so_rather_than_reading_as_zero(self):
-        """``ports_checked``'s rule: not-measured must never be served as
-        measured-and-flat."""
-        assert movement_phrase(None, 5.0) == "was not sampled"
-        assert movement_phrase(5.0, None) == "has no earlier period to compare against"
-
-    def test_a_zero_baseline_does_not_divide(self):
-        assert movement_phrase(0.0, 0.0) == "stayed at nothing"
-        assert movement_phrase(3.0, 0.0) == "rose from nothing"
-
-
 # ── The prompt's shape ───────────────────────────────────────────────
-
-
-class TestPromptStructure:
-    def test_every_named_section_is_present(self):
-        prompt = build_review_prompt(DATA)
-        for heading in (
-            "SERVICE RELIABILITY:",
-            "ALERT ACTIVITY:",
-            "ANOMALIES:",
-            "RESOURCE TREND",
-        ):
-            assert heading in prompt
-
-    def test_the_model_is_told_not_to_preamble(self):
-        """The live generation of 2026-08-25 opened with "I'll help you
-        analyze the Linux workstation's health report. Let me break it
-        down:" — conversational filler that would have reached the
-        briefing verbatim, since ``strip_markdown`` removes formatting
-        and not prose.  Re-driven after this clause was added, the same
-        model opened directly with the first section.
-        """
-        assert "do not introduce, acknowledge or restate the request" in (
-            REVIEW_INSTRUCTIONS
-        )
-
-    def test_a_quiet_period_still_yields_a_prompt(self):
-        """"Nothing broke" is the most useful thing this review can say,
-        and a review that only appears when something broke teaches its
-        reader that its absence means health."""
-        quiet = _data(
-            services={
-                **DATA["services"],
-                "flappiest": [],
-                "recommendations_total": 0,
-                "top": [],
-                "summary": {**DATA["services"]["summary"], "unreliable": 0, "degraded": 0},
-            },
-            anomalies={"count": 0, "previous_count": 0, "listed": 0, "items": []},
-        )
-        prompt = build_review_prompt(quiet)
-        assert "No service dropped out this period." in prompt
-        assert "No resource strayed from its recent average." in prompt
 
 
 class TestFactsSection:
@@ -669,52 +420,12 @@ def _folding_score():
     )
 
 
-class TestFallback:
-    def test_the_digest_carries_the_facts_and_says_it_is_a_digest(self):
-        narrative = build_fallback_narrative(DATA)
-        assert "without LLM narration" in narrative
-        assert "Window: 7 days" in narrative
-
-    def test_the_digest_names_actions_rather_than_counting_them(self):
-        """``SNAG-ESTATE-001``: a roll-up that cannot name anything is a
-        count, and a count is not news."""
-        assert "venture-chat: 84.38% uptime this window" in build_fallback_narrative(DATA)
-
-    def test_the_digest_names_what_a_folded_row_stands_for(self):
-        """The same rule, one consumer downstream of the fold.
-
-        ``SNAG-SYSD-006``'s fold promises to name every finding it
-        swallows; this projection keeps ``title`` and ``action``, which
-        are the **anchor's**, so without ``stands_for`` the digest names
-        one finding and never tells the reader the other exists — the
-        roll-up that cannot name anything, rebuilt inside the fix for
-        it.  Live shape: ``alfred-career-mail-timer``'s ``outage`` row
-        stands for the ``timer_failed`` finding whose step is the
-        useful one.
-        """
-        data = copy.deepcopy(DATA)
-        data["services"]["top"][0]["stands_for"] = [
-            "venture-chat: 13 separate outages this window"
-        ]
-        narrative = build_fallback_narrative(data)
-        assert "venture-chat: 13 separate outages this window" in narrative
-        assert "Also stands for" in narrative
-
-    def test_a_row_standing_only_for_itself_says_nothing_extra(self):
-        """The majority case: no fold, no clause."""
-        assert "Also stands for" not in build_fallback_narrative(DATA)
-
+class TestTheProjection:
     def test_the_projection_carries_the_fold_through_from_the_real_rows(self):
         """The wiring, driven rather than injected.
 
-        The test above hands ``build_fallback_narrative`` a fixture with
-        ``stands_for`` already in it, so it pins the **renderer** and
-        says nothing about the projection that fills the field —
-        emptying ``_service_facts``' list passes it cleanly.  This
-        drives the real ``recommend`` at the live specimen's shape and
-        asserts the swallowed finding survives into the digest, which is
-        the only assertion that fails when the two halves stop being
-        connected.
+        Drives the real ``recommend`` at the live specimen's shape, so
+        emptying ``_service_facts``' list fails here.
         """
         from sysadmin.monitor.health_review import _service_facts
         from sysadmin.monitor.service_recommendations import recommend
@@ -732,10 +443,6 @@ class TestFallback:
         assert facts["top"][0]["stands_for"] == [
             "vc: 13 separate outages this window"
         ]
-
-        data = copy.deepcopy(DATA)
-        data["services"] = facts
-        assert "13 separate outages" in build_fallback_narrative(data)
 
     def test_the_projection_carries_the_promoted_step_through(self):
         """``SNAG-SVC-003``'s consumer half, driven rather than assumed.
@@ -870,54 +577,6 @@ class TestTheStepsProvenanceIsProjected:
         assert top["action_from"] == "timer_failed"
         assert "journalctl --user -u cm.service" in top["action"]
 
-    def test_the_digest_says_the_step_belongs_to_another_finding(self):
-        """The consumer half.  ``SNAG-SYSD-006`` had to land twice
-        because the fold's promise was kept at the endpoint and broken
-        one projection downstream; this is the same seam for the second
-        fact, so the field is asserted *through* the renderer rather
-        than only where it is filled in."""
-        from sysadmin.monitor.health_review import _service_facts
-
-        now = datetime(2026, 9, 2, 9, 0, tzinfo=UTC)
-        scores, advice = self._timer_fold(now)
-
-        data = copy.deepcopy(DATA)
-        data["services"] = _service_facts(scores, advice)
-        narrative = build_fallback_narrative(data)
-
-        assert "The step is the timer_failed finding's, not the outage" in narrative
-
-    def test_a_fold_that_promoted_nothing_says_nothing(self):
-        """The discriminator, and the reason the field is empty rather
-        than the row's own kind.
-
-        ``venture-chat``'s fold swallows a ``flapping`` row, which is
-        not in ``STEP_SUPERSEDES``, so its step is the anchor's and
-        there is no provenance to state.  A field carrying ``outage``
-        here would be true, useless, and would make the renderer's
-        clause fire on every folded row — the news being *which* rows
-        differ, not that the field exists.
-        """
-        from sysadmin.monitor.health_review import _service_facts
-        from sysadmin.monitor.service_recommendations import recommend
-
-        scores = [_folding_score()]
-        advice = recommend(
-            scores,
-            ServiceActionsConfig(),
-            check_interval_seconds=300,
-            now=datetime(2026, 9, 2, 9, 0, tzinfo=UTC),
-        )
-        facts = _service_facts(scores, advice)
-
-        assert len(advice.recommendations) == 1
-        assert facts["top"][0]["stands_for"]  # it did fold
-        assert facts["top"][0]["action_from"] == ""
-
-        data = copy.deepcopy(DATA)
-        data["services"] = facts
-        assert "The step is the" not in build_fallback_narrative(data)
-
     def test_an_unfolded_row_carries_no_provenance(self):
         """The majority case — most rows are not folds at all."""
         from sysadmin.monitor.health_review import _service_facts
@@ -1007,55 +666,21 @@ class TestGenerateReview:
         return session
 
     @pytest.mark.asyncio
-    async def test_llm_narrative_is_prefixed_with_computed_facts(self):
+    async def test_the_page_ends_at_the_figures(self):
+        """The owner's pick of 2026-12-28: no model's prose after them."""
         with (
             patch(f"{MOD}.gather_review_data", new=AsyncMock(return_value=DATA)),
             patch(f"{MOD}.get_config", return_value=_config()),
         ):
-            review = await generate_review(
-                self._session(), llm_client=_llm("The box held up.")
-            )
-
-        assert review.llm_used is True
-        assert review.narrative.startswith("Needs you: llama-server degraded")
-        assert review.narrative.split("\n\n")[1] == build_facts_section(DATA)
-        assert review.narrative.endswith("The box held up.")
-        assert review.stats == DATA
-        assert review.confidence == "low"
-
-    @pytest.mark.asyncio
-    async def test_read_transaction_is_committed_before_inference(self):
-        """Rule 1: inference outlives idle_in_transaction_session_timeout."""
-        session = self._session()
-        order: list[str] = []
-        session.commit = AsyncMock(side_effect=lambda: order.append("commit"))
-        client = MagicMock()
-
-        async def _generate(*a, **k):
-            order.append("generate")
-            return "prose"
-
-        client.generate = _generate
-
-        with (
-            patch(f"{MOD}.gather_review_data", new=AsyncMock(return_value=DATA)),
-            patch(f"{MOD}.get_config", return_value=_config()),
-        ):
-            await generate_review(session, llm_client=client)
-
-        assert order == ["commit", "generate"]
-
-    @pytest.mark.asyncio
-    async def test_llm_down_falls_back_to_the_digest(self):
-        with (
-            patch(f"{MOD}.gather_review_data", new=AsyncMock(return_value=DATA)),
-            patch(f"{MOD}.get_config", return_value=_config()),
-        ):
-            review = await generate_review(self._session(), llm_client=_llm(None))
+            review = await generate_review(self._session())
 
         assert review.llm_used is False
         assert review.model_used is None
-        assert "without LLM narration" in review.narrative
+        opening, figures = review.narrative.split("\n\n")
+        assert opening.startswith("Needs you: llama-server degraded")
+        assert figures == build_facts_section(DATA)
+        assert review.stats == DATA
+        assert review.confidence == "low"
 
     @pytest.mark.asyncio
     async def test_nothing_observed_yields_no_review(self):
@@ -1070,16 +695,14 @@ class TestGenerateReview:
 
 
     @pytest.mark.asyncio
-    async def test_a_quiet_week_is_one_line_and_asks_no_model(self):
+    async def test_a_quiet_week_is_one_line(self):
         quiet = _data(needs_owner=[], confidence="high")
-        client = _llm("prose")
         with (
             patch(f"{MOD}.gather_review_data", new=AsyncMock(return_value=quiet)),
             patch(f"{MOD}.get_config", return_value=_config()),
         ):
-            review = await generate_review(self._session(), llm_client=client)
+            review = await generate_review(self._session())
 
-        client.generate.assert_not_awaited()
         assert review.narrative == (
             "Quiet week: nothing needs you. 27 of 30 services were reliable."
         )

@@ -57,8 +57,8 @@ Six rules, three of them the opposite of the obvious implementation:
    the five restarts that tripped `StartLimitBurst` and left the box down
    **77 minutes**. `daemon_modules` is a **walk of the source, not a
    trace of an import** — the opposite of what the entry proposed, and
-   the reason the fix is cheap. `core/llm_client.py` is imported lazily
-   inside three review functions and named at module scope nowhere, so a
+   the reason the fix is cheap. `core/llm_client.py` (deleted 2026-12-28)
+   was imported lazily inside three review functions and nowhere else, so a
    trace of a constructed `create_app()` drops it, and the sitting that
    opened this concluded from exactly that that the measurement had to
    come from a running daemon over a new surface. It does not: a

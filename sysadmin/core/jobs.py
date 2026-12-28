@@ -315,9 +315,7 @@ def plan_jobs(config: AppConfig) -> tuple[JobSpec, ...]:
                 "schedules.review_day_of_week",
             ),
         ),
-        # Weekly disk review — the slot after the estate's portfolio review
-        # (now on 8400, estate ADR-0008 / our ADR-0005) so only one
-        # llama-server generation is in flight at a time.
+        # Weekly disk review — the last of the three before the briefing.
         JobSpec(
             job_id="weekly_disk_review",
             enabled=agents.file_organiser.weekly_review,

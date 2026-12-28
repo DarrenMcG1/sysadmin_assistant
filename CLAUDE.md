@@ -2,7 +2,7 @@
 
 ## Quick Context
 
-Infrastructure monitoring and housekeeping service with systemd integration. FastAPI + PostgreSQL + llama.cpp.
+Infrastructure monitoring and housekeeping service with systemd integration. FastAPI + PostgreSQL.
 UK English throughout (colour, analyse, initialise).
 
 ---
@@ -236,14 +236,14 @@ Round-trip guarded by `tests/test_contracts.py`.
 | `POST /api/sysadmin/reload` | `ReloadResponse` | response_model (auth; 200 whatever the outcome — `ok` carries it) |
 | `GET /api/sysadmin/self` | `SelfMonitorResponse` / `AgentSelfHealth` | response_model (gaming-rl also reads the `game_detector` row, estate message `3f687e5f`; portfolio's factcheck counts agents off the field order) |
 | `GET /api/sysadmin/review` | `HealthReviewResponse` | response_model (404 = "no review yet") |
-| `POST /api/sysadmin/review/generate` | `HealthReviewResponse` | response_model (auth; LLM optional — digest fallback) |
+| `POST /api/sysadmin/review/generate` | `HealthReviewResponse` | response_model (auth) |
 | `GET /api/sysadmin/events` | `EventMessage` | serialise-side only (SSE stream — each `data:` line, not a JSON body) |
 | `GET /api/logs/recent` | `LogsResponse` / `LogEntryInfo` | response_model |
 | `GET /api/logs/stats` | `LogStatsResponse` | response_model |
 | `GET /api/logs/trends` | `LogTrendsResponse` (+`LogSignatureTrendInfo`, `LogSourceTrendInfo`, `LogTrendCoverageInfo`) | response_model (computed live — never 404s) |
 | `GET /api/logs/actions` | `LogActionsResponse` (+`LogRecommendationInfo`, `LogIncidentMemberInfo`) | response_model (computed live) |
 | `GET /api/logs/review` | `LogReviewResponse` | response_model (404 = "no review yet") |
-| `POST /api/logs/review/generate` | `LogReviewResponse` | response_model (auth; LLM optional — digest fallback) |
+| `POST /api/logs/review/generate` | `LogReviewResponse` | response_model (auth) |
 | `GET /api/projects/managed` | `ManagedProjectsResponse` | response_model (the only `/api/projects` route this service serves — see below) |
 | `GET /api/files/status` | `FileStatusResponse` (+`FileAuditSummary`, `FileQuickWins`) | parse-side only (404 = "no scan yet" → empty state) |
 | `GET /api/files/duplicates` | `DuplicatesResponse` | parse-side only (404 = "no scan yet") |
@@ -252,7 +252,7 @@ Round-trip guarded by `tests/test_contracts.py`.
 | `GET /api/files/trends` | `FileTrendsResponse` (+`FileTrendScan`, `FileTrendForecast`) | parse-side only |
 | `GET /api/files/actions` | `FileActionsResponse` (+`FileRecommendationInfo`, `DiskThresholdInfo`) | response_model (404 = "no scan yet") |
 | `GET /api/files/review` | `DiskReviewResponse` | response_model (404 = "no review yet") |
-| `POST /api/files/review/generate` | `DiskReviewResponse` | response_model (auth; LLM optional — digest fallback) |
+| `POST /api/files/review/generate` | `DiskReviewResponse` | response_model (auth) |
 | `POST /api/files/organise` | `FileActionResponse` (+`FileOperation`, `FileFlag`) | response_model |
 | `POST /api/files/clean/duplicates` | `FileActionResponse` (+`FileOperation`) | response_model |
 | `POST /api/files/clean/downloads` | `FileActionResponse` (+`FileOperation`) | response_model |
@@ -567,7 +567,7 @@ measured to settle them.
 - `docs/design/status-claims.md` — `sysadmin/ops_claims.py`: re-measuring `STATUS.md`'s opening block, the `<!--check:…-->` markers, and timed `expires` predictions.
 - `docs/design/estate.md` — `sysadmin/estate/`: the estate judge and its surfaces on 8400, the queue's `waiting_reason`, `gpu_floor` and `vram_floor`, `ports` audit findings and transient holders, `judge_attention`, and the idle nudges and repository health score that are now the estate's.
 - `docs/design/gpu.md` — `monitor/gpu.py`: the sysfs busy counter in place of `rocm-smi`'s, resolution by PCI slot, and `gpu_percent_source`.
-- `docs/design/files.md` — the file organiser: the weekly disk review, `GET /api/files/actions`, the two rules every LLM-narrated review follows, the dry-run action endpoints, and branch pruning (now the estate's).
+- `docs/design/files.md` — the file organiser: the weekly disk review, `GET /api/files/actions`, the dry-run action endpoints, and branch pruning (now the estate's).
 - `docs/design/units-and-ports.md` — service discovery (`GET /api/units/*`): armed orphans, `restart_is_bounded`, `units/ports.py`'s three port registries, and the generated `services.yaml` snippets.
 - `docs/design/services.md` — `GET /api/services/reliability`, `service_recommendations.py` with `group_faults` and `action_from`, `STATUS_READINGS` on `service_health.status`, and `updated_by`, the update window on Alfred's timers and restarts.
 - `docs/design/health-review.md` — `GET /api/sysadmin/review` (`monitor/health_review.py`): alert deltas by distinct title, the coverage asymmetry, and why the route sits under `/api/sysadmin`.

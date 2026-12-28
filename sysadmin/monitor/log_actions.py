@@ -160,18 +160,15 @@ SIGNATURE_DETAIL_CHARS = 120
 SAMPLE_DETAIL_CHARS = 200
 
 
-def capped_signature(signature: str, *, discriminate: bool = True) -> str:
+def capped_signature(signature: str) -> str:
     """A signature bounded at :data:`SIGNATURE_DETAIL_CHARS`, cut marked
     and — when it was cut — discriminated.
 
     ``truncate_at_word`` rather than a slice, and that is a fix rather
-    than a tidying.
-    :func:`~sysadmin.monitor.log_review._quoted_signature` already says
-    in writing that an unmarked cut is ``SNAG-BRIEF-002``, and that it
-    is *worse* on a signature than in a briefing because a reader may
-    try to match the signature against ``GET /api/logs/actions`` — and
-    this module, which is the surface that route serves and the one that
-    lent ``log_review`` the constant, was slicing.  Measured on the
+    than a tidying.  An unmarked cut is ``SNAG-BRIEF-002``, and it is
+    *worse* on a signature than in a briefing because a reader may
+    try to match the signature against ``GET /api/logs/actions`` —
+    and this module, which is the surface that route serves, was slicing.  Measured on the
     2026-08-12 window before the change: **12 member signatures cut
     mid-word at exactly 120 characters**, one ending ``"message":
     "alert_raised", "service"`` with nothing to say it had been cut.
@@ -190,7 +187,7 @@ def capped_signature(signature: str, *, discriminate: bool = True) -> str:
     :func:`~sysadmin.monitor.log_signature.signature_digest` of the whole
     signature.  This function is simply where it had not been applied.
 
-    Five rules, three of them the opposite of the obvious
+    Four rules, three of them the opposite of the obvious
     implementation:
 
     1. **The digest is imported, never restated.**  The eight characters
@@ -222,26 +219,14 @@ def capped_signature(signature: str, *, discriminate: bool = True) -> str:
        the marker is.  The consequence is worth stating: the cut point
        does not move, so no existing member line loses a character to
        this fix.
-    5. **One caller wants the cut without the stamp, and it is not an
-       oversight.**  :func:`~sysadmin.monitor.log_review._quoted_signature`
-       gates on ``figure_free`` because its render reaches a *model*
-       under a prompt that carries no digit from the data by
-       construction, and a digest is eight hex characters.  It passes
-       ``discriminate=False`` and says why; nothing matches a review
-       line against another surface, so the identity it gives up is one
-       that surface never had a use for.  Measured on the live table
-       when this was written: **8 of 79** retained signatures are cut
-       here and **8 of 8 are figure-free**, so that gate would otherwise
-       have deleted every cut signature from the prompt rather than
-       merely un-stamping it.
     """
     cut = truncate_at_word(signature, SIGNATURE_DETAIL_CHARS)
-    if cut == signature or not discriminate:
+    if cut == signature:
         return cut
     return f"{cut} [{signature_digest(signature)}]"
 
 
-def quoted_signature(signature: str, *, discriminate: bool = True) -> str:
+def quoted_signature(signature: str) -> str:
     """The signature as a *title* carries it (``SNAG-LOG-010``).
 
     **A row's identity is the fault, not the source** — ``SNAG-AGENT-005``'s
@@ -271,14 +256,8 @@ def quoted_signature(signature: str, *, discriminate: bool = True) -> str:
 
     The format lives here rather than at each call site so a title and a
     review line naming one signature read the same way.
-    ``log_review._quoted_signature`` keeps only its ``figure_free``
-    gate, which is about what may reach a *model* and applies nowhere
-    else — and, since ``SNAG-LOG-013`` closed, ``discriminate=False``
-    for the same reason: see :func:`capped_signature` rule 5.  The
-    keyword is threaded rather than absorbed here so that the two
-    renders differ in exactly one property and a reader can see which.
     """
-    return f' — "{capped_signature(signature, discriminate=discriminate)}"'
+    return f' — "{capped_signature(signature)}"'
 
 
 class RecommendationKind(StrEnum):

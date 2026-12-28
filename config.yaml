@@ -41,13 +41,6 @@ personal_assistant:
   notify_endpoint: /api/v2/notifications/send
   briefing_endpoint: /api/v2/intelligence/briefing/data
 
-# llama.cpp (llama-server) — OpenAI-compatible API.
-# Serves one loaded model; `model` is informational (recorded with summaries).
-llm:
-  url: http://localhost:8081
-  model: dria-agent-a-3b.Q4_K_M.gguf
-  timeout_seconds: 120
-
 notifications:
   # The DAEMON's own desktop notifications (sysadmin/monitor/desktop.py) —
   # the tray's understudy, not the tray. It stays silent whenever the tray
@@ -152,28 +145,6 @@ notifications:
 schedules:
   briefing_hour: 6      # morning briefing (generated; send dormant — see personal_assistant)
   briefing_minute: 0
-  # The weekly reviews take a GPU lease from the estate's arbiter on 8400
-  # and wait for the grant (SNAG-SCHED-003). Their wait budget ends this
-  # many minutes before the briefing above — one deadline, three budgets
-  # derived from it at dispatch, because the arbiter grants one lease at a
-  # time FIFO across every profile and all three are therefore waiting for
-  # the same instant.
-  #
-  # Past the deadline the deterministic digest is served and no lease is
-  # asked for. That is a real trade rather than a free one: the briefing
-  # runs daily and `_REVIEW_FRESH_DAYS` is 8, so a narrative landing at
-  # 06:10 would still reach Tuesday-to-Sunday's briefings — what the
-  # deadline gives up is the rest of the week to guarantee the Monday one.
-  #
-  # 5 minutes is ~15x the worst observed chain (a generation takes
-  # 0.78-5.85 s; the arbiter ticks every 5 s; three serialised grants land
-  # inside ~20 s) and every derived budget clears the whole measured
-  # release band of venture-enrich-nightly, 05:45:15 to 05:47:18. Do NOT
-  # replace this with estate-manager's REVIEW_WAIT_SECONDS of 1800:
-  # `Arbiter._drop_overdue_waiters()` runs before the grant in every tick,
-  # so 1800 s from 05:00 is dropped at 05:30 and from 05:15 at 05:45:00 —
-  # before five of the six recorded releases (their message dcae132c).
-  review_lease_margin_minutes: 5
   retention_hour: 3     # data retention purge
   retention_minute: 0
   # Daily reliability snapshot — deliberately an hour AHEAD of the retention
@@ -576,7 +547,7 @@ agents:
         # has now found at six scales — bought for 1,631 lines a day.
         severity_filter: info
     retention_days: 30
-    # Session 27, Tier 3 — the weekly LLM-narrated log review at
+    # Session 27, Tier 3 — the weekly log review at
     # GET /api/logs/review. Replaces summarise_with_llm, which gated a
     # method nothing called.
     weekly_review: true

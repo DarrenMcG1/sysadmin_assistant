@@ -7,9 +7,7 @@ that needs them rather than the window and its counts.
 
 Each review decides for itself what *needs the owner* and what its quiet
 line says; the shape is stated once, here.  A week with nothing in the
-list is stored as the quiet line alone and the model is not asked: its
-figures stay in ``stats``, and prose about an empty list has nothing to
-say.
+list is stored as the quiet line alone; its figures stay in ``stats``.
 """
 
 #: Lines shown before "and N more".  A list longer than this is read as a

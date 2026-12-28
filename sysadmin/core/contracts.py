@@ -1105,9 +1105,8 @@ class DiskReviewResponse(Contract):
     matching the distinct table: the two reviews answer different
     questions and their ``stats`` blobs share no keys.
 
-    ``llm_used`` False means ``narrative`` holds no prose: the week was
-    quiet and it is one line, or llama-server was unavailable and it is
-    the deterministic digest.  ``stats`` is
+    ``llm_used`` is True only on a review from before 2026-12-28, when a
+    local model still wrote prose after the figures.  ``stats`` is
     the structured input the narrative was written from — occupancy
     delta, audit deltas and per-kind reclaim.
     """
@@ -1141,9 +1140,8 @@ class LogReviewResponse(Contract):
     qualifier must be as reachable as the prose.  ``ports_checked``'s
     rule, fourth outing.
 
-    ``llm_used`` False means ``narrative`` holds no prose: the week was
-    quiet and it is one line, or llama-server was unavailable and it is
-    the deterministic digest.
+    ``llm_used`` is True only on a review from before 2026-12-28, when a
+    local model still wrote prose after the figures.
     """
 
     generated_at: str | None = None
@@ -1179,9 +1177,8 @@ class HealthReviewResponse(Contract):
     first and a consumer reading the prose is already told the second in
     words.
 
-    ``llm_used`` False means ``narrative`` holds no prose: the week was
-    quiet and it is one line, or llama-server was unavailable and it is
-    the deterministic digest.
+    ``llm_used`` is True only on a review from before 2026-12-28, when a
+    local model still wrote prose after the figures.
     """
 
     generated_at: str | None = None

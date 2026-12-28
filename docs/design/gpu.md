@@ -47,7 +47,7 @@ Six rules, five of them the opposite of the obvious implementation:
    obeyed here.
 3. **The slot is the caller's, so the collector and the gate cannot
    part company.** `SysAdminAgent._take_resource_snapshot` passes
-   `config.llm.gpu_pci_slot` — the leaf `ensure_gpu_idle` already reads
+   `config.gpu_pci_slot` (`llm.gpu_pci_slot` until 2026-12-28) — the leaf `ensure_gpu_idle` then read
    — rather than the collector reading config itself or defaulting
    silently. A test asserts the agent passes a slot that is *not* the
    module default, because an assertion against the default passes
@@ -154,7 +154,7 @@ reason: the reading is a predicate the kernel publishes per process, and
 the unit's restart closes it.
 
 The figure is `drm-total-vram` less `drm-resident-vram`, summed over the
-main PID's distinct DRM clients on `llm.gpu_pci_slot`, clamped at zero,
+main PID's distinct DRM clients on `gpu_pci_slot`, clamped at zero,
 against a 128 MiB floor. `amd-evicted-vram` read 0 KiB beside the 1.0 GiB
 shortfall, so it is not the figure. A declared service with no client on
 the card (`venture-embed`'s CPU-only boot start, before it stopped

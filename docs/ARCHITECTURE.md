@@ -39,7 +39,7 @@ alert rows. Neither side judges itself.
  │ ├ tray_icon  │           │  ├ estate         ├ agent (BaseAgent)      │
  │ ├ dashboard  │           │  ├ files          ├ jobs (13 scheduled)    │
  │ └ D-Bus      │           │  ├ units          ├ event_bus, retention   │
- │   notifs     │           │  ├ games          ├ llm_client             │
+ │   notifs     │           │  ├ games          │                        │
  │              │           │  └ briefing                                │
  └──────┬───────┘           │                                            │
         │ imports           │  Agents (core.agent.BaseAgent)             │
@@ -56,9 +56,9 @@ alert rows. Neither side judges itself.
                                 ▼ async             ▼                 ▼
                       ┌──────────────────┐ ┌────────────────┐ ┌──────────────┐
                       │ PostgreSQL       │ │ estate-manager │ │ llama.cpp    │
-                      │ db: projects     │ │ :8400          │ │ :8081        │
-                      │ schema: sysadmin │ │ five surfaces, │ │ llama-server │
-                      │ (Alembic-managed)│ │ judged hourly  │ │ OpenAI-compat│
+                      │ db: projects     │ │ :8400          │ │ health only  │
+                      │ schema: sysadmin │ │ five surfaces, │ │ a watched    │
+                      │ (Alembic-managed)│ │ judged hourly  │ │ service      │
                       └──────────────────┘ └────────────────┘ └──────────────┘
 ```
 
@@ -90,7 +90,7 @@ sysadmin_assistant/
 │   │   ├── scheduler.py   # APScheduler bridge
 │   │   ├── jobs.py        # The schedule: 13 JobSpecs, applied at boot and on reload
 │   │   ├── escalation.py  # The severity ladder shared by four domains
-│   │   ├── llm_client.py, retention.py, event_bus.py, async_http.py
+│   │   ├── retention.py, event_bus.py, async_http.py
 │   │   ├── logging_setup.py, middleware.py, abandoned_runs.py, unit_failure.py
 │   │   ├── schema_guard.py    # Refuses to boot against an unexpected schema
 │   │   └── models/        # agent_runs, alerts, retention_config
@@ -215,9 +215,6 @@ for agents, cron triggers for briefing/retention; job defaults: coalesce,
 - **event_bus** — in-process async pub/sub (callback list; failures logged, not raised).
 - **dnd** — Do Not Disturb manager: config schedule + runtime manual override;
   critical alerts can break through.
-- **llm_client** — `LLMClient` speaking llama-server's OpenAI-compatible API
-  (`POST /v1/chat/completions`, health via `GET /health`); returns `None`
-  gracefully when the server is down.
 
 ### Database
 
@@ -232,11 +229,11 @@ via `server_settings`); Alembic migrations use the sync `psycopg2` URL.
 | Framework | `agent_runs`, `alerts`, `retention_config` |
 | Measurements | `service_health`, `resource_snapshots`, `log_entries`, `filesystem_audits`, `unit_audits` |
 | Derived history | `reliability_scores`, `desktop_notifications`, `game_spans`, `game_focus` |
-| LLM-narrated reviews | `disk_reviews`, `log_reviews`, `health_reviews` |
+| Weekly reviews | `disk_reviews`, `log_reviews`, `health_reviews` |
 
 The three review tables are separate on purpose — they answer different
 questions, and no migration should be able to disturb another's rows. They are
-kept for **365 days** where check data is kept for 30: a weekly narrative kept
+kept for **365 days** where check data is kept for 30: a weekly review kept
 for a month is four rows, too few to see a trend.
 
 `project_snapshots`, `project_reviews` and `log_summaries` were dropped by
@@ -332,7 +329,6 @@ an edge.
 | Agent framework | Template method (`run()` → `_execute()`) | Uniform run recording, timing, and error handling in one place |
 | Contracts | Shared pydantic module, `response_model=` + tray import | Kills silent drift (root cause of SNAG-TRAY-005) |
 | Auth | Shared bearer token on mutating endpoints only | localhost binding doesn't stop CSRF-style POSTs; GETs stay open for dashboards |
-| LLM | llama.cpp llama-server, OpenAI-compatible API | Local inference; graceful `None` degradation when down |
 | Testing | Real-app fixture via `create_app()` | Tests exercise production routers/middleware/handlers, not a synthetic app |
 | Project state | Owned by estate-manager on :8400, consumed here | The monitor must not own the things it monitors; the estate publishes and never acts, this service judges and never scans ([ADR-0005](adr/0005-project-state-leaves.md)) |
 | Alert identity | One row per *fault*, keyed on the title | A row per failed check reached 598,091 unresolved rows once. Dedup, the resolve sweep and the tray's `{severity}:{title}` fingerprint all key on the title, so none of them can disagree about what a fault is |
@@ -348,5 +344,4 @@ an edge.
 | Database | PostgreSQL (asyncpg / psycopg2) | SQLAlchemy 2 async + Alembic |
 | Scheduling | APScheduler 3.x | BackgroundScheduler + asyncio bridge |
 | Desktop | PyQt6 + D-Bus | KDE tray, native dashboard |
-| LLM | llama.cpp (llama-server :8081) | OpenAI-compatible API, single model |
 | Tooling | uv, ruff, mypy, pytest | CI: GitHub Actions (headless Qt) |

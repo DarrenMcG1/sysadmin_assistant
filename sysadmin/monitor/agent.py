@@ -1509,14 +1509,14 @@ class SysAdminAgent(BaseAgent):
         names the fault and its ``reason`` is the one the alert quotes.
         """
         pid = int(unit_info.get("MainPID") or 0)
-        slot = get_config().llm.gpu_pci_slot
+        slot = get_config().gpu_pci_slot
         if pid <= 0:
             extra = gpu_residency.unreadable_reading(
                 unit, "systemd published no MainPID"
             )
         elif not slot:
             extra = gpu_residency.unreadable_reading(
-                unit, "llm.gpu_pci_slot is empty"
+                unit, "gpu_pci_slot is empty"
             )
         else:
             try:
@@ -2393,13 +2393,9 @@ class SysAdminAgent(BaseAgent):
             self._collect_resource_metrics
         )
 
-        # GPU usage (AMD via rocm-smi / sysfs).  The slot is the LLM
-        # gate's, so "how busy does this service say the card is" and
-        # "is the card too busy to dispatch" are one counter on one
-        # device rather than two instruments answering in one vocabulary
-        # (SNAG-GPU-004).
+        # GPU usage (AMD via rocm-smi / sysfs).
         try:
-            gpu_usage = await get_gpu_usage(config.llm.gpu_pci_slot)
+            gpu_usage = await get_gpu_usage(config.gpu_pci_slot)
         except Exception:
             logger.debug("gpu monitoring failed", exc_info=True)
             gpu_usage = {}
