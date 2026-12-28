@@ -408,6 +408,28 @@ leaving the format ours alone) and `SNAG-ESTATE-003` (no escalation; the loud ru
 which is reserved for faults on this box, and the family most in need
 already arrives pre-escalated from the producer).
 
+**A nudge rises when the estate's rating does, since 2026-12-28**
+(Session 572). "Arrives pre-escalated" was true only of the run that
+opened the row. A held row's new rung went to `refresh_alert`, which
+refuses every rise, so a nudge first seen at 7 days stayed `info` for
+good while one first seen after 14 spoke. Of 35 rows opened at `info`
+since 2026-08-15, 13 stood past the loud mark unsaid. Four rules:
+
+1. **The quiet row is closed and a loud one raised**, `step_for`'s shape,
+   because the tray has already suppressed the quiet row's fingerprint.
+   Closed first: `uq_alerts_open_agent_title` admits one open row per title.
+2. **Only `RISING_SURFACES`, which is `projects_attention`.** A nudge's
+   rung climbs with its days and falls only when the action changes, which
+   closes the row. A port breach's quiet rung is read off a sweep up to six
+   hours old (`SNAG-ESTATE-009`), so it can wobble, and each rise would
+   toast. The cost: a port row that opened `info` stays `info` if
+   something else takes the port.
+3. **The rung is still the estate's.** Nothing here counts days.
+4. **The price is one toast at the rise and one a day after it**, from
+   `reminder_hours`, until the action moves; at most five rows, by
+   `attention_max_rows`. A row that opened at `warning` already did this.
+   To hear less, move the estate's escalation gap, not this.
+
 **`judge_attention` was written against literals and refuted by data the
 first hour it saw any** (Session 52). `GET :8400/api/projects/attention`
 has answered `{"health": [], "nudges": []}` on all four occasions anyone

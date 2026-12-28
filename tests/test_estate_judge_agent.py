@@ -466,6 +466,100 @@ class TestNoFlipFlop:
         assert result.details["standing"] == 1
 
 
+def nudges(severity, days=15, copies=1):
+    """``copies`` of one idle nudge, in the shape 8400 serves."""
+    return {
+        "health": [],
+        "nudges": [
+            {
+                "project_name": "venture-assistant",
+                "next_action": "Label the five items.",
+                "next_action_source": "handoff",
+                "days": days,
+                "threshold": 7,
+                "severity": severity,
+                "since": "2026-12-13T07:30:04+00:00",
+                "scans": 690,
+                "at_window_edge": False,
+            }
+        ]
+        * copies,
+    }
+
+
+NUDGE_TITLE = "Project venture-assistant next action idle"
+
+
+class TestANudgeRisesWithTheEstate:
+    """The estate's second rung reaches a row opened at its first.
+
+    Until 2026-12-28 the held branch refused every rise, so whether a
+    project idle past 14 days was heard depended on when its row opened.
+    ``tests/test_risen_nudge_live.py`` drives the same against the real
+    unique index.
+    """
+
+    async def test_a_rise_replaces_the_quiet_row_with_a_loud_one(self, agent):
+        row = FakeAlert(NUDGE_TITLE, "projects_attention", severity="info")
+        session = _session([row])
+
+        result = await _run(agent, session, results(attention=nudges("warning")))
+
+        (added,) = [c.args[0] for c in session.add.call_args_list]
+        assert (added.title, added.severity) == (NUDGE_TITLE, "warning")
+        assert result.alerts_raised == 1
+        assert result.details["escalated"] == 1
+        assert result.details["resolved"] == 0, "nothing recovered"
+        assert row.severity == "info", "the quiet row keeps its rung as history"
+
+    async def test_the_next_run_holds_the_loud_row(self, agent):
+        """One toast for the rise, not one an hour."""
+        row = FakeAlert(NUDGE_TITLE, "projects_attention", severity="warning")
+        session = _session([row])
+
+        result = await _run(agent, session, results(attention=nudges("warning", 16)))
+
+        assert result.alerts_raised == 0
+        assert result.details["escalated"] == 0
+        assert result.details["refreshed"] == 1
+        assert "16 days" in row.message
+
+    async def test_an_unmoved_quiet_nudge_is_held(self, agent):
+        row = FakeAlert(NUDGE_TITLE, "projects_attention", severity="info")
+
+        result = await _run(
+            agent, _session([row]), results(attention=nudges("info", 9))
+        )
+
+        assert result.alerts_raised == 0
+        assert result.details["escalated"] == 0
+
+    async def test_one_title_judged_twice_rises_once(self, agent):
+        row = FakeAlert(NUDGE_TITLE, "projects_attention", severity="info")
+        session = _session([row])
+
+        result = await _run(
+            agent, session, results(attention=nudges("warning", copies=2))
+        )
+
+        assert session.add.call_count == 1
+        assert result.details["escalated"] == 1
+
+    async def test_a_port_row_does_not_rise(self, agent):
+        """Its quiet rung comes from a stale sweep and can wobble, so a
+        rise there would toast each time a dev server restarted."""
+        row = FakeAlert(
+            "Estate port 8888 registry breach", "audit_findings", severity="info"
+        )
+
+        result = await _run(
+            agent, _session([row]), results(findings=port_breach(8888))
+        )
+
+        assert result.alerts_raised == 0
+        assert row.severity == "info"
+
+
 # ---------------------------------------------------------------------------
 # 2. A partial pull
 # ---------------------------------------------------------------------------
