@@ -821,6 +821,60 @@ class TestTimerStale:
         assert "read short rather than long" in row.detail
 
 
+class TestADaytimeTimerAtNight:
+    """``SNAG-SVC-013``: every 30 minutes from 07:00 to 20:30, then a night."""
+
+    DAY = datetime(2026, 12, 27, tzinfo=UTC)
+
+    def stale(self, *, at: float, last_fire: float = 20.5, due: float | None = 31.0):
+        """The row served ``at`` hours into the day, polled every 5 minutes."""
+        now = self.DAY + timedelta(hours=at)
+        points = []
+        for step in range(int((at - 7) * 12) + 1):
+            hour = 7 + step / 12
+            points.append(TimerPoint(
+                checked_at=self.DAY + timedelta(hours=hour),
+                last_run=f"fire-{int(min(hour, last_fire) * 2)}",
+                last_result="success",
+                next_run_at=(
+                    self.DAY + timedelta(hours=due) if due is not None else None
+                ),
+            ))
+        report = recommend(
+            [score("tmr", grade="reliable")],
+            ServiceActionsConfig(),
+            timers=[TimerSeries(service="tmr", unit="tmr.timer", points=points)],
+            check_interval_seconds=CHECK_INTERVAL,
+            now=now,
+        )
+        return next((r for r in report.recommendations if r.kind == "timer_stale"), None)
+
+    def test_the_night_is_not_a_stop(self):
+        """23:31, the snag's own specimen: last run 20:30, next 07:00."""
+        assert self.stale(at=23.5) is None
+
+    def test_without_a_next_run_the_cadence_still_speaks(self):
+        """A job that never ended leaves systemd naming no next elapse."""
+        row = self.stale(at=23.5, due=None)
+        assert row is not None
+        assert "about 6 firings missed" in row.detail
+
+    def test_the_first_morning_run_has_the_usual_grace(self):
+        """07:00 is due; an hour later is two cadences, still merely late."""
+        assert self.stale(at=32.0) is None
+
+    def test_a_morning_that_never_starts_is_reported(self):
+        """Counted from 07:00, so the night's empty hours are not missed runs."""
+        row = self.stale(at=32.25)
+        assert row is not None
+        assert "about 3 firings missed" in row.detail
+
+    def test_a_timer_stopped_by_day_is_reported_as_before(self):
+        row = self.stale(at=15.0, last_fire=12.0, due=12.5)
+        assert row is not None
+        assert "about 6 firings missed" in row.detail
+
+
 class TestTimerFailed:
     def test_a_non_success_result_is_reported(self):
         s = daily_series(fires=5, since_last_fire_h=2.0, result="exit-code")

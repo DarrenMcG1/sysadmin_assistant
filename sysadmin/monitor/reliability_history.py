@@ -186,14 +186,17 @@ async def fetch_timer_series(
     writes why it is a failure under this key, and ``timer_failed`` reads
     it rather than judging the exit code a second time (SNAG-SVC-009).
 
-    **Five keys, extracted by Postgres.**  The blob averages ~585 bytes and
+    **``next_run_at``, the check's own UTC instant**, absent on rows stored
+    before 2026-12-28 (SNAG-SVC-013).
+
+    **Six keys, extracted by Postgres.**  The blob averages ~585 bytes and
     the lookback holds ~86,000 rows, so selecting ``details`` whole had
     asyncpg ship every blob and ``json.loads`` each one in this process:
     1.3 of the route's 1.8 s unthrottled, four times that under the unit's
     ``CPUQuota=``, and in C stretches that kept the GIL from the API loop
     for up to 143 ms even once the route ran on a worker thread
-    (Session 333).  ``->>`` hands back the five values as text, which is
-    what four of them already were.
+    (Session 333).  ``->>`` hands back the six values as text, which is
+    what five of them already were.
 
     A timer with no rows in the lookback yields an empty series rather
     than being dropped, so the caller can tell "never observed" from
@@ -225,6 +228,7 @@ async def fetch_timer_series(
             details["triggered_unit"].astext,
             details["is_active"].astext,
             details["failed_run_reset"].astext,
+            details["next_run_at"].astext,
         )
         .where(ServiceHealth.checked_at >= window_start)
         .where(ServiceHealth.service_name.in_(list(by_name)))
@@ -233,6 +237,7 @@ async def fetch_timer_series(
     async for partition in _partitions(session, statement):
         for (
             service_name, checked_at, last_run, last_result, triggered, active, reset,
+            next_run_at,
         ) in partition:
             if service_name not in by_name:
                 continue
@@ -251,6 +256,9 @@ async def fetch_timer_series(
                     # null as NULL.
                     is_active=active != "false",
                     failed_run_reset=reset,
+                    next_run_at=(
+                        datetime.fromisoformat(next_run_at) if next_run_at else None
+                    ),
                 )
             )
 

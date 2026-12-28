@@ -131,6 +131,18 @@ Five rules, four of them the opposite of the obvious implementation:
    in its series. A hole under-reports staleness rather than
    over-reporting it — a fire before a gap is observed at the first check
    after it — so the failure direction is silence.
+   **Late against its own calendar since 2026-12-28** (`SNAG-SVC-013`,
+   Session 571). A timer firing every 30 minutes from 07:00 to 20:30 read
+   as stopped every night. The check now also stores `next_run_at`,
+   systemd's next elapse as a UTC instant, from a second read with
+   `--timestamp=unix`; the first read keeps its rendering, because any
+   change in the `last_run` token counts as a firing. While that instant
+   is ahead the timer is not late. When systemd names none, which it does
+   while the started job still runs or once the calendar is spent, the
+   cadence rule speaks as before, so a hung job is still reported.
+   Replayed over 30 days of stored checks on 26 timers, the old rule gave
+   1,823 stale readings, all of that one timer, and the new rule none.
+   Given up: a calendar mistyped to a far date reads as on schedule.
 5. **The cadence has its own lookback and a 7-day window cannot hold
    one.** `timer_lookback_days` is 30 and deliberately not
    `reliability.window_days`: `estate-manager-review-timer` is weekly, so
