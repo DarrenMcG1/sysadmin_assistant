@@ -134,52 +134,19 @@ back to older scans.
 
 `GET /api/files/review` is the weekly disk review, stored in its own
 `disk_reviews` table. It was built as the mirror of the project review
-that has since moved to 8400. It is one of three LLM-narrated reviews this
-service produces, beside the log review (`monitor/log_review.py`) and the
-health review (`monitor/health_review.py`); this said "the only" one
-until 2026-09-30, and was false for as long as either of the other two
-had existed. All three open with what needs the owner, and a quiet week is
-one line ([health-review.md](health-review.md)). Two rules govern any LLM-narrated
-review here, both learned from live runs:
+that has since moved to 8400. It is one of three weekly reviews this
+service writes, beside the log review (`monitor/log_review.py`) and the
+health review (`monitor/health_review.py`). All three open with what
+needs the owner, and a quiet week is one line
+([health-review.md](health-review.md)).
 
-1. **Commit the read transaction before calling the LLM.** This host sets
-   `idle_in_transaction_session_timeout=1min` and inference takes longer.
-2. **Give the model no numbers — do not merely instruct it not to use them.**
-   Verified 2026-08-06: handed "25.0 GB across 50 directories" plus an
-   explicit "do not restate figures", dria-agent-a-3b restated them *and*
-   published the quotient as "each consuming 5GB". `build_review_prompt` is
-   now figure-free by construction (sizes → bands, categories → phrases,
-   occupancy → a direction), guarded by a test asserting no digit reaches
-   the model **from the data** — the narrow form, because every
-   `REVIEW_INSTRUCTIONS` block numbers its sections and caps the model at
-   150 words, and those digits are instructions to the model rather than
-   measurements about the box. Two of the three Tier 3 docstrings claimed
-   the wider "contains no digit by construction" until 2026-08-25
-   (`SNAG-DOCS-004`); the rule is stated once now, in
-   `tests/review_prompts.py`, and each of the three modules drives its own
-   prompt against it. Every real figure lives in `build_facts_section`,
-   which is prepended to the narrative deterministically. `strip_markdown` removes
-   the headings and lists the model emits despite being told not to.
-
-**The 150-word limit is held by code, not by the instruction**
-(Session 293, 2026-09-29). The limit counts the model's prose alone,
-never the facts block in front of it, which is why a word count of the
-stored `narrative` says nothing about it. dria-agent-a-3b keeps the
-limit about half the time, and the overrun is bimodal (about 100 words
-or about 280), so `hold_to_word_limit` takes three steps: keep prose
-that fits, ask once more for 120 words, then cut with
-`core.text.trim_to_words`. The cut lands after the last `.`, `!` or `?`
-inside the limit and appends the truncation marker. A bare line break
-is deliberately not a sentence end, because `strip_markdown` leaves the
-model's headings on lines of their own and a cut there publishes a
-heading with nothing under it. Neither `n_predict` nor the second pass
-alone guarantees the limit: the first stops mid-section, and the second
-missed once in six. Until 2026-10-21 the route's condense pass was
-refused by the GPU gate reading the first pass still on the card, so a
-route trimmed where the Monday job condensed (`SNAG-GPU-007`). The
-condense call now waits for that tail to drain first. The mechanism moved to `sysadmin/core/word_limit.py`
-on 2026-09-30, when the log review adopted it; each review passes its
-own condense prompt and log-event prefix.
+**No model writes any of a review since 2026-12-28**, the owner's pick
+([the record](../conventions/leans/2026-12-28-weekly-review-prose.md)).
+Until then a 3B model added up to 150 words after the figures, held to
+length and kept away from numbers by rules this section carried; git keeps
+them, at `c0de918`. What they cost to learn, for anyone who puts a model
+back: it restates and divides any figure it is given, whatever it is told,
+and its call must not sit inside an open database transaction.
 
 The three `/api/files/*` action endpoints share one manifest shape and are
 **dry runs unless the request body sets `confirm: true`** — see

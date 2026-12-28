@@ -13,6 +13,12 @@
 _Open entries only. When one closes, declare it in its headline as before,
 then move the whole entry to the top of **Settled Issues** below._
 
+- [P4] SNAG-DOCS-036: **two route descriptions still say a review can use a language model** (2026-12-28, opened by Session 570)
+  - **Symptom**: `generate_health_review` and `get_health_review` in `sysadmin/monitor/routers/sysadmin.py`, and `generate_disk_review` in `sysadmin/files/router.py`, say the LLM is optional or that a review costs a GPU generation. No model writes a review since 2026-12-28.
+  - **Why it is left**: both files are on the estate's enforced-paths list, so a pull request touching either waits on the owner's merge, and three sentences are not worth that. The next change to either file takes them.
+  - **Check**: none. It would assert the wording, and the files' next reader sees it.
+  - **Status:** Open — decided, the wording goes with the next change to either file
+
 - [P4] SNAG-API-006: **the API token stops other users' processes and not the owner's own, because the tray runs as `gaddi` and must read it** (2026-10-20, opened by Session 391 as the stated limit of `SNAG-API-005`'s token half)
   - **Symptom**: `/run/credentials/sysadmin.service/api-token` is `0440 root:root` with an ACL granting `gaddi`. That ACL is what lets the tray send the token, and it lets any other `gaddi` process read it too, so such a process can fire every mutating route (written as 13 when this was opened; the running code has 12, counted 2026-12-27).
   - **Why it is left**: no design in which the tray holds the token closes it. A boundary against the owner's own processes would need the tray under a separate uid, and a same-uid process can already read the tray's memory or drive the desktop. The token does refuse every process under another uid: `postgres`, `mosquitto`, `libvirt-qemu`, `nobody` and the rest (13 uids own processes on this box, measured 2026-10-20).

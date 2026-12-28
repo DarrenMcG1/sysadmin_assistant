@@ -160,7 +160,7 @@ of the row below is overtaken; the reading of audit J's items stands.
         readers found 17 of 18 sampled snags still live.
       - 18 snags open over 90 days: `SNAG-TEST-010`, `SNAG-LOG-016`,
         `SNAG-LOG-017`, `SNAG-LOG-018`, `SNAG-SYSD-008`,
-        `SNAG-AGENT-012`, `SNAG-CFG-003`, `SNAG-LOG-012`,
+        `SNAG-AGENT-012`, `SNAG-CFG-003`, `SNAG-LOG-012` (closed 2026-12-28),
         `SNAG-UNITS-006`, `SNAG-ESTATE-009`, `SNAG-SVC-002`,
         `SNAG-SYSD-007`, `SNAG-SVC-005`, `SNAG-TRAY-011`,
         `SNAG-UNITS-003`, `SNAG-ESTATE-006`, `SNAG-ESTATE-007`,

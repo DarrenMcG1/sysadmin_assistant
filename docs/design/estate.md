@@ -181,7 +181,7 @@ last floor `percent`, `read_at`, its own `threshold_percent` and a
 `reading` of `null`/`sampled`/`unreadable` — with both operands and no
 verdict. `judgements._floor_verdict` compares with the arbiter's own
 operator (`>`, strictly: at the boundary it grants) against the
-**published** comparand, never `llm.gpu_busy_threshold`; only
+**published** comparand, never a copy of our own; only
 `over_threshold` puts the fault on the card, and every other reading is
 one the arbiter grants on, so a stranded waiter beside it is the tick
 loop. An absent `gpu_floor` is not a `null` reading and keeps the
