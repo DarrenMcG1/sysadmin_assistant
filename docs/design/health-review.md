@@ -28,8 +28,10 @@ its own rule, and the rules were set by reading every stored review:
   new signature `risk`, warnings included, and all 18 weeks held one.
 - **Health**: alerts open now at `warning` or above, then services graded
   `failing`. Every week held an `unreliable` service, so that grade would
-  leave no quiet week. `timer_stale` is left out because it is wrong at
-  05:45 on a Monday (`SNAG-SVC-013`). `/` and the idle nudges are left to
+  leave no quiet week. A stopped timer (`timer_stale`) is taken too since
+  2026-12-28, though it is only advice, because no alert says it; it was
+  left out while a daytime timer read as stopped at 05:45 on a Monday
+  (`SNAG-SVC-013`). `/` and the idle nudges are left to
   the pages that already carry them.
 - **Disk**: a threshold crossed or close, with the largest single saving.
 
