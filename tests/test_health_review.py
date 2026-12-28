@@ -764,9 +764,13 @@ class TestNeedsOwner:
         recs = [
             _rec("venture-chat"),
             _rec("searxng", "advice"),
-            _rec("backup-timer", "advice", "timer_stale"),
         ]
         assert needs_owner([], recs) == ["venture-chat: bad week"]
+
+    def test_a_stopped_timer_is_taken_though_it_is_only_advice(self):
+        """No alert says it, so this page is the one place that can."""
+        recs = [_rec("backup-timer", "advice", "timer_stale")]
+        assert needs_owner([], recs) == ["backup-timer: bad week"]
 
     def test_one_service_is_said_once(self):
         lines = needs_owner(

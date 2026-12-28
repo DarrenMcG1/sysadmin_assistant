@@ -443,14 +443,14 @@ async def _gather_open_alerts(session: AsyncSession) -> list[Alert]:
 
 
 def needs_owner(open_alerts: list[Alert], recs: list[Any]) -> list[str]:
-    """What is wrong now, then what the week graded failing, one line each.
+    """What is wrong now, then what the week graded failing or a timer that
+    stopped, one line each.
 
     An alert already closed is not listed however loud it was, since it
     recovered without the owner.  Lesser grades are left to the figures:
     every stored review to 2026-12-21 held at least one ``unreliable``
     service, so counting them would leave no quiet week.  ``timer_stale`` is
-    left out with them: at 05:45 on a Monday it reads a timer that fires
-    only by day as stopped (``SNAG-SVC-013``).
+    taken at its lesser rung, because no alert says a timer has stopped.
     """
     lines, titles = [], []
     for alert in open_alerts:
@@ -465,7 +465,7 @@ def needs_owner(open_alerts: list[Alert], recs: list[Any]) -> list[str]:
         titles.append(alert.title)
 
     for rec in recs:
-        if rec.severity != "risk" or any(
+        if (rec.severity != "risk" and rec.kind != "timer_stale") or any(
             title.startswith(f"{rec.service} ") for title in titles
         ):
             continue
