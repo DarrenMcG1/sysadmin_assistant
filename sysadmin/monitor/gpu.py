@@ -47,8 +47,7 @@ Six rules, five of them the opposite of the obvious implementation:
    the figure.**  Nothing judges ``gpu_percent`` — no threshold reads it
    — so there is no alert to fail open or closed, and a labelled
    imperfect figure is strictly more than none for the human and the
-   briefing that do read it.  An empty ``gpu_pci_slot`` disables the
-   LLM gate by :mod:`estate.gpu`'s convention; here it means only that
+   briefing that do read it.  An empty ``gpu_pci_slot`` means only that
    the dGPU cannot be told from the iGPU.
 5. **A runtime-suspended card reads 0, and the row says the power
    manager answered rather than the counter** (estate-manager ADR-0227,
@@ -130,9 +129,7 @@ async def get_gpu_usage(dgpu_pci_slot: str = DGPU_PCI_SLOT) -> dict[str, dict]:
     Returns empty dict if no AMD GPU is detected.
 
     ``dgpu_pci_slot`` is the caller's — :class:`SysAdminAgent` passes
-    ``config.llm.gpu_pci_slot``, so the collector and the LLM gate read
-    **one** counter on **one** device and cannot come to disagree about
-    how busy the card is.  The default is the estate's constant rather
+    ``config.gpu_pci_slot``.  The default is the estate's constant rather
     than a literal, so it is the same object the config field defaults
     to and not a second statement of it.
 

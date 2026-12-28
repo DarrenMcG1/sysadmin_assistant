@@ -450,13 +450,7 @@ def _stale_sources(facts: dict[str, Any], now: datetime) -> list[str]:
 def summarise(facts: dict[str, Any]) -> str:
     """One paragraph, assembled from :func:`build_facts` and nothing else.
 
-    Deterministic on purpose.  The two weekly reviews are LLM-narrated
-    and pay for it with a figure-free prompt, a deterministic facts
-    prepend and a markdown stripper, because the model restates numbers
-    it was told not to and invents quotients it was never given.  A
-    summary that is *only* numbers has nothing to gain from that and a
-    06:00 path has plenty to lose: llama-server being down would take the
-    briefing with it.
+    Deterministic on purpose.
 
     Every clause is skipped rather than filled when its facts are absent,
     so a briefing generated before the first scan says less rather than

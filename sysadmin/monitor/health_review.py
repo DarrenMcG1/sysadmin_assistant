@@ -1,39 +1,25 @@
-"""Weekly LLM-narrated system health review — Session 25, Tier 3.
+"""Weekly system health review — Session 25, Tier 3.
 
-The last unbuilt tier of the service-reliability area, and the fourth
-Tier 3 in this repository.  Tier 1
-(:mod:`sysadmin.monitor.reliability`) scores each service; Tier 2
+Tier 1 (:mod:`sysadmin.monitor.reliability`) scores each service; Tier 2
 (:mod:`sysadmin.monitor.service_recommendations`) says what to do about
-the scores.  This narrates the week the box has had, weekly, in the
-shape Sessions 23, 24 and 27 proved: deterministic facts, a bounded
-figure-free prompt, the model writing only the qualitative sections, a
-digest fallback when llama-server is unavailable, and the structured
-inputs stored beside the prose so it stays auditable against its data.
+the scores.  This says how the box did over a week, and stores the
+structured inputs beside the text so it stays auditable against its data.
 
 **It does not reuse the ``project_reviews`` table its written design
 names.**  Session 25's plan said this tier "reuses the
 ``project_reviews`` table design".  That table left with the projects
 domain on 2026-08-13 (ADR-0005) and was dropped by migration 014 on
 2026-08-24, so the sentence describes a table that no longer exists.
-What the plan actually meant — deterministic facts in ``stats``, hybrid
-narrative in ``narrative`` — survives in ``disk_reviews`` and
+What the plan actually meant — facts in ``stats``, the text in
+``narrative`` — survives in ``disk_reviews`` and
 ``log_reviews``, and this mirrors those.
 
 Four inputs, from the roadmap entry: the flappiest services, the alert
 volume delta, an anomaly summary and the resource trend direction.
 
-Two rules any Tier 3 here follows, both bought with a live debugging
-session in Session 23 and re-verified in Sessions 24 and 69:
-
-1. **Commit the read transaction before calling the LLM.**  This host
-   sets ``idle_in_transaction_session_timeout=1min`` and inference takes
-   longer.
-2. **Give the model no numbers — do not merely instruct it not to use
-   them.**  Handed figures and told not to restate them,
-   dria-agent-a-3b restated them *and* published a quotient it derived.
-
-And three this tier adds, each settled against the live tables rather
-than by argument:
+Rules 1 and 2 were about calling a model, and went with it on 2026-12-28;
+the numbers of the other three are cited elsewhere, so they stay.  Each was
+settled against the live tables rather than by argument:
 
 3. **The alert delta counts distinct titles, never rows.**  This
    repository has written down four times that its ``alerts`` table
@@ -50,19 +36,12 @@ than by argument:
    evidence — dropping them would make the two numbers indistinguishable
    for a future reader — but no sentence is ever written from them.
 
-4. **A fall is refused when the monitor's own coverage fell**, which is
-   :func:`sysadmin.monitor.log_review.direction_phrase`'s asymmetry
-   applied to a different mechanism.  There it was read truncation; here
-   it is agent-run coverage, and the logic is identical because the
-   one-directionality is: a window the monitor missed can hide alerts it
-   never recorded and can never invent one, so a **rise** is trustworthy
-   however gappy the window and a **fall** is not.  This is not
-   hypothetical here — the two live windows were observed at **16.5 %**
-   and **96.8 %** of expected runs, so an unqualified reading of the
-   headline figure is a sentence sending the reader away from a box that
-   was simply switched off.  Both windows' coverage is measured, because
-   comparing one window's completeness against nothing is the mistake
-   the comparison itself makes.
+4. **The two weeks' coverage is stated beside every figure.**  A window
+   the monitor missed can hide alerts it never recorded and can never
+   invent one, so a **rise** is trustworthy however gappy the window and a
+   **fall** is not.  This is not hypothetical here — two live windows were
+   observed at **16.5 %** and **96.8 %** of expected runs.
+   :func:`confidence_phrase` says when the two cannot be compared.
 
 5. **Disk occupancy is deferred to the disk review by name, not
    re-narrated.**  ``GET /api/files/review`` already writes a weekly
@@ -72,35 +51,29 @@ than by argument:
    found at six scales, and the cheapest place to not build it is here.
    So the resource half narrates CPU, RAM, swap and load — which nothing
    else on this box narrates at all — and ``stats`` still records the
-   disk figures as evidence so the review remains auditable.  The
-   fallback digest names the disk review rather than staying silent,
-   because an omission a reader has to infer is one they will not infer.
+   disk figures as evidence so the review remains auditable.
 
 **It opens with what needs the owner, and a quiet week is one line**
 (2026-12-27, estate message ``a01cc129``).  :func:`needs_owner` decides
 which: what is wrong *now*, from the open alerts, and any service the
-week graded failing.  The model is no longer asked what to look at first,
-because it answered by a different rule and one page gave two answers.
+week graded failing.
+
+**No model writes any of it** (the owner's pick, 2026-12-28; the record is
+named in :mod:`sysadmin.files.review`).
 """
 
 import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-import httpx
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sysadmin.core.config import get_config
 from sysadmin.core.database import get_scheduler_session
-from sysadmin.core.gpu_lease import (
-    acquire_review_lease,
-    release_review_lease,
-)
 from sysadmin.core.models.agent_run import AgentRun
 from sysadmin.core.models.alert import Alert, unresolved
 from sysadmin.core.review_opening import build_opening
-from sysadmin.core.text import strip_markdown
 from sysadmin.monitor.agent import disk_alert_title
 from sysadmin.monitor.models.health_review import HealthReview
 from sysadmin.monitor.models.resource_snapshot import ResourceSnapshot
@@ -121,11 +94,7 @@ logger = logging.getLogger(__name__)
 #: an agent whose cadence has nothing to do with the data being counted.
 COVERAGE_AGENT = "sysadmin"
 
-#: How many advice rows reach the prompt.  Tier 2 serves 4 today and the
-#: model is asked for 150 words; a list longer than this cannot be
-#: discussed inside that budget, and the ranking already put the ones
-#: worth discussing at the top.  :data:`TOP_ACTIONS`'s value and reason
-#: are ``log_review``'s.
+#: How many advice rows are stored beside the text, worst first.
 TOP_ACTIONS = 5
 
 #: How many services the flappiest list names.  Bounded for the reason
@@ -141,30 +110,14 @@ TOP_ANOMALIES = 5
 
 #: Metrics the resource half narrates, and their labels.
 #:
-#: **Disk is deliberately absent** — rule 5.  It is not an oversight and
-#: the omission is stated in the fallback digest rather than left for a
-#: reader to notice, because ``GET /api/files/review`` narrates occupancy
-#: weekly into the same briefing and two narratives about one mount is
-#: the second-owner defect.
+#: **Disk is deliberately absent** — rule 5: ``GET /api/files/review``
+#: covers it in the same briefing.
 NARRATED_METRICS: tuple[tuple[str, str], ...] = (
     ("cpu_percent", "CPU"),
     ("ram_percent", "RAM"),
     ("swap_percent", "swap"),
     ("load_avg_15m", "load"),
 )
-
-#: Movement below this fraction of the previous mean is "steady".
-#:
-#: **Invented, and it says so** — ``NOISE_MIN_OCCURRENCES``' and
-#: ``flap_min_episodes``' status, stated the same way.  Nothing on this
-#: box measures where a reader stops calling a CPU average unchanged,
-#: and the honest derivation would need a labelled set of "this mattered"
-#: against "this did not".  A tenth is picked to be defensible rather
-#: than derived from anything.  Note what makes it cheap to be wrong
-#: about: it decides a *word* in a figure-free prompt, and every real
-#: figure it describes is in ``stats`` and in the facts section
-#: regardless.
-STEADY_FRACTION = 0.10
 
 #: Where every open alert, and every graded service, is listed.
 NEEDS_ENDPOINTS = "GET /api/sysadmin/alerts and /api/services/actions"
@@ -182,30 +135,8 @@ COVERED_ELSEWHERE = frozenset(
 #: (``tests/test_import_boundary.py``); a test pins both to its titles.
 NUDGE_TITLE_ENDINGS = (" next action idle", " next actions idle")
 
-REVIEW_SYSTEM_PROMPT = (
-    "You are a pragmatic systems administrator reviewing one Linux "
-    "workstation's week. Write in UK English. Refer to services by the "
-    "names given. Do not invent facts not present in the data."
-)
-
-REVIEW_INSTRUCTIONS = (
-    "Write two brief plain-text sections: 1) The week: how the "
-    "machine held up, judging from SERVICE RELIABILITY and ALERT "
-    "ACTIVITY, with services named exactly as spelt above; "
-    "2) Watch: anything in RESOURCE "
-    "TREND or ANOMALIES moving the wrong way that is not yet urgent, or "
-    "'nothing' if there is none. Do not discuss disk space; a separate "
-    "review covers it. Figures are reported separately, so do not state "
-    "any number, count, multiple, percentage or date — describe "
-    "magnitude in words. Hard limit 150 words. Plain prose only: no "
-    "markdown, no headings, no numbered or bulleted lists. Begin "
-    "directly with the first section: do not introduce, acknowledge or "
-    "restate the request."
-)
-
-
 # ---------------------------------------------------------------------------
-# Phrasing — everything the prompt is allowed to see
+# Phrasing
 # ---------------------------------------------------------------------------
 
 
@@ -258,68 +189,6 @@ def confidence_phrase(confidence: str, comparable: bool) -> str:
         f"{this_week} The two periods were not watched equally closely, so "
         "any change between them describes the watching as much as the machine."
     )
-
-
-def direction_phrase(delta: int, comparable: bool) -> str:
-    """Describe a week-on-week movement, refusing to call a fall a fall when blind.
-
-    **Asymmetric, and that is the whole rule** — the second outing of
-    :func:`sysadmin.monitor.log_review.direction_phrase`'s argument
-    against a different mechanism.  There the one-directional thing was
-    read truncation; here it is monitor downtime, and it is
-    one-directional in exactly the same way: a period the monitor did not
-    watch can hide alerts that were never recorded and can never invent
-    one.  So a **rise** is trustworthy however unequal the two periods
-    were — the missing runs could only have made it larger — and a
-    **fall** is not, because a quiet week and an unwatched week produce
-    the same smaller number.
-
-    On this box the second case is not hypothetical.  The comparison
-    windows were observed at 16.5 % and 96.8 % of expected runs, and an
-    unqualified "far fewer alerts than last week" is the one sentence in
-    a health review that can send somebody away from a machine that was
-    merely switched off.
-    """
-    if delta > 0:
-        return "raised more distinct faults"
-    if delta == 0:
-        return "raised the same number of distinct faults"
-    if comparable:
-        return "raised fewer distinct faults"
-    return "recorded fewer distinct faults, which may be the watching rather than the machine"
-
-
-def movement_phrase(current: float | None, previous: float | None) -> str:
-    """A resource metric's direction, in words, with no figure in it."""
-    if current is None:
-        return "was not sampled"
-    if previous is None:
-        return "has no earlier period to compare against"
-    if previous == 0:
-        return "rose from nothing" if current > 0 else "stayed at nothing"
-    change = (current - previous) / abs(previous)
-    if change > STEADY_FRACTION:
-        return "ran higher than last period"
-    if change < -STEADY_FRACTION:
-        return "ran lower than last period"
-    return "held steady"
-
-
-def grade_phrase(summary: dict[str, int]) -> str:
-    """Estate-level reliability, in words.
-
-    ``failing`` before ``unreliable`` before ``degraded``: the loudest
-    band present is what the sentence is about, which is
-    ``judge_attention``'s "a roll-up takes the loudest rung it swallows"
-    read as prose rather than as a severity.
-    """
-    if summary.get("failing"):
-        return "at least one service failed outright"
-    if summary.get("unreliable"):
-        return "at least one service was unreliable"
-    if summary.get("degraded"):
-        return "some services were degraded"
-    return "every service held up"
 
 
 # ---------------------------------------------------------------------------
@@ -895,7 +764,7 @@ def _mean(values: list[float]) -> float | None:
 
 
 def build_facts_section(data: dict[str, Any]) -> str:
-    """Deterministic 'what happened' block — numbers never come from the LLM."""
+    """The figures: what the week measured."""
     services = data["services"]
     summary = services["summary"]
     alerts = data["alerts"]
@@ -971,126 +840,6 @@ def build_facts_section(data: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def build_review_prompt(data: dict[str, Any]) -> str:
-    """Deterministic, figure-free prompt from the gathered facts.
-
-    **No digit reaches this prompt from the data**, which is the precise
-    form of rule 2.  It is narrower than what the two sibling modules'
-    docstrings claimed until 2026-08-25 — both said "contains no digit
-    by construction" while their prompts carried ``1``, ``2``, ``3`` and
-    ``150``, the section numbers and word limit in their own
-    ``REVIEW_INSTRUCTIONS`` (``SNAG-DOCS-004``, fixed).  The claim was
-    always about the *data* half, so the two halves are asserted apart
-    and the rule is stated once in :mod:`tests.review_prompts`; each of
-    the three modules drives its own prompt against it.
-
-    Every count above becomes a band, a direction or a grade name.  The
-    one field carrying free text is a **service name**, which is
-    deliberately not filtered through a digit gate the way
-    ``log_review`` filters a signature: a name is not a measurement, and
-    a service called ``postgres15`` would be dropped from the review
-    entirely by a gate that cannot tell the two apart — the review
-    losing a service is a worse outcome than the model reading a digit
-    that means nothing about the week.  Empty population on this box
-    today: 0 of 30 configured service names contain a digit.
-    """
-    services = data["services"]
-    alerts = data["alerts"]
-    comparable = data["comparable"]
-    lines = [
-        "Weekly system health report for one Linux workstation.",
-        confidence_phrase(data["confidence"], comparable),
-        "",
-        "SERVICE RELIABILITY:",
-        f"- Overall: {grade_phrase(services['summary'])}.",
-    ]
-
-    # Every service that dropped out is named, and the *grade* does the
-    # ranking rather than a filter here.  The first draft listed only
-    # ``unreliable``/``failing`` services and fell back to the whole list
-    # when there were none — driven against the live table it dropped
-    # ``searxng`` and ``alfred-frontend``, both degraded with real
-    # outages, at the exact moment ``venture-chat`` went unreliable.  A
-    # rule that hides two faults the instant a third appears is worse
-    # than no rule, and the instruction block already caps the model at
-    # three, so the filter bought nothing and cost two names.
-    if services["flappiest"]:
-        for row in services["flappiest"]:
-            repeat = (
-                "dropped out repeatedly"
-                if row["episodes"] > 1
-                else "dropped out once"
-            )
-            lines.append(f"- {row['service']}: {repeat}, graded {row['grade']}.")
-    else:
-        lines.append("- No service dropped out this period.")
-
-    lines += [
-        "",
-        "ALERT ACTIVITY:",
-        f"- The machine {direction_phrase(alerts['title_delta'], comparable)}.",
-    ]
-    if alerts["new_titles"]:
-        lines.append("- Some faults appeared for the first time this period.")
-
-    anomalies = data["anomalies"]
-    lines += ["", "ANOMALIES:"]
-    if anomalies["items"]:
-        for item in anomalies["items"]:
-            resource = item.get("resource") or "a resource"
-            direction = item.get("direction") or "away from"
-            lines.append(f"- {resource} ran unusually {direction} its recent average.")
-    else:
-        lines.append("- No resource strayed from its recent average.")
-
-    lines += ["", "RESOURCE TREND (disk is covered by a separate review):"]
-    for row in data["resources"]["metrics"]:
-        lines.append(
-            f"- {row['label']}: "
-            f"{movement_phrase(row['current_mean'], row['previous_mean'])}."
-        )
-
-    lines += ["", REVIEW_INSTRUCTIONS]
-    return "\n".join(lines)
-
-
-def build_fallback_narrative(data: dict[str, Any]) -> str:
-    """Deterministic digest used when llama-server is unavailable."""
-    services = data["services"]
-    lines = [
-        f"{build_opening(data['needs_owner'], NEEDS_ENDPOINTS)}\n",
-        build_facts_section(data),
-        "Generated without LLM narration.",
-    ]
-
-    for row in services["top"][:3]:
-        line = f"Recommended: {row['title']} — {row['action']}"
-        # ``SNAG-SVC-004``.  Gated on truthiness alone, not on
-        # ``!= row["kind"]``: the producer already writes the field
-        # only when the step was promoted, so a second test here would
-        # restate its rule, and a payload that does not carry the field
-        # at all reads as "the step is this row's own" — the one
-        # meaning both spellings share.
-        if row.get("action_from"):
-            line += (
-                f" The step is the {row['action_from']} finding's, "
-                f"not the {row['kind']} finding's."
-            )
-        if row.get("stands_for"):
-            line += " Also stands for: " + "; ".join(row["stands_for"]) + "."
-        lines.append(line)
-
-    # Rule 5, stated rather than left to be noticed.  A reader who knows
-    # a disk review exists can go and read it; one who does not would
-    # otherwise conclude this review looked at the disk and found
-    # nothing worth saying.
-    lines.append(
-        "Disk occupancy is not covered here — see the weekly disk review "
-        "at GET /api/files/review."
-    )
-    return "\n".join(lines)
-
-
 # ---------------------------------------------------------------------------
 # Generation
 # ---------------------------------------------------------------------------
@@ -1098,20 +847,9 @@ def build_fallback_narrative(data: dict[str, Any]) -> str:
 
 async def generate_review(
     session: AsyncSession,
-    llm_client=None,
     period_days: int | None = None,
-    *,
-    gpu_lease_held: bool = False,
 ) -> HealthReview | None:
-    """Generate, store and return a review; ``None`` when nothing was observed.
-
-    ``llm_client`` is injectable for tests; by default a fresh
-    :class:`~sysadmin.core.llm_client.LLMClient` is built for this run and
-    shut down afterwards — never shared across scheduler event loops
-    (``SNAG-AGENT-003``).
-    """
-    from sysadmin.core.llm_client import LLMClient
-
+    """Generate, store and return a review; ``None`` when nothing was observed."""
     data = await gather_review_data(session, period_days)
     if data is None:
         logger.info("health_review_skipped_no_data")
@@ -1120,54 +858,21 @@ async def generate_review(
     if not data["needs_owner"]:
         return await _store(session, data, quiet_line(data))
 
-    # Rule 1: inference outlives this host's
-    # idle_in_transaction_session_timeout (1min), so the read transaction
-    # ends here and the INSERT below opens a fresh one.
-    await session.commit()
-
-    config = get_config()
-    owns_client = llm_client is None
-    client = llm_client or LLMClient()
-    if owns_client:
-        await client.startup()
-    try:
-        narrative = await client.generate(
-            build_review_prompt(data),
-            system=REVIEW_SYSTEM_PROMPT,
-            gpu_lease_held=gpu_lease_held,
-        )
-    finally:
-        if owns_client:
-            await client.shutdown()
-
-    if narrative is None:
-        logger.warning("health_review_llm_unavailable_used_fallback")
-        return await _store(session, data, build_fallback_narrative(data))
-
-    # What needs the owner, then the numbers, both deterministic; the
-    # model's prose last, with the markdown it emits against instructions
-    # removed.
+    # What needs the owner, then the figures.
     opening = build_opening(data["needs_owner"], NEEDS_ENDPOINTS)
-    return await _store(
-        session,
-        data,
-        f"{opening}\n\n{build_facts_section(data)}\n\n{strip_markdown(narrative)}",
-        model_used=config.llm.model,
-    )
+    return await _store(session, data, f"{opening}\n\n{build_facts_section(data)}")
 
 
 async def _store(
     session: AsyncSession,
     data: dict[str, Any],
     narrative: str,
-    model_used: str | None = None,
 ) -> HealthReview:
-    """Add the row; ``model_used`` is given only when the model wrote prose."""
+    """Add the row.  No model writes any of it, so ``llm_used`` is False."""
     review = HealthReview(
         period_days=data["period_days"],
         narrative=narrative,
-        llm_used=model_used is not None,
-        model_used=model_used,
+        llm_used=False,
         confidence=data["confidence"],
         stats=data,
     )
@@ -1186,7 +891,7 @@ async def run_weekly_review() -> None:
     This writer is the one that made the reason legible, because the
     contamination is self-referential: :func:`_gather_alerts` above
     counts distinct ``alerts`` titles with **no severity filter**, and
-    :func:`build_review_prompt` phrases that figure as "Distinct faults
+    :func:`build_facts_section` phrases that figure as "Distinct faults
     alerted".  An ``info`` row announcing *this* review therefore
     arrived in the next review's ``new_titles`` as a fault — a review
     counting its own announcement.  Deleting the write is what keeps the
@@ -1198,43 +903,9 @@ async def run_weekly_review() -> None:
     ``agent="sysadmin"`` is gone with the row.  Nothing here writes to
     ``alerts`` now, so the ``chk_alert_agent`` check that mattered before
     adding an alert-writing surface does not apply to this module.
-
-    **It takes a GPU lease and waits for the grant** (``SNAG-SCHED-003``,
-    2026-08-31).  It used to dispatch straight into
-    :func:`generate_review`, whose ``ensure_gpu_idle`` read the card once
-    and gave up; on a Monday inside ``venture-enrich-nightly``'s hold
-    that is a deterministic digest published into the 06:00 briefing,
-    with nothing on the stored row able to say whether the card was busy
-    or llama-server was down.  The argument is
-    :mod:`sysadmin.core.gpu_lease`'s and is not restated here.
-
-    Three orderings below are load-bearing:
-
-    * **The lease is taken before the scheduler session is opened.**  The
-      wait is minutes and this host enforces
-      ``idle_in_transaction_session_timeout`` at 1 min, which has already
-      killed a connection mid-generation once (rule 1 in
-      :func:`generate_review`).  Waiting inside the session would trade a
-      gate that gives up for a lease that arrives to a dead connection.
-    * **``gpu_lease_held`` is exactly "we hold one".**  With the lease in
-      hand the counter has already been read, by the arbiter, as a retry
-      rather than a refusal; reading it again here would put the give-up
-      back while holding the card.  Without one, every refusal degrades
-      to the gate that was there before.
-    * **The release is in a ``finally`` and is best-effort.**  A release
-      that raised would turn a stored review into a failed unit, and the
-      arbiter's hold deadline restores the baseline regardless.
     """
-    async with httpx.AsyncClient() as queue_client:
-        lease_id = await acquire_review_lease(queue_client, "health_review")
-        try:
-            async with get_scheduler_session() as session:
-                review = await generate_review(
-                    session, gpu_lease_held=lease_id is not None
-                )
-        finally:
-            if lease_id is not None:
-                await release_review_lease(queue_client, lease_id, "health_review")
+    async with get_scheduler_session() as session:
+        review = await generate_review(session)
 
     if review is None:
         return

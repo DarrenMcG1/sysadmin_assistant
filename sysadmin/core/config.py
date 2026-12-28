@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from estate.gpu import DEFAULT_BUSY_THRESHOLD, DGPU_PCI_SLOT
+from estate.gpu import DGPU_PCI_SLOT
 from estate.registry import DEFAULT_DEPTH
 from pydantic import BaseModel, Field, model_validator
 
@@ -76,23 +76,6 @@ class PersonalAssistantConfig(BaseModel):
     url: str = "http://localhost:8000"
     notify_endpoint: str = "/api/v2/notifications/send"
     briefing_endpoint: str = "/api/v2/intelligence/briefing/data"
-
-
-class LLMConfig(BaseModel):
-    """llama.cpp (llama-server) settings — OpenAI-compatible API.
-
-    llama-server serves a single loaded model, so ``model`` is largely
-    informational (recorded with summaries, passed through in requests).
-    """
-
-    url: str = "http://localhost:8081"
-    model: str = "dria-agent-a-3b.Q4_K_M.gguf"
-    timeout_seconds: float = 120.0
-    # The GPU idle-gate (ADR-0004 as amended 2026-08-12): defaults come from
-    # the estate so a third transcription of slot/threshold never happens.
-    # An empty slot disables the gate; an unreadable counter fails open.
-    gpu_pci_slot: str = DGPU_PCI_SLOT
-    gpu_busy_threshold: int = DEFAULT_BUSY_THRESHOLD
 
 
 # --- Agent sub-configs ---
@@ -311,7 +294,7 @@ class SysAdminAgentConfig(BaseModel):
     journal_horizon: JournalHorizonConfig = Field(
         default_factory=JournalHorizonConfig
     )
-    #: Weekly LLM-narrated system health review (Session 25, Tier 3) —
+    #: Weekly system health review (Session 25, Tier 3) —
     #: ``GET /api/sysadmin/review``.  Named on this agent rather than in
     #: ``schedules`` beside its clock because that is where the other two
     #: reviews' enable flags live (``agents.file_organiser.weekly_review``,
@@ -384,9 +367,7 @@ class FileOrganiserConfig(BaseModel):
     downloads_stale_days: int = 30
     large_file_mb: int = 100
     similarity_threshold: float = 0.75
-    # Weekly LLM-narrated disk review (Session 24 Tier 3).  Generation
-    # falls back to a deterministic digest when llama-server is down, so
-    # disabling this stops the *schedule*, not just the inference.
+    # Whether the weekly disk review runs (Session 24 Tier 3).
     weekly_review: bool = True
     # Reclaimable-space milestones (MB) for the /api/files/trends forecast —
     # the endpoint projects the date each one will be reached.  Absolute,
@@ -667,7 +648,7 @@ class LogAggregatorConfig(BaseModel):
     poll_interval_seconds: int = 60
     sources: list[LogSource] = Field(default_factory=list)
     retention_days: int = 30
-    #: Whether the weekly LLM-narrated log review runs (Session 27,
+    #: Whether the weekly log review runs (Session 27,
     #: Tier 3).  Replaces ``summarise_with_llm``, which gated
     #: ``LogAggregatorAgent.summarise()`` — a method with no caller in
     #: production, in the scheduler or in a test, so the flag was parsed
@@ -968,56 +949,14 @@ class SchedulesConfig(BaseModel):
     # while scheduling one review among three is the ambiguity that
     # entry was about.
     review_day_of_week: str = "mon"
-    # How long before the briefing the review chain's lease budget ends.
-    #
-    # **One number, three budgets.** Each weekly review derives its own
-    # ``wait_seconds`` at dispatch as *deadline minus now*, where the
-    # deadline is the briefing above less this margin — 55, 40 and 10
-    # minutes from the 05:00, 05:15 and 05:45 slots. Three independent
-    # budgets were refused: the estate's arbiter grants **one lease at a
-    # time, FIFO on ``requested_at``, across every profile**, so all three
-    # reviews are waiting for the same instant (the holder's release) and
-    # a single deadline is what says so. Three leaves would be three
-    # spellings of one boundary, free to drift apart.
-    #
-    # Derived rather than written as a clock time: the boundary is the
-    # briefing, so a briefing moved to 07:00 moves the budget with it. A
-    # literal ``"05:55"`` would go on being obeyed after it had stopped
-    # relating to the thing it was chosen for.
-    #
-    # Five minutes is ~15x the worst observed chain: a generation here
-    # takes 0.78-5.85 s and the arbiter ticks every 5 s, so three
-    # serialised grants and their generations land inside ~20 s.
-    review_lease_margin_minutes: int = 5
-    # Weekly disk review — last of this repository's three, and still
-    # ahead of the 06:00 briefing that carries their narratives. It was
-    # placed here to sit *after* the weekly project review at 05:30 so
-    # the 3B model did one generation at a time; that review left on
-    # 2026-08-13 (ADR-0005) and 05:30 is not free either —
-    # estate-manager-review.timer fires `Mon *-*-* 05:30:00` on this box
-    # (re-verified 2026-08-30 with `systemctl --user cat`), another
-    # repository's generation on the same 24 GB card. So the spacing
-    # still holds for the reason it was chosen, against a different
-    # neighbour.
+    # The three weekly reviews, ahead of the 06:00 briefing that carries
+    # them: health, log, disk. The 15 minutes between them were for one
+    # model generation at a time; no model runs since 2026-12-28, and the
+    # hours stayed.
     disk_review_hour: int = 5
     disk_review_minute: int = 45
-    # Weekly log review — *ahead* of the other two rather than after
-    # them, because the briefing at 06:00 is the fixed end of the chain
-    # and 05:45 → 06:00 is the only gap left. The spacing is the one the
-    # existing pair already assumes is enough for one generation: 15
-    # minutes, 05:15 → 05:30 → 05:45 → 06:00, one llama-server
-    # generation in flight at a time on a single shared card.
     log_review_hour: int = 5
     log_review_minute: int = 15
-    # Weekly system health review — Session 25, Tier 3. At the *front* of
-    # the chain, which is the only direction left. The 06:00 briefing is
-    # the fixed end, 05:45 is the disk review, 05:15 is the log review,
-    # and 05:30 is not free either: estate-manager-review.timer fires
-    # `Mon *-*-* 05:30:00` on this box (verified 2026-08-25), and that is
-    # another repository's llama-server generation on the same 24 GB
-    # card. So the chain grows backwards and keeps the 15-minute spacing
-    # the existing three already assume is enough for one generation:
-    # 05:00 → 05:15 → 05:30 → 05:45 → 06:00.
     health_review_hour: int = 5
     health_review_minute: int = 0
     # Daily reliability snapshot — 02:00, an hour ahead of the 03:00
@@ -1159,11 +1098,16 @@ class AppConfig(BaseModel):
     api: ApiConfig = Field(default_factory=ApiConfig)
     database: DatabaseConfig = Field(default_factory=DatabaseConfig)
     personal_assistant: PersonalAssistantConfig = Field(default_factory=PersonalAssistantConfig)
-    llm: LLMConfig = Field(default_factory=LLMConfig)
     notifications: NotificationsConfig = Field(default_factory=NotificationsConfig)
     schedules: SchedulesConfig = Field(default_factory=SchedulesConfig)
     self_monitor: SelfMonitorConfig = Field(default_factory=SelfMonitorConfig)
     events: EventsConfig = Field(default_factory=EventsConfig)
+
+    #: The graphics card whose busy counter and memory are read, by PCI slot.
+    #: The default is the estate's, so the slot is written down once.  It sat
+    #: under ``llm`` until 2026-12-28, when the weekly reviews stopped
+    #: calling a model and that section went.
+    gpu_pci_slot: str = DGPU_PCI_SLOT
 
     #: Where the estate's repositories live.  Top level since 2026-10-01
     #: (Session 308): until then it sat under ``agents.project_organiser``,

@@ -649,18 +649,16 @@ class TestResourceSnapshot:
 
     @pytest.mark.asyncio
     async def test_the_collector_is_given_the_configured_slot(self, agent, mock_config):
-        """The agent hands over ``config.llm.gpu_pci_slot``, which is what
-        makes "how busy is the card" and "is the card too busy to
-        dispatch" one counter on one device (`SNAG-GPU-004`).
+        """The agent hands over ``config.gpu_pci_slot`` (`SNAG-GPU-004`).
 
         The slot asserted here is deliberately **not** the estate default
         the collector falls back to: an assertion against that value
         passes whether the agent passes anything at all, so a
-        ``config.yaml`` override could reach the LLM gate and not the
-        collector with every test still green.
+        ``config.yaml`` override could fail to reach the collector with
+        every test still green.
         """
         config = mock_config.model_copy(deep=True)
-        config.llm.gpu_pci_slot = "0000:99:00.0"
+        config.gpu_pci_slot = "0000:99:00.0"
 
         with (
             patch("sysadmin.monitor.agent.psutil") as mock_psutil,

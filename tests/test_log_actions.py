@@ -23,10 +23,8 @@ from sysadmin.monitor.log_actions import (
     capped_signature,
     group_incidents,
     journal_command,
-    quoted_signature,
     recommend,
 )
-from sysadmin.monitor.log_review import _quoted_signature
 from sysadmin.monitor.log_signature import (
     SIGNATURE_DIGEST_CHARS,
     alert_title,
@@ -941,8 +939,7 @@ class TestTitlesNameTheSignature:
     def test_a_swallowed_signature_is_cut_at_a_word_boundary(self):
         """Live, 12 member lines were sliced mid-word with no marker.
 
-        ``log_review._quoted_signature`` says in writing that this is
-        worse than an unmarked cut in a briefing, because a reader may
+        This is worse than an unmarked cut in a briefing, because a reader may
         try to match the signature against ``GET /api/logs/actions`` —
         which is this row.
         """
@@ -972,42 +969,6 @@ class TestTitlesNameTheSignature:
         latest = rows[0].detail.split("Latest line: ", 1)[1]
         assert TRUNCATION_MARKER in latest
         assert len(latest) <= SAMPLE_DETAIL_CHARS + len(TRUNCATION_MARKER) + 1
-
-    def test_the_review_and_the_advice_write_a_signature_one_way(self):
-        """Two surfaces naming one signature must name it identically —
-        up to the one token the review is forbidden to carry.
-
-        ``log_review`` keeps only the ``figure_free`` gate and, since
-        ``SNAG-LOG-013`` closed, ``discriminate=False``; the cap, the
-        marker and the quoting are this module's.  So the divergence is
-        bounded to the discriminator and asserted as such rather than
-        the equality being relaxed to something weaker.
-        """
-        short = "Bluetooth: hciN: Failed to set up firmware (-N)"
-        assert _quoted_signature(short) == quoted_signature(short)
-        # Long enough that a slice and a marked cut can disagree — with
-        # a short one this assertion holds however either side is
-        # implemented, which is a guard that cannot fail.
-        long = (
-            "cannot allocate memory for the incoming request because the "
-            "pool is exhausted and no further connection may be accepted "
-            "until something releases one"
-        )
-        assert len(long) > SIGNATURE_DETAIL_CHARS
-        advice = quoted_signature(long)
-        review = _quoted_signature(long)
-        assert TRUNCATION_MARKER in advice
-        assert TRUNCATION_MARKER in review
-        # The review's line is the advice's with the discriminator
-        # removed, and nothing else: an equality after stripping the
-        # suffix, not a containment, so a second divergence anywhere in
-        # the cut still fails.
-        assert advice.replace(f" [{signature_digest(long)}]", "") == review
-        assert signature_digest(long) not in review
-        # …and the gate is still the review's alone.
-        assert _quoted_signature("cannot reserve 0xN") == ""
-        assert quoted_signature("cannot reserve 0xN") != ""
-
 
 def _pair_agreeing_past_the_cap():
     """Two signatures that agree past the cap and diverge only after it.
@@ -1098,8 +1059,8 @@ class TestACutSignatureCarriesItsDiscriminator:
         and separate nothing.
         """
         first, second = _pair_agreeing_past_the_cap()
-        plain_first = capped_signature(first, discriminate=False)
-        plain_second = capped_signature(second, discriminate=False)
+        plain_first = truncate_at_word(first, SIGNATURE_DETAIL_CHARS)
+        plain_second = truncate_at_word(second, SIGNATURE_DETAIL_CHARS)
         assert plain_first == plain_second
 
         assert capped_signature(first).endswith(f"[{signature_digest(first)}]")
@@ -1127,7 +1088,6 @@ class TestACutSignatureCarriesItsDiscriminator:
         short = "Bluetooth: hciN: Failed to set up firmware (-N)"
         assert len(short) <= SIGNATURE_DETAIL_CHARS
         assert capped_signature(short) == short
-        assert capped_signature(short, discriminate=False) == short
 
     def test_the_cut_point_did_not_move(self):
         """Rule 4 — appended past the bound rather than taken out of it,
@@ -1136,8 +1096,7 @@ class TestACutSignatureCarriesItsDiscriminator:
         bound.  So the unstamped render is the pre-fix render exactly,
         and no existing member line lost a character."""
         first, _ = _pair_agreeing_past_the_cap()
-        plain = capped_signature(first, discriminate=False)
-        assert plain == truncate_at_word(first, SIGNATURE_DETAIL_CHARS)
+        plain = truncate_at_word(first, SIGNATURE_DETAIL_CHARS)
         assert capped_signature(first).startswith(plain)
         assert capped_signature(first) == (
             f"{plain} [{signature_digest(first)}]"

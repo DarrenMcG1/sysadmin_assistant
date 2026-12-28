@@ -329,9 +329,8 @@ async def get_log_review(session: AsyncSession = Depends(get_db_session)):
     from its two neighbours on this router and is the right one for the
     opposite reason.  ``/trends`` and ``/actions`` recompute because a
     stored answer would be stale and because the computation is 91 ms.
-    A narrative costs a GPU generation measured in minutes, cannot be
-    produced inside a request, and is *about* a period rather than about
-    now — so it is written weekly and served as written.
+    A review is *about* a period rather than about now, so it is written
+    weekly and served as written.
 
     404 is "no review has been generated yet", which is why
     ``log_reviews`` is in ``KEEP_LATEST_PER``: a purge that emptied the
@@ -352,7 +351,7 @@ async def get_log_review(session: AsyncSession = Depends(get_db_session)):
     dependencies=[Depends(require_auth)],
 )
 async def generate_log_review(session: AsyncSession = Depends(get_db_session)):
-    """Generate a log review now.  Authenticated; the LLM is optional.
+    """Generate a log review now.  Authenticated.
 
     Returns 404 when the trend holds no signatures at all — nothing was
     observed, which is not the same as nothing happening and must not be

@@ -646,12 +646,11 @@ class TestTheGraphIsWalkedNotTraced:
     def test_a_function_level_import_is_an_edge(self, tmp_path):
         """The handoff's stated blocker, and the reason this is an AST walk.
 
-        ``sysadmin/core/llm_client.py`` is imported inside three review
-        functions and nowhere at module scope.  A population measured by
-        importing ``create_app()`` never executes those bodies and so
-        drops it — which is what made the previous sitting conclude the
-        measurement had to come from a running daemon over a new surface.
-        It does not: the statement is in the tree either way.
+        The reviews' model client was imported inside three functions and
+        nowhere at module scope until it went on 2026-12-28.  A population
+        measured by importing ``create_app()`` never executes those bodies
+        and so drops such a module.  A walk does not need a running daemon:
+        the statement is in the tree either way.
         """
         root = _tree(tmp_path, self.LAZY)
         reached, problem = daemon_modules(root)
@@ -752,11 +751,6 @@ class TestTheGraphIsWalkedNotTraced:
 
 class TestTheGraphAgainstTheRealPackage:
     """The live half — the rules above, at the tree that has the defect."""
-
-    def test_the_lazily_imported_client_is_in_the_population(self):
-        reached, problem = daemon_modules()
-        assert problem == ""
-        assert REPO_ROOT / "sysadmin" / "core" / "llm_client.py" in reached
 
     def test_the_console_script_that_held_the_red_is_not(self):
         """``snag_claims.py`` — 70 commits, and the file the claim was red for."""

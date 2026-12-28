@@ -4,7 +4,7 @@ Sources:
 - journalctl units (systemd services)
 - Log files (tail with byte offset tracking)
 
-Pipeline: parse → filter → store → alert → periodic LLM summarise
+Pipeline: parse → filter → store → alert
 """
 
 import asyncio

@@ -2145,8 +2145,7 @@ def _starvation_gauge(payload: dict[str, Any]) -> tuple[float | None, str]:
 #: The arbiter's last floor reading, since estate message ``a3923a29``
 #: (their ADR-0189).  Both operands and no verdict: the comparison is
 #: this repository's, and it is made against the producer's own
-#: ``threshold_percent`` — never ``llm.gpu_busy_threshold``, which is a
-#: second binding of the same number and would make this a third.
+#: ``threshold_percent``, never a second copy of the number.
 GPU_FLOOR_KEY = "gpu_floor"
 
 #: The comparison's four outcomes.  Only the first puts the fault on the

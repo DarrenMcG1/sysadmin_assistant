@@ -2,7 +2,7 @@
 
 Session 31 built this for idle nudges and Session 39 needed the same
 thing for stalled agents.  It lives in ``core`` for the reason
-:func:`sysadmin.core.text.strip_markdown` does: ``sysadmin.monitor`` must
+:func:`sysadmin.core.text.truncate_at_word` does: ``sysadmin.monitor`` must
 not import ``sysadmin.projects`` (``tests/test_import_boundary.py``), so
 a rule both domains obey has nowhere else to go.  Copying it was the
 alternative, and a copied rule drifts in the direction nobody notices —
