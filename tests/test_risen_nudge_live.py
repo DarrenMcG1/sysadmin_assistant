@@ -42,26 +42,35 @@ def _handler(request):
     return httpx.Response(503, text="not served to the probe")
 
 
-@pytest.mark.box
-def test_the_quiet_row_closes_and_one_loud_row_stands():
+@pytest.fixture(scope="module")
+def reading():
     from sqlalchemy import select
+    from sqlalchemy.exc import IntegrityError
 
     agent, problem = mounted_judge(_handler)
     assert agent is not None, problem
 
-    async def work(session):
-        session.add(
-            Alert(
-                agent=agent.name,
-                severity="info",
-                title=TITLE,
-                message="opened at 8 days",
-                details={SURFACE_DETAIL_KEY: "projects_attention"},
-            )
+    def row(severity, message):
+        return Alert(
+            agent=agent.name,
+            severity=severity,
+            title=TITLE,
+            message=message,
+            details={SURFACE_DETAIL_KEY: "projects_attention"},
         )
+
+    async def work(session):
+        session.add(row("info", "opened at 8 days"))
         await session.flush()
 
-        readings = []
+        refused = False
+        try:
+            async with session.begin_nested():
+                session.add(row("warning", "a second open row"))
+        except IntegrityError:
+            refused = True
+
+        runs = []
         for _ in range(2):  # the rise, then the run after it
             result = await agent._execute(session)  # noqa: SLF001
             await session.flush()
@@ -71,16 +80,35 @@ def test_the_quiet_row_closes_and_one_loud_row_stands():
                 .scalars()
                 .all()
             )
-            readings.append(
-                (
-                    sorted((row.severity, row.resolved) for row in rows),
-                    result.details["escalated"],
-                )
+            runs.append(
+                {
+                    "rows": sorted((r.severity, r.resolved) for r in rows),
+                    "escalated": result.details["escalated"],
+                    "judged": result.details["by_surface"].get("projects_attention"),
+                }
             )
-        return readings
+        return {"second_open_row_refused": refused, "runs": runs}
 
-    readings, problem = rolled_back_drive(work)
-    assert readings is not None, problem
+    answer, problem = rolled_back_drive(work)
+    assert answer is not None, problem
+    return answer
 
-    both = [("info", True), ("warning", False)]
-    assert readings == [(both, 1), (both, 0)]
+
+@pytest.mark.box
+class TestTheRiseAgainstTheRealIndex:
+    @pytest.mark.premise
+    def test_the_index_refuses_a_second_row_and_the_nudge_was_judged(self, reading):
+        """Without the refusal, either order of the two writes would pass;
+        without the judgement, a quiet second run would prove nothing."""
+        assert reading["second_open_row_refused"] is True
+        assert [run["judged"] for run in reading["runs"]] == [1, 1]
+
+    def test_the_quiet_row_closes_and_one_loud_row_stands(self, reading):
+        rise = reading["runs"][0]
+        assert rise["rows"] == [("info", True), ("warning", False)]
+        assert rise["escalated"] == 1
+
+    def test_the_next_run_raises_nothing(self, reading):
+        after = reading["runs"][1]
+        assert after["rows"] == [("info", True), ("warning", False)]
+        assert after["escalated"] == 0
