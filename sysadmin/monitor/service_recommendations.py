@@ -124,6 +124,22 @@ Two consequences worth stating rather than leaving to be discovered:
    is the safe one — and it is the same one-directional argument
    ``TRUNCATION_LOW_FRACTION`` rests on.
 
+A timer is late against its own calendar, not only its cadence
+-------------------------------------------------------------
+
+``SNAG-SVC-013``.  A timer firing every 30 minutes from 07:00 to 20:30
+has a 30-minute cadence and a night in it, so elapsed time alone read it
+as stopped from about 22:00 to 07:00.  The check now stores systemd's next
+elapse as a UTC instant of its own (``next_run_at``), and while that is
+ahead the timer is not late.  Once it has passed, lateness counts from it
+with the multiplier less one, which for an evenly spaced timer is the
+elapsed-time rule unchanged.
+
+**No next elapse falls back to the cadence, because that is what a stop
+looks like**: systemd names none while the started job is still running or
+once the calendar has nothing left.  What this gives up is a calendar
+mistyped to a far date, which reads as on schedule until then.
+
 The cadence has its own lookback, and a 7-day window cannot hold one
 ----------------------------------------------------------------------
 
@@ -440,6 +456,9 @@ class TimerPoint:
     ``failed_run_reset`` is the check's sentence saying why a run whose
     ``last_result`` reads ``success`` failed all the same, and ``None``
     for every other run (SNAG-SVC-009).
+
+    ``next_run_at`` is when systemd said, at this check, it would next fire;
+    ``None`` when it named no time or the check could not read one.
     """
 
     checked_at: datetime
@@ -448,6 +467,7 @@ class TimerPoint:
     triggered_unit: str | None = None
     is_active: bool = True
     failed_run_reset: str | None = None
+    next_run_at: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -1183,6 +1203,14 @@ def _timer_stale_row(
         return None
 
     missed = int(elapsed // cadence)
+    due = points[-1].next_run_at
+    if due is not None:
+        # Judged at the check that read it: nobody has looked since.
+        overdue = (points[-1].checked_at - due).total_seconds()
+        if overdue <= cadence * (settings.timer_stale_multiplier - 1):
+            return None
+        missed = int(overdue // cadence) + 1
+
     return ServiceRecommendationInfo(
         kind="timer_stale",
         severity="advice",
@@ -1192,7 +1220,7 @@ def _timer_stale_row(
             f"{_hours(elapsed)}"
         ),
         detail=(
-            f"{series.unit} is active (waiting), so every check passes, but "
+            f"{series.unit} is active, so every check passes, but "
             f"its last observed run was {_hours(elapsed)} ago against an "
             f"observed cadence of {_hours(cadence)} — about {missed} firings "
             "missed. Measured by watching LastTriggerUSec change between "
@@ -1201,8 +1229,8 @@ def _timer_stale_row(
         ),
         action=(
             f"systemctl --user list-timers {series.unit} and check "
-            f"OnCalendar= against the wall clock — a timer whose next "
-            "elapse has passed without firing usually has a calendar "
+            f"OnCalendar= against the wall clock — a timer with no next "
+            "elapse is either still running its last job or has a calendar "
             "expression that no longer matches."
         ),
         recoverable_points=0,
