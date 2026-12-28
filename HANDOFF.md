@@ -1,14 +1,16 @@
-# Handoff — 2026-12-28 (Session 570)
+# Handoff — 2026-12-28 (Session 571)
 
 ## Next action
 
-Fix `SNAG-SVC-013`: a timer that fires only by day reads as stopped every night, in the service advice and the weekly health review's count. *(For: session)*
+Decide whether a nudge row must rise with the estate's rating: venture-assistant's is `info` here and `warning` there (`tasks.md`, Session 438's row). *(For: session)*
 
 ## Scheduled action
 
 - 2027-01-04: read the three weekly reviews written that morning and check
   each ends at its figures, or is one line (`GET /api/sysadmin/review`,
-  `/api/logs/review`, `/api/files/review`).
+  `/api/logs/review`, `/api/files/review`). The health review is written
+  at 05:45, inside the night, so it must not name
+  `estate-manager-sessions-timer` as stopped.
 - 2027-01-04: ask the owner whether the sweep-witness pick held up
   (`docs/conventions/option-trial.md`, the first row).
 - 2027-01-07: ask the owner whether the first pick after the freeze
@@ -49,6 +51,34 @@ Fix `SNAG-SVC-013`: a timer that fires only by day reads as stopped every night,
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 571: a daytime timer is not stopped at night
+
+Opened on the Next action, `SNAG-SVC-013`, now closed.
+
+- **`303c343`, `5bfb923`**: the timer check stores systemd's next run as a
+  UTC instant, and the advice calls a timer late only once that has passed.
+- **`20465dd`**: a stopped timer now opens the weekly health review. The
+  snag asked for that to be decided again; no alert says it.
+- **Fork**: a second read of the timer. Rejected: one read in the new
+  rendering, which would count as a false run on every timer, and parsing
+  the stored local clock, ambiguous when the clocks go back.
+- **Fork**: the reader already in the code. Rejected: a new function in
+  `sysadmin/monitor/systemd.py`, written first and removed. It was not
+  needed, and that file is on the enforced list, so it would have waited
+  on the owner's merge.
+- **If the second read fails**, the key is absent and the old rule speaks
+  until the next check, five minutes on.
+- **Load**: it takes one false line a night off the advice, and adds a
+  line to the Monday review only when a timer has stopped.
+- **Driven**: 30 days of stored checks replayed on 26 timers gave 1,823
+  false readings under the old rule and none under the new.
+- **Merged as pull request #142 (`a853dca`), live at 11:05:57 UTC.** The
+  live route has not been read at night yet; 2027-01-04's reading is that.
+- **Next action**: picked by the session. No open snag is owed work, and
+  that row has a live case. Nothing in the roadmap files waits on the
+  owner today.
+- Session 554's entry left this file; git keeps it.
 
 ## Session 570: the weekly reviews end at their figures
 
@@ -477,24 +507,3 @@ Opened on the Next action, `SNAG-FILES-005`, now closed.
 - **Logged**: estate message `b947bcd9-0233-405e-9a75-224d6849c96b`, now
   the Next action.
 - Session 538's two entries left this file; git keeps them.
-
-## Session 554: PostgreSQL by its local socket
-
-Opened on the Next action, estate message
-`54bc8ed6-6add-4d11-be14-2e2a25cbfe1c`, now recorded done.
-
-- **`cd0fcb5`** moves `config.yaml`, its defaults and the tests that
-  write the URL themselves. A test refuses a return to TCP, because a
-  live test on it would only skip once the `trust` lines are out.
-- **The open question, answered**: the push's blinded half did not hide a
-  socket. A probe connected as `gaddi` from inside its network namespace.
-- **Fork**: `/run/postgresql` joins the folders the blind covers.
-  Rejected: leaving the tests on TCP, for the reason above.
-- **Merged as pull request #114 (`a034823`), live at 11:09:00.** The
-  daemon's connection, opened that second, has no client address, which
-  means the socket. STATUS.md's opening block is re-measured for it.
-- **Not witnessed**: a login under the `peer` rule, which the `trust`
-  lines still answer ahead of. estate-manager ran that on a scratch
-  cluster. The lines are its to have taken out, once every reader has
-  moved; nothing here waits on it.
-- Session 537's entry left this file; git keeps it.

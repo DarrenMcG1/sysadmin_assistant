@@ -10,13 +10,6 @@
 
 ---
 
-## Estate message, 2026-12-27: shorter weekly reviews
-
-- [x] **Owner: pick what becomes of the model's prose in the three weekly
-      reviews** (done 2026-12-28 by Session 570, `1f4a904`: the owner picked
-      to drop it) (the second half of planning-manager's estate message
-      `a01cc129-cc1f-4475-8771-007ce4d1f7a1`; found by Session 569).
-
 ## Estate messages, 2026-12-24: the public-face audit's two
 
 Both from estate-auditor, at the owner's word; logged by Session 547.
@@ -119,7 +112,9 @@ Opened on the handoff's Next action, Session 436's last open item.
       `:8400/api/projects/attention` rates it `warning` at 16 days,
       because `refresh_alert` refuses a rise in place
       (`may_quieten_in_place`; `docs/design/alerts.md`). So the louder
-      rung is never stored. Fix only if it bites.
+      rung is never stored. Fix only if it bites. *A live case since
+      2026-12-28: `Project venture-assistant next action idle` is `info`
+      here and `warning` at the estate, 15 days idle. The Next action.*
 
 ---
 
