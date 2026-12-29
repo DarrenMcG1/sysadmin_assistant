@@ -428,3 +428,18 @@ and `acknowledged` equal to their timestamps being set. Three rules:
 The cost is `SNAG-AGENT-014`: a manual run and a scheduled run of one
 agent that both raise a new fault now fail the second run, where before
 they wrote a duplicate.
+
+**A plugged-in drive never reaches `critical`** (Session 574). `critical`
+is the rung published for the phone, and a full system disk earns it: it
+stops PostgreSQL and the daemon with it. A full USB stick stops nothing
+here, and the copy that filled it says so itself. So
+`agent.is_removable_mount` holds any mount under `/run/media/`, where
+udisks2 puts a drive plugged in from the desktop, at `warning`.
+
+- **By path, not sysfs's `removable` flag**, which is 0 on many USB SSDs.
+  A drive `/etc/fstab` mounts elsewhere counts as part of the box and
+  still pages; that includes a USB backup drive, on purpose.
+- **Capped, not silenced**, because a copy nobody is watching can fill a
+  drive too. One title from 80 % up, so filling further notifies once.
+- **Population when decided**: three sticks in the stored snapshots since
+  2026-09-30, one of them ever over 80 %, filled on purpose.
