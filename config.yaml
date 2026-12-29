@@ -221,7 +221,7 @@ agents:
     # backend and one frontend and could not express a third unit.
     thresholds:
       disk_warning_percent: 80
-      disk_critical_percent: 90
+      disk_critical_percent: 90   # a drive under /run/media stays at warning
       ram_warning_percent: 85
       # No CPU threshold: this box idles at a 1.7% median and the
       # anomaly detector below owns CPU, firing at 24-26%. A fixed
