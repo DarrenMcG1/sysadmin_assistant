@@ -11,11 +11,11 @@
 > 2026-12-27, in
 > [archive/status_opening_block_2026-12-27.md](archive/status_opening_block_2026-12-27.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-28 23:59:32**
+> **Deploy.** The daemon restarted at **2026-12-29 00:21:00**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`.
-> That start was a deploy, the live update to `c8d0e1d` (pull request
-> #144), which lets an idle nudge rise with the estate's rating. The units have named the live folder since the owner
+> That start was a deploy, the live update to `623615f` (pull request
+> #146), which watches `dotfiles-vault.timer`. The units have named the live folder since the owner
 > installed them on 2026-12-07 (question 23's ruling,
 > estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`), and the timer
 > moves it to `origin/main` every 15 minutes. A branch checked out in
@@ -28,14 +28,15 @@
 >
 > **Alerts.** `alerts` holds **4** unresolved rows <!--check:alerts-->,
 > not counting the two flapping titles below:
-> `Critical disk usage on /run/media/gaddi/FF7B-FA7A` at `critical`;
 > `llama-server degraded` and
 > `Project venture-assistant next action idle` at `warning`;
+> `venture-chat unreachable` and
 > `Project data-tools next action idle` at `info` <!--check:open_titles-->.
 >
-> The first is a 15 GB USB stick filled by hand on 2026-12-28, not a
-> fault. Session 572's row in `tasks.md` holds whether a stick should be
-> judged as a system disk is.
+> `venture-chat unreachable` is not a fault: the estate's arbiter stops
+> that server for venture-assistant's nightly run. The row opened just
+> after midnight on each of the last six nights, and the first five each
+> closed by 05:52, so a daytime count is one lower.
 >
 > **The idle-nudge rows are counted, not set aside**, since Session 448
 > on 2026-11-13, because two of them had reached `warning`, which asks
@@ -120,6 +121,11 @@ modelling an omission rather than a phantom. None retired. Previously 3892 + 8 o
 ---
 
 ## Recently Completed
+
+### Session 573 — dotfiles' new hourly timer is watched (2026-12-29)
+
+- `dotfiles-vault-timer` is in `services.yaml`, the 62nd service; a failed
+  run opens a `critical` (`2317a70`).
 
 ### Session 572 — an idle nudge rises with the estate (2026-12-29)
 
