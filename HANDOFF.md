@@ -1,8 +1,8 @@
-# Handoff — 2026-12-29 (Session 573)
+# Handoff — 2026-12-29 (Session 574)
 
 ## Next action
 
-Decide whether a full USB stick should page the phone as a full system disk does (`tasks.md`, Session 572's section). *(For: session)*
+Nothing is startable: every open row waits on its trigger, and the dates are under Scheduled action. *(For: none, until 2027-01-04)*
 
 ## Scheduled action
 
@@ -51,6 +51,31 @@ Decide whether a full USB stick should page the phone as a full system disk does
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 574: a full USB stick never pages the phone
+
+Opened on the Next action, Session 572's row, now ticked. **Decided: it
+should not.**
+
+- **Why**: `critical` is the rung published for the phone, for what stops
+  the box. A full stick stops nothing here.
+- **`1c81735`**: a drive under `/run/media` stays at `warning` however
+  full it gets. `/`, `/efi` and anything mounted elsewhere still page.
+- **Fork**: capped at `warning`. Rejected: no alert at all, because a copy
+  nobody is watching can fill a drive too.
+- **Fork**: the mount path. Rejected: the kernel's removable flag, which
+  is 0 on many USB SSDs and needs a second read.
+- **If a run stops part-way**, nothing is lost: the check stores no state
+  and judges afresh every five minutes.
+- **Load**: it takes a false page off the phone and adds nothing to
+  remember. A stick over 80 % still raises one desktop warning.
+- **Merged as pull request #148 (`37c1e29`), live at 10:36:02 UTC.** The
+  live folder's code, driven at 92.8 %, gave `warning` for the stick and
+  `critical` for `/`. No real stick has been filled since.
+- **Next action**: none. All 32 open snags are marked decided, delegated
+  or blocked, and the tasks and ideas left wait on a trigger or on the
+  owner's reading of 2027-02-01.
+- Session 558's entry left this file; git keeps it.
 
 ## Session 573: dotfiles' new hourly timer is watched
 
@@ -467,28 +492,3 @@ Opened on the Next action, `SNAG-SYSD-013`, now closed.
   sitting of its own; its row is at the top of `tasks.md`. Nothing in
   the roadmap files waits on the owner and can start now.
 - Session 542's entry left this file; git keeps it.
-
-## Session 558: a re-linked settings file is not a disagreement
-
-Opened on the Next action, `SNAG-CFG-009`, now closed.
-
-- **`c1b05aa`**: when the estate's audit and this monitor both declare
-  one settings path and it landed on two files, the path moved between
-  the reads. The comparison waits for the next audit: nothing is raised,
-  and a warning already open stays open.
-- **Fork**: compare the declared paths. Rejected: the snag's own option,
-  waiting while the file is newer than the audit. The file was rewritten
-  at 14:00 that day, so a real disagreement would have waited until the
-  next audit; and a link to an old file reports the old file's time.
-- **If the daemon stops part-way**, nothing is lost: the comparison is
-  made afresh on each hourly run and stores no state.
-- **Limit**: one path that resolved differently for the two services at
-  every audit would stay unread and never warn. No such case is known.
-- **Merged as pull request #121 (`2194cd1`), live at 22:47:06.** The
-  first run after it read all eight surfaces and raised nothing. No
-  re-link has happened since, so the wait has not been seen live; the
-  witness is the tests, on real files and links both ways round.
-- **Next action**: picked by the session as a small open snag whose line
-  can mislead at any preflight; nothing in the roadmap files waits on
-  the owner and can start now.
-- Session 541's entry left this file; git keeps it.
