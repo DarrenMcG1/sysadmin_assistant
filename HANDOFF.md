@@ -1,8 +1,8 @@
-# Handoff — 2026-12-28 (Session 571)
+# Handoff — 2026-12-29 (Session 572)
 
 ## Next action
 
-Decide whether a nudge row must rise with the estate's rating: venture-assistant's is `info` here and `warning` there (`tasks.md`, Session 438's row). *(For: session)*
+Declare `dotfiles-vault.timer` in `services.yaml` beside `dotfiles-memory-timer`, so its failures raise an alert (`tasks.md`, Session 572's row). *(For: session)*
 
 ## Scheduled action
 
@@ -51,6 +51,37 @@ Decide whether a nudge row must rise with the estate's rating: venture-assistant
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 572: an idle nudge rises with the estate
+
+Opened on the Next action, Session 438's row. **Decided: it must rise.**
+
+- **Why**: the estate means `info` at 7 days as the quiet step and
+  `warning` at 14 as the first that speaks. The judge refused every rise
+  on an open row, so a project was heard only if its row happened to open
+  late: 13 of 35 quiet rows stood past 14 days unsaid, 8 opened loud.
+- **`b57b766`, `ca28fc9`**: a rise closes the quiet row and raises a loud
+  one. `58dfcb8` holds the reasoning (`docs/design/estate.md`).
+- **Fork**: nudge rows only. Rejected: every row this judge owns, because
+  a port's quiet rating comes from a sweep up to six hours old and can
+  wobble, and each rise would notify.
+- **Fork**: the rise. Rejected: leaving it and calling the estate's rating
+  the record, which keeps the oldest stalled work the quietest.
+- **If a run fails part-way**, both writes roll back together and the next
+  hourly run tries again.
+- **Load**: it takes off noticing that a stated next step has stalled. It
+  adds a notification at 14 days and one a day until the step moves, five
+  projects at most. To hear less, lengthen the estate's gap.
+- **Merged as pull request #144 (`c8d0e1d`), live at 23:59:32 UTC on
+  2026-12-28.** The first run, at 00:00:32, closed venture-assistant's
+  `info` row and opened `warning`. The desktop toast was not watched.
+- **Close notes read**: alfred, nothing to do on
+  `b08adfd9-8127-4b2a-aaed-091b231bf4f6`; estate-manager logged
+  `d3fdd6d2-6545-497d-b20e-19d1263082c0` as its own Session 708 task, to
+  retire the `sysadmin-review` profile.
+- **Logged**: estate message `e5245a56-d461-4e71-9686-461373f3e094`, now
+  the Next action. A USB stick raising `critical` is a row in `tasks.md`.
+- Sessions 555 and 556 left this file; git keeps them.
 
 ## Session 571: a daytime timer is not stopped at night
 
@@ -458,52 +489,3 @@ Opened on the Next action, `SNAG-TEST-024`, now closed.
   puts a false warning in front of the owner; nothing in the roadmap
   files waits on the owner and can start now.
 - Session 540's two entries left this file; git keeps them.
-
-## Session 556: the monitor says when it cannot see
-
-Opened on the Next action, estate message
-`b947bcd9-0233-405e-9a75-224d6849c96b`, now recorded done.
-
-- **`ea55728`** opens one `warning`, "Monitor cannot read job state",
-  when a job's state has gone unread three checks in a row, and closes it
-  on the first run that reads every job. The job's own alerts do not move.
-- **Fork**: one row naming every unread job. Rejected: a row per job,
-  because a dead user bus hides 24 timers at once.
-- **Fork**: while the row is open, any unread job keeps it open.
-  Rejected: the count deciding both ends, because it is in memory and a
-  daemon restart would close a true warning and raise it again.
-- **Limits**: a daemon restarted more often than every three checks (15
-  minutes) never reaches the count. A web service whose unit cannot be
-  read still answers on its URL, so it is not counted.
-- **Merged as pull request #118 (`f17249a`), live at 14:19:37.** The
-  first run after it stored an empty `unread` list. The warning has not
-  been seen live; the witness is the real check driven against a user bus
-  made unreachable, where 24 of 24 watched user timers read `error`.
-- **The first push was lost** with every check passed: the box was at load
-  18 and GitHub dropped the idle connection. A keepalive carried the
-  second.
-- Session 539's entry left this file; git keeps it.
-
-## Session 555: three more counts taken before the cut
-
-Opened on the Next action, `SNAG-FILES-005`, now closed.
-
-- **`c65f64f`** stores the empty-folder, similar-folder and stale-file
-  counts from before their lists are cut. The tray's quick-wins figure
-  and the findings blob's `stale_files_count` had the same fault and
-  took the same fix.
-- **Fork**: a total beside each list, the `SNAG-FILES-004` shape.
-  Rejected: returning the lists whole and cutting them at storage, which
-  leaves a later reader of the scan to forget the cut.
-- **Merged as pull request #116 (`81445ef`), live at 13:20:17.** The first
-  scan after it, at 13:24:31 UTC, stored 3,539, 3,813 and 187,975, the
-  branch's figures exactly, against 200, 100 and 500.
-- **Expect one false jump**: the weekly disk review of 2026-12-28
-  compares against a row from before the fix, so it will read about
-  3,300 more empty folders and 3,700 more similar groups. The next
-  review's baseline is clean. Not suppressed, as for `SNAG-FILES-004`.
-- **Alfred was told first**, for information, because its digest passes
-  `empty_dirs` through: `f66e9938-82eb-4eff-869e-cdd6ba8c80e2`.
-- **Logged**: estate message `b947bcd9-0233-405e-9a75-224d6849c96b`, now
-  the Next action.
-- Session 538's two entries left this file; git keeps them.
