@@ -1099,6 +1099,19 @@ services:
     systemd: { unit: dotfiles-memory.timer, scope: user }
     controllable: false
 
+  # Copies a chosen list of documents, one way, on this machine. Hourly,
+  # declared on dotfiles' estate message e5245a56. A run with nothing to
+  # do exits 0; one that fails exits 1 every hour until it is put right,
+  # so this row's alert is how a failure is seen. No `log:` block: its
+  # journal lines are all PRIORITY=6, 21 of 21 on 2026-12-29, so a
+  # `warning` filter would store none.
+  - project: dotfiles
+    name: dotfiles-vault-timer
+    role: schedule
+    kind: timer
+    systemd: { unit: dotfiles-vault.timer, scope: user }
+    controllable: false
+
   # --- Host services --------------------------------------------------
   # No `project:`. These belong to the machine rather than to any
   # repository, which is what the unit sweep already calls a host unit.
