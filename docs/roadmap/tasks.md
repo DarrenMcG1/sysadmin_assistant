@@ -12,21 +12,24 @@
 
 ## Session 572: one message logged, one concern found (2026-12-29)
 
-- [ ] **Declare `dotfiles-vault.timer` in `services.yaml`**, beside
-      `dotfiles-memory-timer` and in its shape. *The Next action.* Estate
+- [x] **Declare `dotfiles-vault.timer` in `services.yaml`**, beside
+      `dotfiles-memory-timer` and in its shape. *Done 2026-12-29,
+      Session 573 (`2317a70`), live and read `ok`.* Estate
       message `e5245a56-d461-4e71-9686-461373f3e094` (dotfiles): a user
       timer, hourly, installed 2026-12-28; a run with nothing to do exits
       0, and one that fails exits 1 every hour until put right, so our
       alert is how it is seen. This file is public: describe it only as
       "copies a chosen list of documents, one way, on this machine". When
       done, record the message done at the estate, naming the commit.
-- [ ] **Decide whether a USB stick is judged as a system disk is.**
+- [ ] **Decide whether a USB stick is judged as a system disk is.** *The
+      Next action.*
       `Critical disk usage on /run/media/gaddi/FF7B-FA7A` opened at 21:00
       UTC on 2026-12-28 for a 15 GB stick filled on purpose, and
       `critical` is the rung published for the phone. The disk check
       (`sysadmin/monitor/agent.py`, its `psutil.disk_partitions` loop)
-      reads every mount alike. Default meanwhile: nothing changes, and the
-      row should close once the stick is unplugged, which is not checked.
+      reads every mount alike. Default meanwhile: nothing changes. The
+      row closed on its own at 00:14 UTC on 2026-12-29, the stick no
+      longer mounted, so only the next full stick is at stake.
 
 ## Estate messages, 2026-12-24: the public-face audit's two
 

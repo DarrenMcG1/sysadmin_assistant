@@ -1,8 +1,8 @@
-# Handoff — 2026-12-29 (Session 572)
+# Handoff — 2026-12-29 (Session 573)
 
 ## Next action
 
-Declare `dotfiles-vault.timer` in `services.yaml` beside `dotfiles-memory-timer`, so its failures raise an alert (`tasks.md`, Session 572's row). *(For: session)*
+Decide whether a full USB stick should page the phone as a full system disk does (`tasks.md`, Session 572's section). *(For: session)*
 
 ## Scheduled action
 
@@ -51,6 +51,30 @@ Declare `dotfiles-vault.timer` in `services.yaml` beside `dotfiles-memory-timer`
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 573: dotfiles' new hourly timer is watched
+
+Opened on the Next action, Session 572's row, now ticked.
+
+- **`2317a70`**: `dotfiles-vault-timer` in `services.yaml`, in
+  `dotfiles-memory-timer`'s shape. A failed run opens a `critical`.
+- **Fork**: no `log:` block. Rejected: a `warning` filter on its journal,
+  which would store nothing, as every line is written at priority 6.
+- **This file and `services.yaml` are public**: dotfiles asked that the
+  timer be described only as copying a chosen list of documents, one way,
+  on this machine.
+- **Load**: it takes off noticing that the copy has stopped, and adds
+  nothing to remember.
+- **Driven** through the daemon's own check: the live timer read `ok`, a
+  forged failed run `critical`. No real failure has been seen.
+- **Merged as pull request #146 (`623615f`), live at 00:21:00 UTC.** The
+  daemon's check at 00:26:00 read it `ok`. Estate message
+  `e5245a56-d461-4e71-9686-461373f3e094` is recorded done.
+- **The USB stick's `critical` closed on its own** at 00:14 UTC, the stick
+  no longer mounted.
+- **Next action**: picked by the session, the one open row that can start
+  now. Nothing in the roadmap files waits on the owner today.
+- Session 557's entry left this file; git keeps it.
 
 ## Session 572: an idle nudge rises with the estate
 
@@ -468,24 +492,3 @@ Opened on the Next action, `SNAG-CFG-009`, now closed.
   can mislead at any preflight; nothing in the roadmap files waits on
   the owner and can start now.
 - Session 541's entry left this file; git keeps it.
-
-## Session 557: the JSON test names a failed run
-
-Opened on the Next action, `SNAG-TEST-024`, now closed.
-
-- **`34de35f`**: when a scheduled job's log is not JSON, the test asks
-  systemd how the newest run ended. A failed run is named, with its
-  `Result` and exit status; only a run that did not fail blames the
-  `format: json` line. Tests only, so the daemon does not restart.
-- **Fork**: it stays red on a failed run. Rejected: a skip, because the
-  run says nothing about the declaration and a skip goes unread.
-- **Fork**: the monitor's own reading of a run, so one whose failed state
-  was reset still counts as failed. Rejected: `Result` alone, which the
-  2026-12-07 boot showed can read `success` after a failure.
-- **Limits**: a unit systemd cannot be asked about still blames the
-  declaration. A run that failed after its logging was set up and ended
-  in plain text gets the failed-run wording too.
-- **Next action**: picked by the session as the smallest open snag that
-  puts a false warning in front of the owner; nothing in the roadmap
-  files waits on the owner and can start now.
-- Session 540's two entries left this file; git keeps them.
