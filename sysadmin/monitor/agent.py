@@ -278,6 +278,20 @@ def disk_alert_title(mount: str, critical: bool) -> str:
     return f"{'Critical' if critical else 'High'} disk usage on {mount}"
 
 
+#: Where udisks2 mounts a drive plugged in from the desktop.
+REMOVABLE_MOUNT_ROOT = "/run/media/"
+
+
+def is_removable_mount(mount: str) -> bool:
+    """Whether ``mount`` is a drive somebody plugged in, such as a USB stick.
+
+    Read from the path, not sysfs's ``removable`` flag, which is 0 on many
+    USB SSDs.  A drive ``/etc/fstab`` mounts elsewhere is part of the box
+    and keeps the critical rung.
+    """
+    return mount.startswith(REMOVABLE_MOUNT_ROOT)
+
+
 #: Alert families whose *recovery* this agent is responsible for observing.
 #:
 #: Written as ``LIKE`` patterns rather than derived from the configured
@@ -2513,7 +2527,12 @@ class SysAdminAgent(BaseAgent):
         for mount, usage in (snapshot.disk_usage or {}).items():
             pct = usage.get("percent", 0)
             disk_key = f"{DISK_KEY_PREFIX}{mount}"
-            if pct >= thresholds.disk_critical_percent:
+            # A full stick stops nothing on this box, so it never reaches
+            # ``critical``, the rung published for the phone.
+            if (
+                pct >= thresholds.disk_critical_percent
+                and not is_removable_mount(mount)
+            ):
                 self._threshold_keys.add(disk_key)
                 alerts += await self._raise_judged(
                     session,

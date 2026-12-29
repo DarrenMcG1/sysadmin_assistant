@@ -14,6 +14,7 @@ from sysadmin.monitor.agent import (
     REASON_CHARS,
     SysAdminAgent,
     degraded_message,
+    disk_alert_title,
 )
 from sysadmin.monitor.models.resource_snapshot import ResourceSnapshot
 from sysadmin.monitor.services import SKIPPED, ServiceEntry
@@ -769,6 +770,35 @@ class TestCheckThresholds:
         assert alerts >= 1
         ra.assert_called_once()
         assert ra.call_args.kwargs["severity"] == "warning"
+
+    @pytest.mark.parametrize(
+        ("mount", "percent", "severity"),
+        [
+            ("/run/media/gaddi/FF7B-FA7A", 92.8, "warning"),
+            ("/run/media/gaddi/FF7B-FA7A", 100, "warning"),
+            ("/", 92.8, "critical"),
+            ("/efi", 92.8, "critical"),
+            ("/mnt/backup", 92.8, "critical"),
+            ("/run/mediaserver", 92.8, "critical"),
+        ],
+    )
+    @pytest.mark.asyncio
+    async def test_only_a_plugged_in_drive_is_capped_at_warning(
+        self, agent, mock_session, mount, percent, severity
+    ):
+        """A full USB stick must not page the phone; a full system disk must."""
+        thresholds = Thresholds(disk_warning_percent=80, disk_critical_percent=90)
+        snapshot = ResourceSnapshot(
+            cpu_percent=10, ram_percent=50, ram_used_mb=8000, ram_total_mb=16000,
+            disk_usage={mount: {"percent": percent}}, gpu_usage={},
+        )
+        with patch.object(agent, "raise_alert", new_callable=AsyncMock) as ra:
+            await agent._check_thresholds(mock_session, snapshot, thresholds)
+        ra.assert_called_once()
+        assert ra.call_args.kwargs["severity"] == severity
+        assert ra.call_args.kwargs["title"] == disk_alert_title(
+            mount, critical=severity == "critical"
+        )
 
 
 # ---------------------------------------------------------------------------
