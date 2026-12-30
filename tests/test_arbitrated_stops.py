@@ -183,7 +183,7 @@ class TestReadArbitratedStops:
 
     @pytest.mark.asyncio
     async def test_a_lease_that_stops_nothing_is_granted_with_no_units(self):
-        """The estate's own ``estate-review`` profile is declared this way.
+        """A profile whose ``stop`` list is empty holds such a lease.
 
         Read, and the answer is "none" — which is not the same as
         unread, and must not be, or a no-swap lease would leave the

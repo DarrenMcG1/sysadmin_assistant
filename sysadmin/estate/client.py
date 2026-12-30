@@ -360,9 +360,9 @@ async def read_arbitrated_stops(
 
     units = lease_payload.get("stopped_units")
     if units is None:
-        # A granted lease whose profile stops nothing — the estate's own
-        # `estate-review` profile is declared exactly this way.  Read,
-        # and the answer is "none", which is not the same as unread.
+        # A granted lease whose profile stops nothing: its `stop` list in
+        # the estate's `service/profiles.yaml` is empty.  Read, and the
+        # answer is "none", which is not the same as unread.
         units = []
     if not isinstance(units, list):
         return ArbitratedStops(
