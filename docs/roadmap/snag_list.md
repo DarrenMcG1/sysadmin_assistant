@@ -4,7 +4,7 @@
 >
 > **Related**: [tasks.md](tasks.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-27
+> **Last Updated**: 2026-12-30
 
 ---
 
@@ -12,6 +12,14 @@
 
 _Open entries only. When one closes, declare it in its headline as before,
 then move the whole entry to the top of **Settled Issues** below._
+
+- [P3] SNAG-SVC-014: **a timer's failed run reads `ok` while its next run is under way, so a job that keeps failing slowly closes and reopens its alert at every run** (2026-12-30, opened by Session 576)
+  - **Symptom**: once Proton Bridge has been closed for 24 hours, `go-to-market-watch-replies.service` waits up to 15 minutes for it and then fails, every two hours. During each wait `go-to-market-watch-replies-timer` reads `ok`, so its `critical` alert resolves, and the failure that follows opens a new one. That is up to 12 criticals a day for one fault.
+  - **Cause**: systemd sets the service's `Result` back to `success` when a run starts, and `_check_systemd` in `sysadmin/monitor/agent.py` judges a timer on `Result` without asking whether the service is `activating`. `_resolve_recovered` closes an alert after one `ok` poll, and polls are five minutes apart.
+  - **Driven 2026-12-30**: a throwaway user timer whose service sleeps 4 s and exits 1, through the real `_check_systemd` once a second: `critical` (`failed`, `exit-code`) until the next run began, then `ok` (`activating`, `success`) for as long as it ran.
+  - **Population**: any declared timer whose failing run lasts long enough to meet a poll. The reply watch is the one known; it has not failed this way yet, and Bridge was answering on 2026-12-30.
+  - **Fix options**: while the service is `activating`, keep the verdict of the last finished run, read from the last stored check, since systemd no longer holds it. Whatever is chosen must still let a first run, or one after a success, read `ok`.
+  - **Status:** Open
 
 - [P4] SNAG-DOCS-036: **two route descriptions still say a review can use a language model** (2026-12-28, opened by Session 570)
   - **Symptom**: `generate_health_review` and `get_health_review` in `sysadmin/monitor/routers/sysadmin.py`, and `generate_disk_review` in `sysadmin/files/router.py`, say the LLM is optional or that a review costs a GPU generation. No model writes a review since 2026-12-28.
