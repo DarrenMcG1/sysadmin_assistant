@@ -1,5 +1,5 @@
 # Project Status Dashboard
-**Last Updated**: 2026-12-29
+**Last Updated**: 2026-12-30
 
 > **The box as it stands.** This block holds only the claims
 > `scripts/check-ops-claims.sh` re-measures at every preflight, one
@@ -11,11 +11,11 @@
 > 2026-12-27, in
 > [archive/status_opening_block_2026-12-27.md](archive/status_opening_block_2026-12-27.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-29 10:36:02**
+> **Deploy.** The daemon restarted at **2026-12-30 08:19:19**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`.
-> That start was a deploy, the live update to `37c1e29` (pull request
-> #148), which keeps a USB stick's alert at `warning`. The units have named the live folder since the owner
+> That start was a deploy, the live update to `4343669` (pull request
+> #150), which changed two comments only. The units have named the live folder since the owner
 > installed them on 2026-12-07 (question 23's ruling,
 > estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`), and the timer
 > moves it to `origin/main` every 15 minutes. A branch checked out in
@@ -26,16 +26,17 @@
 > **200** <!--check:health-->, and the live schema is at the packaged
 > head <!--check:schema-->.
 >
-> **Alerts.** `alerts` holds **3** unresolved rows <!--check:alerts-->,
+> **Alerts.** `alerts` holds **4** unresolved rows <!--check:alerts-->,
 > not counting the two flapping titles below:
 > `llama-server degraded` and
 > `Project venture-assistant next action idle` at `warning`;
-> `Project data-tools next action idle` at `info` <!--check:open_titles-->.
+> `Project data-tools next action idle` and
+> `Project kaggle next action idle` at `info` <!--check:open_titles-->.
 >
 > At night `venture-chat unreachable` makes it one more, and is not a
 > fault: the estate's arbiter stops that server for venture-assistant's
 > nightly run. The row opened just after midnight on each of the last
-> eight nights and closed by 05:57 each time.
+> nine nights and closed by 05:57 each time.
 >
 > **The idle-nudge rows are counted, not set aside**, since Session 448
 > on 2026-11-13, because two of them had reached `warning`, which asks
@@ -62,7 +63,7 @@
 > memory the card reaches over PCIe, so the server still answers. It has
 > opened 25 times since 2026-09-30, and none of the first 24 stayed open
 > much over a day. The latest opened at 20:32 UTC on 2026-12-21 and was
-> still open at 10:36 on 2026-12-29, with 1.0 GiB evicted. The unit has
+> still open at 08:19 on 2026-12-30, with 0.9 GiB evicted. The unit has
 > not restarted since the boot of 2026-12-19, and the check's own remedy
 > is a restart of it. `game_spans` has
 > recorded games since 2026-11-12, and 14 of the 16 rows opened since
@@ -120,6 +121,11 @@ modelling an omission rather than a phantom. None retired. Previously 3892 + 8 o
 ---
 
 ## Recently Completed
+
+### Session 575 — two comments stop naming a retired GPU profile (2026-12-30)
+
+- The estate retired its `estate-review` profile; the two comments that
+  gave it as an example describe the case instead (`eb65036`).
 
 ### Session 574 — a full USB stick never pages the phone (2026-12-29)
 
