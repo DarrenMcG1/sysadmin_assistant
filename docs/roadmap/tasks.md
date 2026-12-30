@@ -4,17 +4,11 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-29
+> **Last Updated**: 2026-12-30
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
 ---
-
-## Session 572: one message logged, one concern found (2026-12-29)
-
-- [x] **Decide whether a USB stick is judged as a system disk is.** *Done
-      2026-12-29, Session 574 (`1c81735`): it is not. A drive under
-      `/run/media` stays at `warning` however full it gets.*
 
 ## Estate messages, 2026-12-24: the public-face audit's two
 

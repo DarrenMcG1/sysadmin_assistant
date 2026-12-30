@@ -1,4 +1,4 @@
-# Handoff — 2026-12-29 (Session 574)
+# Handoff — 2026-12-30 (Session 575)
 
 ## Next action
 
@@ -51,6 +51,29 @@ Nothing is startable: every open row waits on its trigger, and the dates are und
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 575: two comments stop naming a retired GPU profile
+
+Opened on estate message `5a6e2f92-7c63-45bf-9d57-e0dd636b0b4d`: the
+estate's weekly project review takes no GPU lease any more, so its
+`estate-review` profile is gone. It asked nothing and named two comments.
+
+- **`eb65036`**: both gave that profile as the example of a lease that
+  stops nothing. They now describe the case, an empty `stop` list.
+- **Fork**: no example. Rejected: naming `imbabots-concepts`, which
+  declares an empty list today and could be retired the same way.
+- **Left as they are**: the profile's name in settled snags, the archive
+  and the movement log, which record what was true on their dates.
+- **No behaviour changed**, so there is no run to stop part-way.
+- **Load**: nothing added to remember, and nothing taken off.
+- **Merged as pull request #150 (`4343669`), live at 08:19:19 UTC.** The
+  message is closed, not recorded done: the estate refuses a done on one
+  marked for information.
+- **Alfred closed `1675f94c-40a7-4558-9bf2-5d39c2031105`**, Session 569's
+  notice of the reviews' new openings, with nothing to change: its
+  2026-12-28 digest stored all three with them.
+- **Next action**: none, as Session 574 found; no row has been added.
+- Session 559's entry left this file; git keeps it.
 
 ## Session 574: a full USB stick never pages the phone
 
@@ -468,27 +491,3 @@ Opened on the Next action, the row at the top of `tasks.md`, now ticked.
   declares no disposition. Its fix reads a launcher's exit time in
   `sysadmin/monitor/systemd.py`, an enforced path.
 - Session 543's entry left this file; git keeps it.
-
-## Session 559: the deploy line names only what waits on a merge
-
-Opened on the Next action, `SNAG-SYSD-013`, now closed.
-
-- **`e4e59fe`**: the deploy check names a work-folder file as waiting on
-  the merge only when it is newer than the daemon's start and its bytes
-  differ from the live folder's copy. The verdict itself never moved.
-- **Fork**: bytes against the live folder. Rejected: asking git what
-  `main` holds, because the live folder is what the daemon serves.
-- **If a file cannot be read**, it counts as different and is named; the
-  check stores nothing, so the next run starts afresh.
-- **Limits**: a switch to a branch behind `main` still names an older
-  file as waiting. A branch edit from before the last start is not named.
-- **Merged as pull request #123 (`d4a815d`), live at 23:31:02.** Then
-  driven on the box: a switch to `2f4b74d` and back rewrote
-  `sysadmin/ops_claims.py` at 23:31:19, and the check named nothing.
-- **The first push was lost** with every check passed (exit 141, nothing
-  on the remote); the SSH keepalive carried the second.
-- **Next action**: about 152 of the 187 entries under "Open Issues" say
-  closed or fixed in their headline, a word match, some only in part. The 2026-12-19 housekeeping run left the move for a
-  sitting of its own; its row is at the top of `tasks.md`. Nothing in
-  the roadmap files waits on the owner and can start now.
-- Session 542's entry left this file; git keeps it.
