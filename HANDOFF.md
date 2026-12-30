@@ -1,8 +1,8 @@
-# Handoff — 2026-12-30 (Session 575)
+# Handoff — 2026-12-30 (Session 576)
 
 ## Next action
 
-Nothing is startable: every open row waits on its trigger, and the dates are under Scheduled action. *(For: none, until 2027-01-04)*
+Keep a slow failing timer's alert open while its next run is under way (`SNAG-SVC-014` in `docs/roadmap/snag_list.md`). *(For: session)*
 
 ## Scheduled action
 
@@ -51,6 +51,29 @@ Nothing is startable: every open row waits on its trigger, and the dates are und
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 576: the reply watch fails after 24 hours unchecked
+
+Opened on estate message `7ad34e9e-6d80-448a-8b60-ec9c96221a2a` from
+go-to-market, now done.
+
+- **`ffcc409`**: the comment on `go-to-market-watch-replies-timer` in
+  `services.yaml` says a closed Proton Bridge is no failure for 24 hours,
+  and exits 1 after that. It no longer claims a desktop notification.
+- **Sooner than the message said**: it expected the merge about
+  2027-01-12. The owner's account merged go-to-market's pull request #12
+  at 21:04:14 UTC on 2026-12-30, and the job ran at 21:04:24, exit 0, and
+  recorded a check for both ideas.
+- **Fork**: the rule is stated. Rejected: a bare pointer to the unit's
+  own comment, which would never go stale but leaves a reader of a red
+  row without the reason.
+- **Found, not fixed**: `SNAG-SVC-014`. While a failing run waits for
+  Bridge, the check reads `ok`, so one fault can page every two hours.
+- **Load**: nothing added to remember. The snag, until it is fixed, adds
+  repeat pages if Bridge stays closed for a day.
+- **Merged as pull request #152 (`e8adbb3`), live at 21:11:44 UTC.**
+- **Next action**: the snag, the only open row a session can start.
+- Session 560's entry left this file; git keeps it.
 
 ## Session 575: two comments stop naming a retired GPU profile
 
@@ -469,25 +492,3 @@ Opened on the Next action, `SNAG-SVC-010`, now closed.
   second half can be read now; nothing in the roadmap files waits on the
   owner and can start now.
 - Session 544's entry left this file; git keeps it.
-
-## Session 560: the snag list opens on what is open
-
-Opened on the Next action, the row at the top of `tasks.md`, now ticked.
-
-- **`e54efcd`**: 152 entries that declare their own closure moved, unedited
-  and in the same order, from "Open Issues" to a new "Settled Issues"
-  section in `docs/roadmap/snag_list.md`. The 35 open ones stay. Both snag
-  readers, this repository's and the estate's, read 237 entries and 35
-  open before and after, and every entry's text compared equal.
-- **Fork**: one file, a second section. Rejected: an archive file, which
-  drops the entries from the estate's snag rows and breaks their links;
-  and "Fixed Issues", whose table makes the estate's reader skip bullets.
-- **Fork**: the heading says "Settled", not "Closed". Both readers skip a
-  section headed with a closing word, and a next action naming a closed
-  snag would then be told the id is a typo.
-- **Limit**: nothing checks that a session closing a snag moves it. A
-  line under "Open Issues" asks for it.
-- **Next action**: picked by the session as the one open snag that
-  declares no disposition. Its fix reads a launcher's exit time in
-  `sysadmin/monitor/systemd.py`, an enforced path.
-- Session 543's entry left this file; git keeps it.

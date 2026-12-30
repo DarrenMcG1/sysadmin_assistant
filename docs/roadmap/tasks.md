@@ -10,6 +10,13 @@
 
 ---
 
+## Session 576: the reply watch's comment, and one snag found (2026-12-30)
+
+- [ ] **Keep a slow failing timer's alert open while its next run is under
+      way** (`SNAG-SVC-014` in [snag_list.md](snag_list.md)). Until then a
+      reply watch failing on a closed Proton Bridge can page every two
+      hours.
+
 ## Estate messages, 2026-12-24: the public-face audit's two
 
 Both from estate-auditor, at the owner's word; logged by Session 547.

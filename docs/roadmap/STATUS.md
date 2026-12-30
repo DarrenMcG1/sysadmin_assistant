@@ -11,11 +11,11 @@
 > 2026-12-27, in
 > [archive/status_opening_block_2026-12-27.md](archive/status_opening_block_2026-12-27.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-30 08:19:19**
+> **Deploy.** The daemon restarted at **2026-12-30 21:11:44**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`.
-> That start was a deploy, the live update to `4343669` (pull request
-> #150), which changed two comments only. The units have named the live folder since the owner
+> That start was a deploy, the live update to `e8adbb3` (pull request
+> #152), which changed one comment only. The units have named the live folder since the owner
 > installed them on 2026-12-07 (question 23's ruling,
 > estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`), and the timer
 > moves it to `origin/main` every 15 minutes. A branch checked out in
@@ -121,6 +121,12 @@ modelling an omission rather than a phantom. None retired. Previously 3892 + 8 o
 ---
 
 ## Recently Completed
+
+### Session 576 — the reply watch fails after 24 hours unchecked (2026-12-30)
+
+- The comment on `go-to-market-watch-replies-timer` in `services.yaml`
+  says when a closed Proton Bridge becomes a failure (`ffcc409`).
+- Opened `SNAG-SVC-014`: its alert would close and reopen at every run.
 
 ### Session 575 — two comments stop naming a retired GPU profile (2026-12-30)
 
