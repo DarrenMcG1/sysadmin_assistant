@@ -52,7 +52,7 @@ Keep the `timer_failed` advice up while a failed timer's next run is under way (
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
 
-## Session 577: a failed timer stays failed during its next run
+## Session 577: a failed timer keeps its alert while it runs again
 
 Opened on the Next action, `SNAG-SVC-014`, now closed.
 
