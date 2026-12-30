@@ -31,7 +31,7 @@ from typing import Any
 
 import httpx
 import psutil
-from sqlalchemy import select, update
+from sqlalchemy import or_, select, update
 from sqlalchemy.exc import SQLAlchemyError
 
 from sysadmin.core.agent import AgentResult, BaseAgent
@@ -471,6 +471,26 @@ def _failed_run_reset(facts: dict) -> str | None:
         "on its last run; Result reads success because its failed state "
         "was reset"
     )
+
+
+def _failed_run(facts: dict) -> dict | None:
+    """``facts`` with why the run they describe failed, or ``None``.
+
+    Reads live facts and a stored row's alike, so a run is judged by one
+    rule whenever it is asked about.
+
+    ``last_result`` stays systemd's raw ``Result``: the recommendation row
+    prints it as "systemd records Result=…", which a rewritten value would
+    make false.  The row reads ``failed_run_reset`` instead, a key of its
+    own because ``reason`` is shared: ``_paged_by_its_run`` overwrites it
+    (SNAG-SVC-009).
+    """
+    if facts.get("last_result") != "success":
+        return facts
+    reset = _failed_run_reset(facts)
+    if reset is None:
+        return None
+    return {**facts, "reason": reset, "failed_run_reset": reset}
 
 
 def _timer_facts(props: dict, triggered: dict | None = None) -> dict:
@@ -1240,7 +1260,9 @@ class SysAdminAgent(BaseAgent):
                 return await self._check_read_through(svc, plan, session)
             if plan.poll_url:
                 return await self._check_through_update(svc, plan, session)
-            return await self._check_systemd(svc, inspect_timer=plan.inspect_timer)
+            return await self._check_systemd(
+                svc, inspect_timer=plan.inspect_timer, session=session
+            )
         except Exception as e:
             logger.error(
                 "service_check_error",
@@ -1775,6 +1797,63 @@ class SysAdminAgent(BaseAgent):
             "paged_by": list(ids),
         }
 
+    async def _last_finished_run(
+        self, session, svc: ServiceEntry
+    ) -> tuple[str, dict] | None:
+        """The verdict to keep while ``svc``'s next run is under way, or ``None``.
+
+        ``SNAG-SVC-014``.  systemd no longer holds the last run's outcome
+        once the next has started, so it is read from the newest stored
+        check that saw one: any row whose triggered unit was at rest, or
+        whose ``Result`` was not ``success`` whatever its state.  A row
+        written mid-run saw no outcome and is passed over, so this never
+        reads back its own answer.
+
+        ``None`` when that run succeeded or no run is stored, which leaves
+        a first run and one after a success ``ok``.  The stored *facts* are
+        judged, never the stored status: ``critical`` there may mean the
+        timer was stopped, which the caller has just seen it is not.
+
+        A run that both starts and finishes between two polls is never
+        stored.  If it succeeded, the older failure is kept until a poll
+        meets the unit at rest, which errs towards an alert left open.
+
+        Raises :class:`SQLAlchemyError` when the read fails, contained in
+        a savepoint so it costs this check and not the run's transaction.
+        """
+        stored = ServiceHealth.details
+        statement = (
+            select(stored, ServiceHealth.checked_at)
+            .where(ServiceHealth.service_name == svc.name)
+            .where(stored["last_result"].astext.is_not(None))
+            .where(
+                or_(
+                    stored["triggered_active_state"].astext != "activating",
+                    stored["last_result"].astext != "success",
+                )
+            )
+            .order_by(ServiceHealth.checked_at.desc())
+            .limit(1)
+        )
+        async with session.begin_nested():
+            row = (await session.execute(statement)).first()
+        if row is None:
+            return None
+        facts, checked_at = row
+        if _failed_run(facts) is None:
+            return None
+        kept = {
+            "reason": (
+                f"{facts.get('triggered_unit', 'the triggered unit')} is running "
+                "again; its last finished run failed"
+            ),
+            "failed_run_seen_at": checked_at.isoformat(),
+        }
+        # The run's own row still pages for it (`_paged_by_its_run`).
+        if facts.get("paged_by"):
+            return "degraded", {**kept, "paged_by": facts["paged_by"]}
+        return "critical", kept
+
     async def _next_run_at(self, svc: ServiceEntry) -> datetime | None:
         """The timer's next elapse as an instant, or ``None`` if unread.
 
@@ -1806,6 +1885,7 @@ class SysAdminAgent(BaseAgent):
         inspect_timer: bool = False,
         *,
         reread: bool = True,
+        session=None,
     ) -> tuple[str, int | None, dict]:
         """Systemd unit status check.
 
@@ -1850,6 +1930,12 @@ class SysAdminAgent(BaseAgent):
         (``reread``), because the pause is two to six seconds wide and the
         updater may have started the timer again between the two reads
         (``docs/design/services.md``, *The update window*).
+
+        **While the next run is under way the last finished one is judged**
+        (``SNAG-SVC-014``).  systemd puts ``Result`` back to ``success`` as
+        a run starts, so a job that failed slowly read ``ok`` until it
+        failed again, and paged at every run.  See
+        :meth:`_last_finished_run`.
         """
         if not svc.systemd_unit:
             return "error", None, {"error": "no systemd_unit configured for systemd check"}
@@ -1890,7 +1976,8 @@ class SysAdminAgent(BaseAgent):
                         }
                     if reread:
                         return await self._check_systemd(
-                            svc, inspect_timer=inspect_timer, reread=False
+                            svc, inspect_timer=inspect_timer, reread=False,
+                            session=session,
                         )
                 return "critical", elapsed_ms, status_info
 
@@ -1916,23 +2003,29 @@ class SysAdminAgent(BaseAgent):
                         },
                     )
                     return "error", elapsed_ms, status_info
-                failed: dict | None = None
-                if status_info.get("last_result") != "success":
-                    failed = status_info
-                else:
-                    # `last_result` stays systemd's raw `Result`: the
-                    # recommendation row prints it as "systemd records
-                    # Result=…", which a rewritten value would make false.
-                    # The row reads `failed_run_reset` instead, a key of
-                    # its own because `reason` is shared: `paged` below
-                    # overwrites it (SNAG-SVC-009).
-                    reset = _failed_run_reset(status_info)
-                    if reset is not None:
-                        failed = {
+                failed = _failed_run(status_info)
+                if (
+                    failed is None
+                    and status_info.get("triggered_active_state") == "activating"
+                    and session is not None
+                ):
+                    try:
+                        finished = await self._last_finished_run(session, svc)
+                    except SQLAlchemyError as e:
+                        # Unknown, so neither `ok`, which would close the
+                        # open alert, nor a page.
+                        logger.warning(
+                            "timer_last_run_unread",
+                            extra={"service": svc.name, "error": str(e)},
+                        )
+                        return "error", elapsed_ms, {
                             **status_info,
-                            "reason": reset,
-                            "failed_run_reset": reset,
+                            "error": "a run is under way and the last finished "
+                            "one could not be read from the stored checks",
                         }
+                    if finished is not None:
+                        status, facts = finished
+                        return status, elapsed_ms, {**status_info, **facts}
                 if failed is not None:
                     paged = await self._paged_by_its_run(svc)
                     if paged is not None:
