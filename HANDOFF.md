@@ -1,8 +1,8 @@
-# Handoff — 2026-12-30 (Session 576)
+# Handoff — 2026-12-30 (Session 577)
 
 ## Next action
 
-Keep a slow failing timer's alert open while its next run is under way (`SNAG-SVC-014` in `docs/roadmap/snag_list.md`). *(For: session)*
+Keep the `timer_failed` advice up while a failed timer's next run is under way (`SNAG-SVC-015` in `docs/roadmap/snag_list.md`). *(For: session)*
 
 ## Scheduled action
 
@@ -51,6 +51,31 @@ Keep a slow failing timer's alert open while its next run is under way (`SNAG-SV
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 577: a failed timer keeps its alert while it runs again
+
+Opened on the Next action, `SNAG-SVC-014`, now closed.
+
+- **`56bfe58`, `b3611d5`**: while a timer's job is running, the check
+  keeps the verdict of its last finished run, read from the stored
+  checks. The reply watch, failing on a closed Proton Bridge, is one
+  alert and not one per run.
+- **Fork**: the stored checks. Rejected: a verdict held in memory, which a
+  daemon restart during a run would lose and read as a recovery; and
+  resolving only after two `ok` polls, which a 15-minute run outlasts.
+- **If it stops part-way**: the next poll reads the same stored row. A
+  failed read is `error`, which neither closes the alert nor pages.
+- **Driven** on a real throwaway timer that sleeps 4 s and exits 1. The
+  reply watch itself has not failed this way yet.
+- **Found, not fixed**: `SNAG-SVC-015`. The advice route judges the newest
+  check for itself, so its row still goes during each run.
+- **Estate message `a6896b45-0713-4209-8e75-a5b179e17f31`** from
+  go-to-market said its change was live early and the comment could be
+  reworded. Session 576 had done that in `ffcc409`; recorded done.
+- **Load**: takes repeat pages for one fault off the owner; adds nothing.
+- **Merged as pull request #154 (`90400d2`), live at 21:56:23 UTC.**
+- **Next action**: the new snag, small and ready to start. It moves no aim.
+- Session 561's entry left this file; git keeps it.
 
 ## Session 576: the reply watch fails after 24 hours unchecked
 
@@ -466,29 +491,3 @@ Docs only.
   false page on the phone; nothing in the roadmap files waits on the
   owner and can start now.
 - Session 545's entry left this file; git keeps it.
-
-## Session 561: a crashed launcher is excused only by its own row
-
-Opened on the Next action, `SNAG-SVC-010`, now closed.
-
-- **`3beb7ed`, `5d2a654`**: when the session launcher fails, a run row
-  turns its critical down only if it was written between the timer's
-  last trigger and the launcher's exit. A row written later says nothing
-  about why the launcher failed, so the phone still hears of it.
-- **Fork**: read the exit time here. Rejected: asking estate-manager to
-  mark the rows its launcher ended, a change in two repositories for a
-  fault never seen.
-- **Fork**: the exit's whole second counts. Rejected: a strict bound,
-  which would page twice when a launcher fails within a second.
-- **If the exit time is empty or unread**, the critical stays; the check
-  stores nothing, so the next poll starts afresh.
-- **Limits**: a row written by another run during the launcher's own few
-  seconds still excuses it. The case has never happened, so the witness
-  is the tests.
-- **Merged by the owner as pull request #126 (`c8c2c40`), live at
-  19:45:18 UTC.** The first check after it, at 19:50:18, read the
-  launcher's timer `ok` and opened no alert.
-- **Next action**: picked by the session as the one open row whose
-  second half can be read now; nothing in the roadmap files waits on the
-  owner and can start now.
-- Session 544's entry left this file; git keeps it.

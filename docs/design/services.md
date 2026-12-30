@@ -683,3 +683,28 @@ its exit code. The check judges that (`_failed_run_reset` in
    verdicts, and `paged_by`'s overwrites it on the same check.
 3. **`last_result` stays systemd's word**, so the row has two wordings.
 
+## A run under way (`_last_finished_run`, Session 577, 2026-12-30)
+
+systemd puts a service's `Result` back to `success` as a run starts, so a
+timer's failed job read `ok` for as long as its next run lasted, closed
+its alert and paged again (`SNAG-SVC-014`). While the triggered unit is
+`activating` the check judges the last finished run, from the newest
+stored check that saw one.
+
+1. **The stored facts are judged, never the stored status.** `critical`
+   may mean the timer was stopped, which has nothing to do with the run.
+2. **A mid-run row is never evidence.** It saw no outcome, and reading it
+   back would let the check confirm its own answer for ever. One with a
+   `Result` other than `success` is: `Restart=` holds a failed unit
+   `activating` with its `Result` kept.
+3. **The database and not memory**, so a daemon restart during a run does
+   not read as a recovery.
+4. **A read that fails is `error`**, which leaves the open alert alone
+   and pages nothing. `ok` would close it.
+5. **`last_result` stays systemd's word**, as for the reset run above. The
+   row carries `failed_run_seen_at`, when the failure was last seen.
+
+Limits: a success that starts and finishes between two polls is never
+stored, so the failure is kept until a poll finds the job at rest; and a
+triggered unit that is not a oneshot is `active` while it runs, which this
+does not cover.

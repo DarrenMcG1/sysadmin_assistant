@@ -10,12 +10,13 @@
 
 ---
 
-## Session 576: the reply watch's comment, and one snag found (2026-12-30)
+## Session 577: a failed timer stays failed while its next run is under way (2026-12-30)
 
-- [ ] **Keep a slow failing timer's alert open while its next run is under
-      way** (`SNAG-SVC-014` in [snag_list.md](snag_list.md)). Until then a
-      reply watch failing on a closed Proton Bridge can page every two
-      hours.
+- [x] **Keep a slow failing timer's alert open while its next run is under
+      way** (`SNAG-SVC-014`, closed in `56bfe58`).
+- [ ] **Keep the `timer_failed` advice up for as long as the alert**
+      (`SNAG-SVC-015` in [snag_list.md](snag_list.md)). Until then the
+      advice route loses the failed job's row during each run.
 
 ## Estate messages, 2026-12-24: the public-face audit's two
 
