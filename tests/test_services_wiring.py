@@ -5,10 +5,12 @@ assertion added to http checks, the timer inspection, the skipped status,
 and the log-source de-duplication.
 """
 
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from sqlalchemy.exc import OperationalError
 
 from sysadmin.core.config import ServiceActionsConfig
 from sysadmin.monitor.agent import SysAdminAgent, _timer_facts
@@ -375,6 +377,163 @@ class TestTheTimerIsNotTheJob:
         assert status == "ok"
         assert calls == ["api.service"]
         assert "triggered_unit" not in details
+
+
+class StoredChecks:
+    """A session holding one timer's stored checks, oldest first.
+
+    Applies the statement's own rule in Python, so the chain of polls below
+    is honest; ``test_the_read_against_postgres`` drives the SQL itself.
+    """
+
+    def __init__(self, rows: list[dict] | None = None, error=None):
+        self.rows = rows or []
+        self.error = error
+        self.nested = 0
+
+    @asynccontextmanager
+    async def begin_nested(self):
+        self.nested += 1
+        yield
+
+    async def execute(self, statement):
+        if self.error is not None:
+            raise self.error
+        seen = [
+            d for d in self.rows
+            if d.get("last_result") is not None
+            and (d.get("triggered_active_state") != "activating"
+                 or d["last_result"] != "success")
+        ]
+        result = MagicMock()
+        result.first.return_value = (
+            (seen[-1], datetime(2026, 12, 30, 12, tzinfo=UTC)) if seen else None
+        )
+        return result
+
+
+class TestAFailedRunWhileTheNextIsUnderWay:
+    """SNAG-SVC-014: systemd resets `Result` to `success` as a run starts."""
+
+    FAILED = {"Result": "exit-code", "ActiveState": "failed",
+              "ExecMainCode": "1", "ExecMainStatus": "1"}
+    RUNNING = {"ActiveState": "activating", "SubState": "start",
+               "ExecMainCode": "0"}
+
+    def svc(self) -> ServiceEntry:
+        return ServiceEntry(name="replies", kind="timer",
+                            systemd={"unit": "replies.timer"})
+
+    async def poll(self, agent, session, unit, **timer):
+        """One check, stored as `_execute` stores it."""
+        with patch(_UNIT_STATUS, new=two_units(
+            armed_timer(Unit="replies.service", **timer), triggered_unit(**unit),
+        )):
+            status, _, details = await agent._check_service(self.svc(), session)
+        session.rows.append(details)
+        return status, details
+
+    @pytest.mark.asyncio
+    async def test_a_slow_failing_job_stays_critical_until_a_run_succeeds(self, agent):
+        """Falsified against the pre-fix code: the third poll read `ok`."""
+        session = StoredChecks()
+        polls = [{}, self.FAILED, self.RUNNING, self.RUNNING, self.RUNNING,
+                 self.FAILED, self.RUNNING, {}, self.RUNNING]
+        statuses = [(await self.poll(agent, session, p))[0] for p in polls]
+        assert statuses == ["ok", *["critical"] * 6, "ok", "ok"]
+
+    @pytest.mark.asyncio
+    async def test_the_row_says_why_and_keeps_systemds_word(self, agent):
+        session = StoredChecks()
+        await self.poll(agent, session, self.FAILED)
+        _, details = await self.poll(agent, session, self.RUNNING)
+        assert "replies.service is running again" in details["reason"]
+        assert details["failed_run_seen_at"].startswith("2026-12-30T12:00")
+        assert details["last_result"] == "success"
+        assert details["triggered_active_state"] == "activating"
+
+    @pytest.mark.asyncio
+    async def test_a_first_run_is_ok(self, agent):
+        status, _ = await self.poll(agent, StoredChecks(), self.RUNNING)
+        assert status == "ok"
+
+    @pytest.mark.asyncio
+    async def test_a_failure_whose_state_was_reset_is_kept_too(self, agent):
+        session = StoredChecks()
+        await self.poll(agent, session, {"ExecMainStatus": "1"})
+        status, _ = await self.poll(agent, session, self.RUNNING)
+        assert status == "critical"
+
+    @pytest.mark.asyncio
+    async def test_a_timer_once_stopped_is_not_a_failed_run(self, agent):
+        """The stored row is `critical`, for a reason that has passed."""
+        session = StoredChecks()
+        stopped, _ = await self.poll(
+            agent, session, {}, is_active=False, ActiveState="inactive")
+        status, _ = await self.poll(agent, session, self.RUNNING)
+        assert (stopped, status) == ("critical", "ok")
+
+    @pytest.mark.asyncio
+    async def test_a_failure_its_run_already_pages_stays_degraded(self, agent):
+        session = StoredChecks([{
+            "last_result": "exit-code", "triggered_active_state": "failed",
+            "paged_by": ["run-1"],
+        }])
+        status, details = await self.poll(agent, session, self.RUNNING)
+        assert (status, details["paged_by"]) == ("degraded", ["run-1"])
+
+    @pytest.mark.asyncio
+    async def test_an_unreadable_history_is_error_not_ok(self, agent):
+        """`ok` would close the open alert on a recovery nobody saw."""
+        session = StoredChecks(error=OperationalError("select", {}, Exception("gone")))
+        status, details = await self.poll(agent, session, self.RUNNING)
+        assert status == "error"
+        assert "could not be read" in details["error"]
+        assert session.nested == 1, "a failed read must not abort the run"
+
+    @pytest.mark.asyncio
+    async def test_a_unit_at_rest_asks_the_database_nothing(self, agent):
+        session = StoredChecks(error=AssertionError("read at rest"))
+        assert (await self.poll(agent, session, {}))[0] == "ok"
+        assert (await self.poll(agent, session, self.FAILED))[0] == "critical"
+
+    @pytest.mark.box
+    @pytest.mark.asyncio
+    async def test_the_read_against_postgres(self, agent):
+        """The real statement, on rows written and rolled back."""
+        from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+
+        from sysadmin.core.config import get_config
+        from sysadmin.monitor.models.service_health import ServiceHealth
+
+        engine = create_async_engine(get_config().database.url)
+        svc = self.svc().model_copy(update={"name": "snag-svc-014-test"})
+
+        def stored(hour: int, **details) -> ServiceHealth:
+            return ServiceHealth(
+                service_name=svc.name, status="ok", details=details,
+                checked_at=datetime(2026, 12, 30, hour, tzinfo=UTC))
+
+        try:
+            async with AsyncSession(engine) as session:
+                assert await agent._last_finished_run(session, svc) is None
+                session.add_all([
+                    stored(1, last_result="success", triggered_active_state="inactive"),
+                    stored(2, last_result="exit-code", triggered_active_state="failed"),
+                    stored(3, last_result="success", triggered_active_state="activating"),
+                    stored(4, error="systemctl did not answer"),
+                ])
+                await session.flush()
+                status, facts = await agent._last_finished_run(session, svc)
+                assert status == "critical"
+                assert facts["failed_run_seen_at"].startswith("2026-12-30T02:00")
+                session.add(stored(
+                    5, last_result="success", triggered_active_state="inactive"))
+                await session.flush()
+                assert await agent._last_finished_run(session, svc) is None
+                await session.rollback()
+        finally:
+            await engine.dispose()
 
 
 class TestAFailedRunWhoseResultWasReset:
