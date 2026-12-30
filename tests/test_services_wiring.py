@@ -383,7 +383,7 @@ class StoredChecks:
     """A session holding one timer's stored checks, oldest first.
 
     Applies the statement's own rule in Python, so the chain of polls below
-    is honest; ``test_the_read_against_postgres`` drives the SQL itself.
+    is honest; ``test_last_finished_run_live.py`` drives the SQL itself.
     """
 
     def __init__(self, rows: list[dict] | None = None, error=None):
@@ -496,44 +496,6 @@ class TestAFailedRunWhileTheNextIsUnderWay:
         session = StoredChecks(error=AssertionError("read at rest"))
         assert (await self.poll(agent, session, {}))[0] == "ok"
         assert (await self.poll(agent, session, self.FAILED))[0] == "critical"
-
-    @pytest.mark.box
-    @pytest.mark.asyncio
-    async def test_the_read_against_postgres(self, agent):
-        """The real statement, on rows written and rolled back."""
-        from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
-
-        from sysadmin.core.config import get_config
-        from sysadmin.monitor.models.service_health import ServiceHealth
-
-        engine = create_async_engine(get_config().database.url)
-        svc = self.svc().model_copy(update={"name": "snag-svc-014-test"})
-
-        def stored(hour: int, **details) -> ServiceHealth:
-            return ServiceHealth(
-                service_name=svc.name, status="ok", details=details,
-                checked_at=datetime(2026, 12, 30, hour, tzinfo=UTC))
-
-        try:
-            async with AsyncSession(engine) as session:
-                assert await agent._last_finished_run(session, svc) is None
-                session.add_all([
-                    stored(1, last_result="success", triggered_active_state="inactive"),
-                    stored(2, last_result="exit-code", triggered_active_state="failed"),
-                    stored(3, last_result="success", triggered_active_state="activating"),
-                    stored(4, error="systemctl did not answer"),
-                ])
-                await session.flush()
-                status, facts = await agent._last_finished_run(session, svc)
-                assert status == "critical"
-                assert facts["failed_run_seen_at"].startswith("2026-12-30T02:00")
-                session.add(stored(
-                    5, last_result="success", triggered_active_state="inactive"))
-                await session.flush()
-                assert await agent._last_finished_run(session, svc) is None
-                await session.rollback()
-        finally:
-            await engine.dispose()
 
 
 class TestAFailedRunWhoseResultWasReset:
