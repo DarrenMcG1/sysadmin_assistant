@@ -459,6 +459,10 @@ class TimerPoint:
 
     ``next_run_at`` is when systemd said, at this check, it would next fire;
     ``None`` when it named no time or the check could not read one.
+
+    ``failed_run_seen_at`` is set while the next run is under way after one
+    that failed: the ``checked_at`` of the check that saw the failure
+    (SNAG-SVC-015).
     """
 
     checked_at: datetime
@@ -468,6 +472,7 @@ class TimerPoint:
     is_active: bool = True
     failed_run_reset: str | None = None
     next_run_at: datetime | None = None
+    failed_run_seen_at: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -1089,8 +1094,15 @@ def _timer_rows(
 
     latest = points[-1]
 
-    if latest.last_result not in (None, "", "success") or latest.failed_run_reset:
-        out.append(_timer_failed_row(series, latest))
+    seen = latest
+    if latest.failed_run_seen_at is not None:
+        # Mid-run ``latest`` holds systemd's reset ``success``; the check
+        # names the point that saw the last run fail (SNAG-SVC-015).
+        seen = next(
+            (p for p in points if p.checked_at == latest.failed_run_seen_at), latest
+        )
+    if seen.last_result not in (None, "", "success") or seen.failed_run_reset:
+        out.append(_timer_failed_row(series, seen, running_again=seen is not latest))
 
     stale = _timer_stale_row(series, points, settings, check_interval_seconds, now)
     if stale is not None:
@@ -1100,13 +1112,15 @@ def _timer_rows(
 
 
 def _timer_failed_row(
-    series: TimerSeries, latest: TimerPoint
+    series: TimerSeries, seen: TimerPoint, *, running_again: bool = False
 ) -> ServiceRecommendationInfo:
-    """The last run of the timer's service did not succeed.
+    """The last finished run of the timer's service did not succeed.
 
     ``EVENT_ARGUED``: ``Result`` is a recorded outcome, not a rate.  A
-    gappy window cannot manufacture a failed result, and the property is
-    read from the *latest* observation, so it describes now.
+    gappy window cannot manufacture a failed result, and ``seen`` is the
+    *latest* observation, so it describes now.  While the next run is under
+    way it is the older one the check names, and ``running_again`` puts the
+    evidence in the past tense: systemd no longer records that ``Result``.
 
     **This row had a structurally empty population until SNAG-SYSD-005.**
     Its own ``detail`` states the mechanism exactly and the field it gated
@@ -1128,16 +1142,19 @@ def _timer_failed_row(
     # `Result`, which is `success` on every timer this box has ever had,
     # so it cannot reach this branch; one written since carries
     # `triggered_unit` alongside the `last_result` that admits it.
-    triggered = latest.triggered_unit or series.unit.removesuffix(".timer") + ".service"
-    if latest.failed_run_reset:
+    triggered = seen.triggered_unit or series.unit.removesuffix(".timer") + ".service"
+    if seen.failed_run_reset:
         title = f"{series.service}: last scheduled run failed, then its state was reset"
-        evidence = f"{latest.failed_run_reset}. It is started by {series.unit}. "
+        evidence = f"{seen.failed_run_reset}. It is started by {series.unit}. "
     else:
-        title = f"{series.service}: last scheduled run reported '{latest.last_result}'"
+        title = f"{series.service}: last scheduled run reported '{seen.last_result}'"
         evidence = (
-            f"systemd records Result={latest.last_result} for {triggered}, "
+            f"systemd {'recorded' if running_again else 'records'} "
+            f"Result={seen.last_result} for {triggered}, "
             f"started by {series.unit}. "
         )
+    if running_again:
+        evidence += "It is running again now, and that run has not finished. "
     return ServiceRecommendationInfo(
         kind="timer_failed",
         severity="advice",
