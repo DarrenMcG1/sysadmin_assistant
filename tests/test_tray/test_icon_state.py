@@ -86,6 +86,17 @@ class TestComputeIconState:
         alerts = _alerts("warning")
         assert compute_icon_state(status, alerts, True) == IconState.CRITICAL
 
+    def test_alert_critical_overrides_degraded_service(self):
+        """A service degraded for days must not hide a critical alert."""
+        status = _status(("pg", "ok"), ("llama-server", "degraded"))
+        alerts = _alerts("critical")
+        assert compute_icon_state(status, alerts, True) == IconState.CRITICAL
+
+    def test_acknowledged_critical_leaves_a_degraded_service_amber(self):
+        status = _status(("llama-server", "degraded"))
+        alerts = _alerts("critical", acknowledged=True)
+        assert compute_icon_state(status, alerts, True) == IconState.WARNING
+
     def test_alert_critical_with_healthy_services(self):
         status = _status(("pg", "ok"), ("ollama", "ok"))
         alerts = _alerts("critical")
