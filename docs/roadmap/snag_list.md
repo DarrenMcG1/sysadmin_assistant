@@ -4,7 +4,7 @@
 >
 > **Related**: [tasks.md](tasks.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-30
+> **Last Updated**: 2026-12-31
 
 ---
 
@@ -12,6 +12,33 @@
 
 _Open entries only. When one closes, declare it in its headline as before,
 then move the whole entry to the top of **Settled Issues** below._
+
+- [P4] SNAG-SVC-016: **a daily or weekly job that failed reads `ok` after a reboot, so its alert closes as recovered though the job never ran again** (2026-12-31, opened by Session 579 from estate message `71b5cf34-b26d-4e56-97c4-a830534662d9`)
+  - **Symptom**: a declared timer's job fails and its `critical` opens. The box restarts before the job's next run, the next poll reads `ok`, and the alert resolves. The owner has been alerted once by then; what is lost is the standing alert and its reminders. A job that runs every few hours is soon judged afresh, so only daily and weekly ones matter.
+  - **Cause**: systemd keeps a run's outcome in memory only, so after a boot the service shows `Result=success` with `ExecMainCode=0`. `_check_systemd` in `sysadmin/monitor/agent.py` reads the stored checks (`_last_finished_run`) only while the service is `activating`, so at rest it believes that `success`. `Persistent=true` does not run the job again: it records when the timer last fired, not how the run ended.
+  - **Driven 2026-12-31**: a throwaway user timer (`OnCalendar=daily`, `Persistent=true`) whose service exits 1, through the real check and `_resolve_recovered` in a rolled-back transaction. After the failure: `critical`, alert open. The boot was stood in for by unloading both units and loading them again: `ok`, alert resolved, and the job had still run once. No real reboot was made.
+  - **Reach**: none known. By estate-auditor's reading (its audit BN), none of December's five restarts had such a failure standing.
+  - **Fix option**: when the service is at rest and systemd shows no run since boot (`ExecMainCode=0`), keep the stored verdict as is done mid-run.
+  - **Why it is left**: the owner's ruling of 2026-12-31, note it and do not fix it now.
+  - **Status:** Open — decided, noted and not fixed by the owner's ruling of 2026-12-31
+
+- [P4] SNAG-SYSD-014: **the live update counts a tray that crashed and was given up on as restarted** (2026-12-31, opened by Session 579 from estate message `71b5cf34-b26d-4e56-97c4-a830534662d9`)
+  - **Symptom**: `scripts/live-update` prints `TRAY … try-restarted`, exits 0 and settles the commit while the tray stays down, so no later run tries it again.
+  - **Cause**: `restart_tray` trusts the exit code of `systemctl --user try-restart`, which does nothing to a unit that is not running and still exits 0.
+  - **Driven 2026-12-31**: the script over the test file's scratch folders, its `try-restart` sent to a real throwaway user unit with the tray's `Restart=on-failure` and five-start limit. The unit read `failed`, `start-limit-hit` before and after; the run exited 0 and settled.
+  - **Not a fault**: a tray the owner quit from its menu reads `inactive` and is meant to stay closed. A fix must tell the two apart.
+  - **Fix option**: estate-manager's `4578169`, which reads `is-failed` after the `try-restart` and fails the run on `failed`.
+  - **Why it is left**: the owner's ruling of 2026-12-31. The script is on the estate's enforced-paths list, so a fix also waits on the owner's merge.
+  - **Status:** Open — decided, noted and not fixed by the owner's ruling of 2026-12-31
+
+- [P4] SNAG-SYSD-015: **a live-update retry repeats every follow-up, the daemon's restart included, not only the one that failed** (2026-12-31, opened by Session 579 from estate message `71b5cf34-b26d-4e56-97c4-a830534662d9`)
+  - **Symptom**: while one follow-up keeps failing after a merge that also changed the daemon's code, every 15-minute run restarts a daemon that is already healthy on the new code.
+  - **Cause**: `main` in `scripts/live-update` takes its paths from `refs/sysadmin/live-settled`, one mark for all the follow-ups, which moves only when a run fails nothing.
+  - **Driven 2026-12-31**: over the same scratch folders, with a change under `sysadmin/` and a tray restart that always fails. Three runs sent the daemon three TERMs.
+  - **Reach**: no real retry seen. The unit's journal since 2026-12-07 holds no `BEHIND` line.
+  - **Fix option**: estate-manager's `a34909f`, which records each follow-up that held under a mark of its own.
+  - **Why it is left**: as `SNAG-SYSD-014`, and one change could take both.
+  - **Status:** Open — decided, noted and not fixed by the owner's ruling of 2026-12-31
 
 - [P4] SNAG-DOCS-036: **two route descriptions still say a review can use a language model** (2026-12-28, opened by Session 570)
   - **Symptom**: `generate_health_review` and `get_health_review` in `sysadmin/monitor/routers/sysadmin.py`, and `generate_disk_review` in `sysadmin/files/router.py`, say the LLM is optional or that a review costs a GPU generation. No model writes a review since 2026-12-28.
