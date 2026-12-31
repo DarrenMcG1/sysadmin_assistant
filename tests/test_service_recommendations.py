@@ -926,6 +926,65 @@ class TestTimerFailed:
         """Read off the latest check, so the next good run retires the row."""
         assert self._reset_run("tmr.service exited 1 on its last run", None) == []
 
+    def _mid_run(self, seen_minutes_ago: int | None, **finished):
+        """The rows while the next run is under way, ten minutes after ``finished``."""
+        s = TimerSeries(
+            service="tmr", unit="tmr.timer",
+            points=[
+                TimerPoint(
+                    checked_at=NOW - timedelta(minutes=10),
+                    last_run="t", triggered_unit="tmr.service", **finished,
+                ),
+                *(
+                    TimerPoint(
+                        checked_at=NOW - timedelta(minutes=ago),
+                        last_run="t2", last_result="success",
+                        triggered_unit="tmr.service",
+                        failed_run_seen_at=(
+                            NOW - timedelta(minutes=seen_minutes_ago)
+                            if seen_minutes_ago is not None else None
+                        ),
+                    )
+                    for ago in (5, 0)
+                ),
+            ],
+        )
+        rows = run([score("tmr", grade="reliable")], timers=[s]).recommendations
+        return [r for r in rows if r.kind == "timer_failed"]
+
+    def test_a_failure_is_still_reported_while_the_next_run_is_under_way(self):
+        """``SNAG-SVC-015``: mid-run, systemd reads ``success``."""
+        [row] = self._mid_run(10, last_result="exit-code")
+        assert "'exit-code'" in row.title
+        assert "systemd recorded Result=exit-code for tmr.service" in row.detail
+        assert "running again now" in row.detail
+        assert "journalctl --user -u tmr.service" in row.action
+
+    def test_a_reset_failure_is_kept_mid_run_too(self):
+        [row] = self._mid_run(
+            10, last_result="success",
+            failed_run_reset="tmr.service exited 1 on its last run",
+        )
+        assert "tmr.service exited 1" in row.detail
+        assert "running again now" in row.detail
+
+    def test_a_run_after_a_success_is_silent(self):
+        assert self._mid_run(None, last_result="success") == []
+
+    def test_an_older_failure_the_check_does_not_name_is_not_raised(self):
+        """The check decides which run counts; this only follows it."""
+        assert self._mid_run(None, last_result="exit-code") == []
+
+    def test_a_named_check_outside_the_lookback_is_silent(self):
+        assert self._mid_run(99, last_result="exit-code") == []
+
+    def test_a_failure_at_rest_says_nothing_of_another_run(self):
+        s = daily_series(fires=5, since_last_fire_h=2.0, result="exit-code")
+        [row] = [r for r in run([score("tmr", grade="reliable")], timers=[s]).recommendations
+                 if r.kind == "timer_failed"]
+        assert "systemd records Result=exit-code" in row.detail
+        assert "running again" not in row.detail
+
     def test_it_survives_low_confidence(self):
         """``Result`` is a recorded outcome, not a rate."""
         s = daily_series(fires=5, since_last_fire_h=2.0, result="exit-code")

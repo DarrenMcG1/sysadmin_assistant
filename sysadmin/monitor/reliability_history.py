@@ -189,14 +189,17 @@ async def fetch_timer_series(
     **``next_run_at``, the check's own UTC instant**, absent on rows stored
     before 2026-12-28 (SNAG-SVC-013).
 
-    **Six keys, extracted by Postgres.**  The blob averages ~585 bytes and
+    **``failed_run_seen_at``, the check's pointer** from a poll taken while
+    a run is under way to the one that saw the last run fail (SNAG-SVC-015).
+
+    **Seven keys, extracted by Postgres.**  The blob averages ~585 bytes and
     the lookback holds ~86,000 rows, so selecting ``details`` whole had
     asyncpg ship every blob and ``json.loads`` each one in this process:
     1.3 of the route's 1.8 s unthrottled, four times that under the unit's
     ``CPUQuota=``, and in C stretches that kept the GIL from the API loop
     for up to 143 ms even once the route ran on a worker thread
-    (Session 333).  ``->>`` hands back the six values as text, which is
-    what five of them already were.
+    (Session 333).  ``->>`` hands back the seven values as text, which is
+    what six of them already were.
 
     A timer with no rows in the lookback yields an empty series rather
     than being dropped, so the caller can tell "never observed" from
@@ -229,6 +232,7 @@ async def fetch_timer_series(
             details["is_active"].astext,
             details["failed_run_reset"].astext,
             details["next_run_at"].astext,
+            details["failed_run_seen_at"].astext,
         )
         .where(ServiceHealth.checked_at >= window_start)
         .where(ServiceHealth.service_name.in_(list(by_name)))
@@ -237,7 +241,7 @@ async def fetch_timer_series(
     async for partition in _partitions(session, statement):
         for (
             service_name, checked_at, last_run, last_result, triggered, active, reset,
-            next_run_at,
+            next_run_at, failed_run_seen_at,
         ) in partition:
             if service_name not in by_name:
                 continue
@@ -258,6 +262,10 @@ async def fetch_timer_series(
                     failed_run_reset=reset,
                     next_run_at=(
                         datetime.fromisoformat(next_run_at) if next_run_at else None
+                    ),
+                    failed_run_seen_at=(
+                        datetime.fromisoformat(failed_run_seen_at)
+                        if failed_run_seen_at else None
                     ),
                 )
             )
