@@ -1,8 +1,8 @@
-# Handoff — 2026-12-30 (Session 577)
+# Handoff — 2026-12-31 (Session 578)
 
 ## Next action
 
-Keep the `timer_failed` advice up while a failed timer's next run is under way (`SNAG-SVC-015` in `docs/roadmap/snag_list.md`). *(For: session)*
+Nothing is startable: every open row waits on its trigger, and the dates are under Scheduled action. *(For: none, until 2027-01-04)*
 
 ## Scheduled action
 
@@ -51,6 +51,31 @@ Keep the `timer_failed` advice up while a failed timer's next run is under way (
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 578: the failed-timer advice stays up while the job runs again
+
+Opened on the Next action, `SNAG-SVC-015`, now closed.
+
+- **`2449592`, `d59ebc5`**: the check stores a pointer,
+  `failed_run_seen_at`, to the poll that saw a run fail. The advice row
+  now follows it, so it stays up while the next run is under way and says
+  the job is running again.
+- **Fork**: the check's pointer. Rejected: having the advice work out for
+  itself which poll saw a finished run, a second copy of the check's rule.
+- **If it stops part-way**, nothing is lost: the route stores nothing and
+  reads the stored checks afresh.
+- **Driven** through the database: a failure stored, the check's pointer
+  read back, the row served. Three mutations each went red. No declared
+  timer has met it live yet.
+- **Limit**: a poll that cannot read the stored checks stores no pointer,
+  so the row goes until the next poll.
+- **Load**: nothing added to remember; the row naming the journal command
+  is there whenever the alert is.
+- **Merged as pull request #156 (`952e2d7`), live at 09:23:04 UTC.**
+- **Next action**: none. The 32 open snags are marked decided, delegated
+  or blocked; the tasks left wait on a trigger, and the ideas on the
+  owner's reading of 2027-02-01. This work moved no aim.
+- Session 562's entry left this file; git keeps it.
 
 ## Session 577: a failed timer keeps its alert while it runs again
 
@@ -465,29 +490,3 @@ still open and no code for it in the tree.
   by Session 550, and `32515849-a2c7-40d4-a03a-4b55282809b0` (the setup
   step) is the row closed above. The inbox is empty.
 - The run of 2026-12-19's entry left this file; git keeps it.
-
-## Session 562: Alfred deploys only through its unit
-
-Opened on the Next action, Session 525's row in `tasks.md`, now ticked.
-Docs only.
-
-- **By hand: none.** Since 2026-12-15 20:54 UTC `alfred-live.service`
-  paused each of the three timers 40 times (28 since 2026-12-19). The
-  only other stops are two shutdowns. Every move of the live folder in
-  its git reflog, 99 since 2026-12-19, is in the unit's journal too,
-  which also covers deploys that pause no timer.
-- **A check in a pause: none.** The 40 pauses came to 171 s, so about
-  0.6 of a check was expected; the nearest came 9.6 s after one ended.
-- **Fork**: the excuse was driven against real systemd units and the row
-  closed. Rejected: keeping it open for a live row, which could take
-  weeks and would teach nothing new; if the excuse fails live, a
-  `critical` naming an Alfred timer says so.
-- **Limit**: the drive called the check from the work folder; the daemon
-  itself has still not met a pause.
-- **Found, not worked**: `SNAG-SVC-011`, the frontend's rebuild paging
-  as an outage, once since 2026-12-15. The old row noted it as seen.
-- STATUS.md's deploy line moved to the 19:45:18 restart, Session 561's.
-- **Next action**: that snag, picked by the session because it puts a
-  false page on the phone; nothing in the roadmap files waits on the
-  owner and can start now.
-- Session 545's entry left this file; git keeps it.

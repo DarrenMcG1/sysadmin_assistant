@@ -703,6 +703,12 @@ stored check that saw one.
    and pages nothing. `ok` would close it.
 5. **`last_result` stays systemd's word**, as for the reset run above. The
    row carries `failed_run_seen_at`, when the failure was last seen.
+6. **The advice follows that pointer** (`SNAG-SVC-015`, Session 578,
+   2026-12-31). `_timer_rows` takes the `timer_failed` row from the check
+   it names, matched on `checked_at`, and does not decide for itself which
+   check saw a finished run. The row says `recorded`, since systemd no
+   longer holds that `Result`. A pointer to a check outside the lookback
+   gives no row.
 
 Limits: a success that starts and finishes between two polls is never
 stored, so the failure is kept until a poll finds the job at rest; and a
