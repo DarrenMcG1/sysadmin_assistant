@@ -13,6 +13,15 @@
 _Open entries only. When one closes, declare it in its headline as before,
 then move the whole entry to the top of **Settled Issues** below._
 
+- [P4] SNAG-AUDIT-001: **87 faults from estate-auditor's reading of every line stand in the code, kept as two lists elsewhere and not one entry each** (2026-12-31, opened by Session 581 from estate message `54678dc9-180c-445c-8dd9-a8d85e3cf855`)
+  - **Where they are**: the section "sysadmin_assistant" of `~/projects/estate-auditor/notes/every-line/rest.md`, on this box. Each line names the file beside it whose block of that id gives the path through the code, the harm and the smallest fix.
+  - **65 are new**: every line of that section but its four bold ones, which Session 581 fixed.
+  - **22 were known and on no list**: faults of [the bug review of 2026-11-11](../review/bug-review.md) still in the code. That section's "Known already" line names them, and they are Y7, Y9, Y10, Y24, Y31, Y39, Y43, Y44, Y47, Y48, Y49, Y56, Y60, Y61, Y62, Y64, Y65, Y67, Y69, Y84, Y85 and Y92.
+  - **How to use it**: a session about to change a module reads the ids that cite it first. They were found by reading, so make one happen before fixing it.
+  - **Not checked here**: none of the 87 was reproduced by Session 581.
+  - **Why it is left**: the owner's ruling of 2026-12-31, note them in one entry and fix none now.
+  - **Status:** Open — decided, noted and not fixed by the owner's ruling of 2026-12-31
+
 - [P4] SNAG-SVC-016: **a daily or weekly job that failed reads `ok` after a reboot, so its alert closes as recovered though the job never ran again** (2026-12-31, opened by Session 579 from estate message `71b5cf34-b26d-4e56-97c4-a830534662d9`)
   - **Symptom**: a declared timer's job fails and its `critical` opens. The box restarts before the job's next run, the next poll reads `ok`, and the alert resolves. The owner has been alerted once by then; what is lost is the standing alert and its reminders. A job that runs every few hours is soon judged afresh, so only daily and weekly ones matter.
   - **Cause**: systemd keeps a run's outcome in memory only, so after a boot the service shows `Result=success` with `ExecMainCode=0`. `_check_systemd` in `sysadmin/monitor/agent.py` reads the stored checks (`_last_finished_run`) only while the service is `activating`, so at rest it believes that `success`. `Persistent=true` does not run the job again: it records when the timer last fired, not how the run ended.

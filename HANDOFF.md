@@ -1,4 +1,4 @@
-# Handoff — 2026-12-31 (Session 580)
+# Handoff — 2026-12-31 (Session 581)
 
 ## Next action
 
@@ -51,6 +51,41 @@ Nothing is startable: every open row waits on its trigger, and the dates are und
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 581: four faults from the every-line audit, fixed
+
+Opened on estate message `54678dc9-180c-445c-8dd9-a8d85e3cf855`, from
+estate-auditor: the owner's ruling of 2026-12-31 on its audit BP. Each
+fault was made to happen by a failing test first.
+
+- **`0e44724`**: the briefing's Overnight Logs count starts at yesterday's
+  06:00, so the 08:00 page covers 26 hours and holds the night.
+- **Fork**: always yesterday's hour. Rejected: the audit's suggestion, a
+  day further back only when the last boundary is under 12 hours old,
+  because an evening pull would lose the night again.
+- **`4352653`**: the tray icon shows the worse of services and alerts.
+- **`bdb89bd`**: the old-downloads step names the Trash mode, and says
+  emptying the Trash deletes everything in it. The scan leaves out build
+  folders git tracks and anything under `fvm`: 36 listed became 21, the
+  total still 40.1 GB. The advice says to check each folder.
+- **Limit**: `ImbaBots/build`, the exported game, is still on that list,
+  because git ignores it. "Check each" is all that covers it.
+- **If git fails part-way**, the folder is left off the list and the scan
+  goes on; a test holds it.
+- **`SNAG-AUDIT-001`**: the other 65 faults and 22 of the bug review's, in
+  one entry that points at the audit's list.
+- **Announced** to planning-manager, alfred and estate-manager, thread
+  `d223d374-36c4-4142-a3ee-ff87af07d09a`: no key changed, only the span.
+- **Alfred closed our message** `3bfe5e48-750f-4783-9e00-e1890bc7ccc8`: it
+  notes the Telegram check's removal, nothing owed.
+- **Load**: the morning figure and the icon now mean what they say; one
+  snag entry added, read only when a session works in that code.
+- **Merged as pull request #161 (`3817c28`), live at 21:43:19 UTC.** Read
+  there: the log count starts at 30 December 06:00, both advice lines read
+  as fixed, and the scan of 21:47 lists 21 folders, none of the 15 wrong
+  ones. The icon was not seen red: no critical alert is open.
+- **Next action**: unchanged, none. This work moved no aim.
+- Session 565's entry left this file; git keeps it.
 
 ## Session 580: Alfred's Telegram bot is no longer watched
 
@@ -428,34 +463,6 @@ Opened on the Next action, the row in `tasks.md`, now ticked. Docs only.
 - **Next action**: picked by the session, the newest open snag and one
   that puts false criticals in front of the owner.
 - Session 549's entry left this file; git keeps it.
-
-## Session 565: a push takes 2 min 19 s, its slow half run in parallel
-
-Opened on the Next action, the row in `tasks.md`, now ticked.
-
-- **`ed2a602`**: the push's `not box` half runs as eight pytest
-  processes inside the one blind, 95 s where one piece took 451 s, both
-  measured on a busy box. Its own push took 2 min 19 s, 42 s of it the
-  box half, which a docs-only push skips. The new file is `tests/blind_parts.py`.
-- **The floor is one test**, 71 s:
-  `tests/test_config_defaults.py::TestEveryConfigLeafHasAReader::test_no_declared_leaf_is_unread`.
-  More parts would not help; that test would have to be made faster.
-- **Fork**: parts of our own. Rejected: `pytest-xdist`, which is not
-  installed here, so it needs a download and a new dependency.
-- **Fork**: the parts share a queue. Rejected: a fixed plan, which needs
-  a list of durations that goes stale.
-- **A part that dies, or a test not run exactly once, fails the push.**
-  Three mutations of those checks each went red.
-- **Order**: every test file passed alone, and
-  `tests/test_config_defaults.py` also test by test and reversed.
-- **Limits**: GitHub's CI still runs in one piece, and a push no longer
-  leaves a `--lf` cache.
-- **Not logged**: estate-auditor's message
-  `24f9d189-64e9-4638-80d6-44f34e0a0d85`, six ideas it thinks droppable
-  at the reading of 2027-02-01. Still open in the inbox for a sweep.
-- **Next action**: picked by the session as the one open row that can
-  start now; nothing in the roadmap files waits on the owner today.
-- Session 548's entry left this file; git keeps it.
 
 ## Scheduled housekeeping run, 2026-12-27
 
