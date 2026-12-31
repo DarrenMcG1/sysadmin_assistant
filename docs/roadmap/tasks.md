@@ -4,19 +4,16 @@
 >
 > **Related**: [snag_list.md](snag_list.md) | [ideas.md](ideas.md)
 >
-> **Last Updated**: 2026-12-30
+> **Last Updated**: 2026-12-31
 >
 > **Archive**: Sessions 344 and earlier are in [archive/completed_2026-10-19.md](archive/completed_2026-10-19.md).
 
 ---
 
-## Session 577: a failed timer stays failed while its next run is under way (2026-12-30)
+## Session 578: the failed-timer advice stays up during the next run (2026-12-31)
 
-- [x] **Keep a slow failing timer's alert open while its next run is under
-      way** (`SNAG-SVC-014`, closed in `56bfe58`).
-- [ ] **Keep the `timer_failed` advice up for as long as the alert**
-      (`SNAG-SVC-015` in [snag_list.md](snag_list.md)). Until then the
-      advice route loses the failed job's row during each run.
+- [x] **Keep the `timer_failed` advice up for as long as the alert**
+      (`SNAG-SVC-015`, closed in `2449592`).
 
 ## Estate messages, 2026-12-24: the public-face audit's two
 

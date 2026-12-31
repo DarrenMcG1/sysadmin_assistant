@@ -13,14 +13,6 @@
 _Open entries only. When one closes, declare it in its headline as before,
 then move the whole entry to the top of **Settled Issues** below._
 
-- [P4] SNAG-SVC-015: **the `timer_failed` advice goes quiet while a failed timer's next run is under way, though its alert now stays open** (2026-12-30, opened by Session 577)
-  - **Symptom**: `GET /api/services/actions` drops the row that names the failed job and its journal command for as long as the next run lasts, up to 15 minutes for the reply watch, then serves it again.
-  - **Cause**: `_timer_rows` in `sysadmin/monitor/service_recommendations.py` reads `last_result` from the newest stored check, and mid-run that is systemd's `success`. The check now stores `failed_run_seen_at` on such a row, and nothing reads it.
-  - **Driven 2026-12-30**: a failed point gives one `timer_failed` row; the same point followed by a mid-run one gives none.
-  - **Reach**: advice on one route. The alert is not affected.
-  - **Fix option**: read `failed_run_seen_at` in `fetch_timer_series`, as `failed_run_reset` is read, and take the row from the newest point that saw a finished run.
-  - **Status:** Open — owed, one small sitting
-
 - [P4] SNAG-DOCS-036: **two route descriptions still say a review can use a language model** (2026-12-28, opened by Session 570)
   - **Symptom**: `generate_health_review` and `get_health_review` in `sysadmin/monitor/routers/sysadmin.py`, and `generate_disk_review` in `sysadmin/files/router.py`, say the LLM is optional or that a review costs a GPU generation. No model writes a review since 2026-12-28.
   - **Why it is left**: both files are on the estate's enforced-paths list, so a pull request touching either waits on the owner's merge, and three sentences are not worth that. The next change to either file takes them.
@@ -435,6 +427,17 @@ readers skip a section for ("closed", "fixed" and the like,
 `CLOSED_HEADING_WORDS` in `sysadmin/snag_claims.py`) on purpose: both go
 on reading these entries, so a next action naming one is told it is
 closed, and an open entry moved here by mistake still counts as open._
+
+- [P4] SNAG-SVC-015: **the `timer_failed` advice goes quiet while a failed timer's next run is under way, though its alert now stays open** (2026-12-30, opened by Session 577; **CLOSED 2026-12-31 by Session 578**)
+  - **Symptom**: `GET /api/services/actions` drops the row that names the failed job and its journal command for as long as the next run lasts, up to 15 minutes for the reply watch, then serves it again.
+  - **Cause**: `_timer_rows` in `sysadmin/monitor/service_recommendations.py` reads `last_result` from the newest stored check, and mid-run that is systemd's `success`. The check now stores `failed_run_seen_at` on such a row, and nothing reads it.
+  - **Driven 2026-12-30**: a failed point gives one `timer_failed` row; the same point followed by a mid-run one gives none.
+  - **Reach**: advice on one route. The alert is not affected.
+  - **Fix option**: read `failed_run_seen_at` in `fetch_timer_series`, as `failed_run_reset` is read, and take the row from the newest point that saw a finished run.
+  - **Status:** Closed 2026-12-31 by Session 578 in `2449592`, as the fix option says. The row comes from the poll `failed_run_seen_at` names, and adds that the job is running again.
+  - **Driven again**: `test_the_advice_follows_the_pointer_the_check_stored` in `tests/test_last_finished_run_live.py` stores a failure and a mid-run check in the database and reads the row back. Ignoring the pointer turned three tests red.
+  - **Live** from 09:23:04 UTC on 2026-12-31 (pull request #156). No declared timer has met it yet.
+  - **Stated limit**: a mid-run poll that cannot read the stored checks is `error` and stores no pointer, so the row goes until the next poll.
 
 - [P3] SNAG-SVC-014: **a timer's failed run reads `ok` while its next run is under way, so a job that keeps failing slowly closes and reopens its alert at every run** (2026-12-30, opened by Session 576; **CLOSED 2026-12-30 by Session 577**)
   - **Symptom**: once Proton Bridge has been closed for 24 hours, `go-to-market-watch-replies.service` waits up to 15 minutes for it and then fails, every two hours. During each wait `go-to-market-watch-replies-timer` reads `ok`, so its `critical` alert resolves, and the failure that follows opens a new one. That is up to 12 criticals a day for one fault.
