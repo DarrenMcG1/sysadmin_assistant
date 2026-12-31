@@ -31,6 +31,11 @@ Four rules `sysadmin/briefing/data.py` encodes:
    pull.** Two consumers polling would each shorten the other's window,
    and storing a row per pull makes this route a pull log. `anchor` is in
    the payload because the wrong reading is the one a consumer assumes.
+   **It starts at yesterday's briefing hour since 2026-12-31**, not at the
+   latest one: the 08:00 page counted from 06:00 that day, two hours under
+   the title "Overnight Logs", and no error in the night was in it. The
+   span is longer than a night (26 hours at 08:00) and always holds one,
+   whatever the hour of the pull.
 3. **`facts` is a projection, not a copy** — counts and identifiers,
    never the rows the sections render. A facts block containing the whole
    payload cannot be diffed, which is the only reason it exists. A test
