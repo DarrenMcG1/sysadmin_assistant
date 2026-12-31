@@ -53,7 +53,7 @@ through the estate.
 """
 
 import logging
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 from typing import Any
 
 import psutil
@@ -110,7 +110,12 @@ async def generate_briefing_data(session: AsyncSession) -> dict[str, Any]:
 
 
 def _period_start(now: datetime) -> datetime:
-    """The most recent scheduled briefing boundary at or before ``now``.
+    """Yesterday's scheduled briefing hour, so the span always holds the night.
+
+    It was the *latest* boundary until 2026-12-31: the 08:00 page then
+    counted from 06:00 that day, two hours under the title "Overnight
+    Logs", and no error in the night was ever in it.  A day back covers
+    the night whatever the hour of the pull.
 
     Extracted from :func:`_period` when ``_gather_logs`` began counting
     over the same span the envelope declares.  A second boundary
@@ -119,20 +124,17 @@ def _period_start(now: datetime) -> datetime:
     declare a window and carry a count taken over a different one.
     """
     schedules = get_config().schedules
-    local = now.astimezone()
-    boundary = local.replace(
-        hour=schedules.briefing_hour,
-        minute=schedules.briefing_minute,
-        second=0,
-        microsecond=0,
+    yesterday = now.astimezone().date() - timedelta(days=1)
+    # Naive local time on purpose: ``astimezone`` then applies that day's
+    # own offset, which is not today's on a clock-change morning.
+    boundary = datetime.combine(
+        yesterday, time(schedules.briefing_hour, schedules.briefing_minute)
     )
-    if boundary > local:
-        boundary -= timedelta(days=1)
     return boundary.astimezone(UTC)
 
 
 def _period(now: datetime) -> dict[str, str]:
-    """The span this briefing reports on: since the previous scheduled one.
+    """The span this briefing reports on: since yesterday's scheduled one.
 
     ``anchor`` is in the payload because the alternative reading — since
     the previous *pull* — is the one a consumer would otherwise assume,

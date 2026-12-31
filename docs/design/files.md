@@ -482,3 +482,17 @@ Two rules:
 2,155 copies and 246.6 MB reachable, of 24,353 groups in all, in 48 s.
 The zero case is pinned by a test only; the box's clean still reaches
 something.
+
+**A folder's name does not make it rebuildable** (2026-12-31, fault Y70 of
+estate-auditor's audit BP). The scan listed any `build`, `dist`, `target`
+or `venv` folder, and the advice said a package manager would bring each
+back. Of the 36 listed that day, 15 were Flutter's own under `~/fvm` or
+held files git tracks. `may_hold_source` in `files/agent.py` now leaves
+those out at the scan, so the count, the reclaimable total and the advice
+agree. A repository git cannot answer for is left out too, because the
+advice is to delete. What git ignores is still listed, `ImbaBots/build`
+(an exported game) among it, so the advice says to check each one.
+
+**The old-downloads step names its mode** (the same day, fault N8). The
+route archives by default, so the step as printed moved the files to
+`~/Archives` and then told him to empty a Trash that held none of them.

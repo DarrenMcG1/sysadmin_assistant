@@ -12,6 +12,7 @@ Verifies all 8 finding types:
 """
 
 import os
+import subprocess
 import time
 from pathlib import Path
 
@@ -572,6 +573,64 @@ class TestStaleProjectDirs:
         listed = {d["path"]: d["size_mb"] for d in findings["stale_project_dirs"]}
         assert listed == {str(target): 2.0, str(build): 1.0, str(dist): 1.0}
         assert findings["stale_project_dirs_total_bytes"] == 4 * mib
+
+    def test_folders_git_tracks_and_the_flutter_sdk_are_not_listed(
+        self, agent, tmp_path, scan_config, monkeypatch
+    ):
+        """The advice is to delete these, and it picks them by name alone.
+
+        On 2026-12-31 twelve of the 36 listed held files git tracks, ten of
+        them Flutter SDK source under ``~/fvm``.  A folder git ignores is
+        still listed, as is one in no repository.  ``GIT_DIR`` is set
+        because a git hook sets it, and it would point the check at the
+        wrong repository.
+        """
+        repo = tmp_path / "repo"
+        for folder in ("target", "build", "web/dist"):
+            (repo / folder).mkdir(parents=True)
+            (repo / folder / "f").write_text("x")
+        (repo / ".gitignore").write_text("build/\n")
+        clean = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        for args in (["init", "-q"], ["add", "."]):
+            subprocess.run(["git", *args], cwd=repo, env=clean, check=True, timeout=30)
+        sdk = tmp_path / "fvm" / "versions" / "3" / "build"
+        sdk.mkdir(parents=True)
+        (sdk / "f").write_text("x")
+        loose = tmp_path / "loose" / "build"
+        loose.mkdir(parents=True)
+        (loose / "f").write_text("x")
+        monkeypatch.setenv("GIT_DIR", str(tmp_path / "elsewhere"))
+
+        findings = agent._scan(scan_config)
+
+        assert {d["path"] for d in findings["stale_project_dirs"]} == {
+            str(repo / "build"),
+            str(loose),
+        }
+
+    @pytest.mark.parametrize(
+        "fault",
+        [
+            FileNotFoundError("git"),
+            subprocess.TimeoutExpired("git", 1),
+            subprocess.CalledProcessError(128, "git"),
+        ],
+    )
+    def test_a_folder_git_cannot_answer_for_is_not_listed(
+        self, agent, tmp_path, scan_config, monkeypatch, fault
+    ):
+        """Not knowing must not read as safe to delete, nor stop the scan."""
+        build = tmp_path / "repo" / "build"
+        build.mkdir(parents=True)
+        (build / "f").write_text("x")
+        (tmp_path / "repo" / ".git").mkdir()
+
+        def fail(*args, **kwargs):
+            raise fault
+
+        monkeypatch.setattr("sysadmin.files.agent.subprocess.run", fail)
+
+        assert agent._scan(scan_config)["stale_project_dirs"] == []
 
 
 # ---------------------------------------------------------------------------

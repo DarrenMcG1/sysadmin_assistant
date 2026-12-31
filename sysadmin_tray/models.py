@@ -104,34 +104,20 @@ def compute_icon_state(
 ) -> IconState:
     """Determine the tray icon colour from current data.
 
+    The icon shows the worse of the two sources, so a service that stays
+    degraded for days cannot hide a critical alert behind its amber.
     This is a pure function with no side effects — easy to test.
     """
     if not backend_reachable:
         return IconState.DISCONNECTED
 
-    # Check service statuses
-    if status:
-        for svc in status.services:
-            if svc.status in ("unreachable", "error"):
-                return IconState.CRITICAL
-        for svc in status.services:
-            if svc.status == "degraded":
-                return IconState.WARNING
+    services = {s.status for s in status.services} if status else set()
+    unacked = (
+        {a.severity for a in alerts.alerts if not a.acknowledged} if alerts else set()
+    )
 
-    # Check unacknowledged alerts
-    if alerts:
-        unacked_critical = sum(
-            1 for a in alerts.alerts
-            if a.severity == "critical" and not a.acknowledged
-        )
-        if unacked_critical > 0:
-            return IconState.CRITICAL
-
-        unacked_warning = sum(
-            1 for a in alerts.alerts
-            if a.severity == "warning" and not a.acknowledged
-        )
-        if unacked_warning > 0:
-            return IconState.WARNING
-
+    if services & {"unreachable", "error"} or "critical" in unacked:
+        return IconState.CRITICAL
+    if "degraded" in services or "warning" in unacked:
+        return IconState.WARNING
     return IconState.HEALTHY
