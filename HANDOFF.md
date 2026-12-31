@@ -1,4 +1,4 @@
-# Handoff — 2026-12-31 (Session 579)
+# Handoff — 2026-12-31 (Session 580)
 
 ## Next action
 
@@ -51,6 +51,28 @@ Nothing is startable: every open row waits on its trigger, and the dates are und
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 580: Alfred's Telegram bot is no longer watched
+
+Opened on estate message `e195fcce-9706-45fd-83b8-7751aba27ada`, from
+alfred: the bot goes off on 2027-01-09 (their ADR-0323), and the check
+would have alerted when it stopped.
+
+- **`bff232a`, `19ec86c`**: the `alfred-telegram` entry in
+  `services.yaml` is gone, and with it `tests/test_alfred_telegram_wiring.py`,
+  which required the entry while the bot's token file exists. The file
+  still exists until the day.
+- **Fork**: removed now, as asked. Rejected: `monitor: false` until the
+  day, an entry somebody would have to remember to delete.
+- **Accepted by Alfred**: a bot fault before 9 January is reported by
+  nothing.
+- **Kept**: `read_through`, which `alfred-bus` still uses.
+- **Load**: one check fewer, and nothing to remember on the day.
+- **Merged as pull request #159 (`1348463`), live at 17:41:40 UTC**: 61
+  services watched where there were 62. Alfred was told in message
+  `3bfe5e48-750f-4783-9e00-e1890bc7ccc8`.
+- **Next action**: unchanged, none. This work moved no aim.
+- Session 564's entry left this file; git keeps it.
 
 ## Session 579: three small faults noted, none fixed
 
@@ -434,22 +456,6 @@ Opened on the Next action, the row in `tasks.md`, now ticked.
 - **Next action**: picked by the session as the one open row that can
   start now; nothing in the roadmap files waits on the owner today.
 - Session 548's entry left this file; git keeps it.
-
-## Session 564: the slowest test file can be split
-
-Opened on the Next action, `SNAG-TEST-028`, now closed.
-
-- **`80e782b`**: the unheld-module tests take out and put back one entry
-  of `sys.modules`, not the whole of it. Tests only.
-- **Fork**: that, not importing the model modules before the copy, which
-  would need a list kept in step with every new model.
-- **Driven** in the blind half: whole, reversed, three shuffles, and all
-  349 tests each in a process of its own. The 55 `box` tests passed
-  reversed. The new test went red with the old fixture put back.
-- **Not done**: the push still runs the half in one piece, so it is no
-  faster yet. That is a change to the gate, with its own ways to fail
-  quietly, so it is the Next action and a row in `tasks.md`.
-- Session 547's entry left this file; git keeps it.
 
 ## Scheduled housekeeping run, 2026-12-27
 

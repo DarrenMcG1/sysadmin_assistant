@@ -11,11 +11,11 @@
 > 2026-12-27, in
 > [archive/status_opening_block_2026-12-27.md](archive/status_opening_block_2026-12-27.md).
 >
-> **Deploy.** The daemon restarted at **2026-12-31 09:23:04**
+> **Deploy.** The daemon restarted at **2026-12-31 17:41:40**
 > <!--check:deploy--> <!--check:daemon_start--> **from the live folder**,
 > `~/.local/share/sysadmin-assistant-live`, detached at `origin/main`.
-> That start was a deploy, the live update to `952e2d7` (pull request
-> #156), which keeps a failed timer's advice up during its next run. The units have named the live folder since the owner
+> That start was a deploy, the live update to `1348463` (pull request
+> #159), which stops watching Alfred's Telegram bot. The units have named the live folder since the owner
 > installed them on 2026-12-07 (question 23's ruling,
 > estate message `40d9956f-73f3-49cf-a703-0fcd173f932f`), and the timer
 > moves it to `origin/main` every 15 minutes. A branch checked out in
@@ -121,6 +121,11 @@ modelling an omission rather than a phantom. None retired. Previously 3892 + 8 o
 ---
 
 ## Recently Completed
+
+### Session 580 — Alfred's Telegram bot is no longer watched (2026-12-31)
+
+- The bot goes off on 2027-01-09, so its check and the test requiring it
+  are removed ahead of the day (`bff232a`).
 
 ### Session 579 — three small faults noted, none fixed (2026-12-31)
 
