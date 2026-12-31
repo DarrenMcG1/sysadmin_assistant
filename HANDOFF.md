@@ -52,7 +52,7 @@ Nothing is startable: every open row waits on its trigger, and the dates are und
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
 
-## Session 578: the failed-timer advice stays up during the next run
+## Session 578: the failed-timer advice stays up while the job runs again
 
 Opened on the Next action, `SNAG-SVC-015`, now closed.
 
