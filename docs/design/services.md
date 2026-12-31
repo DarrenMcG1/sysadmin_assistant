@@ -578,9 +578,10 @@ and with the updater running and the unit failed `unreachable`.
 (`read_through`, Session 567, 2026-12-27, `SNAG-SVC-012`).
 `alfred-bus` and `alfred-telegram` read fields of the backend's
 `/api/health`, so a check in a backend restart opened a `critical` for each
-beside the backend's own, on 2026-11-19 and 2026-12-12. They now name
-`alfred`, and `SysAdminAgent._check_read_through` records `error` for any
-answer but a 200. Four rules:
+beside the backend's own, on 2026-11-19 and 2026-12-12. They were made to
+name `alfred` (`alfred-telegram` left on 2026-12-31, ahead of Alfred's
+ADR-0323 retiring its bot), and `SysAdminAgent._check_read_through`
+records `error` for any answer but a 200. Four rules:
 
 - **`error`, not `skipped` or `degraded`.** The field was not read, which is
   what `error` means: it opens nothing, closes nothing, moves no streak and

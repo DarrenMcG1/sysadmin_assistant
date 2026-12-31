@@ -1,8 +1,8 @@
 """``read_through``: a field read out of another entry's URL.
 
-``SNAG-SVC-012``: ``alfred-bus`` and ``alfred-telegram`` read fields of the
-backend's ``/api/health``, so a check landing in a backend restart opened a
-``critical`` for each beside the backend's own.
+``SNAG-SVC-012``: ``alfred-bus`` and, until 2026-12-31, ``alfred-telegram``
+read fields of the backend's ``/api/health``, so a check landing in a backend
+restart opened a ``critical`` for each beside the backend's own.
 """
 
 from pathlib import Path
@@ -200,12 +200,12 @@ class TestTheDeclaration:
             _file(field=field)
 
     def test_every_shipped_entry_sharing_a_url_declares_it(self):
-        """A third field read off a URL already polled needs it as well."""
+        """Another field read off a URL already polled needs it as well."""
         services = parse_services(yaml.safe_load(SERVICES_YAML.read_text())).services
         polled = [s for s in services if s.kind == "http" and s.monitor]
         sharing = [
             s for s in polled
             if s.expect and any(o.url == s.url and not o.expect for o in polled)
         ]
-        assert {s.name for s in sharing} >= {"alfred-bus", "alfred-telegram"}
+        assert {s.name for s in sharing} >= {"alfred-bus"}
         assert [s.name for s in sharing if not s.read_through] == []
