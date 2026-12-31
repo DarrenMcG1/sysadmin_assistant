@@ -28,6 +28,8 @@ import pytest
 
 from sysadmin.briefing.data import (
     SCHEMA_VERSION,
+    _gather_logs,
+    _period_start,
     build_facts,
     generate_briefing_data,
     send_morning_briefing,
@@ -426,8 +428,38 @@ class TestEnvelope:
         start = datetime.fromisoformat(period["from"])
         end = datetime.fromisoformat(period["to"])
         assert start < end
-        assert end - start <= timedelta(days=1)
         assert start.astimezone().hour == 6
+        assert start.astimezone().date() == end.astimezone().date() - timedelta(days=1)
+
+    @pytest.mark.parametrize(
+        "pulled",
+        [
+            datetime(2026, 12, 31, 0, 30),
+            datetime(2026, 12, 31, 5, 59),
+            datetime(2026, 12, 31, 6, 0),
+            datetime(2026, 12, 31, 8, 0),
+            datetime(2026, 12, 31, 23, 0),
+        ],
+    )
+    def test_the_period_starts_yesterday_whenever_it_is_pulled(self, pulled):
+        """The 08:00 page counted from 06:00 that day: two hours, not the night."""
+        start = _period_start(pulled.astimezone(UTC))
+
+        assert start.astimezone().replace(tzinfo=None) == datetime(2026, 12, 30, 6, 0)
+
+    @pytest.mark.asyncio
+    async def test_the_log_count_reaches_back_over_the_night(self):
+        """The count's own bound, so it cannot drift from ``period``."""
+        session = AsyncMock()
+        session.execute.return_value = _result_row(_log_counts())
+
+        await _gather_logs(session, datetime(2026, 12, 31, 8, 0).astimezone(UTC))
+
+        statement = session.execute.await_args.args[0]
+        (since,) = [
+            v for v in statement.compile().params.values() if isinstance(v, datetime)
+        ]
+        assert since == datetime(2026, 12, 30, 6, 0).astimezone(UTC)
 
     @pytest.mark.asyncio
     async def test_facts_holds_no_rows(self):
