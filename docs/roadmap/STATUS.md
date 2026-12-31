@@ -122,6 +122,11 @@ modelling an omission rather than a phantom. None retired. Previously 3892 + 8 o
 
 ## Recently Completed
 
+### Session 579 — three small faults noted, none fixed (2026-12-31)
+
+- `SNAG-SVC-016`, `SNAG-SYSD-014` and `SNAG-SYSD-015`, from
+  estate-auditor's audits. Each was made to happen first.
+
 ### Session 578 — the failed-timer advice stays up during the next run (2026-12-31)
 
 - The advice row naming a failed job and its journal command stays for as

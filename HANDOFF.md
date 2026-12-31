@@ -1,4 +1,4 @@
-# Handoff — 2026-12-31 (Session 578)
+# Handoff — 2026-12-31 (Session 579)
 
 ## Next action
 
@@ -51,6 +51,30 @@ Nothing is startable: every open row waits on its trigger, and the dates are und
   manifest's `freeze.until` carries the same date. The same reading
   keeps or kills audit J's 18 old snags and 7 old tasks and ideas,
   listed under that row in `tasks.md`.
+
+## Session 579: three small faults noted, none fixed
+
+Opened on estate message `71b5cf34-b26d-4e56-97c4-a830534662d9`, from
+estate-auditor: the owner's ruling of 2026-12-31 to put three faults on
+the snag list and fix none now. Each was made to happen first.
+
+- **`SNAG-SVC-016`**: a reboot after a daily or weekly job fails closes
+  its alert as recovered. Driven on a real throwaway timer; the boot was
+  stood in for by unloading and reloading its units.
+- **`SNAG-SYSD-014`**: the live update counts a tray that crashed and was
+  given up on as restarted.
+- **`SNAG-SYSD-015`**: a live-update retry restarts the daemon again when
+  only another step failed.
+- **The drives are not kept as tests**: a test that passes while a fault
+  stands would have to be turned round by its fix. Each entry says how it
+  was driven.
+- **`tasks.md`**: Session 578's finished section is removed, under the
+  estate's rule announced today (thread
+  `6364bfd7-87a8-46ac-a913-cc23421e719b`). Session 496's stays, because
+  `CLAUDE.md` points at it.
+- **Next action**: unchanged, none. All 35 open snags are marked decided,
+  delegated or blocked. This work moved no aim.
+- Session 563's entry left this file; git keeps it.
 
 ## Session 578: the failed-timer advice stays up while the job runs again
 
@@ -426,37 +450,6 @@ Opened on the Next action, `SNAG-TEST-028`, now closed.
   faster yet. That is a change to the gate, with its own ways to fail
   quietly, so it is the Next action and a row in `tasks.md`.
 - Session 547's entry left this file; git keeps it.
-
-## Session 563: a rebuild in a deploy no longer pages the phone
-
-Opened on the Next action, `SNAG-SVC-011`, now closed.
-
-- **`334b536`**: a service that does not answer while its updater runs
-  reads `degraded`, not `unreachable`. It covers `alfred` as well as
-  `alfred-frontend`. A deploy that hangs warns on the third check and
-  pages once the updater ends.
-- **Still an outage at once**: a service already down before the deploy, a
-  unit in `failed` or unreadable, a 5xx, or no updater running.
-- **Fork**: excuse it as the timers are. Rejected: reading the service
-  again after the updater ends, which would hold every other check for up
-  to an hour. The price: a real outage beginning inside a deploy, its unit
-  not `failed`, pages at the first check after it.
-- **Limit**: the updater ends about 0.1 s before the frontend listens, so
-  a check in that gap still pages.
-- **Driven** against transient systemd units; the daemon itself has not
-  yet met a rebuild.
-- **Merged as pull request #130 (`e4ca7c9`), live at 11:15:11 UTC.** The
-  first check after it, at 11:20:11, read both Alfred services `ok` and
-  opened no alert.
-- **Found, not worked**: `SNAG-SVC-012`, two false criticals on the desk
-  when a check lands in Alfred's backend restart.
-- **Close note read**: Alfred on
-  `f66e9938-82eb-4eff-869e-cdd6ba8c80e2`, the `empty_dirs` correction:
-  the key is named nowhere in its app code, nothing to change. No task
-  waited on it.
-- **Next action**: picked by the session because every push waits about
-  7 min 40 s on the `not box` half, most of it that one file.
-- Session 546's entry left this file; git keeps it.
 
 ## Scheduled housekeeping run, 2026-12-27
 

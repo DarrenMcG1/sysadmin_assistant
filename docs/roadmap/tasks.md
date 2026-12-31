@@ -10,11 +10,6 @@
 
 ---
 
-## Session 578: the failed-timer advice stays up during the next run (2026-12-31)
-
-- [x] **Keep the `timer_failed` advice up for as long as the alert**
-      (`SNAG-SVC-015`, closed in `2449592`).
-
 ## Estate messages, 2026-12-24: the public-face audit's two
 
 Both from estate-auditor, at the owner's word; logged by Session 547.
