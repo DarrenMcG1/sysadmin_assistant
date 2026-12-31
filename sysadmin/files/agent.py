@@ -9,6 +9,7 @@ import hashlib
 import logging
 import os
 import re
+import subprocess
 from collections import defaultdict
 from collections.abc import Sequence
 from datetime import datetime, timedelta
@@ -94,6 +95,37 @@ PROTECTED_DIR_NAMES = frozenset({
 # (``~/fvm/cache.git``, a name ``PROTECTED_DIR_NAMES`` cannot match)
 # held 7,825 of the 9,980 planned copies, every keeper inside it too.
 DUPLICATE_SKIP_DIR_NAMES = frozenset({"drive_c", "Games", "games", "fvm"})
+
+#: Seconds allowed to git for one folder's answer.
+GIT_TIMEOUT = 10.0
+
+
+def may_hold_source(dirpath: Path, scan_root: Path) -> bool:
+    """Is this ``build`` or ``target`` folder unsafe to call rebuildable?
+
+    True for anything under ``fvm``, the Flutter version manager, whose
+    SDKs keep source in folders of those names, and for a folder holding
+    files git tracks.  A repository git cannot answer for reads as True:
+    the advice is to delete, so not knowing must not read as safe.
+    """
+    if "fvm" in dirpath.relative_to(scan_root).parts:
+        return True
+    if not any((parent / ".git").exists() for parent in dirpath.parents):
+        return False
+    # A git hook sets ``GIT_DIR``, which would name another repository.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    try:
+        listed = subprocess.run(
+            ["git", "-C", str(dirpath), "ls-files", "-z"],
+            capture_output=True,
+            check=True,
+            env=env,
+            timeout=GIT_TIMEOUT,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        logger.warning("git could not say what it tracks in %s: %s", dirpath, exc)
+        return True
+    return bool(listed.stdout)
 
 
 def clean_excluded_roots(projects_root: str | None) -> list[Path]:
@@ -339,8 +371,13 @@ class FileOrganiserAgent(BaseAgent):
                 # prices the build, and listing both counted 2,560 MB
                 # twice on 2026-12-15 (SNAG-FILES-006).  The walk is
                 # top-down, so an ancestor is always listed first.
-                if d in STALE_PROJECT_DIRS and not any(
-                    parent in listed_stale_dirs for parent in dirpath.parents
+                # ``may_hold_source`` is asked last, as it runs git.
+                if (
+                    d in STALE_PROJECT_DIRS
+                    and not any(
+                        parent in listed_stale_dirs for parent in dirpath.parents
+                    )
+                    and not may_hold_source(dirpath, scan_root)
                 ):
                     try:
                         size = sum(

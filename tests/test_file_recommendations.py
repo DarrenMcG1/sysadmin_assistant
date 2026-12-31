@@ -16,6 +16,9 @@ it cannot deliver.
 
 from __future__ import annotations
 
+import json
+import re
+
 import pytest
 
 from sysadmin.core.config import FileOrganiserConfig
@@ -26,6 +29,7 @@ from sysadmin.files.recommendations import (
     recommendations_for_audit,
     total_reclaimable_mb,
 )
+from sysadmin.files.router import DownloadsCleanupRequest
 
 
 @pytest.fixture
@@ -167,6 +171,12 @@ class TestSpaceCurrency:
         assert "712 MB" in rec.detail
         assert "Trash is emptied" in rec.detail
         assert "Trash" in rec.action
+        # The route archives unless told otherwise, and emptying the
+        # Trash then frees nothing and deletes whatever else is there.
+        assert DownloadsCleanupRequest().mode == "archive"
+        body = json.loads(re.search(r"\{.*?\}", rec.action).group())
+        assert DownloadsCleanupRequest(**body).mode == "trash"
+        assert body["confirm"] is True
 
     def test_stale_caches_and_rebuildable_dirs_are_separate_items(self, agent_config):
         """Neither has an executor since finding H1 removed the cache clean."""
@@ -186,6 +196,12 @@ class TestSpaceCurrency:
         assert recs["rebuildable_dirs"].item_count == 2
         assert "/api/files/" not in recs["rebuildable_dirs"].action
         assert "node_modules" in recs["rebuildable_dirs"].detail
+        # Picked by name alone, so nothing may promise they come back.
+        item = recs["rebuildable_dirs"]
+        told = f"{item.title} {item.detail} {item.action}"
+        assert "package manager" not in told
+        assert "reinstall" not in told
+        assert "check" in item.action.lower()
 
     def test_cache_types_are_the_ones_the_agent_counts(self):
         """The shared constant is what stops advice and quick-wins drifting."""
