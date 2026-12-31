@@ -268,9 +268,9 @@ class ServiceEntry(BaseModel):
     #: Read only by :meth:`~sysadmin.monitor.agent.SysAdminAgent._check_http`.
     expect: HttpExpectation | None = None
     #: The entry whose URL this one reads its ``expect:`` field out of:
-    #: ``alfred``, for ``alfred-bus`` and ``alfred-telegram``
-    #: (``SNAG-SVC-012``).  Without a 200 there is no body, so nothing is
-    #: known about this service and the outage is the named entry's alone:
+    #: ``alfred``, for ``alfred-bus`` (``SNAG-SVC-012``).  Without a 200
+    #: there is no body, so nothing is known about this service and the
+    #: outage is the named entry's alone:
     #: the check reads ``error``, which opens no alert and closes none
     #: (:meth:`~sysadmin.monitor.agent.SysAdminAgent._check_read_through`).
     #: :class:`ServicesFile` holds the two URLs equal and the named entry
